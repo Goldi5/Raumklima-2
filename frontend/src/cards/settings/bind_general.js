@@ -37,9 +37,24 @@ export const BindGeneralMethods = {
     });
     on("click", "[data-roomtab]", (el) => () => {
       this._onboardLeave();
-      this._roomTab = el.dataset.roomtab;
+      const tab = el.dataset.roomtab;
+      this._roomTab = tab;
+      // #106: Die klassische Ansicht kennt keine Raum-Unterseiten – dort zur Gruppe springen,
+      // in der die Unterseite liegt, sonst passiert beim Schnellzugriff sichtbar nichts.
+      let target = null;
+      if (!this._nav2) {
+        const grp = this.shadowRoot && this.shadowRoot.querySelector(`.grp[data-room="${tab}"]`);
+        target = grp ? grp.dataset.g || null : null;
+        if (target) this._group = target;
+      }
       this._sig = null;
       this._render();
+      if (target) {
+        setTimeout(() => {
+          const g = this.shadowRoot && this.shadowRoot.querySelector(`.grp[data-room="${tab}"]`);
+          if (g && g.scrollIntoView) g.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 0);
+      }
     });
     on("click", "[data-goto]", (el) => () => this._goto(el.dataset.goto));
     on("click", "[data-goto-room]", (el) => () => this._gotoRoomByEntry(el.dataset.gotoRoom));

@@ -124,6 +124,7 @@ test("Einstellungen-Karte rendert", () => {
 });
 
 const fixture = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8"));
+const STYLES_SRC = readFileSync(new URL("../src/styles.js", import.meta.url), "utf8");
 
 function makeRoom(change = () => {}, general = false, nav2 = false) {
   const fhass = { ...hass, states: fixture.states, entities: fixture.entities, config: {} };
@@ -601,6 +602,32 @@ test("#90: Reiter im offenen Einrichtungsassistenten schließt ihn", () => {
     assert.equal(card._onboard, null);
   }
   assert.ok(rendered >= 3);
+});
+
+test("#106: Schnellzugriff springt in der klassischen Ansicht zur passenden Gruppe", () => {
+  const card = {
+    shadowRoot: { querySelectorAll: () => [], querySelector: (s) => (s === '.grp[data-room="schedule"]' ? { dataset: { g: "heating" } } : null), getElementById: () => null, addEventListener() {} },
+    _handlers: [],
+    _delegate() {},
+    _hass: { callWS: async () => ({}) },
+    _nav2: false,
+    _group: "room",
+    _onboardLeave() {},
+    _render() {},
+  };
+  BindMethods._bind.call(card);
+  const h = card._handlers.find((x) => x.type === "click" && x.sel === "[data-roomtab]");
+  h.make({ dataset: { roomtab: "schedule" } })();
+  assert.equal(card._group, "heating");
+  card._nav2 = true;
+  card._group = "room";
+  h.make({ dataset: { roomtab: "schedule" } })();
+  assert.equal(card._group, "room", "neue Ansicht wechselt nur die Unterseite");
+  assert.equal(card._roomTab, "schedule");
+});
+
+test("#101: Standort und Heizsaison gelten auf dem Handy als breite Werte", () => {
+  assert.match(STYLES_SRC, /\.v:not\(\.wide\)/);
 });
 
 test("#90: Einrichtungsassistent hat oben ein ×", () => {

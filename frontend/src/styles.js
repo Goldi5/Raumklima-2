@@ -434,8 +434,10 @@ export const SETTINGS_STYLES = `
     /* #101: Auf dem Handy breite Bedienelemente (Auswahlknöpfe, Chips, Schnellzugriff, Listen) unter
        die Beschriftung statt daneben – sonst wird der Text zu einer Ein-Wort-Spalte. Zahlenfelder
        und kurze Werte bleiben rechts daneben. */
-    .row:not(:has(> .stepper)):not(:has(> .v)):not(:has(> .tgl)) { grid-template-columns: minmax(0,1fr); row-gap: 10px; }
-    .row:not(:has(> .stepper)):not(:has(> .v)):not(:has(> .tgl)) > :not(.l) { justify-self: stretch; min-width: 0; }
+    /* .v.wide: Wert aus mehreren Feldern (Standort, Heizsaison) – passt nicht neben die Beschriftung. */
+    .row:not(:has(> .stepper)):not(:has(> .v:not(.wide))):not(:has(> .tgl)) { grid-template-columns: minmax(0,1fr); row-gap: 10px; }
+    .row:not(:has(> .stepper)):not(:has(> .v:not(.wide))):not(:has(> .tgl)) > :not(.l) { justify-self: stretch; min-width: 0; }
+    .row > .v.wide { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-start; }
     .row { column-gap: 16px; }
     .row .chips { justify-content: flex-start; margin-left: 0; flex-wrap: wrap; }
     .segs { width: 100%; }

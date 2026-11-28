@@ -1,3 +1,14 @@
+## 2.0.1b41 – 2026-11-28
+
+### Behoben
+- **Schnellzugriff in der klassischen Ansicht ohne Wirkung (#106):** Die Knöpfe unter *Raum →
+  Übersicht → Schnellzugriff* wechselten nur die Raum-Unterseite, die es nur in der neuen Ansicht
+  gibt. In der klassischen Ansicht springen sie jetzt zur Gruppe, in der die Einstellung liegt
+  (z. B. „Zeitplan“ → *Heizung*), und scrollen dorthin.
+- **Handy: Standort und Heizsaison (#101):** Zeilen mit mehreren Eingabefeldern (Standort der
+  Wohnung, Heizsaison) quetschten die Beschriftung zu einer Ein-Wort-Spalte. Auf schmalen
+  Bildschirmen stehen die Felder jetzt unter der Beschriftung.
+
 ## 2.0.1b40 – 2026-11-28
 
 ### Behoben

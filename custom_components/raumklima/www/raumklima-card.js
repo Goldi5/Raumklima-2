@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b40 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b41 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3655,7 +3655,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b40";
+  var RK_VERSION = "2.0.1b41";
 
   // src/styles.js
   var STYLES = `
@@ -4089,8 +4089,10 @@
     /* #101: Auf dem Handy breite Bedienelemente (Auswahlknöpfe, Chips, Schnellzugriff, Listen) unter
        die Beschriftung statt daneben – sonst wird der Text zu einer Ein-Wort-Spalte. Zahlenfelder
        und kurze Werte bleiben rechts daneben. */
-    .row:not(:has(> .stepper)):not(:has(> .v)):not(:has(> .tgl)) { grid-template-columns: minmax(0,1fr); row-gap: 10px; }
-    .row:not(:has(> .stepper)):not(:has(> .v)):not(:has(> .tgl)) > :not(.l) { justify-self: stretch; min-width: 0; }
+    /* .v.wide: Wert aus mehreren Feldern (Standort, Heizsaison) – passt nicht neben die Beschriftung. */
+    .row:not(:has(> .stepper)):not(:has(> .v:not(.wide))):not(:has(> .tgl)) { grid-template-columns: minmax(0,1fr); row-gap: 10px; }
+    .row:not(:has(> .stepper)):not(:has(> .v:not(.wide))):not(:has(> .tgl)) > :not(.l) { justify-self: stretch; min-width: 0; }
+    .row > .v.wide { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-start; }
     .row { column-gap: 16px; }
     .row .chips { justify-content: flex-start; margin-left: 0; flex-wrap: wrap; }
     .segs { width: 100%; }
@@ -7207,7 +7209,7 @@
             const own = lat != null || lon != null;
             return this._row(
               "Standort der Wohnung",
-              `<span class="v"><input type="number" class="inp short" step="0.0001" min="-90" max="90" data-hubgeo="latitude" value="${lat ?? ""}" placeholder="${t("Breite")}" ${this._admin ? "" : "disabled"}> <input type="number" class="inp short" step="0.0001" min="-180" max="180" data-hubgeo="longitude" value="${lon ?? ""}" placeholder="${t("Länge")}" ${this._admin ? "" : "disabled"}> ${this._admin ? `<button class="mini" data-geohass title="${t("Werte von Home Assistant übernehmen")}">${t("von HA")}</button>${own ? `<button class="mini x" data-geoclear title="${t("leeren – dann gilt Home Assistant")}">✕</button>` : ""}` : ""}</span>`,
+              `<span class="v wide"><input type="number" class="inp short" step="0.0001" min="-90" max="90" data-hubgeo="latitude" value="${lat ?? ""}" placeholder="${t("Breite")}" ${this._admin ? "" : "disabled"}> <input type="number" class="inp short" step="0.0001" min="-180" max="180" data-hubgeo="longitude" value="${lon ?? ""}" placeholder="${t("Länge")}" ${this._admin ? "" : "disabled"}> ${this._admin ? `<button class="mini" data-geohass title="${t("Werte von Home Assistant übernehmen")}">${t("von HA")}</button>${own ? `<button class="mini x" data-geoclear title="${t("leeren – dann gilt Home Assistant")}">✕</button>` : ""}` : ""}</span>`,
               t("Leer lassen = es gilt der Standort aus der Zone dieser Wohnung ({zone}{zl}). Ist keine Zone gesetzt, gilt der Standort von Home Assistant ({lat} / {lon}). Nur eintragen, wenn die Wohnung woanders liegt – daraus rechnet Raumklima den Sonnenstand; „von HA“ übernimmt die HA-Werte zum Anpassen.", {
                 zone: zn || t("keine Zone gesetzt"),
                 zl: zlat != null && zlon != null ? `, ${fmt(zlat, 4)} / ${fmt(zlon, 4)}` : "",
@@ -7412,7 +7414,7 @@
         this._row("Heizgrenze", this._num(H, "heating_limit", this._hubOpt("heating_limit")), "Tagesmittel außen, darüber Heizpause (nach 2 milden Tagen)"),
         this._row("Heute heizen", st.heat_today_until ? `<button class="btn" data-action="cancel_heat_today" style="--c:var(--rk-heat)"><ha-icon icon="mdi:close"></ha-icon>${t("Beenden")}</button>` : `<button class="btn" data-action="heat_today" style="--c:var(--rk-heat)" ${this._admin ? "" : "disabled"}><ha-icon icon="mdi:fire"></ha-icon>${t("24 h heizen")}</button>`, "für milde, aber kühle Tage"),
         this._more("seas-more", "Weitere Einstellungen", [
-          this._row("Heizsaison", `<span class="v"><input class="inp short" type="date" data-md="season_start" value="${mdToInput(this._hubOpt("season_start"))}" ${this._admin ? "" : "disabled"}> ${t("bis")} <input class="inp short" type="date" data-md="season_end" value="${mdToInput(this._hubOpt("season_end"))}" ${this._admin ? "" : "disabled"}></span>`, "Kalender antippen – Tag und Monat zählen, das Jahr ist egal"),
+          this._row("Heizsaison", `<span class="v wide"><input class="inp short" type="date" data-md="season_start" value="${mdToInput(this._hubOpt("season_start"))}" ${this._admin ? "" : "disabled"}> ${t("bis")} <input class="inp short" type="date" data-md="season_end" value="${mdToInput(this._hubOpt("season_end"))}" ${this._admin ? "" : "disabled"}></span>`, "Kalender antippen – Tag und Monat zählen, das Jahr ist egal"),
           this._row("Außentemperatur von", this._select(H, "outdoor_temp_entity", ch.outdoor || [], this._hubOpt("outdoor_temp_entity"), "Wetterdienst"), "eigene Wetterstation statt Wetterdienst – die Vorhersage kommt weiterhin vom Wetterdienst"),
           this._row("Kälteeinbruch unter", this._num(H, "cold_snap_temp", this._hubOpt("cold_snap_temp")), "3 Tage darunter → heizt auch außerhalb der Saison"),
           this._row("Sicherung", this._num(H, "frost_floor", this._hubOpt("frost_floor")), "fällt ein Raum darunter, heizt er immer"),
@@ -9776,9 +9778,22 @@
       });
       on("click", "[data-roomtab]", (el) => () => {
         this._onboardLeave();
-        this._roomTab = el.dataset.roomtab;
+        const tab = el.dataset.roomtab;
+        this._roomTab = tab;
+        let target = null;
+        if (!this._nav2) {
+          const grp = this.shadowRoot && this.shadowRoot.querySelector(`.grp[data-room="${tab}"]`);
+          target = grp ? grp.dataset.g || null : null;
+          if (target) this._group = target;
+        }
         this._sig = null;
         this._render();
+        if (target) {
+          setTimeout(() => {
+            const g = this.shadowRoot && this.shadowRoot.querySelector(`.grp[data-room="${tab}"]`);
+            if (g && g.scrollIntoView) g.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 0);
+        }
       });
       on("click", "[data-goto]", (el) => () => this._goto(el.dataset.goto));
       on("click", "[data-goto-room]", (el) => () => this._gotoRoomByEntry(el.dataset.gotoRoom));
