@@ -20,6 +20,9 @@ from .const import (
     CONF_AC_HEAT,
     CONF_AC_MIN_OFF,
     CONF_AC_MIN_ON,
+    CONF_AIRING_ACTIVITY,
+    CONF_AIRING_ACTIVITY_AFTER,
+    CONF_AIRING_ACTIVITY_W,
     CONF_AIRING_MIN_MINUTES,
     CONF_AIRING_OCCUPIED_ONLY,
     CONF_AIRING_WINDOWS,
@@ -439,6 +442,9 @@ ROOM_CHANGES = vol.Schema(
         vol.Optional(CONF_WINDOW_CLOSE_DELAY): num_schema("window_close_delay"),
         vol.Optional(CONF_NIGHT_AIRING): vol.In(NIGHT_MODES),
         vol.Optional(CONF_AIRING_MIN_MINUTES): num_schema("airing_min_minutes"),
+        vol.Optional(CONF_AIRING_ACTIVITY): vol.All(cv.ensure_list, [cv.entity_id], vol.Length(max=8)),
+        vol.Optional(CONF_AIRING_ACTIVITY_W): num_schema("airing_activity_watts"),
+        vol.Optional(CONF_AIRING_ACTIVITY_AFTER): num_schema("airing_activity_after"),
         vol.Optional(CONF_MOLD_MODE): vol.In(MOLD_MODES),
         vol.Optional(CONF_COOLING): bool,
         vol.Optional(CONF_COOL_SETPOINT): num_schema("cool_setpoint"),
@@ -688,6 +694,11 @@ def _choices(hass: HomeAssistant) -> dict[str, Any]:
         "lights": ents("light"),
         # Anwesenheit im Raum: Lampen und Steckdosen/Schalter (z. B. PC-Steckdose, #72)
         "presence_lights": ents("light") + ents("switch"),
+        # Lüften gewollt, solange aktiv: Schalter/Helfer (an) oder Leistung einer Steckdose
+        "airing_activity": _by_name(
+            _pick(hass, ("switch", "input_boolean", "binary_sensor", "fan"))
+            + _pick(hass, "sensor", lambda s: _dc(s) == "power" or _raw_unit(s) in ("w", "kw"))
+        ),
         "mail": _mail_services(hass),
         "smtp_entities": _smtp_entities(hass),
         "presence": _pick(hass, "binary_sensor", lambda s: _dc(s) in ("motion", "occupancy", "presence"), kind_of),

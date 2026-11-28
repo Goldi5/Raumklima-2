@@ -108,6 +108,10 @@ NIGHT_LEVELS: Final = ("short", "long", "frost")
 CONF_REPEAT_MINUTES: Final = "repeat_minutes"
 CONF_LONG_AIRING: Final = "long_airing_minutes"  # ab so vielen Minuten Dauerlüftung still
 CONF_LONG_AIRING_REMIND: Final = "long_airing_remind"  # eine stille Erinnerung danach (0 = aus)
+# Lüften gewollt, solange ein Gerät läuft (z. B. Crosstrainer, Dunstabzug): keine Schließ-Hinweise
+CONF_AIRING_ACTIVITY: Final = "airing_activity"
+CONF_AIRING_ACTIVITY_W: Final = "airing_activity_watts"
+CONF_AIRING_ACTIVITY_AFTER: Final = "airing_activity_after"
 CONF_AIRING_WINDOWS: Final = "airing_windows"  # [{days:[0..6], start:"HH:MM", end:"HH:MM", quiet:bool}]
 CONF_LEARN_AIRING: Final = "learn_airing"  # gewohntes Lüften erkennen
 CONF_AIRING_MIN_MINUTES: Final = "airing_min_minutes"  # Mindestdauer Lüften (0 = automatisch)
@@ -479,6 +483,9 @@ DEFAULTS: Final = {
     CONF_LONG_AIRING: 20,
     CONF_LONG_AIRING_REMIND: 90,
     CONF_AIRING_WINDOWS: [],
+    CONF_AIRING_ACTIVITY: [],
+    CONF_AIRING_ACTIVITY_W: 5,
+    CONF_AIRING_ACTIVITY_AFTER: 15,
     CONF_LEARN_AIRING: True,
     CONF_AIRING_MIN_MINUTES: 0,
     CONF_MOLD_MODE: "strict",

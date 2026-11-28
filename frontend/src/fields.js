@@ -19,6 +19,8 @@ export const RK_NUM = {
   boost_minutes: { unit: " min", step: 5, min: 5, max: 240, dec: 0 },
   override_minutes: { unit: " min", step: 15, min: 0, max: 480, dec: 0 },
   airing_min_minutes: { unit: " min", step: 1, min: 0, max: 30, dec: 0 },
+  airing_activity_watts: { unit: " W", step: 1, min: 1, max: 500, dec: 0 },
+  airing_activity_after: { unit: " min", step: 5, min: 0, max: 120, dec: 0 },
   long_airing_minutes: { unit: " min", step: 5, min: 0, max: 180, dec: 0 },
   long_airing_remind: { unit: " min", step: 15, min: 0, max: 240, dec: 0 },
   comfort_temperature: { unit: " °C", step: 0.5, min: 12, max: 26, dec: 1 },

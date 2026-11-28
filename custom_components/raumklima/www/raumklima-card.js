@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b38 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b39 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1795,7 +1795,16 @@
     "Offset ruhig nachführen (Beta)": "Track offset calmly (beta)",
     "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "Only adjust the offset once the thermostat has been heating or idle steadily for 30 min – from the average, not a single reading. Keeps the offset from chasing every heating cycle and stopping the thermostat right after it starts.",
     "Grobe Fühler berücksichtigen (Beta)": "Account for coarse sensors (beta)",
-    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "If the sensor only reports in 0.5 or 1 K steps (e.g. the one in the thermostat), the temperature must fall over at least two readings before an open window is assumed. A single rounding jump no longer triggers it."
+    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "If the sensor only reports in 0.5 or 1 K steps (e.g. the one in the thermostat), the temperature must fall over at least two readings before an open window is assumed. A single rounding jump no longer triggers it.",
+    "Lüften gewollt, solange aktiv": "Airing intended while active",
+    "keine Geräte": "no devices",
+    "Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.": "While one of these devices runs (switch on or plug above the power limit), there are no reminders to close an open window – e.g. during exercise or cooking. Heating still stays paused; you are only warned in a cold emergency.",
+    "Gerät hinzufügen": "Add device",
+    "Aktiv ab Leistung": "Active from power",
+    "Steckdosen gelten ab dieser Leistung als „läuft“": "plugs count as running from this power",
+    "Nachlauf nach dem Ende": "Grace period after it stops",
+    "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "no reminders for this long after it stops – then reminders resume as usual",
+    "Lüften gewollt – Gerät läuft": "Airing intended – device running"
   };
 
   // src/i18n/fr.js
@@ -3593,7 +3602,16 @@
     "Offset ruhig nachführen (Beta)": "Ajuster le décalage calmement (bêta)",
     "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "N’ajuster le décalage qu’après 30 min de chauffe ou de repos stable du thermostat – à partir de la moyenne et non d’une seule mesure. Évite que le décalage suive chaque cycle et freine le thermostat dès son démarrage.",
     "Grobe Fühler berücksichtigen (Beta)": "Tenir compte des capteurs grossiers (bêta)",
-    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "Si le capteur ne rapporte que par pas de 0,5 ou 1 K (p. ex. celui du thermostat), la température doit baisser sur au moins deux mesures avant de supposer une fenêtre ouverte. Un simple saut d’arrondi ne déclenche plus."
+    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "Si le capteur ne rapporte que par pas de 0,5 ou 1 K (p. ex. celui du thermostat), la température doit baisser sur au moins deux mesures avant de supposer une fenêtre ouverte. Un simple saut d’arrondi ne déclenche plus.",
+    "Lüften gewollt, solange aktiv": "Aération voulue tant qu’actif",
+    "keine Geräte": "aucun appareil",
+    "Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.": "Tant qu’un de ces appareils fonctionne (interrupteur allumé ou prise au-dessus du seuil), aucun rappel de fermer la fenêtre – p. ex. pendant le sport ou la cuisine. Le chauffage reste en pause ; alerte seulement en cas de froid extrême.",
+    "Gerät hinzufügen": "Ajouter un appareil",
+    "Aktiv ab Leistung": "Actif à partir de",
+    "Steckdosen gelten ab dieser Leistung als „läuft“": "les prises comptent comme en marche à partir de cette puissance",
+    "Nachlauf nach dem Ende": "Délai après l’arrêt",
+    "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "pas de rappel pendant ce délai après l’arrêt – ensuite les rappels reprennent",
+    "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche"
   };
 
   // src/i18n.js
@@ -3637,7 +3655,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b38";
+  var RK_VERSION = "2.0.1b39";
 
   // src/styles.js
   var STYLES = `
@@ -5276,7 +5294,8 @@
         const phases = {
           long: { label: t("Dauerlüftung – ich erinnere nicht"), icon: "mdi:weather-windy", tone: "air" },
           learned: { label: t("Gewohntes Lüften – keine Erinnerung"), icon: "mdi:history", tone: "air" },
-          planned: { label: t("Geplantes Lüften – keine Erinnerung"), icon: "mdi:calendar-clock", tone: "air" }
+          planned: { label: t("Geplantes Lüften – keine Erinnerung"), icon: "mdi:calendar-clock", tone: "air" },
+          activity: { label: t("Lüften gewollt – Gerät läuft"), icon: "mdi:run", tone: "air" }
         };
         vent = phases[a.airing_phase] || vent;
       }
@@ -6076,6 +6095,9 @@
 
   // src/help.js
   var HELP = {
+    "Aktiv ab Leistung": ["Ab dieser Leistung gilt eine Steckdose bei „Lüften gewollt, solange aktiv“ als „läuft“. Im Stand-by ziehen viele Geräte 1–3 W – die Grenze sollte darüber liegen.", "From this power a plug counts as running for “Airing intended while active”. Many devices draw 1–3 W on standby – keep the limit above that.", "À partir de cette puissance, une prise compte comme en marche pour « Aération voulue tant qu’actif ». En veille, beaucoup d’appareils consomment 1–3 W – restez au-dessus."],
+    "Nachlauf nach dem Ende": ["Nach dem Sport bleibt das Fenster oft noch kurz offen. So lange nach dem Abschalten des Geräts gibt es noch keine Hinweise; danach erinnert Raumklima wieder wie gewohnt.", "After exercise the window often stays open a little longer. For this long after the device stops there are no reminders; then Raumklima reminds you as usual.", "Après le sport, la fenêtre reste souvent ouverte un peu. Pendant ce délai après l’arrêt, pas de rappel ; ensuite Raumklima rappelle comme d’habitude."],
+    "Lüften gewollt, solange aktiv": ["Für Räume, in denen bei einer Tätigkeit bewusst gelüftet wird – Sport, Kochen, Bügeln. Wähle Schalter, Helfer oder die Leistung einer Steckdose (z. B. Crosstrainer). Solange eins davon läuft und noch die Nachlaufzeit danach, mahnt Raumklima nicht zum Schließen. Die Heizung bleibt bei offenem Fenster trotzdem aus.", "For rooms where you deliberately air during an activity – exercise, cooking, ironing. Pick switches, helpers or a plug’s power (e.g. cross trainer). While one runs, plus the grace period, Raumklima doesn’t ask you to close the window. Heating still stays off while it’s open.", "Pour les pièces aérées volontairement pendant une activité – sport, cuisine, repassage. Choisissez interrupteurs, assistants ou la puissance d’une prise (p. ex. vélo elliptique). Tant que l’un fonctionne, plus le délai, Raumklima ne demande pas de fermer. Le chauffage reste coupé fenêtre ouverte."],
     "Offset ruhig nachführen (Beta)": ["Der Fühler im Thermostat misst vor allem den Heizkörper und schwankt mit jedem Heizzyklus. Ohne diese Option passt Raumklima den Offset sofort an jeden Ausschlag an – das kann das Thermostat bei jedem Anlauf wieder abschalten. Mit der Option wird erst nach 30 min gleichem Zustand aus dem Mittelwert nachgeführt.", "The thermostat’s sensor mostly measures the radiator and swings with every heating cycle. Without this option Raumklima adjusts the offset to every swing at once – which can switch the thermostat off right after it starts. With it, the offset follows the average only after 30 min in the same state.", "Le capteur du thermostat mesure surtout le radiateur et varie à chaque cycle. Sans cette option, Raumklima ajuste le décalage à chaque variation – ce qui peut arrêter le thermostat dès son démarrage. Avec elle, il suit la moyenne seulement après 30 min dans le même état."],
     "Grobe Fühler berücksichtigen (Beta)": ["Für Räume ohne eigenen Raumfühler, in denen das Thermostat in groben Stufen misst: Ein einzelner Sprung um eine Stufe zählt nicht mehr als Temperatursturz. Ein echtes offenes Fenster wird dafür ein bis zwei Messwerte später erkannt.", "For rooms without their own room sensor where the thermostat measures in coarse steps: a single jump by one step no longer counts as a temperature drop. A real open window is detected one or two readings later instead.", "Pour les pièces sans capteur propre où le thermostat mesure par pas grossiers : un seul saut d’un pas ne compte plus comme chute. Une vraie fenêtre ouverte est détectée une ou deux mesures plus tard."],
     "Korrektur Raumfühler": ["Gleicht einen Fühler aus, der dauerhaft zu viel oder zu wenig misst. Zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K eintragen. Raumklima rechnet überall mit dem korrigierten Wert.", "Corrects a sensor that reads consistently too high or too low. If it shows 21.5 °C but it is 22.2 °C, enter +0.7 K. Raumklima uses the corrected value everywhere.", "Corrige une sonde qui mesure toujours trop ou trop peu. Si elle affiche 21,5 °C alors qu’il fait 22,2 °C, saisissez +0,7 K. Raumklima utilise partout la valeur corrigée."],
@@ -6907,6 +6929,8 @@
     boost_minutes: { unit: " min", step: 5, min: 5, max: 240, dec: 0 },
     override_minutes: { unit: " min", step: 15, min: 0, max: 480, dec: 0 },
     airing_min_minutes: { unit: " min", step: 1, min: 0, max: 30, dec: 0 },
+    airing_activity_watts: { unit: " W", step: 1, min: 1, max: 500, dec: 0 },
+    airing_activity_after: { unit: " min", step: 5, min: 0, max: 120, dec: 0 },
     long_airing_minutes: { unit: " min", step: 5, min: 0, max: 180, dec: 0 },
     long_airing_remind: { unit: " min", step: 15, min: 0, max: 240, dec: 0 },
     comfort_temperature: { unit: " °C", step: 0.5, min: 12, max: 26, dec: 1 },
@@ -8654,6 +8678,29 @@
         rows.push(`<div class="row"><div class="l"><span class="lbl"></span></div><div><button class="add" data-airadd="${id}"><ha-icon icon="mdi:plus"></ha-icon>${t("Zeitfenster hinzufügen")}</button></div></div>`);
       }
       rows.push(...learnRows);
+      const act = this._roomOpt(r, "airing_activity") ?? [];
+      const actAll = this._cfg && this._cfg.choices && this._cfg.choices.airing_activity || [];
+      const actName = (e) => (actAll.find((x) => x.id === e) || {}).name || this._name(e);
+      const actW = Number(this._roomOpt(r, "airing_activity_watts") ?? 5);
+      const actAfter = Number(this._roomOpt(r, "airing_activity_after") ?? 15);
+      const actOn = (e) => {
+        const st = this._st(e);
+        if (!st) return false;
+        if (e.startsWith("sensor.")) return Number(st.state) >= actW;
+        return ["on", "home", "playing"].includes(st.state);
+      };
+      const actChips = act.map((e) => `<span class="chip2" style="--c:${actOn(e) ? "var(--rk-air)" : "var(--rk-off)"}"><i></i>${esc(actName(e))}${e.startsWith("sensor.") && this._st(e) ? ` · ${esc(fmt(Number(this._st(e).state), 0))} W` : ""}${ro ? "" : ` <button class="mini x" data-actrm="${esc(e)}" data-entry="${id}" title="${t("entfernen")}">✕</button>`}</span>`).join("");
+      const actAvail = actAll.filter((x) => !act.includes(x.id));
+      rows.push(this._row(
+        "Lüften gewollt, solange aktiv",
+        act.length ? `<div class="chips">${actChips}</div>` : this._v("keine Geräte", true),
+        t("Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.")
+      ));
+      if (!ro && actAvail.length) rows.push(`<div class="addrow"><select class="sel" id="addAct-${id}">${actAvail.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button class="btn" data-actadd="${id}" style="--c:var(--rk-air)"><ha-icon icon="mdi:plus"></ha-icon>${t("Gerät hinzufügen")}</button></div>`);
+      if (act.length) {
+        if (act.some((e) => e.startsWith("sensor."))) rows.push(this._row("Aktiv ab Leistung", editable ? this._num(scope, "airing_activity_watts", actW) : this._v(`${actW} W`), t("Steckdosen gelten ab dieser Leistung als „läuft“")));
+        rows.push(this._row("Nachlauf nach dem Ende", editable ? this._num(scope, "airing_activity_after", actAfter) : this._v(`${actAfter} min`), t("so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert")));
+      }
       rows.push(this._more("airing-more", "Weitere Einstellungen", moreRows.join(""), r, ["airing_min_minutes", "long_airing_minutes", "long_airing_remind", "airing_occupied_only"]));
       return this._grp("air", "Lüften ohne Erinnerung", "mdi:weather-windy-variant", "air", rows.join(""), "span");
     },
@@ -10481,6 +10528,14 @@
       on("click", "[data-plightadd]", (el) => () => {
         const sel = this._addSelect(el);
         if (sel && sel.value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), sel.value] }, 200);
+      });
+      on("click", "[data-actadd]", (el) => () => {
+        const sel = this._addSelect(el);
+        const cur = roomList(el.dataset.actadd, "airing_activity", []);
+        if (sel && sel.value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, sel.value] }, 200);
+      });
+      on("click", "[data-actrm]", (el) => () => {
+        this._setRoom(el.dataset.entry, { airing_activity: roomList(el.dataset.entry, "airing_activity", []).filter((x) => x !== el.dataset.actrm) }, 200);
       });
       on("click", "[data-plightrm]", (el) => () => {
         this._setRoom(el.dataset.entry, { presence_lights: roomLights(el.dataset.entry).filter((e) => e !== el.dataset.plightrm) }, 200);

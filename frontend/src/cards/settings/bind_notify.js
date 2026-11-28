@@ -101,6 +101,14 @@ export const BindNotifyMethods = {
       const sel = this._addSelect(el);
       if (sel && sel.value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), sel.value] }, 200);
     });
+    on("click", "[data-actadd]", (el) => () => {
+      const sel = this._addSelect(el);
+      const cur = roomList(el.dataset.actadd, "airing_activity", []);
+      if (sel && sel.value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, sel.value] }, 200);
+    });
+    on("click", "[data-actrm]", (el) => () => {
+      this._setRoom(el.dataset.entry, { airing_activity: roomList(el.dataset.entry, "airing_activity", []).filter((x) => x !== el.dataset.actrm) }, 200);
+    });
     on("click", "[data-plightrm]", (el) => () => {
       this._setRoom(el.dataset.entry, { presence_lights: roomLights(el.dataset.entry).filter((e) => e !== el.dataset.plightrm) }, 200);
     });

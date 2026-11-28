@@ -13,6 +13,9 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CO2_LIMIT_DEFAULT,
+    CONF_AIRING_ACTIVITY,
+    CONF_AIRING_ACTIVITY_AFTER,
+    CONF_AIRING_ACTIVITY_W,
     CONF_AIRING_WINDOWS,
     CONF_CO2_LIMIT,
     CONF_HUMIDITY_SENSOR,
@@ -275,6 +278,38 @@ class VentilationManager(VentNotifyMixin):
     def airing_windows(self) -> list[dict[str, Any]]:
         return list(self._room_opt(CONF_AIRING_WINDOWS, []) or [])
 
+    def activity(self, now: datetime | None = None) -> str | None:
+        """Läuft ein Gerät, bei dem Lüften gewollt ist (Crosstrainer, Dunstabzug …)? Name oder None.
+
+        Schalter/Helfer zählen bei „an“, Leistungsfühler ab ``airing_activity_watts``. Nach dem Ende
+        gilt noch ``airing_activity_after`` Minuten Nachlauf.
+        """
+        now = now or dt_util.now()
+        ents = list(self._room_opt(CONF_AIRING_ACTIVITY, []) or [])
+        if not ents:
+            return None
+        watts = float(self._room_opt(CONF_AIRING_ACTIVITY_W, 5))
+        for ent in ents:
+            st = self.c.hass.states.get(ent)
+            if st is None:
+                continue
+            if ent.startswith("sensor."):
+                val = to_float(st.state)
+                if val is not None and str(st.attributes.get("unit_of_measurement", "")).lower() == "kw":
+                    val *= 1000
+                active = val is not None and val >= watts
+            else:
+                active = st.state in ("on", "home", "playing")
+            if active:
+                self._activity_seen = now
+                self._activity_name = str(st.attributes.get("friendly_name") or ent)
+                return self._activity_name
+        seen = getattr(self, "_activity_seen", None)
+        after = float(self._room_opt(CONF_AIRING_ACTIVITY_AFTER, 15))
+        if seen is not None and (now - seen).total_seconds() <= after * 60:
+            return getattr(self, "_activity_name", None)
+        return None
+
     @property
     def phase(self) -> str | None:
         """Warum gerade nicht erinnert wird: planned / learned / long / short.
@@ -284,6 +319,8 @@ class VentilationManager(VentNotifyMixin):
         if not self.window_open_since:
             return None
         now = dt_util.now()
+        if self.activity(now):
+            return "activity"
         if in_airing_window(self.airing_windows, now):
             return "planned"
         if self.learn_airing and self.c.airing_learned(now):
@@ -545,6 +582,8 @@ class VentilationManager(VentNotifyMixin):
             self._night_update(now, changed)
         elif self.c.window_virtual and new in (VENT_PLEASE_CLOSE, VENT_DONE):
             pass  # nur geschätzt offen: nicht zum Schließen auffordern
+        elif new in MESSAGES and self._activity_quiet(new, changed):
+            pass  # Lüften gewollt (Sport, Dunstabzug): nicht zum Schließen mahnen
         elif new in MESSAGES:
             if new == VENT_PLEASE_CLOSE and self.phase in ("planned", "learned", "long"):
                 # Geplantes, gewohntes oder langes Lüften: nicht alle paar Minuten mahnen.
@@ -571,6 +610,27 @@ class VentilationManager(VentNotifyMixin):
             self.c.notify_listeners()
         elif changed:
             self.c.notify_listeners()
+
+    def _activity_quiet(self, new: str, changed: bool) -> bool:
+        """Läuft ein „Lüften gewollt“-Gerät, keine Schließ-/Kälte-Hinweise – außer im Kälte-Notfall."""
+        if new not in (VENT_PLEASE_CLOSE, VENT_TOO_COLD, VENT_DONE) or not self.window_open_since:
+            return False
+        name = self.activity()
+        if not name:
+            self._activity_logged = None
+            return False
+        if new == VENT_TOO_COLD:
+            hub = self.c.hub
+            alarm = float((hub.opt(CONF_NIGHT_ALARM) if hub else None) or NIGHT_ALARM_TEMP)
+            temp = self.c.current_temperature
+            if temp is not None and temp < alarm:
+                return False  # Notfall: trotzdem warnen
+        if getattr(self, "_activity_logged", None) != self.window_open_since:
+            self._activity_logged = self.window_open_since
+            self.log_airing(tr("Lüften gewollt: {name} aktiv", name=name), tr("keine Hinweise zum Schließen, solange es läuft"))
+        if changed:
+            self._clear_phone_notification()
+        return True
 
     def _check_long_airing(self) -> None:
         """Beim langen Lüften einmal informieren – und optional spät noch einmal leise."""

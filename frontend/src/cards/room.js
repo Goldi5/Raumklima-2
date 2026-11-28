@@ -323,6 +323,7 @@ export class RaumklimaCard extends HTMLElement {
         long: { label: t("Dauerlüftung – ich erinnere nicht"), icon: "mdi:weather-windy", tone: "air" },
         learned: { label: t("Gewohntes Lüften – keine Erinnerung"), icon: "mdi:history", tone: "air" },
         planned: { label: t("Geplantes Lüften – keine Erinnerung"), icon: "mdi:calendar-clock", tone: "air" },
+        activity: { label: t("Lüften gewollt – Gerät läuft"), icon: "mdi:run", tone: "air" },
       };
       vent = phases[a.airing_phase] || vent;
     }

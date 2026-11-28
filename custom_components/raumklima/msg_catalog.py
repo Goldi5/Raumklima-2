@@ -693,6 +693,8 @@ _ROWS: list[tuple[str, str, str]] = [
     ("Wohnung nicht gefunden", "Home not found", "Logement introuvable"),
     ("Wunschtemperatur übernommen", "Target temperature applied", "Température de consigne appliquée"),
     ("Aus-Sollwert {t}", "Off setpoint {t}", "Consigne d’arrêt {t}"),
+    ("Lüften gewollt: {name} aktiv", "Airing intended: {name} active", "Aération voulue : {name} actif"),
+    ("keine Hinweise zum Schließen, solange es läuft", "no reminders to close while it runs", "pas de rappel de fermeture tant qu’il fonctionne"),
     ("Thermostat heizt, Raum schon {c} – Sollwert {k} K zurück", "Thermostat is heating, room already {c} – setpoint lowered by {k} K", "Le thermostat chauffe, pièce déjà à {c} – consigne baissée de {k} K"),
     ("Das Gerät misst am Heizkörper weniger als der Raumfühler; bis der Raum wieder am Ziel ist", "The device reads less at the radiator than the room sensor; until the room is back at target", "L’appareil mesure moins au radiateur que le capteur de pièce ; jusqu’au retour à la cible"),
     ("Raumfühler hängt – geregelt wird mit dem Thermostatfühler", "Room sensor stuck – controlling with the thermostat sensor", "Capteur de pièce figé – régulation avec le capteur du thermostat"),

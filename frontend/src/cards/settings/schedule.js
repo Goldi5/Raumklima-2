@@ -310,6 +310,22 @@ export const ScheduleMethods = {
       rows.push(`<div class="row"><div class="l"><span class="lbl"></span></div><div><button class="add" data-airadd="${id}"><ha-icon icon="mdi:plus"></ha-icon>${t("Zeitfenster hinzufügen")}</button></div></div>`);
     }
     rows.push(...learnRows);
+    // Lüften gewollt, solange ein Gerät läuft (Crosstrainer, Ergometer, Dunstabzug …)
+    const act = this._roomOpt(r, "airing_activity") ?? [];
+    const actAll = (this._cfg && this._cfg.choices && this._cfg.choices.airing_activity) || [];
+    const actName = (e) => (actAll.find((x) => x.id === e) || {}).name || this._name(e);
+    const actW = Number(this._roomOpt(r, "airing_activity_watts") ?? 5);
+    const actAfter = Number(this._roomOpt(r, "airing_activity_after") ?? 15);
+    const actOn = (e) => { const st = this._st(e); if (!st) return false; if (e.startsWith("sensor.")) return Number(st.state) >= actW; return ["on", "home", "playing"].includes(st.state); };
+    const actChips = act.map((e) => `<span class="chip2" style="--c:${actOn(e) ? "var(--rk-air)" : "var(--rk-off)"}"><i></i>${esc(actName(e))}${e.startsWith("sensor.") && this._st(e) ? ` · ${esc(fmt(Number(this._st(e).state), 0))} W` : ""}${ro ? "" : ` <button class="mini x" data-actrm="${esc(e)}" data-entry="${id}" title="${t("entfernen")}">✕</button>`}</span>`).join("");
+    const actAvail = actAll.filter((x) => !act.includes(x.id));
+    rows.push(this._row("Lüften gewollt, solange aktiv", act.length ? `<div class="chips">${actChips}</div>` : this._v("keine Geräte", true),
+      t("Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.")));
+    if (!ro && actAvail.length) rows.push(`<div class="addrow"><select class="sel" id="addAct-${id}">${actAvail.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button class="btn" data-actadd="${id}" style="--c:var(--rk-air)"><ha-icon icon="mdi:plus"></ha-icon>${t("Gerät hinzufügen")}</button></div>`);
+    if (act.length) {
+      if (act.some((e) => e.startsWith("sensor."))) rows.push(this._row("Aktiv ab Leistung", editable ? this._num(scope, "airing_activity_watts", actW) : this._v(`${actW} W`), t("Steckdosen gelten ab dieser Leistung als „läuft“")));
+      rows.push(this._row("Nachlauf nach dem Ende", editable ? this._num(scope, "airing_activity_after", actAfter) : this._v(`${actAfter} min`), t("so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert")));
+    }
     rows.push(this._more("airing-more", "Weitere Einstellungen", moreRows.join(""), r, ["airing_min_minutes", "long_airing_minutes", "long_airing_remind", "airing_occupied_only"]));
     return this._grp("air", "Lüften ohne Erinnerung", "mdi:weather-windy-variant", "air", rows.join(""), "span");
   },

@@ -42,6 +42,8 @@ NUM: dict[str, NumField] = {
     "boost_minutes": NumField(" min", 5, 5, 240, 0, 'int', 5, 240),
     "override_minutes": NumField(" min", 15, 0, 480, 0, 'float', 0, 480),
     "airing_min_minutes": NumField(" min", 1, 0, 30, 0, 'int', 0, 30),
+    "airing_activity_watts": NumField(" W", 1, 1, 500, 0, 'float', 1, 2000),
+    "airing_activity_after": NumField(" min", 5, 0, 120, 0, 'int', 0, 240),
     "long_airing_minutes": NumField(" min", 5, 0, 180, 0, 'float', 0, 180),
     "long_airing_remind": NumField(" min", 15, 0, 240, 0, 'float', 0, 240),
     "comfort_temperature": NumField(" °C", 0.5, 12, 26, 1, 'float', 12, 26, nullable=True),

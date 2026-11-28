@@ -1799,4 +1799,13 @@ export const FR = {
   "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "N’ajuster le décalage qu’après 30 min de chauffe ou de repos stable du thermostat – à partir de la moyenne et non d’une seule mesure. Évite que le décalage suive chaque cycle et freine le thermostat dès son démarrage.",
   "Grobe Fühler berücksichtigen (Beta)": "Tenir compte des capteurs grossiers (bêta)",
   "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "Si le capteur ne rapporte que par pas de 0,5 ou 1 K (p. ex. celui du thermostat), la température doit baisser sur au moins deux mesures avant de supposer une fenêtre ouverte. Un simple saut d’arrondi ne déclenche plus.",
+  "Lüften gewollt, solange aktiv": "Aération voulue tant qu’actif",
+  "keine Geräte": "aucun appareil",
+  "Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.": "Tant qu’un de ces appareils fonctionne (interrupteur allumé ou prise au-dessus du seuil), aucun rappel de fermer la fenêtre – p. ex. pendant le sport ou la cuisine. Le chauffage reste en pause ; alerte seulement en cas de froid extrême.",
+  "Gerät hinzufügen": "Ajouter un appareil",
+  "Aktiv ab Leistung": "Actif à partir de",
+  "Steckdosen gelten ab dieser Leistung als „läuft“": "les prises comptent comme en marche à partir de cette puissance",
+  "Nachlauf nach dem Ende": "Délai après l’arrêt",
+  "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "pas de rappel pendant ce délai après l’arrêt – ensuite les rappels reprennent",
+  "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche",
 };

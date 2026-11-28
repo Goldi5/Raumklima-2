@@ -1799,4 +1799,13 @@ export const EN = {
   "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "Only adjust the offset once the thermostat has been heating or idle steadily for 30 min – from the average, not a single reading. Keeps the offset from chasing every heating cycle and stopping the thermostat right after it starts.",
   "Grobe Fühler berücksichtigen (Beta)": "Account for coarse sensors (beta)",
   "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "If the sensor only reports in 0.5 or 1 K steps (e.g. the one in the thermostat), the temperature must fall over at least two readings before an open window is assumed. A single rounding jump no longer triggers it.",
+  "Lüften gewollt, solange aktiv": "Airing intended while active",
+  "keine Geräte": "no devices",
+  "Läuft eines dieser Geräte (Schalter an oder Steckdose über der Leistungsgrenze), gibt es bei offenem Fenster keine Hinweise zum Schließen – z. B. beim Sport oder Kochen. Die Heizung bleibt trotzdem pausiert; nur im Kälte-Notfall wird gewarnt.": "While one of these devices runs (switch on or plug above the power limit), there are no reminders to close an open window – e.g. during exercise or cooking. Heating still stays paused; you are only warned in a cold emergency.",
+  "Gerät hinzufügen": "Add device",
+  "Aktiv ab Leistung": "Active from power",
+  "Steckdosen gelten ab dieser Leistung als „läuft“": "plugs count as running from this power",
+  "Nachlauf nach dem Ende": "Grace period after it stops",
+  "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "no reminders for this long after it stops – then reminders resume as usual",
+  "Lüften gewollt – Gerät läuft": "Airing intended – device running",
 };

@@ -1,3 +1,15 @@
+## 2.0.1b39 – 2026-11-28
+
+### Neu
+- **Lüften gewollt, solange ein Gerät läuft:** *Raum → Lüften ohne Erinnerung → „Lüften gewollt,
+  solange aktiv“*. Hier lassen sich Schalter, Helfer oder Steckdosen mit Leistungsmessung eintragen
+  (z. B. Crosstrainer, Ergometer, Dunstabzug). Läuft eines davon – Schalter an oder Leistung über der
+  einstellbaren Grenze (Standard 5 W) –, gibt es bei offenem Fenster keine Hinweise zum Schließen, kein
+  „zu kalt“ und kein „Fenster bleibt offen“; danach gilt noch ein Nachlauf (Standard 15 min). Die
+  Heizung bleibt bei offenem Fenster trotzdem pausiert, und im Kälte-Notfall (unter der Grenze für
+  Nachtlüften) wird weiterhin gewarnt. Die Karte zeigt „Lüften gewollt – Gerät läuft“, das Protokoll
+  vermerkt, welches Gerät es war.
+
 ## 2.0.1b38 – 2026-11-28
 
 ### Neu (Beta, je Raum zum Einschalten)
