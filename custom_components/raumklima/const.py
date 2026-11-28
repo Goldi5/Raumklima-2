@@ -65,6 +65,10 @@ CONF_SENSOR_OFFSET: Final = "sensor_offset"
 # „Aus“ als fester Sollwert (#99) und: Betriebsart des Geräts nie umschalten (ganze Anlage)
 CONF_OFF_TEMP: Final = "off_temperature"
 CONF_KEEP_MODE: Final = "keep_mode"
+# Beta (#28): Offset nur im eingeschwungenen Zustand, aus einem Mittelwert nachführen
+CONF_OFFSET_STEADY: Final = "offset_steady"
+# Beta (#102): Fenster-Erkennung bei groben Fühlern (0,5/1-K-Stufen) erst ab zwei Messungen
+CONF_VIRT_COARSE: Final = "virtual_coarse"
 OFF_TEMP_DEFAULT: Final = 16.0
 # Wie der Sollwert ans Thermostat geht: über den Sollwert selbst oder über eine
 # Zahl-Entität (Tuya TRV602Z: preset "comfort" + comfort_temperature).
@@ -459,6 +463,8 @@ DEFAULTS: Final = {
     CONF_SENSOR_OFFSET: 0.0,
     CONF_OFF_TEMP: OFF_TEMP_DEFAULT,
     CONF_KEEP_MODE: False,
+    CONF_OFFSET_STEADY: False,
+    CONF_VIRT_COARSE: False,
     CONF_SYNC_VERIFY_DELAY: 20,
     CONF_SYNC_MAX_RETRIES: 5,
     CONF_FOLLOW_TRV: True,

@@ -23,6 +23,7 @@ from .const import (
     CONF_OFF_METHOD,
     CONF_OFF_TEMP,
     CONF_OFFSET_MIN_INTERVAL,
+    CONF_OFFSET_STEADY,
     CONF_OFFSET_THRESHOLD,
     CONF_ON_PRESET,
     CONF_SOLAR_FACADE,
@@ -61,6 +62,7 @@ from .decision_log import (
 from .health import TRV_SCHEDULE_MODES
 from .logic import (
     calc_offset,
+    calc_steady_offset,
     choose_on_preset,
     clamp,
     compensated_shift,
@@ -748,21 +750,39 @@ class TrvMixin:
             # senden, damit ein bekannter Ausgangswert für die Rechnung existiert.
             await self._send_offset(0.0)
             return
+        steady = bool(self.config.get(CONF_OFFSET_STEADY)) and not force
+        if steady:
+            self._note_offset_sample(to_float(cal_state.state))
         if not force and not self._cal_interval_passed():
             return
 
         low = max(OFFSET_MIN, to_float(cal_state.attributes.get("min")) or OFFSET_MIN)
         high = min(OFFSET_MAX, to_float(cal_state.attributes.get("max")) or OFFSET_MAX)
         step = to_float(cal_state.attributes.get("step")) or OFFSET_STEP
-        new = calc_offset(
-            self._ext_value,
-            self.trv_temperature,
-            to_float(cal_state.state),
-            threshold=0.0 if force else float(self.config[CONF_OFFSET_THRESHOLD]),
-            low=low,
-            high=high,
-            step=step,
-        )
+        if steady:
+            # Beta (#28): Mittelwert im eingeschwungenen Zustand statt Momentwert – sonst gleicht der
+            # Offset den Heizkörper aus, der mit jedem Heizzyklus um ~1 K schwankt, und bremst das
+            # Thermostat bei jedem Anlauf wieder aus.
+            new = calc_steady_offset(
+                list(self._offset_hist),
+                dt_util.utcnow(),
+                self._offset_action_since,
+                to_float(cal_state.state),
+                threshold=float(self.config[CONF_OFFSET_THRESHOLD]),
+                low=low,
+                high=high,
+                step=step,
+            )
+        else:
+            new = calc_offset(
+                self._ext_value,
+                self.trv_temperature,
+                to_float(cal_state.state),
+                threshold=0.0 if force else float(self.config[CONF_OFFSET_THRESHOLD]),
+                low=low,
+                high=high,
+                step=step,
+            )
         if new is None:
             return
         _LOGGER.debug(
@@ -774,6 +794,25 @@ class TrvMixin:
             self.trv_temperature,
         )
         await self._send_offset(new)
+
+    def _note_offset_sample(self, current_offset: float | None) -> None:
+        """Unterschied Raum − Thermostat-Rohwert merken, und seit wann das Thermostat so arbeitet."""
+        from collections import deque
+
+        now = dt_util.utcnow()
+        if not hasattr(self, "_offset_hist"):
+            self._offset_hist = deque(maxlen=240)
+            self._offset_action = None
+            self._offset_action_since = None
+        action = self._trv_attr("hvac_action")
+        if action != self._offset_action:
+            self._offset_action = action
+            self._offset_action_since = now
+            self._offset_hist.clear()  # neuer Zustand: alte Werte gehören zum anderen Takt
+        ext, trv = self._ext_value, self.trv_temperature
+        if ext is None or trv is None:
+            return
+        self._offset_hist.append((now, float(ext) - (float(trv) - (current_offset or 0.0))))
 
     async def _send_offset(self, new: float) -> None:
         if not self.cal_entity:

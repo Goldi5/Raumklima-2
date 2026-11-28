@@ -1,3 +1,19 @@
+## 2.0.1b38 – 2026-11-28
+
+### Neu (Beta, je Raum zum Einschalten)
+- **Offset ruhig nachführen (#28):** *Raum → Regelung → „Offset ruhig nachführen (Beta)“* (nur bei
+  Kalibrierart „Offset am Thermostat“). Der Fühler im Thermostat misst vor allem den Heizkörper und
+  schwankt mit jedem Heizzyklus um gut 1 K. Bisher hat Raumklima den Offset jedem Ausschlag sofort
+  angepasst – in einer Diagnose 38-mal am Tag, und meist genau in dem Moment, in dem das Thermostat
+  zu heizen begann, sodass es nach wenigen Minuten wieder aufhörte. Mit der Option wird der Offset
+  erst nachgeführt, wenn das Thermostat 30 min gleichmäßig heizt oder ruht, und zwar aus dem
+  Mittelwert der letzten 45 min.
+- **Grobe Fühler bei der Fenster-Erkennung (#102):** *Raum → Fenster & Lüften → „Grobe Fühler
+  berücksichtigen (Beta)“*. Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im
+  Thermostat), löst ein einzelner Rundungssprung kein „Fenster vermutlich offen“ mehr aus – der Abfall
+  muss über mindestens zwei Messungen gehen und eine Stufe größer sein als sonst. Feine Raumfühler
+  (0,1 K) sind nicht betroffen.
+
 ## 2.0.1b37 – 2026-11-28
 
 ### Neu

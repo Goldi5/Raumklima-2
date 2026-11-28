@@ -18,10 +18,26 @@ VIRT_MAX_OPEN = timedelta(minutes=30)
 VIRT_RECOVER = 0.3  # K über dem Tiefstwert = Fenster wohl wieder zu
 
 
+def sensor_step(points: list[tuple[datetime, float]]) -> float:
+    """Kleinste Stufe, in der der Fühler meldet (0,1 bei Raumfühlern, 0,5/1 bei manchen TRV)."""
+    diffs = [round(abs(b - a), 2) for (_t1, a), (_t2, b) in zip(points, points[1:], strict=False) if abs(b - a) >= 0.05]
+    if not diffs:
+        return 0.1
+    # grob nur, wenn wirklich alle Änderungen Vielfache von 0,5 K sind
+    if all(abs(d / 0.5 - round(d / 0.5)) < 0.02 for d in diffs):
+        return 1.0 if all(abs(d - round(d)) < 0.01 for d in diffs) else 0.5
+    return 0.1
+
+
 def detect_temp_drop(
-    points: list[tuple[datetime, float]], now: datetime, outdoor: float | None
+    points: list[tuple[datetime, float]], now: datetime, outdoor: float | None, coarse_guard: bool = False
 ) -> float | None:
-    """Schneller Temperatursturz (Fenster offen)? Gibt den Abfall in K zurück."""
+    """Schneller Temperatursturz (Fenster offen)? Gibt den Abfall in K zurück.
+
+    ``coarse_guard`` (Beta, #102): Meldet der Fühler in groben Stufen (ab 0,5 K), reicht eine einzelne
+    Rundungsstufe nicht – der Abfall muss aus mindestens zwei Messungen nacheinander bestehen und
+    insgesamt eine Stufe mehr als ``VIRT_DROP`` betragen.
+    """
     recent = [(t, v) for t, v in points if now - t <= VIRT_SPAN]
     if len(recent) < 2:
         return None
@@ -30,6 +46,13 @@ def detect_temp_drop(
     drop = peak - latest
     if drop < VIRT_DROP:
         return None
+    if coarse_guard:
+        step = sensor_step(points)
+        if step >= 0.5:
+            i_peak = max(i for i, (_t, v) in enumerate(recent[:-1]) if v == peak)
+            falls = sum(1 for (_t1, a), (_t2, b) in zip(recent[i_peak:], recent[i_peak + 1 :], strict=False) if b < a)
+            if falls < 2 or drop < VIRT_DROP + step:
+                return None
     if outdoor is not None and latest - outdoor < VIRT_OUTDOOR_GAP:
         return None  # draußen kaum kälter – eher Messrauschen oder Sonne weg
     return round(drop, 1)

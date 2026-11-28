@@ -255,6 +255,10 @@ export const RoomMethods = {
           nightMode === "auto" ? (["bedroom", "rarely_used"].includes(roomType) ? "Automatisch: ja, weil Schlafraum" : "Automatisch: nein, kein Schlafraum") : "abends geöffnet = Nachtlüften: keine Lüft-Hinweise, Heizung wartet", this._srcBadge(r, "night_airing")),
         mon ? "" : this._row("Offenes Fenster an Temperatursturz erkennen", editable ? this._segs(scope, "virtual_window", RK_NIGHT, virtMode) : this._v(RK_NIGHT[virtMode] || "–"),
           (a.window_virtual ? t("gerade: Fenster vermutlich offen · ") : "") + t(virtMode === "auto" ? (s.virtual_active ? "Automatisch: aktiv (kein Kontakt erreichbar)" : "Automatisch: aus, der Kontakt meldet zuverlässig") : "fällt es in 6 min um 1 °C, pausiert die Heizung bis es wieder wärmer wird"), this._srcBadge(r, "virtual_window")),
+        // Beta (#102): grobe Fühler (0,5/1-K-Stufen) – ein Rundungssprung ist kein offenes Fenster
+        mon || virtMode === "off" ? "" : this._row("Grobe Fühler berücksichtigen (Beta)",
+          editable ? this._optToggle(scope, "virtual_coarse", !!(this._roomOpt(r, "virtual_coarse") ?? s.virtual_coarse)) : this._v(s.virtual_coarse ? t("ja") : t("nein")),
+          t("Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.")),
         ].join(""), r, ["window_open_delay", "window_close_delay", "night_airing", "virtual_window"]),
       ].join("")))}
       ${sub("windows", this._airingGroup(r, id, editable))}
@@ -375,6 +379,10 @@ export const RoomMethods = {
               : { target: RK_CAL.target, none: RK_CAL.none, hysteresis: RK_CAL.hysteresis }, s.calibration_mode || "target")
           : this._v(RK_CAL[s.calibration_mode] || "–"),
         (calHelp[s.calibration_mode || "target"] || calHelp.target) + (s.calibration_entity ? "" : " · " + t("„Offset am Thermostat“ erscheint nur bei Geräten mit Kalibrier-Entität"))),
+        // Beta (#28): Offset im eingeschwungenen Zustand aus einem Mittelwert nachführen
+        !mon && s.calibration_mode === "offset" ? this._row("Offset ruhig nachführen (Beta)",
+          editable ? this._optToggle(scope, "offset_steady", !!(this._roomOpt(r, "offset_steady") ?? s.offset_steady)) : this._v(s.offset_steady ? t("ja") : t("nein")),
+          t("Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.")) : "",
         !mon && s.calibration_mode === "hysteresis" ? this._row("Hysterese",
           editable ? this._num(scope, "hysteresis_k", this._roomOpt(r, "hysteresis_k") ?? s.hysteresis_k ?? 0.5) : this._v(`${fmt(this._roomOpt(r, "hysteresis_k") ?? s.hysteresis_k ?? 0.5, 1)} K`),
           t("Breite des Schaltbereichs – 0,5 K heißt: auf bei Ziel −0,25 K, zu bei Ziel +0,25 K")) : "",

@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b37 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b38 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1791,7 +1791,11 @@
     "Tippen zum Aus-/Abwählen. Zählt, sobald eins ihrer Handys in der Zone ist. Nicht gewählte Personen (z. B. admin) werden ausgeblendet und auch sonst nirgends angeboten.": "Tap to select/deselect. Counts as soon as one of their phones is in the zone. People not selected (e.g. admin) are hidden and not offered anywhere else.",
     "– kein Einschalter –": "– no switch –",
     "läuft zusätzlich, wenn an:": "also runs when on:",
-    "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Switch: if the chosen light, switch or helper is on, this source heats too – even when it otherwise wouldn’t. “untouched”: Raumklima sends it no commands at all."
+    "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Switch: if the chosen light, switch or helper is on, this source heats too – even when it otherwise wouldn’t. “untouched”: Raumklima sends it no commands at all.",
+    "Offset ruhig nachführen (Beta)": "Track offset calmly (beta)",
+    "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "Only adjust the offset once the thermostat has been heating or idle steadily for 30 min – from the average, not a single reading. Keeps the offset from chasing every heating cycle and stopping the thermostat right after it starts.",
+    "Grobe Fühler berücksichtigen (Beta)": "Account for coarse sensors (beta)",
+    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "If the sensor only reports in 0.5 or 1 K steps (e.g. the one in the thermostat), the temperature must fall over at least two readings before an open window is assumed. A single rounding jump no longer triggers it."
   };
 
   // src/i18n/fr.js
@@ -3585,7 +3589,11 @@
     "Tippen zum Aus-/Abwählen. Zählt, sobald eins ihrer Handys in der Zone ist. Nicht gewählte Personen (z. B. admin) werden ausgeblendet und auch sonst nirgends angeboten.": "Touchez pour (dé)sélectionner. Compte dès qu’un de leurs téléphones est dans la zone. Les personnes non sélectionnées (p. ex. admin) sont masquées et ne sont proposées nulle part ailleurs.",
     "– kein Einschalter –": "– aucun interrupteur –",
     "läuft zusätzlich, wenn an:": "fonctionne aussi si allumé :",
-    "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Interrupteur : si la lampe, l’interrupteur ou l’assistant choisi est allumé, cette source chauffe aussi – même si elle ne le ferait pas sinon. « intouché » : Raumklima ne lui envoie aucune commande."
+    "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Interrupteur : si la lampe, l’interrupteur ou l’assistant choisi est allumé, cette source chauffe aussi – même si elle ne le ferait pas sinon. « intouché » : Raumklima ne lui envoie aucune commande.",
+    "Offset ruhig nachführen (Beta)": "Ajuster le décalage calmement (bêta)",
+    "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "N’ajuster le décalage qu’après 30 min de chauffe ou de repos stable du thermostat – à partir de la moyenne et non d’une seule mesure. Évite que le décalage suive chaque cycle et freine le thermostat dès son démarrage.",
+    "Grobe Fühler berücksichtigen (Beta)": "Tenir compte des capteurs grossiers (bêta)",
+    "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "Si le capteur ne rapporte que par pas de 0,5 ou 1 K (p. ex. celui du thermostat), la température doit baisser sur au moins deux mesures avant de supposer une fenêtre ouverte. Un simple saut d’arrondi ne déclenche plus."
   };
 
   // src/i18n.js
@@ -3629,7 +3637,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b37";
+  var RK_VERSION = "2.0.1b38";
 
   // src/styles.js
   var STYLES = `
@@ -6068,6 +6076,8 @@
 
   // src/help.js
   var HELP = {
+    "Offset ruhig nachführen (Beta)": ["Der Fühler im Thermostat misst vor allem den Heizkörper und schwankt mit jedem Heizzyklus. Ohne diese Option passt Raumklima den Offset sofort an jeden Ausschlag an – das kann das Thermostat bei jedem Anlauf wieder abschalten. Mit der Option wird erst nach 30 min gleichem Zustand aus dem Mittelwert nachgeführt.", "The thermostat’s sensor mostly measures the radiator and swings with every heating cycle. Without this option Raumklima adjusts the offset to every swing at once – which can switch the thermostat off right after it starts. With it, the offset follows the average only after 30 min in the same state.", "Le capteur du thermostat mesure surtout le radiateur et varie à chaque cycle. Sans cette option, Raumklima ajuste le décalage à chaque variation – ce qui peut arrêter le thermostat dès son démarrage. Avec elle, il suit la moyenne seulement après 30 min dans le même état."],
+    "Grobe Fühler berücksichtigen (Beta)": ["Für Räume ohne eigenen Raumfühler, in denen das Thermostat in groben Stufen misst: Ein einzelner Sprung um eine Stufe zählt nicht mehr als Temperatursturz. Ein echtes offenes Fenster wird dafür ein bis zwei Messwerte später erkannt.", "For rooms without their own room sensor where the thermostat measures in coarse steps: a single jump by one step no longer counts as a temperature drop. A real open window is detected one or two readings later instead.", "Pour les pièces sans capteur propre où le thermostat mesure par pas grossiers : un seul saut d’un pas ne compte plus comme chute. Une vraie fenêtre ouverte est détectée une ou deux mesures plus tard."],
     "Korrektur Raumfühler": ["Gleicht einen Fühler aus, der dauerhaft zu viel oder zu wenig misst. Zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K eintragen. Raumklima rechnet überall mit dem korrigierten Wert.", "Corrects a sensor that reads consistently too high or too low. If it shows 21.5 °C but it is 22.2 °C, enter +0.7 K. Raumklima uses the corrected value everywhere.", "Corrige une sonde qui mesure toujours trop ou trop peu. Si elle affiche 21,5 °C alors qu’il fait 22,2 °C, saisissez +0,7 K. Raumklima utilise partout la valeur corrigée."],
     "Aus-Sollwert": ["Bei „Ausschalten über: fester Sollwert“ stellt Raumklima das Gerät auf diesen Wert statt auf seine Mindesttemperatur – sinnvoll, wenn eine einzige Anlage das ganze Haus heizt.", "With “switch off via: fixed setpoint”, Raumklima sets the device to this value instead of its minimum – useful when one system heats the whole house.", "Avec « arrêt par : consigne fixe », Raumklima règle l’appareil sur cette valeur au lieu de son minimum – utile quand une seule installation chauffe toute la maison."],
     "Betriebsart nie umschalten": ["Raumklima schreibt nur Sollwerte und stellt nie Modus oder Preset um. Für Anlagen, bei denen ein Moduswechsel mehr betrifft als den Raum, z. B. Viessmann/ViCare (Heizen = Dauerbetrieb, Aus = auch kein Warmwasser).", "Raumklima only writes setpoints and never changes mode or preset. For systems where a mode change affects more than the room, e.g. Viessmann/ViCare (heat = permanent operation, off = no hot water either).", "Raumklima n’écrit que des consignes et ne change jamais de mode ni de préréglage. Pour les installations où un changement de mode concerne plus que la pièce, p. ex. Viessmann/ViCare."],
@@ -9026,6 +9036,12 @@
             editable ? this._segs(scope, "virtual_window", RK_NIGHT, virtMode) : this._v(RK_NIGHT[virtMode] || "–"),
             (a.window_virtual ? t("gerade: Fenster vermutlich offen · ") : "") + t(virtMode === "auto" ? s.virtual_active ? "Automatisch: aktiv (kein Kontakt erreichbar)" : "Automatisch: aus, der Kontakt meldet zuverlässig" : "fällt es in 6 min um 1 °C, pausiert die Heizung bis es wieder wärmer wird"),
             this._srcBadge(r, "virtual_window")
+          ),
+          // Beta (#102): grobe Fühler (0,5/1-K-Stufen) – ein Rundungssprung ist kein offenes Fenster
+          mon || virtMode === "off" ? "" : this._row(
+            "Grobe Fühler berücksichtigen (Beta)",
+            editable ? this._optToggle(scope, "virtual_coarse", !!(this._roomOpt(r, "virtual_coarse") ?? s.virtual_coarse)) : this._v(s.virtual_coarse ? t("ja") : t("nein")),
+            t("Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.")
           )
         ].join(""), r, ["window_open_delay", "window_close_delay", "night_airing", "virtual_window"])
       ].join("")))}
@@ -9180,6 +9196,12 @@
             editable ? this._segs(scope, "calibration_mode", s.calibration_entity ? RK_CAL : { target: RK_CAL.target, none: RK_CAL.none, hysteresis: RK_CAL.hysteresis }, s.calibration_mode || "target") : this._v(RK_CAL[s.calibration_mode] || "–"),
             (calHelp[s.calibration_mode || "target"] || calHelp.target) + (s.calibration_entity ? "" : " · " + t("„Offset am Thermostat“ erscheint nur bei Geräten mit Kalibrier-Entität"))
           ),
+          // Beta (#28): Offset im eingeschwungenen Zustand aus einem Mittelwert nachführen
+          !mon && s.calibration_mode === "offset" ? this._row(
+            "Offset ruhig nachführen (Beta)",
+            editable ? this._optToggle(scope, "offset_steady", !!(this._roomOpt(r, "offset_steady") ?? s.offset_steady)) : this._v(s.offset_steady ? t("ja") : t("nein")),
+            t("Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.")
+          ) : "",
           !mon && s.calibration_mode === "hysteresis" ? this._row(
             "Hysterese",
             editable ? this._num(scope, "hysteresis_k", this._roomOpt(r, "hysteresis_k") ?? s.hysteresis_k ?? 0.5) : this._v(`${fmt(this._roomOpt(r, "hysteresis_k") ?? s.hysteresis_k ?? 0.5, 1)} K`),

@@ -126,6 +126,41 @@ def calc_offset(
     return new
 
 
+STEADY_SETTLE = 30  # min im gleichen Zustand (heizt/Leerlauf), bevor nachgeführt wird
+STEADY_WINDOW = 45  # min, über die gemittelt wird
+STEADY_MIN_SPAN = 20  # min, die die Werte mindestens abdecken müssen
+
+
+def calc_steady_offset(
+    samples: list[tuple[Any, float]],
+    now: Any,
+    since: Any,
+    current_offset: float | None,
+    *,
+    threshold: float = 0.3,
+    low: float = -10.0,
+    high: float = 10.0,
+    step: float = 0.1,
+) -> float | None:
+    """Offset aus dem Mittelwert im eingeschwungenen Zustand (Beta, #28).
+
+    ``samples`` sind (Zeit, Raum − Thermostat-Rohwert). Nachgeführt wird erst, wenn das Thermostat
+    seit ``STEADY_SETTLE`` min im selben Zustand ist (``since``), und aus dem Mittel der letzten
+    ``STEADY_WINDOW`` min – nicht aus einem einzelnen Wert direkt beim Anlaufen oder Abschalten.
+    """
+    if since is None or (now - since).total_seconds() < STEADY_SETTLE * 60:
+        return None
+    recent = [(t, v) for t, v in samples if t >= since and (now - t).total_seconds() <= STEADY_WINDOW * 60]
+    if len(recent) < 3 or (recent[-1][0] - recent[0][0]).total_seconds() < STEADY_MIN_SPAN * 60:
+        return None
+    mean = sum(v for _t, v in recent) / len(recent)
+    current = current_offset or 0.0
+    new = clamp(round_step(mean, step), low, high)
+    if abs(new - current) < threshold:
+        return None
+    return new
+
+
 def calc_target_setpoint(
     target: float,
     external: float | None,

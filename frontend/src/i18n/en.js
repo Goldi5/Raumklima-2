@@ -1795,4 +1795,8 @@ export const EN = {
   "– kein Einschalter –": "– no switch –",
   "läuft zusätzlich, wenn an:": "also runs when on:",
   "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Switch: if the chosen light, switch or helper is on, this source heats too – even when it otherwise wouldn’t. “untouched”: Raumklima sends it no commands at all.",
+  "Offset ruhig nachführen (Beta)": "Track offset calmly (beta)",
+  "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "Only adjust the offset once the thermostat has been heating or idle steadily for 30 min – from the average, not a single reading. Keeps the offset from chasing every heating cycle and stopping the thermostat right after it starts.",
+  "Grobe Fühler berücksichtigen (Beta)": "Account for coarse sensors (beta)",
+  "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "If the sensor only reports in 0.5 or 1 K steps (e.g. the one in the thermostat), the temperature must fall over at least two readings before an open window is assumed. A single rounding jump no longer triggers it.",
 };

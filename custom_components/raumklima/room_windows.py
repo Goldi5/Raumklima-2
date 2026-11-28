@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_NIGHT_AIRING,
     CONF_ROOM_TYPE,
+    CONF_VIRT_COARSE,
     CONF_VIRTUAL_WINDOW,
     CONF_WINDOW_CLOSE_DELAY,
     CONF_WINDOW_OPEN_DELAY,
@@ -158,7 +159,7 @@ class WindowMixin:
             return
         hub = self.hub
         outdoor = hub.outdoor_temp() if hub is not None else None
-        drop = detect_temp_drop(list(self._temp_hist), now, outdoor)
+        drop = detect_temp_drop(list(self._temp_hist), now, outdoor, bool(self.config.get(CONF_VIRT_COARSE)))
         if drop is None:
             return
         self.virtual_open_at = now

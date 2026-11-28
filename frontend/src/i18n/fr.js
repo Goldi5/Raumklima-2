@@ -1795,4 +1795,8 @@ export const FR = {
   "– kein Einschalter –": "– aucun interrupteur –",
   "läuft zusätzlich, wenn an:": "fonctionne aussi si allumé :",
   "Einschalter: Ist die gewählte Lampe, der Schalter oder Helfer an, heizt diese Quelle mit – auch wenn sie sonst nicht dran wäre. „unangetastet“: Raumklima schickt ihr gar keine Befehle.": "Interrupteur : si la lampe, l’interrupteur ou l’assistant choisi est allumé, cette source chauffe aussi – même si elle ne le ferait pas sinon. « intouché » : Raumklima ne lui envoie aucune commande.",
+  "Offset ruhig nachführen (Beta)": "Ajuster le décalage calmement (bêta)",
+  "Offset erst anpassen, wenn das Thermostat 30 min gleichmäßig heizt oder ruht – aus dem Mittel statt eines Einzelwerts. Verhindert, dass der Offset jedem Heizzyklus hinterherläuft und das Thermostat beim Anlaufen gleich wieder ausbremst.": "N’ajuster le décalage qu’après 30 min de chauffe ou de repos stable du thermostat – à partir de la moyenne et non d’une seule mesure. Évite que le décalage suive chaque cycle et freine le thermostat dès son démarrage.",
+  "Grobe Fühler berücksichtigen (Beta)": "Tenir compte des capteurs grossiers (bêta)",
+  "Meldet der Fühler nur in 0,5- oder 1-K-Schritten (z. B. der im Thermostat), muss die Temperatur über mindestens zwei Messungen fallen, bevor ein offenes Fenster angenommen wird. Ein einzelner Rundungssprung löst nicht mehr aus.": "Si le capteur ne rapporte que par pas de 0,5 ou 1 K (p. ex. celui du thermostat), la température doit baisser sur au moins deux mesures avant de supposer une fenêtre ouverte. Un simple saut d’arrondi ne déclenche plus.",
 };
