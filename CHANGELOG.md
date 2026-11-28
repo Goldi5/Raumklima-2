@@ -1,3 +1,18 @@
+## 2.0.1b42 – 2026-11-28
+
+### Behoben
+- **Weniger Funkverkehr, wenn ein Thermostat dauerhaft nicht erreichbar ist:** Bei Zigbee meldet
+  Zigbee2MQTT dann z. B. `NWK_NO_ROUTE` (kein Weg zum Gerät, etwa weil eine Router-Steckdose keinen
+  Strom hat). Das Thermostat bleibt in Home Assistant „verfügbar“, Befehle kommen aber nie an. Bisher
+  wiederholte Raumklima danach alle 5 Minuten, und jeder neue Sollwert oder Offset startete wieder
+  die schnelle Kette mit Versuchen nach 20, 40, 60 … Sekunden.
+  - Nach einem gescheiterten Befehl wachsen die Pausen jetzt: 5, 10, 20, dann alle 30 Minuten.
+  - Neue Befehle gehen, solange das Gerät stumm ist, einmal sofort raus und dann im langsamen Takt –
+    ohne zweite Fehlermeldung.
+  - Meldet sich das Thermostat von selbst wieder (z. B. Router wieder eingesteckt), wird sofort
+    nachgeschickt, höchstens einmal je 5 Minuten.
+  - Sobald ein Befehl bestätigt ist, gilt wieder die normale Wiederholkette.
+
 ## 2.0.1b41 – 2026-11-28
 
 ### Behoben

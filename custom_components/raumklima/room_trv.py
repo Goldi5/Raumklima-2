@@ -683,7 +683,7 @@ class TrvMixin:
             self.log(
                 CAT_DEVICE,
                 tr("Thermostat reagiert nicht: {what}", what=job.description),
-                tr("{n} Versuche ohne Bestätigung – versuche weiter alle 5 min", n=job.attempts),
+                tr("{n} Versuche ohne Bestätigung – versuche weiter, die Pausen wachsen bis 30 min", n=job.attempts),
                 level="warn",
             )
 
@@ -867,7 +867,7 @@ class TrvMixin:
         persistent_notification.async_create(
             self.hass,
             tr(
-                "{what} wurde nach {n} Versuchen nicht vom Thermostat bestätigt. Raumklima versucht es alle {m} min weiter.",
+                "{what} wurde nach {n} Versuchen nicht vom Thermostat bestätigt. Raumklima versucht es weiter, zuerst nach {m} min, dann in wachsenden Abständen bis 30 min.",
                 what=job.description, n=job.attempts, m=SLOW_RETRY_INTERVAL // 60,
             ),
             title=tr("Raumklima {room}: Thermostat reagiert nicht", room=self.name),

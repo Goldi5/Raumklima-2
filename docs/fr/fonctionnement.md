@@ -18,7 +18,7 @@ Un thermostat sur le radiateur mesure juste à côté des ailettes chaudes – i
 
 ## 3. Fiabilité sur les liaisons radio et VPN instables
 
-Chaque commande envoyée au TRV est **vérifiée** après 20 s. Si elle n'est pas arrivée, elle est répétée – avec des intervalles croissants, puis toutes les 5 minutes. Quand le TRV revient, les commandes en attente sont envoyées immédiatement. Raumklima réconcilie en outre l'état souhaité et l'état réel toutes les 10 minutes. Si rien ne fonctionne, vous recevez une notification.
+Chaque commande envoyée au TRV est **vérifiée** après 20 s. Si elle n'est pas arrivée, elle est répétée – avec des intervalles croissants, puis avec des pauses croissantes de 5 à 30 minutes. Tant que l’appareil reste muet, les nouvelles commandes ne partent qu’une fois. Quand le TRV revient, les commandes en attente sont envoyées immédiatement. Raumklima réconcilie en outre l'état souhaité et l'état réel toutes les 10 minutes. Si rien ne fonctionne, vous recevez une notification.
 
 Les coupures courtes (moins d'une minute) ne comptent pas comme un échec. Si tous les thermostats décrochent en même temps, cela est traité comme un problème de connexion (Zigbee2MQTT/MQTT/VPN) et consigné au maximum une fois par demi-heure.
 

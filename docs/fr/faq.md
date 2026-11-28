@@ -90,7 +90,7 @@ Oui. Ajoutez des lumières sous *Réglages → pièce → Signal lumineux* – e
 Oui, avec l'application Home Assistant : appuyez sur **📱 Compte à rebours d'aération** pour le téléphone sous *Qui reçoit quoi*. Sur iPhone, il apparaît comme Live Activity (iOS 17.2 ou ultérieur), sur Android comme Live Update.
 
 ### Que signifie « le thermostat ne répond pas » ?
-Une commande n'a pas atteint le thermostat même après plusieurs tentatives – généralement un problème radio ou une pile vide. Raumklima réessaie toutes les 5 minutes.
+Une commande n'a pas atteint le thermostat même après plusieurs tentatives – généralement un problème radio ou une pile vide. Raumklima réessaie – d’abord après 5 minutes, puis avec des pauses croissantes jusqu’à 30 minutes, pour ne pas charger le réseau radio avec un appareil injoignable. Dès que le thermostat se manifeste, les commandes en attente sont renvoyées.
 
 > Les messages de l'intégration suivent la langue du système Home Assistant (allemand, français, sinon anglais).
 

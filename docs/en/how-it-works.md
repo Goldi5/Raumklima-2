@@ -18,7 +18,7 @@ A thermostat on the radiator measures right next to the hot fins – it usually 
 
 ## 3. Reliability over flaky radio and VPN links
 
-Every command to the TRV is **verified** after 20 s. If it didn't arrive, it is repeated – with growing intervals, then every 5 minutes. When the TRV comes back, pending commands are sent immediately. Additionally Raumklima reconciles target and actual state every 10 minutes. If nothing works, you get a notification.
+Every command to the TRV is **verified** after 20 s. If it didn't arrive, it is repeated – with growing intervals, then with pauses growing from 5 to 30 minutes. While the device stays silent, new commands are also sent only once. When the TRV comes back, pending commands are sent immediately. Additionally Raumklima reconciles target and actual state every 10 minutes. If nothing works, you get a notification.
 
 Short dropouts (under 1 minute) don't count as a failure. If all thermostats drop out at the same time, it is treated as a connection problem (Zigbee2MQTT/MQTT/VPN) and logged at most once per half hour.
 

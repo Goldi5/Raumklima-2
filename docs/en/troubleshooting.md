@@ -13,7 +13,7 @@ Some thermostats switch presets on their own (e.g. eco ↔ comfort on Tuya). Rau
 Raumklima ignores impossible jumps and inaccurate fixes and counts a person as home as long as **one** of their phones is in the zone. Check what arrives in the `persons` attribute of *Presence*. For visitors there is the **Guests** switch, or use a calendar event such as “home office”.
 
 **“Thermostat not responding”.**
-The TRV didn't confirm a command (radio, VPN, empty battery). Raumklima keeps trying every 5 minutes. Check the Zigbee connection and battery. With Thread devices, increasing *Verify command after* to 30–40 s helps.
+The TRV didn't confirm a command (radio, VPN, empty battery). Raumklima keeps trying, with pauses growing from 5 to 30 minutes. With Zigbee, `NWK_NO_ROUTE` in the Zigbee2MQTT log means there is no route to the device – often a router (plug) has lost power. Check the Zigbee connection and battery. With Thread devices, increasing *Verify command after* to 30–40 s helps.
 
 **“Radiator can't keep up” in the health check.**
 The valve has been almost fully open for a long time and the room rarely reaches its target. Common causes: missing hydraulic balancing, a boiler flow temperature that is too low, or a radiator that is too small for the room. Bleeding the radiator doesn't hurt either.

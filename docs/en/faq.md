@@ -87,7 +87,7 @@ Yes. Add lights under *Settings → room → Light signal* – they blink blue f
 Yes, with the Home Assistant app: tap **📱 Airing countdown** for the phone under *Who gets what*. On the iPhone it appears as a Live Activity (iOS 17.2 or later), on Android as a Live Update.
 
 ### What does “thermostat not responding” mean?
-A command didn't reach the thermostat even after several attempts – usually a radio problem or an empty battery. Raumklima keeps trying every 5 minutes.
+A command didn't reach the thermostat even after several attempts – usually a radio problem or an empty battery. Raumklima keeps trying – first after 5 minutes, then with growing pauses up to 30 minutes, so an unreachable device doesn't load the radio network. When the thermostat reports again, pending commands are sent right away.
 
 > Messages from the integration follow the Home Assistant system language (German, French, otherwise English).
 

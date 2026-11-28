@@ -12,11 +12,15 @@ from collections.abc import Awaitable, Callable
 import contextlib
 from dataclasses import dataclass, field
 import logging
+import time
 from typing import Any
 
 from .logic import retry_delay
 
 SLOW_RETRY_CAP = 1800.0  # s – Obergrenze für die Geduld mit langsamen Geräten
+# Gerät antwortet dauerhaft nicht (z. B. Zigbee NWK_NO_ROUTE, Router ohne Strom): Pausen im
+# langsamen Takt wachsen 5 → 10 → 20 → 30 min, statt das Funknetz alle 5 min zu belasten.
+QUIET_BACKOFF_CAP = 1800.0  # s
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,6 +39,7 @@ class SyncJob:
     attempts: int = 0  # nur echte Sendeversuche (Gerät war erreichbar)
     sent: int = 0  # davon erfolgreich abgesetzt
     waits: int = 0  # Runden ohne Sendung, weil das Gerät nicht erreichbar war
+    quiet: bool = False  # angelegt, während das Gerät als stumm galt – gleich im langsamen Takt
     cancel: Callable[[], None] | None = field(default=None, repr=False)
 
 
@@ -56,6 +61,7 @@ class SyncManager:
         on_recovered: Callable[[], None] | None = None,
         on_event: Callable[[str, SyncJob], None] | None = None,
         on_send: Callable[[int], None] | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self._schedule = schedule
         self._run_task = run_task
@@ -73,6 +79,11 @@ class SyncManager:
         self._on_event = on_event or (lambda event, job: None)
         self.jobs: dict[str, SyncJob] = {}
         self.failed_notified = False
+        # Stumm: ein Auftrag kam nach allen Versuchen nicht an, und seitdem wurde nichts bestätigt.
+        # Neue Aufträge starten dann nicht wieder die schnelle Kette (20, 40, 60 … s).
+        self.unresponsive = False
+        self._clock = clock or time.monotonic
+        self._seen_retry_at: float | None = None
 
     # ------------------------------------------------------------ Status
     @property
@@ -125,6 +136,11 @@ class SyncManager:
             self._changed()
             return
         job = SyncJob(key=key, description=description, send=send, check=check, why=why)
+        if self.unresponsive:
+            # Einmal sofort senden (vielleicht ist das Gerät wieder da), dann gleich im langsamen
+            # Takt nachsehen – nicht erneut fünf schnelle Versuche ins Leere.
+            job.quiet = True
+            job.attempts = self.max_retries
         self.jobs[key] = job
         self._event("send", job)
         await self._attempt(job)
@@ -145,6 +161,29 @@ class SyncManager:
 
     async def retry_all_now(self) -> None:
         """Nach Wiederverbindung: alles Ausstehende sofort erneut senden."""
+        self.unresponsive = False
+        for job in list(self.jobs.values()):
+            if job.check():
+                self._done(job)
+                continue
+            if job.cancel:
+                job.cancel()
+                job.cancel = None
+            await self._attempt(job)
+
+    async def device_seen(self) -> None:
+        """Das Gerät hat sich von selbst gemeldet – gilt es als stumm, gleich einmal nachsenden.
+
+        So wartet ein wieder erreichbares Thermostat (Router wieder eingesteckt) nicht bis zu 30 min
+        auf den nächsten langsamen Versuch. Höchstens einmal je langsamem Takt, damit ein Gerät, das
+        meldet, aber Befehle nicht annimmt, nicht wieder bei jeder Meldung einen Befehl bekommt.
+        """
+        if not self.unresponsive or not self.jobs:
+            return
+        now = self._clock()
+        if self._seen_retry_at is not None and now - self._seen_retry_at < self.slow_interval:
+            return
+        self._seen_retry_at = now
         for job in list(self.jobs.values()):
             if job.check():
                 self._done(job)
@@ -204,8 +243,14 @@ class SyncManager:
         delay = retry_delay(
             job.attempts, self._base_delay(), self.max_retries, self.slow_interval
         )
+        if job.attempts > self.max_retries:
+            delay = self._quiet_delay(job.attempts - self.max_retries)
         job.cancel = self._schedule(delay, lambda: self._verify(job))
         self._changed()
+
+    def _quiet_delay(self, n: int) -> float:
+        """Langsamer Takt mit wachsender Pause: 5, 10, 20, 30, 30 … min (bei 5 min Grundtakt)."""
+        return min(self.slow_interval * (2 ** max(0, n - 1)), max(QUIET_BACKOFF_CAP, self.slow_interval))
 
     def _verify(self, job: SyncJob) -> None:
         job.cancel = None
@@ -214,7 +259,7 @@ class SyncManager:
         if job.check():
             self._done(job)
             return
-        if job.attempts == self.max_retries:
+        if job.attempts == self.max_retries and not job.quiet:
             self._fail(job)
         self._run_task(self._attempt(job))
 
@@ -223,6 +268,7 @@ class SyncManager:
         _LOGGER.warning(
             "%s nach %s Versuchen nicht bestätigt", what or job.description, job.attempts
         )
+        self.unresponsive = True
         self._event("failed", job)
         if not self.failed_notified:
             self.failed_notified = True
@@ -230,6 +276,10 @@ class SyncManager:
 
     def _done(self, job: SyncJob) -> None:
         self._drop(job.key)
+        if job.sent:
+            # Nur eine echte Bestätigung beweist, dass Befehle wieder ankommen.
+            self.unresponsive = False
+            self._seen_retry_at = None
         _LOGGER.debug("%s bestätigt", job.description)
         if job.attempts > 1:
             self._event("confirmed", job)

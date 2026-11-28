@@ -18,7 +18,7 @@ Ein Thermostat am Heizkörper misst direkt neben der warmen Rippe – es hält d
 
 ## 3. Absicherung bei Funk- und VPN-Aussetzern
 
-Jeder Befehl ans TRV wird nach 20 s **geprüft**. Kam er nicht an, wird er wiederholt – mit wachsendem Abstand, danach alle 5 Minuten weiter. Meldet sich das TRV zurück, wird Ausstehendes sofort nachgeschickt. Zusätzlich gleicht Raumklima alle 10 Minuten Soll und Ist ab. Klappt es gar nicht, kommt eine Meldung.
+Jeder Befehl ans TRV wird nach 20 s **geprüft**. Kam er nicht an, wird er wiederholt – mit wachsendem Abstand, danach in wachsenden Pausen von 5 bis 30 Minuten. Auch neue Befehle gehen dann nur einmal raus, solange das Gerät stumm ist. Meldet sich das TRV zurück, wird Ausstehendes sofort nachgeschickt. Zusätzlich gleicht Raumklima alle 10 Minuten Soll und Ist ab. Klappt es gar nicht, kommt eine Meldung.
 
 **TRV602Z-Besonderheit:** Das Preset „on“ bedeutet dort *Ventil dauerhaft offen*. Raumklima nutzt automatisch „eco“ (regelt auf den gesendeten Sollwert) und fängt den gespeicherten Eco-Wert ab, den das TRV beim Preset-Wechsel lädt.
 

@@ -525,9 +525,9 @@ _ROWS: list[tuple[str, str, str]] = [
         "pour que le thermostat et l’intégration ne se contredisent pas sans fin (pile). Vérifier le programme ou le mode auto du thermostat.",
     ),
     (
-        "{what} wurde nach {n} Versuchen nicht vom Thermostat bestätigt. Raumklima versucht es alle {m} min weiter.",
-        "{what} was not confirmed by the thermostat after {n} attempts. Raumklima keeps trying every {m} min.",
-        "{what} n’a pas été confirmé par le thermostat après {n} essais. Raumklima réessaie toutes les {m} min.",
+        "{what} wurde nach {n} Versuchen nicht vom Thermostat bestätigt. Raumklima versucht es weiter, zuerst nach {m} min, dann in wachsenden Abständen bis 30 min.",
+        "{what} was not confirmed by the thermostat after {n} attempts. Raumklima keeps trying, first after {m} min, then at growing intervals of up to 30 min.",
+        "{what} n’a pas été confirmé par le thermostat après {n} essais. Raumklima réessaie, d’abord après {m} min, puis à intervalles croissants jusqu’à 30 min.",
     ),
     ("Preset am Thermostat „{new}“ – stelle „{back}“ wieder her", "Thermostat preset “{new}” – restoring “{back}”", "Préréglage du thermostat « {new} » – rétablissement de « {back} »"),
     ("Preset-Wechsel laden am Gerät alte Werte, das ist kein Wunsch", "preset changes load old values on the device, this is not a request", "un changement de préréglage charge d’anciennes valeurs, ce n’est pas une demande"),
@@ -583,7 +583,7 @@ _ROWS: list[tuple[str, str, str]] = [
         "Thermostat {name} reports {own} °C, the room sensor {ext} °C – setpoint limited to {setpoint} °C. Check the device’s calibration or location.",
         "Le thermostat {name} indique {own} °C, la sonde de la pièce {ext} °C – consigne limitée à {setpoint} °C. Vérifier l’étalonnage ou l’emplacement de l’appareil.",
     ),
-    ("{n} Versuche ohne Bestätigung – versuche weiter alle 5 min", "{n} attempts without confirmation – retrying every 5 min", "{n} essais sans confirmation – nouvel essai toutes les 5 min"),
+    ("{n} Versuche ohne Bestätigung – versuche weiter, die Pausen wachsen bis 30 min", "{n} attempts without confirmation – still retrying, pauses grow up to 30 min", "{n} essais sans confirmation – nouveaux essais, pauses croissantes jusqu’à 30 min"),
     # ------------------------------------------------------------ E-Mail
     ("E-Mail ist nicht vollständig eingerichtet (Server, Absender, Empfänger).", "Email is not fully set up (server, sender, recipient).", "L’e-mail n’est pas entièrement configuré (serveur, expéditeur, destinataire)."),
     ("Kein Mail-Server eingetragen – Anbieter wählen oder Server eingeben.", "No mail server entered – choose a provider or enter a server.", "Aucun serveur mail saisi – choisir un fournisseur ou saisir un serveur."),

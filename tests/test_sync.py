@@ -116,8 +116,8 @@ async def test_failure_notifies_then_recovers() -> None:
     assert events == ["failed"]
     assert sync.state == "failed"
     dev.connected = True
-    await clock.advance(300)  # langsamer Takt
-    await clock.advance(300)
+    await clock.advance(300)  # langsamer Takt: 5 min …
+    await clock.advance(600)  # … dann 10 min (wachsende Pause)
     assert sync.state == "ok"
     assert events == ["failed", "recovered"]
 
@@ -220,8 +220,9 @@ async def test_gleicher_auftrag_setzt_versuche_nicht_zurueck() -> None:
     assert sync.jobs["sp"].attempts > 3
 
     dev.connected = True
-    await clock.advance(300)
-    await clock.advance(300)
+    # Langsamer Takt mit wachsender Pause (bis 30 min) – nach spätestens zwei Runden bestätigt
+    await clock.advance(1800)
+    await clock.advance(1800)
     assert sync.state == "ok"
     assert events == ["failed", "recovered"]
 
@@ -265,3 +266,88 @@ async def test_stumm_gescheitert_fragt_weiter_nach() -> None:
     await clock.advance(600)
     await clock.advance(600)
     assert sync.state == "ok"
+
+
+async def test_stummes_geraet_pausen_wachsen() -> None:
+    """NWK_NO_ROUTE: Befehl geht raus, kommt nie an – Pausen 5, 10, 20, 30, 30 min."""
+    clock, dev, events = FakeClock(), FakeDevice(), []
+    sync = make(clock, dev, events)
+    dev.connected = False
+    await sync.request("sp", "Sollwert", dev.sender(21.0), lambda: dev.value == 21.0)
+    await clock.advance(120)  # 3 schnelle Versuche, dann gescheitert
+    assert sync.unresponsive
+    n = len(dev.sent)
+    await clock.advance(300 + 600 + 1200 + 1800 + 1800)
+    assert len(dev.sent) - n == 5
+    await clock.advance(1799)
+    assert len(dev.sent) - n == 5, "Obergrenze 30 min"
+
+
+async def test_neuer_wert_startet_keine_schnelle_kette_wenn_stumm() -> None:
+    clock, dev, events = FakeClock(), FakeDevice(), []
+    sync = make(clock, dev, events)
+    dev.connected = False
+    await sync.request("sp", "Sollwert 20,0 °C", dev.sender(20.0), lambda: dev.value == 20.0)
+    await clock.advance(120)
+    n = len(dev.sent)
+    await sync.request("sp", "Sollwert 18,0 °C", dev.sender(18.0), lambda: dev.value == 18.0)
+    assert len(dev.sent) == n + 1, "einmal sofort senden"
+    await clock.advance(299)
+    assert len(dev.sent) == n + 1, "dann erst im langsamen Takt"
+    assert events == ["failed"], "keine zweite Fehlermeldung"
+
+
+async def test_bestaetigung_beendet_stumm() -> None:
+    clock, dev, events = FakeClock(), FakeDevice(), []
+    sync = make(clock, dev, events)
+    dev.connected = False
+    await sync.request("sp", "Sollwert 20,0 °C", dev.sender(20.0), lambda: dev.value == 20.0)
+    await clock.advance(120)
+    dev.connected = True
+    await clock.advance(300)  # langsamer Versuch kommt jetzt an
+    sync.check_all()  # Gerät meldet den neuen Wert
+    assert sync.state == "ok" and not sync.unresponsive
+    dev.connected = False
+    await sync.request("sp", "Sollwert 18,0 °C", dev.sender(18.0), lambda: dev.value == 18.0)
+    assert sync.jobs["sp"].attempts == 1, "wieder die normale schnelle Kette"
+
+
+async def test_meldung_vom_geraet_sendet_sofort_nach() -> None:
+    clock, dev = FakeClock(), FakeDevice()
+    t = [0.0]
+    loop = asyncio.get_running_loop()
+    sync = SyncManager(
+        schedule=clock.schedule, run_task=loop.create_task, is_target_available=lambda: True,
+        verify_delay=20, max_retries=3, slow_interval=300, clock=lambda: t[0],
+    )
+    dev.connected = False
+    await sync.request("sp", "Sollwert", dev.sender(21.0), lambda: dev.value == 21.0)
+    await clock.advance(120)
+    n = len(dev.sent)
+    dev.connected = True  # Router wieder eingesteckt, Gerät meldet sich
+    await sync.device_seen()
+    assert len(dev.sent) == n + 1
+    await clock.advance(20)
+    sync.check_all()
+    assert sync.state == "ok"
+
+
+async def test_meldung_vom_geraet_hoechstens_einmal_je_takt() -> None:
+    clock, dev = FakeClock(), FakeDevice()
+    t = [0.0]
+    loop = asyncio.get_running_loop()
+    sync = SyncManager(
+        schedule=clock.schedule, run_task=loop.create_task, is_target_available=lambda: True,
+        verify_delay=20, max_retries=3, slow_interval=300, clock=lambda: t[0],
+    )
+    dev.connected = False  # meldet zwar, nimmt aber nichts an
+    await sync.request("sp", "Sollwert", dev.sender(21.0), lambda: dev.value == 21.0)
+    await clock.advance(120)
+    n = len(dev.sent)
+    await sync.device_seen()
+    t[0] = 60.0
+    await sync.device_seen()
+    assert len(dev.sent) == n + 1
+    t[0] = 400.0
+    await sync.device_seen()
+    assert len(dev.sent) == n + 2

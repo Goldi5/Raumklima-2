@@ -10,7 +10,7 @@ Preset „on“ heißt beim TRV602Z *Ventil offen*. Raumklima nutzt automatisch 
 Raumklima ignoriert unmögliche Sprünge und ungenaue Ortungen und zählt jede Person als da, solange **eins** ihrer Handys in der Zone ist. Prüfe im Attribut `persons` von *Anwesenheit*, was ankommt. Für Besuch gibt es den Schalter **Gäste da**.
 
 **„Thermostat reagiert nicht“.**
-Das TRV hat einen Befehl nicht bestätigt (Funk, VPN, leere Batterie). Raumklima versucht es weiter alle 5 Minuten. Zigbee-Verbindung und Batterie prüfen.
+Das TRV hat einen Befehl nicht bestätigt (Funk, VPN, leere Batterie). Raumklima versucht es weiter, mit wachsenden Pausen von 5 bis 30 Minuten. Bei Zigbee: `NWK_NO_ROUTE` im Zigbee2MQTT-Log heißt, dass kein Weg zum Gerät besteht – oft hat ein Router (Steckdose) keinen Strom. Zigbee-Verbindung und Batterie prüfen.
 
 **Die Karten sehen alt aus.**
 Seite neu laden. In der App: Einstellungen → Companion App → *Frontend-Cache zurücksetzen*.

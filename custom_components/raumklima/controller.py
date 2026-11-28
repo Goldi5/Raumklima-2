@@ -708,6 +708,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
             for extra in self.extra_trvs:
                 if entity_id in extra.tracked():
                     extra.sync.check_all()
+                    if entity_id == extra.entity_id and extra.sync.unresponsive:
+                        self.hass.async_create_task(extra.sync.device_seen())
                     if self.cal_mode == CAL_OFFSET and entity_id == extra.entity_id and old is not None and new is not None and old.attributes.get("current_temperature") != new.attributes.get("current_temperature"):
                         self.hass.async_create_task(extra.calibrate())
         if self.vent:
@@ -793,6 +795,9 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._detect_manual_change(old, new)
         self._update_shift()
         self.sync.check_all()
+        # Gerät hat sich gemeldet: galt es als stumm, gleich nachsenden statt bis zu 30 min zu warten.
+        if self.sync.unresponsive:
+            self.hass.async_create_task(self.sync.device_seen())
         # Bosch (und kompatible): internes Zeitprogramm deaktivieren - sonst ignoriert
         # das Geraet externe Setpoints und heizt nach eigenem Plan (Better Thermostat:
         # manual-Modus beim Start). Nur wenn das Geraet operating_mode ausweist.

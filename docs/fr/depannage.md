@@ -13,7 +13,7 @@ Certains thermostats changent de préréglage tout seuls (par ex. eco ↔ confor
 Raumklima ignore les sauts impossibles et les localisations imprécises, et compte une personne comme présente tant que **l’un** de ses téléphones est dans la zone. Vérifiez ce qui arrive dans l’attribut `persons` de *Présence*. Pour les visiteurs, il y a l’interrupteur **Invités**, ou bien utilisez un événement de calendrier tel que « télétravail ».
 
 **« Le thermostat ne répond pas ».**
-Le TRV n’a pas confirmé une commande (radio, VPN, pile vide). Raumklima réessaie toutes les 5 minutes. Vérifiez la connexion Zigbee et la pile. Avec les appareils Thread, augmenter *Vérifier la commande après* à 30–40 s aide.
+Le TRV n’a pas confirmé une commande (radio, VPN, pile vide). Raumklima réessaie, avec des pauses croissantes de 5 à 30 minutes. Avec Zigbee, `NWK_NO_ROUTE` dans le journal Zigbee2MQTT signifie qu’aucune route ne mène à l’appareil – souvent un routeur (prise) n’a plus de courant. Vérifiez la connexion Zigbee et la pile. Avec les appareils Thread, augmenter *Vérifier la commande après* à 30–40 s aide.
 
 **« Le radiateur ne suit pas » dans le contrôle de santé.**
 La vanne est presque entièrement ouverte depuis longtemps et la pièce atteint rarement sa consigne. Causes fréquentes : un équilibrage hydraulique manquant, une température de départ de chaudière trop basse, ou un radiateur trop petit pour la pièce. Purger le radiateur ne fait pas de mal non plus.

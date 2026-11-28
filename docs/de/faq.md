@@ -106,7 +106,7 @@ Ja. Unter *Einstellungen → Raum → Lichtsignal* Lampen hinzufügen – sie bl
 Ja, mit der Home-Assistant-App: beim Handy unter *Wer bekommt was* **📱 Lüft-Countdown** antippen. Auf dem iPhone erscheint er als Live-Aktivität (ab iOS 17.2), auf Android als Live Update.
 
 ### Was bedeutet „Thermostat reagiert nicht“?
-Ein Befehl kam auch nach mehreren Versuchen nicht beim Thermostat an. Meist Funkproblem oder leere Batterie. Raumklima versucht es alle 5 Minuten weiter.
+Ein Befehl kam auch nach mehreren Versuchen nicht beim Thermostat an. Meist Funkproblem oder leere Batterie. Raumklima versucht es weiter – zuerst nach 5 Minuten, dann mit wachsenden Pausen bis 30 Minuten, damit ein unerreichbares Gerät das Funknetz nicht belastet. Meldet sich das Thermostat wieder, wird sofort nachgeschickt.
 
 ## Sparen und Bericht
 
