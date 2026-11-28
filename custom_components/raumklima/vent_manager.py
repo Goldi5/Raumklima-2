@@ -750,7 +750,9 @@ class VentilationManager(VentNotifyMixin):
             "pm25": self.c.current_pm25,
             "pm25_limit": PM25_LIMIT if self.c.pm25_sensor else None,
             "humidity_limit": self.humidity_limit,
-            "min_temp": self.min_temp,
+            # Nicht „min_temp“: das ist bei climate-Entitäten die kleinste einstellbare Temperatur
+            # (vom Thermostat) – unter diesem Namen überschrieb die Lüften-Grenze sie (#28).
+            "airing_min_temp": self.min_temp,
             "dew_point": self.dew_point,
             "abs_humidity": self.abs_humidity,
             "outdoor_temperature": self.outdoor_temp,

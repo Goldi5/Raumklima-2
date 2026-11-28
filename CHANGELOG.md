@@ -1,3 +1,16 @@
+## 2.0.1b43 – 2026-11-28
+
+### Behoben
+- **Raum-Entität meldete die Lüften-Grenze als kleinste Temperatur (#28):** Die „Mindesttemperatur
+  beim Lüften“ (Standard 16 °C) stand unter dem Attributnamen `min_temp` an der Raumklima-Entität und
+  überschrieb damit das gleichnamige Standard-Attribut, das die kleinste einstellbare Temperatur des
+  Thermostats angibt. Home Assistant zeigte dadurch 16 °C statt z. B. 4 °C als Untergrenze, und die
+  Raumkarte ließ sich mit −/+ nicht darunter stellen. `min_temp` kommt jetzt wieder vom Thermostat.
+
+### Hinweis
+- Die Lüften-Grenze heißt als Attribut jetzt **`airing_min_temp`**. Wer sie in eigenen Automationen
+  oder Vorlagen über `min_temp` ausgelesen hat, muss den Namen dort anpassen.
+
 ## 2.0.1b42 – 2026-11-28
 
 ### Behoben

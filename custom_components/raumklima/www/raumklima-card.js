@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b42 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b43 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3655,7 +3655,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b42";
+  var RK_VERSION = "2.0.1b43";
 
   // src/styles.js
   var STYLES = `
@@ -8194,7 +8194,7 @@
         <span class="rbig">${fmt(r.attrs.comfort_temperature)}<i>°</i></span>
         ${plan ? `<span class="rsub">${plan}</span>` : ""}
         <span class="rsub">${t("Absenkung")} ${fmt(s.setback_short)} / ${fmt(s.setback_long)} °C · ${t("Frost")} ${fmt(s.frost_temperature ?? 5)} °C</span>
-        <span class="rsub">${t("Lüften ab {v} °C", { v: fmt(r.attrs.min_temp) })}</span>
+        <span class="rsub">${t("Lüften ab {v} °C", { v: fmt(r.attrs.airing_min_temp) })}</span>
         <span class="rflags">${flags}</span></button>`;
       }).join("");
     },
