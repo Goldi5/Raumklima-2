@@ -1,3 +1,16 @@
+## 2.0.1b40 – 2026-11-28
+
+### Behoben
+- **Fehlalarm „Thermostat übernimmt den Sollwert nicht“ (#104):** Die Warnschwelle lag bei genau einer
+  Gerätestufe (0,5 K) – gleichzeitig der eigenen Schreib-Totzone. Eine Stufe Unterschied (Abgleich
+  springt, Sollwert kommt erst im nächsten Regeltakt) löste so ein- bis zweimal am Tag eine Meldung
+  samt Push aus, obwohl das Gerät den Wert übernommen hatte. Gewarnt wird jetzt erst bei mehr als
+  einer Gerätestufe (`target_temp_step`); bei feinen Geräten (0,1 K) bleibt die Schwelle 0,5 K.
+- **Fehlalarm „Fensterkontakt meldet sehr oft“ (#105):** Gezählt wurden alle rohen Zustandswechsel –
+  auch kurzes Türöffnen unter der Öffnungs-Verzögerung, das die Heizung gar nicht pausiert. Jetzt
+  zählen nur Wechsel, die die Verzögerung überdauert und die Heizung wirklich pausiert oder
+  fortgesetzt haben. Der Text der Meldung sagt das jetzt auch so.
+
 ## 2.0.1b39 – 2026-11-28
 
 ### Neu

@@ -230,8 +230,6 @@ class WindowMixin:
                 self.log(CAT_WINDOW, tr("Fenster zu"))
             self.night_since = None
         if raw != was_raw:
-            if not self._raw_virtual and not was_virtual:
-                self._window_flips.append(dt_util.utcnow())
             self.fire_event("window", {"state": "open" if raw else "closed", "virtual": self._raw_virtual or was_virtual, "night": self.night_since is not None})
         if self.vent:
             self.vent.on_window_raw(raw)
@@ -251,6 +249,9 @@ class WindowMixin:
         raw = self._windows_open()
         if raw != self.window_paused:
             self.window_paused = raw
+            if not self._raw_virtual:
+                # #105: nur Wechsel zählen, die die Verzögerung überdauert (= wirklich pausiert) haben
+                self._window_flips.append(dt_util.utcnow())
             _LOGGER.info(
                 "%s: Fenster %s", self.name, "offen – pausiere" if raw else "zu – fortsetzen"
             )

@@ -693,6 +693,7 @@ _ROWS: list[tuple[str, str, str]] = [
     ("Wohnung nicht gefunden", "Home not found", "Logement introuvable"),
     ("Wunschtemperatur übernommen", "Target temperature applied", "Température de consigne appliquée"),
     ("Aus-Sollwert {t}", "Off setpoint {t}", "Consigne d’arrêt {t}"),
+    ("{n}-mal in 24 Stunden hat ein Fensterkontakt die Heizung pausiert oder wieder gestartet – das ist kein normales Lüften. Bitte Kontakt, Batterie und Magnet prüfen.", "{n} times in 24 hours a window contact paused or restarted the heating – that is not normal airing. Please check the contact, battery and magnet.", "{n} fois en 24 heures un contact de fenêtre a mis en pause ou relancé le chauffage – ce n’est pas une aération normale. Vérifiez le contact, la pile et l’aimant."),
     ("Lüften gewollt: {name} aktiv", "Airing intended: {name} active", "Aération voulue : {name} actif"),
     ("keine Hinweise zum Schließen, solange es läuft", "no reminders to close while it runs", "pas de rappel de fermeture tant qu’il fonctionne"),
     ("Thermostat heizt, Raum schon {c} – Sollwert {k} K zurück", "Thermostat is heating, room already {c} – setpoint lowered by {k} K", "Le thermostat chauffe, pièce déjà à {c} – consigne baissée de {k} K"),
@@ -844,11 +845,6 @@ _ROWS: list[tuple[str, str, str]] = [
         "Fensterkontakt meldet sehr oft",
         "Window contact reports very often",
         "Le capteur de fenêtre signale très souvent",
-    ),
-    (
-        "{n} Zustandswechsel in 24 Stunden – das ist kein Lüften. Jede Meldung pausiert die Heizung kurz. Bitte Kontakt, Batterie und Magnet prüfen.",
-        "{n} state changes in 24 hours – that is not airing. Every report pauses heating briefly. Please check the contact, battery and magnet.",
-        "{n} changements d’état en 24 heures – ce n’est pas aérer. Chaque signal interrompt brièvement le chauffage. Vérifiez le contact, la pile et l’aimant.",
     ),
 
     (

@@ -28,7 +28,6 @@ from .decision_log import (
 from .health import (
     DERIVED_PRESET_PLATFORMS,
     SETPOINT_IGNORE_MINUTES,
-    SETPOINT_MISMATCH_K,
     HistoryPoint,
     Issue,
     check_battery,
@@ -43,6 +42,7 @@ from .health import (
     check_trv_mode,
     check_window,
     check_window_flapping,
+    setpoint_limit,
 )
 from .logic import (
     ValveModel,
@@ -513,6 +513,7 @@ class HealthMixin:
                 self.trv_target,
                 self.trv_expected_target,
                 needed=self.setpoint_wait_minutes(),
+                step=self._trv_attr("target_temp_step"),
             ),
             check_own_program(
                 sum(1 for t in self._own_program_events if now - t <= timedelta(hours=24)),
@@ -534,6 +535,7 @@ class HealthMixin:
                 (extra.summary() or {}).get("setpoint_expected"),
                 device=extra.name,
                 needed=self.setpoint_wait_minutes(),
+                step=self._step_of(extra.entity_id),
             )
             if stuck is not None:
                 issues.append(stuck)
@@ -556,10 +558,15 @@ class HealthMixin:
         """Regelt die Integration gerade? Sonst darf der Gerätesollwert abweichen."""
         return not (self.paused or not self.hvac_on or self.monitor)
 
+    def _step_of(self, entity_id: str) -> float | None:
+        st = self.hass.states.get(entity_id)
+        return (st.attributes or {}).get("target_temp_step") if st else None
+
     def _mismatch_minutes(
         self, now: datetime, key: str, actual: float | None, expected: float | None
     ) -> int | None:
-        if actual is None or expected is None or abs(actual - expected) < SETPOINT_MISMATCH_K:
+        step = self._step_of(key) if key else self._trv_attr("target_temp_step")
+        if actual is None or expected is None or abs(actual - expected) < setpoint_limit(step):
             self._setpoint_off_since.pop(key, None)
             return None
         since = self._setpoint_off_since.get(key)

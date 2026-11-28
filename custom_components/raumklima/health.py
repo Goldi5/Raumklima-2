@@ -38,6 +38,19 @@ WINDOW_UNAVAILABLE_HOURS = 2.0
 # Das Gerät führt den geschriebenen Sollwert nicht: Abweichung zum erwarteten Wert
 # (Ziel + gelernter Abgleich), die länger als das hier steht, ist kein Rundungsrest.
 SETPOINT_MISMATCH_K = 0.5
+
+
+def setpoint_limit(step: float | None) -> float:
+    """Ab welcher Abweichung gilt ein Sollwert als „nicht übernommen“? (#104)
+
+    Eine Gerätestufe (0,5 K bei vielen TRV) ist Rundung bzw. die eigene Schreib-Totzone, kein
+    Fehler – gewarnt wird erst darüber.
+    """
+    try:
+        s = float(step) if step else 0.0
+    except (TypeError, ValueError):
+        s = 0.0
+    return max(SETPOINT_MISMATCH_K, s + 0.05)
 SETPOINT_IGNORE_MINUTES = 15
 
 
@@ -165,10 +178,11 @@ def check_trv_mode(
 
 
 def check_window_flapping(flips: int) -> Issue | None:
-    """Fensterkontakt meldet im Minutentakt – Kontakt, Batterie oder Magnet prüfen.
+    """Fensterkontakt pausiert die Heizung ständig – Kontakt, Batterie oder Magnet prüfen.
 
-    Jede Meldung pausiert die Heizung und startet sie wieder; im Bericht sieht man nur ein
-    Zickzack im Sollwert. Ab etwa 20 Wechseln pro Tag ist es kein Lüften mehr.
+    ``flips`` zählt nur Wechsel, die die Öffnungs-/Schließ-Verzögerung überdauert und damit die
+    Heizung tatsächlich pausiert oder fortgesetzt haben (#105). Kurzes Türöffnen unter der
+    Verzögerung zählt nicht. Ab etwa 20 solchen Wechseln pro Tag ist es kein Lüften mehr.
     """
     if flips < WINDOW_FLIP_LIMIT:
         return None
@@ -177,8 +191,8 @@ def check_window_flapping(flips: int) -> Issue | None:
         SEV_WARN,
         tr("Fensterkontakt meldet sehr oft"),
         tr(
-            "{n} Zustandswechsel in 24 Stunden – das ist kein Lüften. Jede Meldung pausiert die "
-            "Heizung kurz. Bitte Kontakt, Batterie und Magnet prüfen.",
+            "{n}-mal in 24 Stunden hat ein Fensterkontakt die Heizung pausiert oder wieder "
+            "gestartet – das ist kein normales Lüften. Bitte Kontakt, Batterie und Magnet prüfen.",
             n=flips,
         ),
     )
@@ -313,6 +327,7 @@ def check_setpoint_ignored(
     expected: float | None,
     device: str | None = None,
     needed: int | None = None,
+    step: float | None = None,
 ) -> Issue | None:
     """Thermostat steht dauerhaft auf einem anderen Sollwert als geschrieben.
 
@@ -325,7 +340,7 @@ def check_setpoint_ignored(
     wait = max(SETPOINT_IGNORE_MINUTES, needed or 0)
     if actual is None or expected is None or not minutes or minutes < wait:
         return None
-    if abs(actual - expected) < SETPOINT_MISMATCH_K:
+    if abs(actual - expected) < setpoint_limit(step):
         return None
     if device:
         return Issue(
