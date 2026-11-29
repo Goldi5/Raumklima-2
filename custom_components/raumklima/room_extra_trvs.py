@@ -77,6 +77,7 @@ class ExtraTrv:
         self.cal_entity: str | None = None
         self.valve_sensor: str | None = None
         self._deviation_note: tuple[float, float] | None = None  # zuletzt gemeldete Fühler-Abweichung
+        self._last_written: float | None = None  # zuletzt geschriebener Sollwert (#104)
         self.sync = SyncManager(
             schedule=controller._schedule,
             run_task=lambda coro: controller.hass.async_create_task(coro),
@@ -277,6 +278,7 @@ class ExtraTrv:
         else:
             self.sync.cancel("mode")
         setpoint = self.setpoint_for(target)
+        self._last_written = setpoint
         await self.sync.request(
             "setpoint",
             tr("Sollwert {t}", t=fmt_temp(setpoint)),
@@ -385,8 +387,12 @@ class ExtraTrv:
             "sync": self.sync.state,
             "offset": self.offset,
             # Was am Gerät stehen müsste – pro Gerät eigener Abgleich und Offset.
+            # Wie beim Haupt-Thermostat zählt der zuletzt geschriebene Wert (#104): der
+            # Erwartungswert driftet mit jedem Messwert, das Gerät zieht nur im Meldetakt nach.
             "setpoint_expected": (
-                self.setpoint_for(self.c.effective_target + self.offset) if self.available() else None
+                (self._last_written or self.setpoint_for(self.c.effective_target + self.offset))
+                if self.available()
+                else None
             ),
             "calibration_entity": self.cal_entity,
         }

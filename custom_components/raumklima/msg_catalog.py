@@ -503,6 +503,10 @@ _ROWS: list[tuple[str, str, str]] = [
     ("Fenster zu – Nachtlüften beendet", "Window closed – night airing ended", "Fenêtre fermée – aération nocturne terminée"),
     ("nach {h} h", "after {h} h", "après {h} h"),
     ("Fenster zu", "Window closed", "Fenêtre fermée"),
+    ("{room}: Fenster wieder geschlossen", "{room}: window closed again", "{room} : fenêtre refermée"),
+    ("Das Fenster ist wieder zu – die Heizung läuft weiter.", "The window is closed again – the heating continues.", "La fenêtre est refermée – le chauffage reprend."),
+    ("Fenster wieder geschlossen", "window closed again", "fenêtre refermée"),
+    ("Rückmeldung an die Empfänger – nach {m} min offen", "Feedback to the recipients – after {m} min open", "Retour aux destinataires – après {m} min ouvert"),
     ("Schlafraum", "bedroom", "chambre"),
     ("Nachtlüften an", "night airing on", "aération nocturne activée"),
     # ------------------------------------------------------------ Thermostat

@@ -15,6 +15,7 @@ from .const import (
     CONF_VIRTUAL_WINDOW,
     CONF_WINDOW_CLOSE_DELAY,
     CONF_WINDOW_OPEN_DELAY,
+    KIND_WINDOW_CLOSED,
 )
 from .decision_log import (
     CAT_TARGET,
@@ -228,6 +229,7 @@ class WindowMixin:
                 if self.hub is not None and self.vent and self.vent.open_minutes >= 30:
                     self.hub.insights.count(self.entry.entry_id, "airings_long")
                 self.log(CAT_WINDOW, tr("Fenster zu"))
+                self._notify_window_closed(was_raw)
             self.night_since = None
         if raw != was_raw:
             self.fire_event("window", {"state": "open" if raw else "closed", "virtual": self._raw_virtual or was_virtual, "night": self.night_since is not None})
@@ -242,6 +244,36 @@ class WindowMixin:
             self.config[CONF_WINDOW_OPEN_DELAY if raw else CONF_WINDOW_CLOSE_DELAY]
         )
         self._window_timer = self._schedule(delay, self._window_timer_done)
+
+    def _notify_window_closed(self, was_raw: bool) -> None:
+        """Rückmeldung, dass das Fenster wieder zu ist (#107).
+
+        Wer nicht vor Ort ist, bekommt sonst nur „Fenster offen, niemand da“ – und danach nichts.
+        Die Meldung ist deshalb **nicht** an `PRESENT_ONLY_KINDS` gebunden und wird auch bei
+        `nobody_home` gesendet; genau das ist der Fall, für den sie gedacht ist. Kein Nachtlüften:
+        das hat mit „Fenster zu – Nachtlüften beendet“ schon eine eigene Rückmeldung.
+        """
+        hub = self.hub
+        if hub is None or not was_raw or self._raw_virtual or not hub.has_targets(KIND_WINDOW_CLOSED):
+            return
+        minutes = self.vent.open_minutes if self.vent else 0.0
+        hub.notify(
+            KIND_WINDOW_CLOSED,
+            tr("{room}: Fenster wieder geschlossen", room=self.name),
+            tr("Das Fenster ist wieder zu – die Heizung läuft weiter."),
+            data={
+                "tag": f"{self.entry.entry_id}_closed",
+                "group": "raumklima",
+                "push": {"interruption-level": "passive"},
+            },
+            speak=False,
+            room=self,
+        )
+        self.log(
+            CAT_WINDOW,
+            tr("Fenster wieder geschlossen"),
+            tr("Rückmeldung an die Empfänger – nach {m} min offen", m=f"{minutes:.0f}"),
+        )
 
     @callback
     def _window_timer_done(self) -> None:

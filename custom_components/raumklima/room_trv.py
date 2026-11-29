@@ -173,11 +173,24 @@ class TrvMixin:
         Die Gegenprobe zu :attr:`trv_target`: weichen beide dauerhaft ab, führt das Gerät einen
         eigenen Zeitplan oder hat den Wert nicht übernommen – sichtbar in den Attributen und in
         :func:`health.check_setpoint_ignored`.
+
+        Maßgeblich ist der **zuletzt geschriebene** Wert, nicht der gerade berechnete (#104): Der
+        Erwartungswert hängt an der Raumtemperatur und driftet mit jedem Messwert, während das Gerät
+        nur alle 10–30 Minuten nachzieht. Glitt der Aufschlag nahe dem Ziel aus (`compensated_shift`),
+        verschob schon ein halbes Kelvin den Erwartungswert um zwei Kelvin – die Prüfung lief der
+        eigenen Regelung hinterher und meldete einen Fehler, den sie selbst erzeugt hatte.
         """
         if not self.trv:
             return None
+        last = self._last_written_setpoint()
+        if last is not None:
+            return last
         target = self.effective_target
         if self.floor_mode:
+            # Ohne commit: die Prüfung darf den Takt des Schreibpfads nicht vorziehen (#104).
+            last = getattr(self, "_floor_last_setpoint", None)
+            if last is not None:
+                return clamp(last, self.trv_min, self.trv_max)
             return clamp(self.floor_setpoint(target, commit=False), self.trv_min, self.trv_max)
         if self.cal_mode == CAL_HYSTERESIS:
             return self._hysteresis_setpoint(target, update=False)
@@ -196,6 +209,14 @@ class TrvMixin:
     def _mark_own_write(self) -> None:
         """Zeitpunkt des letzten eigenen Schreibbefehls merken (Issue #37)."""
         self._own_write_at = dt_util.utcnow()
+
+    def _last_written_setpoint(self) -> float | None:
+        """Zuletzt an das Gerät geschriebener Sollwert – Referenz für die Gegenprobe (#104).
+
+        Der live berechnete Erwartungswert driftet mit jedem Messwert; das Gerät zieht nur im
+        Meldetakt nach. Deshalb wird gegen den Wert geprüft, den wir selbst geschrieben haben.
+        """
+        return to_float(getattr(self, "_last_written_target", None))
 
     def _own_write_recent(self) -> bool:
         """Kam die Gerätemeldung als Folge unseres eigenen Schreibens?"""
@@ -641,6 +662,8 @@ class TrvMixin:
 
     async def _write_setpoint(self, value: float) -> None:
         """Sollwert schreiben – je Gerät an der richtigen Stelle."""
+        # Referenz für die Gegenprobe (#104): zählt in beiden Wegen, also vor dem Verzweigen.
+        self._last_written_target = float(value)
         if self.target_via == "comfort_temperature" and self.comfort_number:
             if str(self._trv_attr("preset_mode") or "").lower() != "comfort":
                 await self._call_climate("set_preset_mode", preset_mode="comfort")

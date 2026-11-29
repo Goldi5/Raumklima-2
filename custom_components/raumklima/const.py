@@ -288,6 +288,7 @@ KIND_VENT_CLOSE: Final = "vent_close"
 KIND_TOO_COLD: Final = "too_cold"
 KIND_VENT_DONE: Final = "vent_done"
 KIND_WINDOW_AWAY: Final = "window_away"
+KIND_WINDOW_CLOSED: Final = "window_closed"  # Fenster wieder zu – Rückmeldung für Abwesende (#107)
 KIND_PRESENCE: Final = "presence"
 KIND_SEASON: Final = "season"
 KIND_TRV_FAILURE: Final = "trv_failure"
@@ -302,6 +303,7 @@ KINDS: Final = [
     KIND_TOO_COLD,
     KIND_VENT_DONE,
     KIND_WINDOW_AWAY,
+    KIND_WINDOW_CLOSED,
     KIND_PRESENCE,
     KIND_SEASON,
     KIND_TRV_FAILURE,

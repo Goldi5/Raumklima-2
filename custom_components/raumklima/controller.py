@@ -240,6 +240,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._sends: deque[datetime] = deque(maxlen=200)
         # Letzte Sollwerte mit Plan-Ziel – für die Diagnose (#64: „warum 26 °C?“).
         self._setpoint_history: list[dict[str, Any]] = []
+        # Zuletzt geschriebener Sollwert – Referenz der Gegenprobe, überlebt einen Neustart (#104).
+        self._last_written_target: float | None = None
         self.throttled_until: datetime | None = None
         self._trv_down_cancel: Callable[[], None] | None = None
         self.heatup = HeatupTracker()

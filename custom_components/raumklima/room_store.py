@@ -30,6 +30,7 @@ class StoreMixin:
             "trv_on_preset": self.trv_on_preset,
             "preset_learned": self.preset_learned,
             "shift": self.shift,
+            "last_written_target": getattr(self, "_last_written_target", None),
             "vent": self.vent.export() if self.vent else None,
             "series": self.series.export(),
             "heatup": self.heatup.dump(),
@@ -71,6 +72,13 @@ class StoreMixin:
         self.preset_learned = stored.get("preset_learned")
         if stored.get("shift") is not None:
             self.shift = float(stored.get("shift") or 0.0)
+        if stored.get("last_written_target") is not None:
+            # Gegenprobe nach einem Neustart: ohne diesen Wert würde sie den live gerechneten
+            # Erwartungswert nehmen und sofort einen Fehlalarm erzeugen (#104).
+            try:
+                self._last_written_target = float(stored["last_written_target"])
+            except (TypeError, ValueError):
+                self._last_written_target = None
         self.heatup.load(stored.get("heatup"))
         self.heatup.cool_load(stored.get("heatup_cool"))
         self.mold_guard.load(stored.get("mold_vapour"))

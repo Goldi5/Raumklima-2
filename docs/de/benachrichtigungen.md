@@ -10,6 +10,7 @@ Unter **Einstellungen → Allgemein → Wer bekommt was** wählst du für jeden 
 | 🪟 Fenster schließen | empfohlene Lüftdauer erreicht | Push |
 | 🥶 Raum kühlt aus | unter Mindesttemperatur oder zu stark abgekühlt | Push + Sprache |
 | ✅ Luft ausgetauscht | Feuchte wieder unter der Grenze (und CO₂ unter 800 ppm) | Push, leise |
+| 🪟 Fenster wieder geschlossen | Fenster war offen und ist wieder zu – die Heizung läuft weiter | Push, leise |
 | 🚪 Fenster offen, niemand da | Fenster > 2 min offen, alle Bewohner weg | Push |
 | 🏠 Abwesenheit & Vorheizen | alle weg, länger weg, „jemand kommt – heize vor“, Willkommen | aus |
 | 🍂 Heizsaison Start/Ende | Heizsaison beginnt, Heizpause, Kälteeinbruch | Push |

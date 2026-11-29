@@ -1,3 +1,32 @@
+## 2.0.1b44 – 2026-11-29
+
+### Behoben
+- **Fehlalarm „Thermostat übernimmt den Sollwert nicht“ blieb #104:** Die Prüfung verglich den
+  Sollwert am Gerät mit dem **live neu berechneten** Erwartungswert. Der hängt an der
+  Raumtemperatur und driftet mit jedem Messwert, während das Gerät nur alle 10–30 Minuten
+  nachzieht. Nahe dem Ziel blendet `compensated_shift` den positiven Abgleich aus – dort verschob
+  schon ein halbes Kelvin den Erwartungswert um bis zu zwei Kelvin. Die Meldung lief damit der
+  eigenen Regelung hinterher: Das Gerät stand auf genau dem Wert, den Raumklima Minuten vorher
+  geschrieben hatte. Maßgeblich ist jetzt der **zuletzt geschriebene** Sollwert; er übersteht
+  einen Neustart. Betrifft nicht nur Zusatz-Thermostate, sondern jeden Raum, der um das Ziel
+  pendelt.
+- **Dauer-Fehlalarm bei Fußbodenheizung (#104):** Die Gegenprobe nahm bei `floor_mode` einen Wert
+  aus `floor_setpoint(commit=False)` – also den **nächsten** Taktwert, während der Schreibpfad im
+  Takt bleibt. Sobald Band oder Takt konfiguriert waren, meldete jeder Raum dauerhaft einen
+  Sollwert-Fehler. Jetzt gilt der zuletzt geschriebene Wert, und die Prüfung zieht den Takt nicht
+  mehr vor.
+
+### Neu
+- **Rückmeldung „Fenster wieder geschlossen“ (#107):** Wer nicht vor Ort ist, bekam bisher nur
+  „Fenster offen, niemand da“ – und danach nichts mehr. Kommt das Fenster wieder zu, geht jetzt
+  eine leise Push an die Empfänger der neuen Nachrichtenart **`window_closed`**. Sie ist bewusst
+  nicht an „nur anwesende Empfänger“ gebunden und kommt auch bei Abwesenheit – genau dafür ist
+  sie gedacht. Nachtlüften hat seine eigene Rückmeldung („Fenster zu – Nachtlüften beendet“).
+
+### Hinweis
+- Neue Nachrichtenart **`window_closed`** unter *Einstellungen → Allgemein → Wer bekommt was*.
+  Standardmäßig an alle Push-Empfänger; TTS bleibt aus.
+
 ## 2.0.1b43 – 2026-11-28
 
 ### Behoben
