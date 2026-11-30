@@ -1,6 +1,15 @@
 ## 2.0.1b45 – 2026-11-30
 
+> **Wichtig für alle mit b44:** bitte zügig aktualisieren – b44 konnte das Hochregeln blockieren.
+
 ### Behoben
+- **Heizung ließ sich nicht mehr hochregeln (#110, Regression in b44):** Die neue Sollwert-Gegenprobe
+  aus b44 (#104) ersetzte den live berechneten Erwartungswert durch den zuletzt geschriebenen. Den
+  nutzt aber auch der Schreibschutz, der Werte „mehr als 2 K über dem Erwarteten“ nicht sendet. Stand
+  das Thermostat z. B. auf 16 °C Absenkung und sollte auf 22 °C, blieb es bei 16 °C – im Protokoll
+  „Sollwert … passt nicht zum Ziel – nicht gesendet“. Jetzt getrennt: der Schreibschutz rechnet wieder
+  live, nur die Gesundheitsprüfung (und das Attribut `trv_target_expected`) nimmt den zuletzt
+  geschriebenen Wert. Ein Test deckt den Fall ab.
 - **Einstellungen-Tab zeigte „Konfigurationsfehler“ (#112, seit b44):** Die in b44 neue
   Nachrichtenart „Fenster wieder zu“ (#107) fehlte in der Karte. Der Bereich *Wer bekommt was* stürzte
   beim Zeichnen ab und riss den ganzen Tab mit. Die Art hat jetzt ein Etikett, unbekannte Arten

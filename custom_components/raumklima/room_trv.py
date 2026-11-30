@@ -174,23 +174,13 @@ class TrvMixin:
         eigenen Zeitplan oder hat den Wert nicht übernommen – sichtbar in den Attributen und in
         :func:`health.check_setpoint_ignored`.
 
-        Maßgeblich ist der **zuletzt geschriebene** Wert, nicht der gerade berechnete (#104): Der
-        Erwartungswert hängt an der Raumtemperatur und driftet mit jedem Messwert, während das Gerät
-        nur alle 10–30 Minuten nachzieht. Glitt der Aufschlag nahe dem Ziel aus (`compensated_shift`),
-        verschob schon ein halbes Kelvin den Erwartungswert um zwei Kelvin – die Prüfung lief der
-        eigenen Regelung hinterher und meldete einen Fehler, den sie selbst erzeugt hatte.
+        Live berechnet – das braucht der Schreibschutz (:meth:`guard_setpoint`). Für die Gegenprobe
+        der Gesundheitsprüfung gilt :attr:`trv_check_target` (zuletzt geschriebener Wert, #104).
         """
         if not self.trv:
             return None
-        last = self._last_written_setpoint()
-        if last is not None:
-            return last
         target = self.effective_target
         if self.floor_mode:
-            # Ohne commit: die Prüfung darf den Takt des Schreibpfads nicht vorziehen (#104).
-            last = getattr(self, "_floor_last_setpoint", None)
-            if last is not None:
-                return clamp(last, self.trv_min, self.trv_max)
             return clamp(self.floor_setpoint(target, commit=False), self.trv_min, self.trv_max)
         if self.cal_mode == CAL_HYSTERESIS:
             return self._hysteresis_setpoint(target, update=False)
@@ -209,6 +199,29 @@ class TrvMixin:
     def _mark_own_write(self) -> None:
         """Zeitpunkt des letzten eigenen Schreibbefehls merken (Issue #37)."""
         self._own_write_at = dt_util.utcnow()
+
+    @property
+    def trv_check_target(self) -> float | None:
+        """Referenz der Gegenprobe: der **zuletzt geschriebene** Sollwert (#104).
+
+        Der live berechnete Erwartungswert hängt an der Raumtemperatur und driftet mit jedem
+        Messwert, während das Gerät nur alle 10–30 Minuten nachzieht – die Prüfung lief sonst der
+        eigenen Regelung hinterher. Nur für Gesundheit und Anzeige: der Schreibschutz braucht den
+        live gerechneten :attr:`trv_expected_target`, sonst sperrt er jede Anhebung um mehr als
+        2 K (#110/#112, Regression in b44).
+        """
+        if not self.trv:
+            return None
+        if self.floor_mode:
+            # Der Takt der Fußbodenheizung hält ihren Wert selbst fest; die Prüfung darf ihn nicht
+            # vorziehen (#104).
+            floor_last = getattr(self, "_floor_last_setpoint", None)
+            if floor_last is not None:
+                return clamp(floor_last, self.trv_min, self.trv_max)
+        last = self._last_written_setpoint()
+        if last is not None:
+            return last
+        return self.trv_expected_target
 
     def _last_written_setpoint(self) -> float | None:
         """Zuletzt an das Gerät geschriebener Sollwert – Referenz für die Gegenprobe (#104).

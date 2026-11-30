@@ -138,7 +138,7 @@ class RaumklimaClimate(RaumklimaEntity, ClimateEntity):
             "paused_by_window": c.paused,
             "trv_temperature": c.trv_temperature,
             "trv_target": c.trv_target,
-            "trv_target_expected": c.trv_expected_target,
+            "trv_target_expected": c.trv_check_target,
             "notify_paused_until": (
                 dt_util.as_local(c.vent.notify_paused_until).isoformat()
                 if c.vent is not None and c.vent.notify_paused_until is not None

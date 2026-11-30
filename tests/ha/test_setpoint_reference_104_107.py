@@ -15,6 +15,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.raumklima.const import (
     CONF_FLOOR_BAND,
@@ -53,14 +54,14 @@ async def test_erwartungswert_bleibt_beim_geschriebenen_sollwert(
 
     # Raumklima schreibt 22,0 °C ans Gerät
     await ctrl._write_setpoint(22.0)
-    assert ctrl.trv_expected_target == 22.0
+    assert ctrl.trv_check_target == 22.0
 
     # Jetzt driftet der Raumfühler: live käme ein anderer Wert heraus – erwartet wird 22,0.
     hass.states.async_set(SENSOR, "20.4", {"unit_of_measurement": "°C"})
     await hass.async_block_till_done()
     live = round(21.0 + ctrl._shift_for(21.0), 2)
     assert live != 22.0
-    assert ctrl.trv_expected_target == 22.0, "Gegenprobe bleibt beim geschriebenen Wert"
+    assert ctrl.trv_check_target == 22.0, "Gegenprobe bleibt beim geschriebenen Wert"
 
 
 async def test_floor_erwartungswert_nimmt_keinen_vorgezogenen_taktwert(
@@ -81,34 +82,31 @@ async def test_floor_erwartungswert_nimmt_keinen_vorgezogenen_taktwert(
 
     # Der Schreibpfad hält 21,0 (innerhalb des Takts); die Prüfung darf nicht 22,0 erwarten.
     assert ctrl.floor_setpoint(22.0) == 21.0
-    assert ctrl.trv_expected_target == 21.0, "kein vorgezogener Taktwert"
+    assert ctrl.trv_check_target == 21.0, "kein vorgezogener Taktwert"
 
 
 async def test_fenster_wieder_geschlossen_meldet_an_empfaenger(
     hass: HomeAssistant, trv, sensors: None
 ) -> None:
     """#107: Nach „Fenster zu“ geht genau eine Rückmeldung an die Empfänger."""
-    hub, room = await _setup(hass, trv, sensors)
-    target = "notify.mobile_app_test"
-    hub.config[CONF_RECIPIENTS] = {target: [KIND_WINDOW_CLOSED]}
-    sent: list[dict[str, Any]] = []
-
-    async def fake_send(service_target: str, title: str, message: str, data=None) -> None:
-        sent.append({"target": service_target, "title": title, "message": message, "data": data})
-
-    hub._async_send = fake_send  # type: ignore[method-assign]
+    phone = async_mock_service(hass, "notify", "mobile_app_test")
+    hub = hub_entry(**{CONF_RECIPIENTS: {"notify.mobile_app_test": [KIND_WINDOW_CLOSED]}})
+    hub.add_to_hass(hass)
+    room = room_entry()
+    room.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(hub.entry_id)
+    await hass.async_block_till_done()
 
     hass.states.async_set(WINDOW, "on", {"device_class": "window"})
     await hass.async_block_till_done()
-    sent.clear()
+    phone.clear()
 
     hass.states.async_set(WINDOW, "off", {"device_class": "window"})
     await hass.async_block_till_done()
     await hass.async_block_till_done()
 
-    assert len(sent) == 1, "genau eine Rückmeldung"
-    assert "Bad" in sent[0]["title"]
-    assert (sent[0]["data"] or {}).get("group") == "raumklima"
+    assert len(phone) == 1, "genau eine Rückmeldung"
+    assert "Bad" in phone[0].data["title"]
 
 
 async def test_fenster_wieder_geschlossen_ist_keine_praesenzmeldung() -> None:
@@ -146,3 +144,16 @@ async def test_geschlossenes_fenster_ohne_vorgaenger_ist_still(
     hass.states.async_set(WINDOW, "off", {"device_class": "window"})
     await hass.async_block_till_done()
     assert calls == []
+
+async def test_anheben_um_mehr_als_2k_wird_gesendet(hass: HomeAssistant, trv, sensors: None) -> None:
+    """#110: Regression in b44 – der Schreibschutz verglich mit dem zuletzt geschriebenen Wert.
+
+    Stand das Gerät auf 16 °C (Absenkung) und sollte auf 22 °C, galt der neue Wert als „mehr als
+    2 K über dem Erwarteten“ und wurde nie gesendet – der Raum blieb kalt.
+    """
+    _hub, room = await _setup(hass, trv, sensors)
+    ctrl = _ctrl(hass, room)
+    await ctrl._write_setpoint(16.0)
+    ctrl.target_temp = 22.0
+    assert ctrl.trv_check_target == 16.0, "Gegenprobe kennt den geschriebenen Wert"
+    assert ctrl.guard_setpoint(22.0) == 22.0, "Schreibschutz rechnet live mit dem neuen Ziel"

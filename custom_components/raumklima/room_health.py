@@ -511,7 +511,7 @@ class HealthMixin:
             else check_setpoint_ignored(
                 self._setpoint_off_minutes(now),
                 self.trv_target,
-                self.trv_expected_target,
+                self.trv_check_target,
                 needed=self.setpoint_wait_minutes(),
                 step=self._trv_attr("target_temp_step"),
             ),
@@ -586,7 +586,7 @@ class HealthMixin:
         if not self._regulating() or self.target_via != "setpoint" or self._planned_off():
             self._setpoint_off_since.pop("", None)
             return None
-        return self._mismatch_minutes(now, "", self.trv_target, self.trv_expected_target)
+        return self._mismatch_minutes(now, "", self.trv_target, self.trv_check_target)
 
     def _extra_off_minutes(self, extra: Any, now: datetime) -> int | None:
         """Dasselbe für ein Zusatz-Thermostat – mit seinem eigenen Abgleich."""
