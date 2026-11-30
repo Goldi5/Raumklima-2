@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b45 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b46 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1804,7 +1804,40 @@
     "Steckdosen gelten ab dieser Leistung als „läuft“": "plugs count as running from this power",
     "Nachlauf nach dem Ende": "Grace period after it stops",
     "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "no reminders for this long after it stops – then reminders resume as usual",
-    "Lüften gewollt – Gerät läuft": "Airing intended – device running"
+    "Lüften gewollt – Gerät läuft": "Airing intended – device running",
+    "Entfernen": "Remove",
+    "Faktor": "Factor",
+    "Jede Quelle zählt mit ihrem eigenen Zähler und Preis. Der Pufferspeicher ist keine Quelle.": "Each source counts with its own meter and price. The buffer tank is not a source.",
+    "Name": "Name",
+    "Preis je kWh": "Price per kWh",
+    "Pufferspeicher (optional)": "Buffer tank (optional)",
+    "Speicherinhalt": "Storage capacity",
+    "Weitere Wärmequelle hinzufügen": "Add another heat source",
+    "Wirkungsgrad / COP": "Efficiency / COP",
+    "Wärmemenge (optional)": "Heat meter (optional)",
+    "Wärmequelle": "Heat source",
+    "Wärmequellen": "Heat sources",
+    "noch keine weiteren Quellen": "no further sources yet",
+    "nur Anzeige – der Speicher wird nicht zu den Quellen gezählt": "display only – the buffer is not counted as a source",
+    "zusätzlich zur Hauptquelle – z. B. Holzofen, PV-Heizstäbe oder ein Pufferspeicher": "in addition to the main source – e.g. wood stove, PV immersion heaters or a buffer tank",
+    "Holz": "Wood",
+    "Solar": "Solar",
+    "Sonstiges": "Other",
+    "Einsatz (Brennstoff/Strom)": "Input (fuel/electricity)",
+    "der Zähler liefert direkt kWh Wärme – ideal für Holz, Solar oder Fernwärme": "the meter supplies kWh heat directly – ideal for wood, solar or district heating",
+    "der Zähler liefert den Einsatz: Gas, Strom, Öl oder Holz": "the meter supplies the input: gas, electricity, oil or wood",
+    "kWh je Einheit – bei m³, Liter oder kg nötig": "kWh per unit – needed for m³, litres or kg",
+    "Jahresarbeitszahl, z. B. 3,5": "seasonal COP, e.g. 3.5",
+    "0,9 = 90 % – bei Strom 1,0": "0.9 = 90 % – 1.0 for electricity",
+    "für den Einsatz; bei direkter Wärme je kWh Wärme": "for input; for direct heat per kWh heat",
+    "eigener Wärmemengenzähler – sonst rechnet Raumklima mit dem Wirkungsgrad": "separate heat meter – otherwise Raumklima uses the efficiency",
+    "kWh bei 100 % – nötig, wenn der Fühler Prozent meldet": "kWh at 100 % – needed if the sensor reports percent",
+    "Einsatz": "input",
+    "Mehrere Quellen": "Multiple sources",
+    "Nur Anzeige – der Speicher ist keine Wärmequelle.": "Display only – the buffer is not a heat source.",
+    "Pufferspeicher": "Buffer tank",
+    "Wärme gesamt": "Total heat",
+    "aus {n} Quellen": "from {n} sources"
   };
 
   // src/i18n/fr.js
@@ -3611,7 +3644,40 @@
     "Steckdosen gelten ab dieser Leistung als „läuft“": "les prises comptent comme en marche à partir de cette puissance",
     "Nachlauf nach dem Ende": "Délai après l’arrêt",
     "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "pas de rappel pendant ce délai après l’arrêt – ensuite les rappels reprennent",
-    "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche"
+    "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche",
+    "Entfernen": "Supprimer",
+    "Faktor": "Facteur",
+    "Jede Quelle zählt mit ihrem eigenen Zähler und Preis. Der Pufferspeicher ist keine Quelle.": "Chaque source compte avec son propre compteur et son prix. Le ballon tampon n’est pas une source.",
+    "Name": "Nom",
+    "Preis je kWh": "Prix par kWh",
+    "Pufferspeicher (optional)": "Ballon tampon (facultatif)",
+    "Speicherinhalt": "Capacité du ballon",
+    "Weitere Wärmequelle hinzufügen": "Ajouter une autre source de chaleur",
+    "Wirkungsgrad / COP": "Rendement / COP",
+    "Wärmemenge (optional)": "Compteur de chaleur (facultatif)",
+    "Wärmequelle": "Source de chaleur",
+    "Wärmequellen": "Sources de chaleur",
+    "noch keine weiteren Quellen": "pas encore d’autre source",
+    "nur Anzeige – der Speicher wird nicht zu den Quellen gezählt": "affichage uniquement – le ballon n’est pas compté comme source",
+    "zusätzlich zur Hauptquelle – z. B. Holzofen, PV-Heizstäbe oder ein Pufferspeicher": "en plus de la source principale – p. ex. poêle à bois, résistances PV ou ballon tampon",
+    "Holz": "Bois",
+    "Solar": "Solaire",
+    "Sonstiges": "Autre",
+    "Einsatz (Brennstoff/Strom)": "Apport (combustible/électricité)",
+    "der Zähler liefert direkt kWh Wärme – ideal für Holz, Solar oder Fernwärme": "le compteur fournit directement des kWh de chaleur – idéal pour le bois, le solaire ou le chauffage urbain",
+    "der Zähler liefert den Einsatz: Gas, Strom, Öl oder Holz": "le compteur fournit l’apport : gaz, électricité, fioul ou bois",
+    "kWh je Einheit – bei m³, Liter oder kg nötig": "kWh par unité – nécessaire pour m³, litres ou kg",
+    "Jahresarbeitszahl, z. B. 3,5": "coefficient de performance annuel, p. ex. 3,5",
+    "0,9 = 90 % – bei Strom 1,0": "0,9 = 90 % – 1,0 pour l’électricité",
+    "für den Einsatz; bei direkter Wärme je kWh Wärme": "pour l’apport ; pour la chaleur directe par kWh de chaleur",
+    "eigener Wärmemengenzähler – sonst rechnet Raumklima mit dem Wirkungsgrad": "compteur de chaleur séparé – sinon Raumklima utilise le rendement",
+    "kWh bei 100 % – nötig, wenn der Fühler Prozent meldet": "kWh à 100 % – nécessaire si la sonde indique un pourcentage",
+    "Einsatz": "apport",
+    "Mehrere Quellen": "Plusieurs sources",
+    "Nur Anzeige – der Speicher ist keine Wärmequelle.": "Affichage uniquement – le ballon n’est pas une source de chaleur.",
+    "Pufferspeicher": "Ballon tampon",
+    "Wärme gesamt": "Chaleur totale",
+    "aus {n} Quellen": "de {n} sources"
   };
 
   // src/i18n.js
@@ -3655,7 +3721,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b45";
+  var RK_VERSION = "2.0.1b46";
 
   // src/styles.js
   var STYLES = `
@@ -6909,7 +6975,15 @@
     "Ölpreis zum Vergleich": ["Heizölpreis je Liter, brutto – nur für den Vergleich „Was kostet 1 kWh Wärme?“. Gerechnet mit 10 kWh je Liter und 90 % Wirkungsgrad.", "Heating oil price per litre, gross – only for the comparison “What does 1 kWh of heat cost?”. Calculated with 10 kWh per litre and 90 % efficiency.", "Prix du fioul par litre, TTC – uniquement pour la comparaison « Combien coûte 1 kWh de chaleur ? ». Calcul avec 10 kWh par litre et 90 % de rendement."],
     "Strompreis zum Vergleich": ["Strompreis je kWh, brutto – zeigt bei Gas-, Öl- oder Fernwärme-Häusern, was dieselbe Wärme mit einer Wärmepumpe kosten würde (Jahresarbeitszahl 3,5).", "Power price per kWh, gross – for gas, oil or district-heating homes this shows what the same heat would cost with a heat pump (seasonal efficiency 3.5).", "Prix de l’électricité par kWh, TTC – pour les maisons au gaz, fioul ou réseau de chaleur, montre ce que coûterait la même chaleur avec une PAC (rendement saisonnier 3,5)."],
     "Morgens später": ["Läuft heute ein Ferientermin im Schulferien-Kalender, beginnen Zeitfenster, die vor 12 Uhr starten, um diese Zeit später – z. B. 60 Minuten. Die gespeicherten Zeiten bleiben unverändert.", "If a school-holiday entry runs today, time windows starting before noon begin this much later – e.g. 60 minutes. The stored times stay unchanged.", "Si un jour de vacances scolaires figure aujourd’hui dans le calendrier, les plages qui commencent avant midi débutent d’autant plus tard – p. ex. 60 minutes. Les heures enregistrées ne changent pas."],
-    "Einspeisevergütung": ["Was du je eingespeister kWh bekommst, in €/kWh – steht im Bescheid des Netzbetreibers. Bei Anlagen mit Teileinspeisung zählt der Mischsatz: z. B. 17 kWp, in Betrieb seit Dezember 2024 = (10 × 8,03 + 7 × 6,95) / 17 ≈ 0,0758 €/kWh. Der Block „Strom im ganzen Haus“ zieht die Vergütung von der Rechnung ab.", "What you get per kWh fed into the grid, in €/kWh – as stated by your grid operator. With partial feed-in the blended rate applies: e.g. 17 kWp commissioned December 2024 in Germany = (10 × 8.03 + 7 × 6.95) / 17 ≈ 0.0758 €/kWh. The block “Electricity for the whole house” deducts it from the bill.", "Ce que tu reçois par kWh injecté, en €/kWh – selon le gestionnaire de réseau. En injection partielle, c’est le taux mixte : p. ex. 17 kWc mis en service en décembre 2024 en Allemagne = (10 × 8,03 + 7 × 6,95) / 17 ≈ 0,0758 €/kWh. Le bloc « Électricité de toute la maison » le déduit de la facture."]
+    "Einspeisevergütung": ["Was du je eingespeister kWh bekommst, in €/kWh – steht im Bescheid des Netzbetreibers. Bei Anlagen mit Teileinspeisung zählt der Mischsatz: z. B. 17 kWp, in Betrieb seit Dezember 2024 = (10 × 8,03 + 7 × 6,95) / 17 ≈ 0,0758 €/kWh. Der Block „Strom im ganzen Haus“ zieht die Vergütung von der Rechnung ab.", "What you get per kWh fed into the grid, in €/kWh – as stated by your grid operator. With partial feed-in the blended rate applies: e.g. 17 kWp commissioned December 2024 in Germany = (10 × 8.03 + 7 × 6.95) / 17 ≈ 0.0758 €/kWh. The block “Electricity for the whole house” deducts it from the bill.", "Ce que tu reçois par kWh injecté, en €/kWh – selon le gestionnaire de réseau. En injection partielle, c’est le taux mixte : p. ex. 17 kWc mis en service en décembre 2024 en Allemagne = (10 × 8,03 + 7 × 6,95) / 17 ≈ 0,0758 €/kWh. Le bloc « Électricité de toute la maison » le déduit de la facture."],
+    "Wärmequellen": ["Zusätzliche Wärmequellen neben der Hauptquelle – etwa Holzofen, PV-Heizstäbe oder Fernwärme. Jede Quelle hat einen eigenen Zähler und Preis; die Summe erscheint getrennt in Karte und Bericht.", "Additional heat sources beside the main source – such as a wood stove, PV immersion heaters or district heating. Each source has its own meter and price; the total is shown separately in the card and report.", "Sources de chaleur supplémentaires à côté de la source principale – p. ex. poêle à bois, résistances PV ou chauffage urbain. Chaque source a son propre compteur et prix ; le total apparaît séparément dans la carte et le rapport."],
+    "Pufferspeicher (optional)": ["Füllstand oder Energieinhalt des Pufferspeichers. Er wird nur angezeigt und nicht zu den Wärmequellen gezählt – sonst wäre die Wärme doppelt erfasst.", "Fill level or energy content of the buffer tank. It is display-only and not counted as a heat source – otherwise the heat would be counted twice.", "Niveau ou contenu énergétique du ballon tampon. Il est seulement affiché et non compté comme source – sinon la chaleur serait comptée deux fois."],
+    "Speicherinhalt": ["Energieinhalt des Pufferspeichers bei 100 %, in kWh. Nötig, wenn der Fühler nur den Füllstand in Prozent meldet.", "Energy content of the buffer tank at 100 %, in kWh. Needed when the sensor only reports the fill level in percent.", "Contenu énergétique du ballon à 100 %, en kWh. Nécessaire si la sonde n’indique que le niveau en pourcentage."],
+    "Name": ["Freier Name der Wärmequelle, z. B. „Holzofen“ oder „PV-Heizstäbe“. Er erscheint in Karte und Bericht.", "Free name of the heat source, e.g. “wood stove” or “PV immersion heaters”. It appears in the card and report.", "Nom libre de la source, p. ex. « poêle à bois » ou « résistances PV ». Il apparaît dans la carte et le rapport."],
+    "Faktor": ["Rechnet den Zähler in kWh Einsatz um: bei Gas kWh je m³, bei Holz kWh je kg oder Raummeter, bei Öl kWh je Liter. Bei Zählern in kWh auf 1 lassen.", "Converts the meter to kWh input: for gas kWh per m³, for wood kWh per kg or cubic metre, for oil kWh per litre. Leave at 1 for meters in kWh.", "Convertit le compteur en kWh d’apport : gaz kWh par m³, bois kWh par kg ou stère, fioul kWh par litre. Laisser à 1 pour les compteurs en kWh."],
+    "Wirkungsgrad / COP": ["Wie viel Wärme aus dem Einsatz wird: Gas/Öl etwa 0,9, Holz 0,8–0,9, Strom direkt 1,0. Bei einer Wärmepumpe die Jahresarbeitszahl, z. B. 3,5. Mit einem eigenen Wärmemengenzähler wird dieser Wert nicht gebraucht.", "How much heat the input becomes: gas/oil about 0.9, wood 0.8–0.9, direct electricity 1.0. For a heat pump the seasonal COP, e.g. 3.5. With a separate heat meter this value is not needed.", "Part de chaleur obtenue : gaz/fioul env. 0,9, bois 0,8–0,9, électricité directe 1,0. Pour une PAC, le COP annuel, p. ex. 3,5. Avec un compteur de chaleur séparé, cette valeur n’est pas nécessaire."],
+    "Preis je kWh": ["Preis für eine kWh Einsatz – bei direkter Wärme für eine kWh Wärme. Bei PV-Strom 0 eintragen, wenn der Solarstrom sonst nichts einbringt; sonst die entgangene Einspeisevergütung.", "Price per kWh of input – for direct heat per kWh of heat. Enter 0 for PV power if the solar power would otherwise earn nothing; otherwise use the lost feed-in tariff.", "Prix par kWh d’apport – pour la chaleur directe par kWh de chaleur. Mettre 0 pour le PV si le solaire ne rapporterait rien ; sinon le tarif d’injection perdu."],
+    "Wärmemenge (optional)": ["Eigener Wärmemengenzähler der Quelle als Gesamtzähler in kWh. Dann zählt die gemessene Wärme statt der Schätzung über den Wirkungsgrad; der Einsatzzähler bleibt für die Kosten zuständig.", "Separate heat meter for the source as a total meter in kWh. The measured heat then replaces the efficiency estimate; the input meter still drives the cost.", "Compteur de chaleur propre à la source, total en kWh. La chaleur mesurée remplace alors l’estimation par rendement ; le compteur d’apport reste utilisé pour le coût."]
   };
 
   // src/fields.js
@@ -6963,6 +7037,7 @@
     energy_oil_winter_days: { unit: " Tage", step: 1, min: 0, max: 365, dec: 0 },
     energy_oil_factor: { unit: " kWh/L", step: 0.1, min: 5, max: 15, dec: 1 },
     energy_tank_capacity: { unit: " L", step: 10, min: 0, max: 5e4, dec: 0 },
+    energy_buffer_capacity: { unit: " kWh", step: 10, min: 0, max: 1e5, dec: 0 },
     energy_tank_min: { unit: " %", step: 1, min: 0, max: 100, dec: 0 },
     pv_self_use: { unit: " %", step: 5, min: 0, max: 100, dec: 0 },
     cool_setpoint: { unit: " °C", step: 0.5, min: 18, max: 30, dec: 1 },
@@ -7437,6 +7512,42 @@
       const unit = st.attributes.unit_of_measurement || "";
       return `${fmt(v, 2)} ${unit}`.trim();
     },
+    _energySourceRow(src, index, meters, heat) {
+      const id = esc(src.id || `source-${index + 1}`);
+      const name = esc(src.name || t("Wärmequelle"));
+      const kind = src.type || "gas";
+      const basis = src.basis || (["solar", "district", "other"].includes(kind) ? "heat" : "input");
+      const opt = (items, cur) => items.map((x) => `<option value="${esc(x.id)}" ${x.id === cur ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+      const kindLabels = [
+        ["gas", "Gas"],
+        ["oil", "Heizöl"],
+        ["electric", "Strom direkt"],
+        ["heatpump", "Wärmepumpe"],
+        ["district", "Fernwärme"],
+        ["wood", "Holz"],
+        ["solar", "Solar"],
+        ["other", "Sonstiges"]
+      ];
+      const kindLabel = (kindLabels.find(([v]) => v === kind) || ["", "Sonstiges"])[1];
+      const kinds = kindLabels.map(([v, label]) => `<option value="${v}" ${v === kind ? "selected" : ""}>${t(label)}</option>`).join("");
+      const bases = [["input", "Einsatz (Brennstoff/Strom)"], ["heat", "Wärme"]].map(([v, label]) => `<option value="${v}" ${v === basis ? "selected" : ""}>${t(label)}</option>`).join("");
+      const num = (field, value, step) => `<input class="inp" type="number" min="0" step="${step}" data-esrc="${id}" data-field="${field}" value="${value ?? ""}" ${this._admin ? "" : "disabled"}>`;
+      return `<details class="more" data-esrcrow="${id}"><summary><ha-icon icon="mdi:fire"></ha-icon><b>${name}</b><span class="cnt">${t(kindLabel)}</span></summary>
+      ${this._row("Name", `<input class="inp" data-esrc="${id}" data-field="name" value="${name}" ${this._admin ? "" : "disabled"}>`)}
+      ${this._row("Art", `<select class="sel" data-esrc="${id}" data-field="type" ${this._admin ? "" : "disabled"}>${kinds}</select>`)}
+      ${this._row("Zähler", `<select class="sel" data-esrc="${id}" data-field="meter" ${this._admin ? "" : "disabled"}><option value="">${t("– keiner –")}</option>${opt(meters, src.meter || "")}</select>`)}
+      ${this._row("Zähler misst", `<select class="sel" data-esrc="${id}" data-field="basis" ${this._admin ? "" : "disabled"}>${bases}</select>`, basis === "heat" ? "der Zähler liefert direkt kWh Wärme – ideal für Holz, Solar oder Fernwärme" : "der Zähler liefert den Einsatz: Gas, Strom, Öl oder Holz")}
+      ${basis === "input" ? this._row("Faktor", num("factor", src.factor, "0.1"), "kWh je Einheit – bei m³, Liter oder kg nötig") : ""}
+      ${basis === "input" ? this._row("Wirkungsgrad / COP", num("efficiency", src.efficiency, "0.1"), kind === "heatpump" ? "Jahresarbeitszahl, z. B. 3,5" : "0,9 = 90 % – bei Strom 1,0") : ""}
+      ${this._row("Preis je kWh", num("price", src.price, "0.001"), "für den Einsatz; bei direkter Wärme je kWh Wärme")}
+      ${this._row("Wärmemenge (optional)", `<select class="sel" data-esrc="${id}" data-field="heat_entity" ${this._admin ? "" : "disabled"}><option value="">${t("– keiner –")}</option>${opt(heat, src.heat_entity || "")}</select>`, "eigener Wärmemengenzähler – sonst rechnet Raumklima mit dem Wirkungsgrad")}
+      ${this._admin ? this._row("", `<button class="btn" data-esrcdel="${id}" style="--c:var(--rk-warn)">${t("Entfernen")}</button>`) : ""}
+    </details>`;
+    },
+    _energySourceAdd(meters, heat) {
+      const opts = [["gas", "Gas"], ["oil", "Heizöl"], ["electric", "Strom direkt"], ["heatpump", "Wärmepumpe"], ["district", "Fernwärme"], ["wood", "Holz"], ["solar", "Solar"], ["other", "Sonstiges"]].map(([v, label]) => `<option value="${v}">${t(label)}</option>`).join("");
+      return `<div class="addrow"><select class="sel" id="esrcAddType">${opts}</select><button class="btn" data-esrcadd style="--c:var(--rk-heat)"><ha-icon icon="mdi:plus"></ha-icon>${t("Weitere Wärmequelle hinzufügen")}</button></div>`;
+    },
     // Vorschläge aus dem Energie-Dashboard von Home Assistant: nur leere Felder, nur auf Knopfdruck
     _haEnergyBanner(source) {
       if (this._haSug === void 0 && this._hass) {
@@ -7610,6 +7721,19 @@
           t("Kein Zähler? Dann unter „Berichte“ die Heizkosten pro Jahr laut Abrechnung eintragen.")
         ])
       ];
+      const extra = H("energy_sources") || [];
+      const extraRows = extra.map((src, i) => this._energySourceRow(src, i, meters, heat)).join("");
+      s2.push(
+        step("2b", "Weitere Wärmequellen", "zusätzlich zur Hauptquelle – z. B. Holzofen, PV-Heizstäbe oder ein Pufferspeicher"),
+        this._row("Wärmequellen", `<div class="esrcs">${extraRows || `<span class="v mute">${t("noch keine weiteren Quellen")}</span>`}</div>`, "Jede Quelle zählt mit ihrem eigenen Zähler und Preis. Der Pufferspeicher ist keine Quelle."),
+        this._energySourceAdd(meters, heat),
+        this._row(
+          "Pufferspeicher (optional)",
+          this._select("hub", "energy_buffer_entity", [...energy, ...choices.tank || []], H("energy_buffer_entity"), "– keiner –"),
+          "nur Anzeige – der Speicher wird nicht zu den Quellen gezählt"
+        ),
+        H("energy_buffer_entity") ? this._row("Speicherinhalt", this._num("hub", "energy_buffer_capacity", H("energy_buffer_capacity") ?? 0), "kWh bei 100 % – nötig, wenn der Fühler Prozent meldet") : ""
+      );
       const fb = H("energy_tariff_fallbacks") || [];
       const primary = H("energy_tariff");
       const others = tariffs.filter((x) => x.id !== primary);
@@ -10678,6 +10802,61 @@
     }
   };
 
+  // src/cards/settings/bind_energy.js
+  var DEFAULTS = {
+    gas: { factor: 10, efficiency: 0.9, basis: "input", price: 0.11 },
+    oil: { factor: 10, efficiency: 0.9, basis: "input", price: 0.1 },
+    electric: { factor: 1, efficiency: 1, basis: "input", price: 0.3 },
+    heatpump: { factor: 1, efficiency: 3.5, basis: "input", price: 0.3 },
+    district: { factor: 1, efficiency: 1, basis: "heat", price: 0.1 },
+    wood: { factor: 4, efficiency: 0.85, basis: "input", price: 0.05 },
+    solar: { factor: 1, efficiency: 1, basis: "heat", price: 0 },
+    other: { factor: 1, efficiency: 1, basis: "input", price: 0 }
+  };
+  var NAMES = {
+    gas: "Gas",
+    oil: "Heizöl",
+    electric: "Strom direkt",
+    heatpump: "Wärmepumpe",
+    district: "Fernwärme",
+    wood: "Holz",
+    solar: "Solar",
+    other: "Sonstiges"
+  };
+  var BindEnergyMethods = {
+    _bindEnergy(k) {
+      const { on } = k;
+      const list = () => (this._hubOpt("energy_sources") || []).map((item) => ({ ...item }));
+      on("change", "[data-esrc]", (el) => () => {
+        const items = list();
+        const source = items.find((item) => item.id === el.dataset.esrc);
+        if (!source) return;
+        const field = el.dataset.field;
+        let value = el.value;
+        if (["factor", "efficiency", "price"].includes(field)) value = Number.parseFloat(value) || 0;
+        else if (field === "meter" || field === "heat_entity" || field === "tariff") value = value || null;
+        source[field] = value;
+        this._setHub({ energy_sources: items }, 300);
+      });
+      on("click", "[data-esrcadd]", () => () => {
+        const select = this.shadowRoot.getElementById("esrcAddType");
+        const kind = select && select.value || "gas";
+        const items = list();
+        const defaults = DEFAULTS[kind] || DEFAULTS.other;
+        items.push({
+          id: `source-${Date.now()}`,
+          name: NAMES[kind] || "Wärmequelle",
+          type: kind,
+          ...defaults
+        });
+        this._setHub({ energy_sources: items }, 300);
+      });
+      on("click", "[data-esrcdel]", (el) => () => {
+        this._setHub({ energy_sources: list().filter((item) => item.id !== el.dataset.esrcdel) }, 300);
+      });
+    }
+  };
+
   // src/cards/settings/bind.js
   var BindMethods = {
     // Ein Listener je Ereignistyp an der Schatten-Wurzel. Er läuft vom Ziel nach außen (wie das
@@ -10745,6 +10924,7 @@
       BindScheduleMethods._bindSchedule.call(this, k);
       BindHubMethods._bindHub.call(this, k);
       BindNotifyMethods._bindNotify.call(this, k);
+      BindEnergyMethods._bindEnergy.call(this, k);
     }
   };
 
@@ -12524,7 +12704,22 @@
       this._render();
     }
     _source(e) {
+      if (e.source === "mixed") return e.source_name || t("Mehrere Quellen");
       return t(SOURCES[e.source] || e.source || "automatisch");
+    }
+    _sourcesBox(e) {
+      const sources = e.sources || [];
+      if (sources.length < 2 && !e.mixed) return "";
+      return `<div class="esrcs">${sources.map((s) => `<div class="esrc">
+      <ha-icon icon="mdi:fire"></ha-icon>
+      <div class="grow"><div class="nm">${esc(s.name)}</div><small>${s.input_kwh != null ? `${fmt(s.input_kwh, 0)} kWh ${t("Einsatz")}` : ""}${s.heat_kwh != null ? ` · ${fmt(s.heat_kwh, 0)} kWh ${t("Wärme")}` : ""}${s.cop != null ? ` · COP ${fmt(s.cop, 1)}` : ""}${s.share ? ` · ${fmt(s.share, 0)} %` : ""}</small></div>
+      <b>${s.cost != null ? `${fmt(s.cost, 2)} €` : "–"}</b></div>`).join("")}</div>`;
+    }
+    _bufferBox(e) {
+      const b = e.buffer;
+      if (!b || b.kwh == null && b.value == null) return "";
+      const value = b.kwh != null ? `${fmt(b.kwh, 0)} kWh` : `${fmt(b.value, 0)} ${b.unit || ""}`;
+      return `<div class="ekvs"><div class="ekv"><span>${t("Pufferspeicher")}</span><b>${value}</b></div>${b.capacity_kwh ? `<div class="ekv"><span>${t("Speicherinhalt")}</span><b>${fmt(b.capacity_kwh, 0)} kWh</b></div>` : ""}<div class="enote">${t("Nur Anzeige – der Speicher ist keine Wärmequelle.")}</div></div>`;
     }
     // Kleines „?“: öffnet unter der Überschrift eine kurze Erklärung (Zustand bleibt beim Neuzeichnen)
     _q(key) {
@@ -12789,6 +12984,7 @@
       const ent = (id) => `<span data-more="${esc(id)}" style="cursor:pointer">${esc(id)}</span>`;
       return [
         this._row("Quelle", "mdi:transmission-tower", esc(this._source(e))),
+        ...(e.sources || []).map((s) => this._row(s.name, "mdi:fire", `${s.meter ? ent(s.meter) : ""}${s.input_kwh != null ? ` · ${fmt(s.input_kwh, 1)} kWh` : ""}${s.heat_kwh != null ? ` · ${fmt(s.heat_kwh, 1)} kWh ${t("Wärme")}` : ""}${s.cost != null ? ` · ${fmt(s.cost, 2)} €` : ""}`)),
         e.meter ? this._row("Zähler", "mdi:counter", ent(e.meter)) : "",
         e.heat_entity ? this._row("Wärmezähler", "mdi:radiator", ent(e.heat_entity)) : "",
         e.ww_meter ? this._row("Warmwasser-Zähler", "mdi:water-boiler", ent(e.ww_meter)) : "",
@@ -12841,7 +13037,7 @@
       if (!e.enabled) {
         return this._empty("mdi:lightning-bolt-off", "Energie-Erfassung ist aus. In den Einstellungen unter „Heizung & Energie“ aktivieren.");
       }
-      if (!e.meter && !e.tank && !e.oil_market) {
+      if (!e.meter && !e.tank && !e.oil_market && !(e.sources || []).some((x) => x.meter || x.heat_entity)) {
         return this._empty("mdi:counter", "Noch kein Zähler, Tank oder Marktpreis gewählt. In den Einstellungen unter „Heizung & Energie“ eine Quelle auswählen.");
       }
       const money = d.money || {};
@@ -12860,7 +13056,7 @@
         money.parts && money.parts.base ? t("Grundgebühr {v} € enthalten", { v: fmt(money.parts.base, 2) }) : "",
         money.basis === "tank" ? t("Basis: {b}", { b: t("Tank") }) : money.basis === "bill" ? t("Basis: {b}", { b: t("Abrechnung") }) : ""
       ].filter(Boolean).join(" · ");
-      const useLabel = { heatpump: "Strom Wärmepumpe", electric: "Strom Heizung", gas: "Gas", oil: "Heizöl", district: "Fernwärme" }[e.source] || "Verbrauch";
+      const useLabel = e.source === "mixed" ? "Eingesetzt" : { heatpump: "Strom Wärmepumpe", electric: "Strom Heizung", gas: "Gas", oil: "Heizöl", district: "Fernwärme" }[e.source] || "Verbrauch";
       const useDetail = [
         ww > 0 ? `${t("Heizung")} ${kwh(kwhHeat)} · ${t("Warmwasser")} ${kwh(ww)}` : "",
         e.liter != null ? `${fmt(e.liter, 0)} L` : e.m3 != null ? `${fmt(e.m3, 1)} m³` : "",
@@ -12870,6 +13066,17 @@
         this._tile("Kosten", "mdi:currency-eur", cost == null ? "–" : fmt(cost, 2), "€", costDetail || t("noch keine Schätzung"), "heat", HK.cost),
         this._tile(useLabel, "mdi:lightning-bolt", total == null ? "–" : fmt(total, total >= 100 ? 0 : 1), "kWh", useDetail, "warn", HK.use)
       ];
+      if (e.source === "mixed" && e.heat_kwh != null) {
+        tiles.push(this._tile(
+          "Wärme gesamt",
+          "mdi:radiator",
+          fmt(e.heat_kwh, 0),
+          "kWh",
+          t("aus {n} Quellen", { n: (e.sources || []).length }),
+          "heat",
+          HK.heat
+        ));
+      }
       if (e.source === "heatpump" && e.heat_kwh != null) {
         const heatAll = e.heat_kwh + (e.ww_heat_kwh || 0);
         tiles.push(this._tile(
@@ -12947,6 +13154,10 @@
         <div class="eleg"><span><i class="bheat"></i>${t("Heizung")}</span>${parts.ww ? `<span><i class="bww"></i>${t("Warmwasser")}</span>` : ""}${parts.base ? `<span><i class="s-base"></i>${t("Grundgebühr (anteilig)")}</span>` : ""}${parts.pv_saved ? `<span class="c-ok grow-r">${t("+ {k} kWh aus PV/Akku ≈ {v} € nicht bezahlt", { k: fmt(e.self_kwh, 0), v: fmt(parts.pv_saved, 0) })}</span>` : ""}</div>`, HK.money, true);
       }
       const boxes = [];
+      const sourceBox = this._sourcesBox(e);
+      if (sourceBox) boxes.push(this._box("Wärmequellen", "mdi:fire", sourceBox, HK.sources, true));
+      const bufferBox = this._bufferBox(e);
+      if (bufferBox) boxes.push(this._box("Pufferspeicher", "mdi:storage-tank", bufferBox, HK.tank));
       const chart = this._dailyChart(e.daily);
       if (chart) boxes.push(this._box((e.daily || []).length > 62 ? "Verbrauch pro Monat" : "Verbrauch pro Tag", "mdi:chart-bar", chart, HK.daily, true));
       const strip = electric ? this._priceChart(d.forecast) : "";

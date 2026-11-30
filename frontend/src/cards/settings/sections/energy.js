@@ -10,6 +10,40 @@ export const EnergySectionMethods = {
     return `${fmt(v, 2)} ${unit}`.trim();
   },
 
+  _energySourceRow(src, index, meters, heat) {
+    const id = esc(src.id || `source-${index + 1}`);
+    const name = esc(src.name || t("Wärmequelle"));
+    const kind = src.type || "gas";
+    const basis = src.basis || (["solar", "district", "other"].includes(kind) ? "heat" : "input");
+    const opt = (items, cur) => items.map((x) => `<option value="${esc(x.id)}" ${x.id === cur ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+    const kindLabels = [
+      ["gas", "Gas"], ["oil", "Heizöl"], ["electric", "Strom direkt"], ["heatpump", "Wärmepumpe"],
+      ["district", "Fernwärme"], ["wood", "Holz"], ["solar", "Solar"], ["other", "Sonstiges"],
+    ];
+    const kindLabel = (kindLabels.find(([v]) => v === kind) || ["", "Sonstiges"])[1];
+    const kinds = kindLabels.map(([v, label]) => `<option value="${v}" ${v === kind ? "selected" : ""}>${t(label)}</option>`).join("");
+    const bases = [["input", "Einsatz (Brennstoff/Strom)"], ["heat", "Wärme"]]
+      .map(([v, label]) => `<option value="${v}" ${v === basis ? "selected" : ""}>${t(label)}</option>`).join("");
+    const num = (field, value, step) => `<input class="inp" type="number" min="0" step="${step}" data-esrc="${id}" data-field="${field}" value="${value ?? ""}" ${this._admin ? "" : "disabled"}>`;
+    return `<details class="more" data-esrcrow="${id}"><summary><ha-icon icon="mdi:fire"></ha-icon><b>${name}</b><span class="cnt">${t(kindLabel)}</span></summary>
+      ${this._row("Name", `<input class="inp" data-esrc="${id}" data-field="name" value="${name}" ${this._admin ? "" : "disabled"}>`)}
+      ${this._row("Art", `<select class="sel" data-esrc="${id}" data-field="type" ${this._admin ? "" : "disabled"}>${kinds}</select>`)}
+      ${this._row("Zähler", `<select class="sel" data-esrc="${id}" data-field="meter" ${this._admin ? "" : "disabled"}><option value="">${t("– keiner –")}</option>${opt(meters, src.meter || "")}</select>`)}
+      ${this._row("Zähler misst", `<select class="sel" data-esrc="${id}" data-field="basis" ${this._admin ? "" : "disabled"}>${bases}</select>`, basis === "heat" ? "der Zähler liefert direkt kWh Wärme – ideal für Holz, Solar oder Fernwärme" : "der Zähler liefert den Einsatz: Gas, Strom, Öl oder Holz")}
+      ${basis === "input" ? this._row("Faktor", num("factor", src.factor, "0.1"), "kWh je Einheit – bei m³, Liter oder kg nötig") : ""}
+      ${basis === "input" ? this._row("Wirkungsgrad / COP", num("efficiency", src.efficiency, "0.1"), kind === "heatpump" ? "Jahresarbeitszahl, z. B. 3,5" : "0,9 = 90 % – bei Strom 1,0") : ""}
+      ${this._row("Preis je kWh", num("price", src.price, "0.001"), "für den Einsatz; bei direkter Wärme je kWh Wärme")}
+      ${this._row("Wärmemenge (optional)", `<select class="sel" data-esrc="${id}" data-field="heat_entity" ${this._admin ? "" : "disabled"}><option value="">${t("– keiner –")}</option>${opt(heat, src.heat_entity || "")}</select>`, "eigener Wärmemengenzähler – sonst rechnet Raumklima mit dem Wirkungsgrad")}
+      ${this._admin ? this._row("", `<button class="btn" data-esrcdel="${id}" style="--c:var(--rk-warn)">${t("Entfernen")}</button>`) : ""}
+    </details>`;
+  },
+
+  _energySourceAdd(meters, heat) {
+    const opts = [["gas", "Gas"], ["oil", "Heizöl"], ["electric", "Strom direkt"], ["heatpump", "Wärmepumpe"], ["district", "Fernwärme"], ["wood", "Holz"], ["solar", "Solar"], ["other", "Sonstiges"]]
+      .map(([v, label]) => `<option value="${v}">${t(label)}</option>`).join("");
+    return `<div class="addrow"><select class="sel" id="esrcAddType">${opts}</select><button class="btn" data-esrcadd style="--c:var(--rk-heat)"><ha-icon icon="mdi:plus"></ha-icon>${t("Weitere Wärmequelle hinzufügen")}</button></div>`;
+  },
+
   // Vorschläge aus dem Energie-Dashboard von Home Assistant: nur leere Felder, nur auf Knopfdruck
   _haEnergyBanner(source) {
     if (this._haSug === undefined && this._hass) {
@@ -136,6 +170,18 @@ export const EnergySectionMethods = {
         t("Kein Zähler? Dann unter „Berichte“ die Heizkosten pro Jahr laut Abrechnung eintragen."),
       ]),
     ];
+
+    // --- 2b Weitere Wärmequellen (#113)
+    const extra = H("energy_sources") || [];
+    const extraRows = extra.map((src, i) => this._energySourceRow(src, i, meters, heat)).join("");
+    s2.push(
+      step("2b", "Weitere Wärmequellen", "zusätzlich zur Hauptquelle – z. B. Holzofen, PV-Heizstäbe oder ein Pufferspeicher"),
+      this._row("Wärmequellen", `<div class="esrcs">${extraRows || `<span class="v mute">${t("noch keine weiteren Quellen")}</span>`}</div>`, "Jede Quelle zählt mit ihrem eigenen Zähler und Preis. Der Pufferspeicher ist keine Quelle."),
+      this._energySourceAdd(meters, heat),
+      this._row("Pufferspeicher (optional)", this._select("hub", "energy_buffer_entity", [...energy, ...(choices.tank || [])], H("energy_buffer_entity"), "– keiner –"),
+        "nur Anzeige – der Speicher wird nicht zu den Quellen gezählt"),
+      H("energy_buffer_entity") ? this._row("Speicherinhalt", this._num("hub", "energy_buffer_capacity", H("energy_buffer_capacity") ?? 0), "kWh bei 100 % – nötig, wenn der Fühler Prozent meldet") : "",
+    );
 
     // --- 3 Was kostet die kWh?
     const fb = H("energy_tariff_fallbacks") || [];

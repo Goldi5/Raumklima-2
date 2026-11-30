@@ -50,6 +50,7 @@ export const RK_NUM = {
   energy_oil_winter_days: { unit: " Tage", step: 1, min: 0, max: 365, dec: 0 },
   energy_oil_factor: { unit: " kWh/L", step: 0.1, min: 5, max: 15, dec: 1 },
   energy_tank_capacity: { unit: " L", step: 10, min: 0, max: 50000, dec: 0 },
+  energy_buffer_capacity: { unit: " kWh", step: 10, min: 0, max: 100000, dec: 0 },
   energy_tank_min: { unit: " %", step: 1, min: 0, max: 100, dec: 0 },
   pv_self_use: { unit: " %", step: 5, min: 0, max: 100, dec: 0 },
   cool_setpoint: { unit: " °C", step: 0.5, min: 18, max: 30, dec: 1 },

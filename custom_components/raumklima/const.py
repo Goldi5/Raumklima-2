@@ -397,6 +397,9 @@ HUB_DEFAULTS: Final = {
     "energy_enabled": False,
     "energy_source": "auto",
     "energy_meter": None,
+    "energy_sources": [],
+    "energy_buffer_entity": None,
+    "energy_buffer_capacity": 0.0,
     "energy_tariff": None,
     "energy_tariff_dynamic": False,
     "energy_price_basis": "gross",
@@ -591,6 +594,9 @@ CONF_SMTP_NOTIFY: Final = "smtp_notify"
 CONF_REPORT_METRIC: Final = "report_metric"
 CONF_ENERGY_ENABLED: Final = "energy_enabled"
 CONF_ENERGY_METER: Final = "energy_meter"
+CONF_ENERGY_SOURCES: Final = "energy_sources"  # weitere Wärmequellen (Liste)
+CONF_ENERGY_BUFFER_ENTITY: Final = "energy_buffer_entity"  # Pufferspeicher, nur Anzeige
+CONF_ENERGY_BUFFER_CAPACITY: Final = "energy_buffer_capacity"  # kWh
 CONF_ENERGY_TARIFF: Final = "energy_tariff"
 CONF_ENERGY_TARIFF_DYNAMIC: Final = "energy_tariff_dynamic"
 CONF_ENERGY_PRICE_BASIS: Final = "energy_price_basis"
@@ -633,6 +639,8 @@ CONF_ENERGY_CMP_POWER: Final = "energy_compare_power"  # Vergleich: Strompreis �
 CONF_ENERGY_BASE_SHARE: Final = "energy_base_share"  # Grundgebühr: full = ganz Heizung, usage = nach Anteil
 ENERGY_BASE_SHARES: Final = ("full", "usage")
 ENERGY_SOURCES: Final = ("auto", "electric", "gas", "heatpump", "district", "oil")
+ENERGY_SOURCE_TYPES: Final = ("gas", "oil", "electric", "heatpump", "district", "wood", "solar", "other")
+ENERGY_SOURCE_BASES: Final = ("input", "heat")
 REPORT_METRICS: Final = ["auto", "valve", "deficit", "hours"]  # auto = Ventil, sonst Gradstunden
 REPORT_METRIC_DEFAULT: Final = "auto"
 ON_PRESET_AUTO: Final = "auto_detect"

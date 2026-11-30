@@ -73,6 +73,7 @@ NUM: dict[str, NumField] = {
     "energy_oil_winter_days": NumField(" Tage", 1, 0, 365, 0, 'int', 0, 365),
     "energy_oil_factor": NumField(" kWh/L", 0.1, 5, 15, 1, 'float', 0, 20),
     "energy_tank_capacity": NumField(" L", 10, 0, 50000, 0, 'int', 0, 100000),
+    "energy_buffer_capacity": NumField(" kWh", 10, 0, 100000, 0, 'float', 0, 100000),
     "energy_tank_min": NumField(" %", 1, 0, 100, 0, 'int', 0, 100),
     "pv_self_use": NumField(" %", 5, 0, 100, 0, 'int', 0, 100),
     "cool_setpoint": NumField(" °C", 0.5, 18, 30, 1, 'float', 16, 32),

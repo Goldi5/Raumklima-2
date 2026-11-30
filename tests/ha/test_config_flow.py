@@ -227,3 +227,24 @@ def test_gespeicherte_auswahlwerte_werden_vorbelegt() -> None:
     # Gespeichert wird als Zahl
     flat = _flatten_room({"co2_limit": "1500", "notify_cap": "0", "advanced": {"trv_interval": "15"}})
     assert (flat["co2_limit"], flat["notify_cap"], flat["trv_interval"]) == (1500, 0, 15)
+
+
+async def test_options_geraeteauswahl_bleibt_und_wird_zusammengefasst(hass: HomeAssistant, setup, sensors) -> None:
+    """#109: Auswahl aus Schritt 1 bleibt erhalten und erscheint in Schritt 2."""
+    _hub, room = setup
+    result = await hass.config_entries.options.async_init(room.entry_id)
+    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"temperature_sensor": SENSOR, "window_sensors": [WINDOW], "extra_trvs": []},
+    )
+    assert result["step_id"] == "room", result
+    devices = result.get("description_placeholders", {}).get("devices", "")
+    assert "temperatur" in devices.lower() and "fenster" in devices.lower()
+    result = await hass.config_entries.options.async_configure(result["flow_id"], ROOM_STEP)
+    assert result["step_id"] == "technical", result
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY, result
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_get_entry(room.entry_id)
+    assert entry is not None and entry.options["window_sensors"] == [WINDOW]

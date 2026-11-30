@@ -13,6 +13,8 @@ from .const import (
     CONF_ENERGY_BASE_SHARE,
     CONF_ENERGY_BATT_IN,
     CONF_ENERGY_BATT_OUT,
+    CONF_ENERGY_BUFFER_CAPACITY,
+    CONF_ENERGY_BUFFER_ENTITY,
     CONF_ENERGY_CHEAP_PRICE,
     CONF_ENERGY_CMP_GAS,
     CONF_ENERGY_CMP_OIL,
@@ -39,6 +41,7 @@ from .const import (
     CONF_ENERGY_PRICE,
     CONF_ENERGY_PRICE_BASIS,
     CONF_ENERGY_SOURCE,
+    CONF_ENERGY_SOURCES,
     CONF_ENERGY_TANK_CAPACITY,
     CONF_ENERGY_TANK_ENTITY,
     CONF_ENERGY_TANK_MIN,
@@ -58,11 +61,14 @@ from .energy_calc import (
     heating_curve,
     hourly_cost,
     house_bill,
+    normalize_source,
     parse_forecast,
     ratio,
     self_share,
     shift_potential,
     short_label,
+    source_cost,
+    source_heat_kwh,
     split_total,
     step_means,
     suggest_from_ha_energy,
@@ -78,6 +84,88 @@ _LOGGER = logging.getLogger(__name__.rsplit(".", 1)[0] + ".insights")
 
 class EnergyInsightsMixin:
     """Energie im Heizbericht: Tarife, Zähler, Kosten, Heizöl-Tank (Teil von Insights)."""
+
+    def _source_configs(self) -> list[dict[str, Any]]:
+        """Hauptquelle + weitere Wärmequellen als eine Liste (#113)."""
+        if self.hub is None:
+            return []
+        primary_type = self.hub.energy_source()
+        source = normalize_source(
+            {
+                "id": "primary",
+                "name": primary_type,
+                "type": primary_type,
+                "meter": self.hub.opt(CONF_ENERGY_METER),
+                "heat_entity": self.hub.opt(CONF_ENERGY_HEAT_ENTITY),
+                "factor": self.hub.opt(CONF_ENERGY_OIL_FACTOR)
+                if primary_type == "oil"
+                else self.hub.opt(CONF_ENERGY_FACTOR),
+                "efficiency": self.hub.opt(CONF_ENERGY_EFFICIENCY),
+                "price": self.hub.energy_price_now(),
+            },
+            0,
+        )
+        source["id"] = "primary"
+        source["name"] = primary_type.title()
+        source["primary"] = True
+        source["price_now"] = self.hub.energy_price_now()
+        out = [source]
+        for index, raw in enumerate(self.hub.opt(CONF_ENERGY_SOURCES) or []):
+            if not isinstance(raw, dict):
+                continue
+            item = normalize_source(raw, index + 1)
+            item["price_now"] = self._source_price(item)
+            out.append(item)
+        return out
+
+    def _source_price(self, source: dict[str, Any]) -> float:
+        """Preis einer Quelle in €/kWh Einsatz – Sensor, sonst fester Preis."""
+        tariff = source.get("tariff")
+        if tariff:
+            state = self.hass.states.get(tariff)
+            if state is not None:
+                try:
+                    value = float(state.state)
+                except (TypeError, ValueError):
+                    value = None
+                if value is not None:
+                    price = self._normalize_tariff(
+                        value, state.attributes.get("unit_of_measurement"), float(source.get("factor") or 1)
+                    )
+                    if price:
+                        return price
+        return float(source.get("price") or 0.0)
+
+    def _buffer_summary(self) -> dict[str, Any] | None:
+        """Pufferspeicher nur anzeigen – er ist keine Wärmequelle."""
+        entity = self.hub.opt(CONF_ENERGY_BUFFER_ENTITY) if self.hub is not None else None
+        if not entity:
+            return None
+        state = self.hass.states.get(entity)
+        if state is None:
+            return {"entity": entity, "value": None, "unit": None}
+        try:
+            value = float(state.state)
+        except (TypeError, ValueError):
+            value = None
+        unit = state.attributes.get("unit_of_measurement")
+        capacity = float(self.hub.opt(CONF_ENERGY_BUFFER_CAPACITY) or 0)
+        kwh = None
+        if value is not None:
+            u = str(unit or "").lower().replace("³", "3")
+            if u == "kwh":
+                kwh = value
+            elif u in ("mwh",):
+                kwh = value * 1000
+            elif u in ("%", "percent") and capacity > 0:
+                kwh = capacity * value / 100
+        return {
+            "entity": entity,
+            "value": value,
+            "unit": unit,
+            "capacity_kwh": capacity or None,
+            "kwh": round(kwh, 2) if kwh is not None else None,
+        }
 
     def energy_config(self) -> dict[str, Any]:
         """Energie-Einstellungen der Wohnung – ohne Messwerte, für die Anzeige und den Bericht."""
@@ -95,6 +183,9 @@ class EnergyInsightsMixin:
                 source = "oil"
             else:
                 source = "electric"
+        sources = self._source_configs()
+        active_sources = [item for item in sources if item.get("meter") or item.get("heat_entity")]
+        mixed = len(active_sources) > 1 or (bool(active_sources) and not active_sources[0].get("primary"))
         tank = self.hub.opt(CONF_ENERGY_TANK_ENTITY)
         tank_state = self.hass.states.get(tank) if tank else None
         market = self.hub.opt(CONF_ENERGY_OIL_MARKET)
@@ -105,7 +196,15 @@ class EnergyInsightsMixin:
         prices = [float(item.get("price") or 0) for item in price_history if isinstance(item, dict)]
         return {
             "enabled": bool(self.hub.opt(CONF_ENERGY_ENABLED)),
-            "source": source,
+            "source": "mixed" if mixed else source,
+            "primary_source": source,
+            "source_name": " + ".join(item["name"] for item in active_sources) if mixed else source.title(),
+            "mixed": mixed,
+            "sources": sources,
+            "extra_sources": list(self.hub.opt(CONF_ENERGY_SOURCES) or []),
+            "buffer_entity": self.hub.opt(CONF_ENERGY_BUFFER_ENTITY),
+            "buffer_capacity": float(self.hub.opt(CONF_ENERGY_BUFFER_CAPACITY) or 0),
+            "buffer": self._buffer_summary(),
             "meter": meter,
             "meter_unit": attrs.get("unit_of_measurement"),
             "tariff": self.hub.opt(CONF_ENERGY_TARIFF),
@@ -222,7 +321,8 @@ class EnergyInsightsMixin:
         asked = days
         # Erst ab dem ersten Messwert rechnen – sonst zählt z. B. „365 Tage“ zwölf Grundgebühren,
         # obwohl der Zähler erst seit zwei Monaten aufzeichnet.
-        meter = self.hub.opt(CONF_ENERGY_METER) if self.hub is not None else None
+        configured = self.energy_config().get("sources") or []
+        meter = next((item.get("meter") for item in configured if item.get("meter")), None)
         first = await self._first_data_day(meter, start, today) if meter else None
         if first is not None and first > start:
             start = first
@@ -246,7 +346,7 @@ class EnergyInsightsMixin:
             cost["basis"] = "tank"
         if cost is not None and cost.get("period_cost"):
             cost["parts"] = self._cost_parts(cfg, cost)
-            if cfg.get("meter"):
+            if cfg.get("meter") and not cfg.get("mixed"):
                 # Zwölf gemessene Monate schlagen jede Hochrechnung aus wenigen Wochen
                 annual = await self._annual_from_meter(cfg, cost, today, days)
                 if annual is not None:
@@ -338,12 +438,163 @@ class EnergyInsightsMixin:
             key=lambda r: -r["share"],
         )
 
+    def _source_input_kwh(self, value: float | None, unit: str | None, source: dict[str, Any]) -> float | None:
+        """Zählerstand einer Quelle in kWh Einsatz umrechnen (kWh, Wh, m³, L, kg …)."""
+        if value is None:
+            return None
+        u = str(unit or "").strip().lower().replace("³", "3")
+        kind = source.get("type")
+        factor = float(source.get("factor") or 1.0)
+        if u in ("kwh", "wh", "mwh"):
+            return energy_kwh(value, unit, 1.0, kind)
+        if u in ("m3", "m^3", "l", "liter", "liters", "litre", "litres") or kind == "oil":
+            return energy_kwh(value, unit, factor, kind)
+        return round(float(value) * factor, 3)
+
+    async def _source_period(self, source: dict[str, Any], start: date, end: date) -> dict[str, Any] | None:
+        """Eine Quelle für den Zeitraum: Einsatz, Wärme, Kosten und Tageswerte."""
+        meter = source.get("meter")
+        heat_entity = source.get("heat_entity")
+        if not meter and not heat_entity:
+            return None
+        input_kwh: float | None = None
+        heat_kwh: float | None = None
+        daily: dict[str, dict[str, float]] = {}
+        if meter:
+            try:
+                value = await self._stat_change(meter, start, end)
+            except Exception:  # noqa: BLE001 – ohne Recorder keine Statistik
+                value = None
+            input_kwh = self._source_input_kwh(value, self._unit_of(meter), source)
+            rows = await self._stat_rows(meter, start, end, "change")
+            for ts, amount in rows.items():
+                day = dt_util.as_local(dt_util.utc_from_timestamp(ts)).date().isoformat()
+                kwh = self._source_input_kwh(amount, self._unit_of(meter), source) or 0.0
+                daily.setdefault(day, {"kwh": 0.0, "heat": 0.0, "cost": 0.0})["kwh"] += kwh
+        if source.get("basis") == "heat":
+            heat_kwh = input_kwh
+        elif heat_entity:
+            try:
+                heat_value = await self._stat_change(heat_entity, start, end)
+            except Exception:  # noqa: BLE001
+                heat_value = None
+            heat_kwh = energy_kwh(heat_value, self._unit_of(heat_entity), 1.0, None)
+            rows = await self._stat_rows(heat_entity, start, end, "change")
+            for ts, amount in rows.items():
+                day = dt_util.as_local(dt_util.utc_from_timestamp(ts)).date().isoformat()
+                daily.setdefault(day, {"kwh": 0.0, "heat": 0.0, "cost": 0.0})["heat"] += (
+                    energy_kwh(amount, self._unit_of(heat_entity), 1.0, None) or 0.0
+                )
+        else:
+            heat_kwh = source_heat_kwh(input_kwh, source)
+        price = float(source.get("price_now") or source.get("price") or 0.0)
+        cost = source_cost(input_kwh, source, price)
+        for _day, row in daily.items():
+            if not row.get("heat") and input_kwh is not None and source.get("basis") != "heat":
+                row["heat"] = round(row["kwh"] * float(source.get("efficiency") or 1.0), 3)
+            row["cost"] = round(row["kwh"] * price, 3)
+        cop = None
+        if source.get("type") == "heatpump" and heat_kwh is not None and input_kwh:
+            cop = round(heat_kwh / input_kwh, 2) if input_kwh >= 1.0 else None
+        return {
+            **source,
+            "input_kwh": round(input_kwh, 2) if input_kwh is not None else None,
+            "heat_kwh": round(heat_kwh, 2) if heat_kwh is not None else None,
+            "cost": cost,
+            "price": round(price, 4),
+            "cop": cop,
+            "daily": {day: {key: round(value, 3) for key, value in row.items()} for day, row in daily.items()},
+        }
+
+    async def _energy_multi(self, cfg: dict[str, Any], start: date, end: date) -> dict[str, Any]:
+        """Mehrere Wärmequellen: Quellen einzeln rechnen und zu einem Ergebnis bündeln."""
+        sources: list[dict[str, Any]] = []
+        for source in cfg.get("sources") or []:
+            item = await self._source_period(source, start, end)
+            if item is not None:
+                sources.append(item)
+        if not sources:
+            return {"energy": cfg}
+        input_total = sum(float(item.get("input_kwh") or 0) for item in sources)
+        heat_total = sum(float(item.get("heat_kwh") or 0) for item in sources)
+        cost_total = sum(float(item.get("cost") or 0) for item in sources)
+        ww_kwh = 0.0
+        ww_cost = 0.0
+        ww_daily: dict[str, float] = {}
+        if cfg.get("ww_meter"):
+            try:
+                value = await self._stat_change(cfg["ww_meter"], start, end)
+            except Exception:  # noqa: BLE001
+                value = None
+            ww_kwh = self._source_input_kwh(value, self._unit_of(cfg["ww_meter"]), sources[0]) or 0.0
+            ww_cost = ww_kwh * float(sources[0].get("price") or 0)
+            rows = await self._stat_rows(cfg["ww_meter"], start, end, "change")
+            for ts, amount in rows.items():
+                day = dt_util.as_local(dt_util.utc_from_timestamp(ts)).date().isoformat()
+                ww_daily[day] = ww_daily.get(day, 0.0) + (
+                    self._source_input_kwh(amount, self._unit_of(cfg["ww_meter"]), sources[0]) or 0.0
+                )
+        total_input = input_total + ww_kwh
+        total_cost = cost_total + ww_cost
+        cfg["sources"] = [
+            {**item, "share": round(100 * float(item.get("heat_kwh") or 0) / heat_total, 1) if heat_total else 0.0}
+            for item in sources
+        ]
+        cfg["kwh"] = round(input_total, 2)
+        cfg["heat_kwh"] = round(heat_total, 2) if heat_total else None
+        cfg["ww_kwh"] = round(ww_kwh, 2) if ww_kwh else None
+        cfg["cost_energy"] = round(total_cost, 2) if total_cost else None
+        cfg["price"] = round(total_cost / total_input, 4) if total_input > 0 else 0.0
+        cfg["price_paid"] = cfg["price"]
+        cfg["source"] = "mixed"
+        cfg["source_name"] = " + ".join(item["name"] for item in sources)
+        cfg["mixed"] = True
+        cfg["buffer"] = self._buffer_summary()
+        daily: dict[str, dict[str, float]] = {}
+        for item in sources:
+            for day, row in (item.get("daily") or {}).items():
+                target = daily.setdefault(day, {"kwh": 0.0, "ww": 0.0, "heat": 0.0, "cost": 0.0})
+                target["kwh"] += float(row.get("kwh") or 0)
+                target["heat"] += float(row.get("heat") or 0)
+                target["cost"] += float(row.get("cost") or 0)
+        for day, kwh in ww_daily.items():
+            target = daily.setdefault(day, {"kwh": 0.0, "ww": 0.0, "heat": 0.0, "cost": 0.0})
+            target["ww"] += kwh
+            target["cost"] += kwh * float(sources[0].get("price") or 0)
+        home = self.data["home"]
+        outdoor_more = await self._outdoor_days(start, end)
+        series: list[dict[str, Any]] = []
+        day = start
+        while day <= end:
+            key = day.isoformat()
+            vals = daily.get(key, {})
+            h = home.get(key) or {}
+            n = h.get("outdoor_n_s") or 0
+            outdoor = round(h["outdoor_s"] / n, 1) if n else outdoor_more.get(key)
+            series.append({
+                "date": key,
+                "kwh": round(float(vals.get("kwh") or 0), 3),
+                "ww": round(float(vals.get("ww") or 0), 3),
+                "heat": round(float(vals.get("heat") or 0), 3),
+                "cost": round(float(vals.get("cost") or 0), 3),
+                "outdoor": outdoor,
+            })
+            day += timedelta(days=1)
+        cfg["daily"] = series
+        cfg["outdoor_days"] = sum(1 for item in series if item["outdoor"] is not None)
+        cfg["curve"] = heating_curve(item for item in series if item["date"] != end.isoformat())
+        self._heat_prices(cfg)
+        return {"energy": cfg}
+
     async def async_energy_extras(self, start: date, end: date) -> dict[str, Any]:
         """Zählerstände und Öltank für den Berichtszeitraum holen."""
         cfg = self.energy_config()
-        if not cfg["enabled"] or (not cfg["meter"] and not cfg["tank_entity"] and not cfg["oil_market_entity"]):
+        has_source = any(item.get("meter") or item.get("heat_entity") for item in cfg.get("sources") or [])
+        if not cfg["enabled"] or (not has_source and not cfg["tank_entity"] and not cfg["oil_market_entity"]):
             return {"energy": cfg}
         cfg["days"] = (end - start).days + 1
+        if cfg.get("mixed"):
+            return await self._energy_multi(cfg, start, end)
         if cfg["source"] == "oil":
             cfg["price"] = self._oil_price_kwh(cfg)
         try:
@@ -535,7 +786,8 @@ class EnergyInsightsMixin:
             prefs = manager.data
         except Exception:  # noqa: BLE001 – Energie-Dashboard nicht eingerichtet
             prefs = None
-        source = self.energy_config().get("source") if self.hub is not None else None
+        cfg = self.energy_config() if self.hub is not None else {}
+        source = cfg.get("primary_source") or cfg.get("source")
         items = suggest_from_ha_energy(prefs, source)
         for item in items:
             current = self.hub.opt(item["key"]) if self.hub is not None else None
@@ -555,7 +807,11 @@ class EnergyInsightsMixin:
         eff_price = cfg["cost_energy"] / used if cfg.get("cost_energy") is not None and used > 0 else cfg.get("price")
         paid = cfg.get("price_paid") or cfg.get("price")
         own = grid_only = None
-        if source == "heatpump":
+        if source == "mixed":
+            heat = float(cfg.get("heat_kwh") or 0)
+            own = float(cfg["cost_energy"]) / heat if cfg.get("cost_energy") is not None and heat > 0 else None
+            grid_only = None
+        elif source == "heatpump":
             cop, cop_ww = cfg.get("cop") or cfg.get("efficiency") or None, cfg.get("cop_ww") or cfg.get("cop")
             if cop and used > 0:
                 mix = (kwh * cop + ww * (cop_ww or cop)) / used

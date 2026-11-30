@@ -52,6 +52,8 @@ from .const import (
     CONF_ENERGY_BASE_SHARE,
     CONF_ENERGY_BATT_IN,
     CONF_ENERGY_BATT_OUT,
+    CONF_ENERGY_BUFFER_CAPACITY,
+    CONF_ENERGY_BUFFER_ENTITY,
     CONF_ENERGY_CHEAP_PRICE,
     CONF_ENERGY_CMP_GAS,
     CONF_ENERGY_CMP_OIL,
@@ -77,6 +79,7 @@ from .const import (
     CONF_ENERGY_PRICE,
     CONF_ENERGY_PRICE_BASIS,
     CONF_ENERGY_SOURCE,
+    CONF_ENERGY_SOURCES,
     CONF_ENERGY_TANK_CAPACITY,
     CONF_ENERGY_TANK_ENTITY,
     CONF_ENERGY_TANK_MIN,
@@ -205,6 +208,8 @@ from .const import (
     DOMAIN,
     ENERGY_BASE_SHARES,
     ENERGY_METER_SCOPES,
+    ENERGY_SOURCE_BASES,
+    ENERGY_SOURCE_TYPES,
     ENERGY_SOURCES,
     HOME_SENSOR_MODES,
     KINDS,
@@ -288,6 +293,22 @@ def _time(value: Any) -> str:
     return f"{h:02d}:{m:02d}:00"
 
 
+ENERGY_SOURCE_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): vol.All(str, vol.Length(max=40)),
+        vol.Required("name"): vol.All(str, vol.Length(max=80)),
+        vol.Required("type"): vol.In(ENERGY_SOURCE_TYPES),
+        vol.Optional("basis"): vol.In(ENERGY_SOURCE_BASES),
+        vol.Optional("meter"): vol.Any(None, cv.entity_id),
+        vol.Optional("heat_entity"): vol.Any(None, cv.entity_id),
+        vol.Optional("tariff"): vol.Any(None, cv.entity_id),
+        vol.Optional("factor"): vol.All(vol.Coerce(float), vol.Range(0, 1000)),
+        vol.Optional("efficiency"): vol.All(vol.Coerce(float), vol.Range(0, 10)),
+        vol.Optional("price"): vol.All(vol.Coerce(float), vol.Range(0, 10)),
+    }
+)
+
+
 HUB_CHANGES = vol.Schema(
     {
         vol.Optional(CONF_RECIPIENTS): _TARGETS,
@@ -342,6 +363,9 @@ HUB_CHANGES = vol.Schema(
         vol.Optional(CONF_HEATING_LIMIT): num_schema("heating_limit"),
         vol.Optional(CONF_ENERGY_ENABLED): bool,
         vol.Optional(CONF_ENERGY_SOURCE): vol.In(ENERGY_SOURCES),
+        vol.Optional(CONF_ENERGY_SOURCES): vol.All([ENERGY_SOURCE_SCHEMA], vol.Length(max=8)),
+        vol.Optional(CONF_ENERGY_BUFFER_ENTITY): vol.Any(None, cv.entity_id),
+        vol.Optional(CONF_ENERGY_BUFFER_CAPACITY): num_schema("energy_buffer_capacity"),
         vol.Optional(CONF_ENERGY_METER): vol.Any(None, str),
         vol.Optional(CONF_ENERGY_TARIFF): vol.Any(None, str),
         vol.Optional(CONF_ENERGY_TARIFF_DYNAMIC): bool,

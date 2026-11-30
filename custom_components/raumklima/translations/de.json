@@ -139,7 +139,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Geräte",
+        "title": "Geräte & Sensoren",
+        "description": "Schritt 1 von 3: Thermostat, Fühler und Fensterkontakte. Die Auswahl bleibt beim Weitergehen erhalten.",
         "data": {
           "trv": "Heizkörperthermostat (TRV)",
           "temperature_sensor": "Externer Temperaturfühler",
@@ -166,6 +167,7 @@
       },
       "room": {
         "title": "Der Raum",
+        "description": "Schritt 2 von 3: Raumtyp und Temperaturen. Bisher gewählt: {devices}.",
         "data": {
           "room_type": "Raumtyp",
           "comfort_temperature": "Wunschtemperatur (optional)",
@@ -213,6 +215,7 @@
       },
       "technical": {
         "title": "Technik",
+        "description": "Schritt 3 von 3: Technik – nur ändern, wenn etwas nicht passt.",
         "data": {
           "offset_threshold": "Offset erst senden ab Änderung von",
           "offset_min_interval": "Mindestabstand zwischen Kalibrierungen",

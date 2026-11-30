@@ -487,3 +487,78 @@ def computed_house(
         value = grid.get(ts, 0.0) + pv.get(ts, 0.0) - feed.get(ts, 0.0) + discharge.get(ts, 0.0) - charge.get(ts, 0.0)
         out[ts] = max(0.0, value)
     return out
+
+
+# ------------------------------------------------------------------ Wärmequellen (#113)
+SOURCE_TYPE_DEFAULT = {
+    "gas": {"factor": 0.0, "efficiency": 0.9},
+    "oil": {"factor": 10.0, "efficiency": 0.9},
+    "electric": {"factor": 1.0, "efficiency": 1.0},
+    "heatpump": {"factor": 1.0, "efficiency": 3.5},
+    "district": {"factor": 1.0, "efficiency": 1.0},
+    "wood": {"factor": 4.0, "efficiency": 0.85},
+    "solar": {"factor": 1.0, "efficiency": 1.0},
+    "other": {"factor": 1.0, "efficiency": 1.0},
+}
+SOURCE_HEAT_TYPES = ("district", "solar", "other")
+
+
+def normalize_source(raw: Mapping[str, Any], index: int = 0) -> dict[str, Any]:
+    """Eine Wärmequelle aus der Konfiguration mit sicheren Standardwerten.
+
+    ``meter`` misst den Einsatz (Gas, Strom, Holz) oder – bei ``basis='heat'`` – direkt Wärme.
+    ``heat_entity`` ist optional ein eigener Wärmemengenzähler; ohne ihn wird der Einsatz über
+    ``efficiency``/COP in Wärme umgerechnet. Der Pufferspeicher ist keine Quelle.
+    """
+    kind = str(raw.get("type") or "other").lower()
+    if kind not in SOURCE_TYPE_DEFAULT:
+        kind = "other"
+    default = SOURCE_TYPE_DEFAULT[kind]
+    basis = str(raw.get("basis") or ("heat" if kind in SOURCE_HEAT_TYPES else "input")).lower()
+    if basis not in ("input", "heat"):
+        basis = "input"
+
+    def number(key: str, fallback: float) -> float:
+        try:
+            value = float(raw.get(key))
+        except (TypeError, ValueError):
+            return fallback
+        return value if value >= 0 else fallback
+
+    factor = number("factor", default["factor"])
+    if kind == "gas" and factor <= 0:
+        factor = 10.0  # m³ -> kWh, wenn noch kein Wert eingetragen ist
+    if factor <= 0:
+        factor = 1.0
+    efficiency = number("efficiency", default["efficiency"])
+    if efficiency <= 0:
+        efficiency = 1.0
+    return {
+        "id": str(raw.get("id") or f"source-{index + 1}"),
+        "name": str(raw.get("name") or kind.title())[:80],
+        "type": kind,
+        "basis": basis,
+        "meter": raw.get("meter") or None,
+        "heat_entity": raw.get("heat_entity") or None,
+        "tariff": raw.get("tariff") or None,
+        "factor": factor,
+        "efficiency": efficiency,
+        "price": number("price", 0.0),
+    }
+
+
+def source_heat_kwh(input_kwh: float | None, source: Mapping[str, Any]) -> float | None:
+    """Wärme aus einer Quelle: Einsatz × Wirkungsgrad/COP oder direkter Wärmemengenzähler."""
+    if input_kwh is None:
+        return None
+    if source.get("basis") == "heat":
+        return round(max(0.0, input_kwh), 2)
+    return round(max(0.0, input_kwh) * float(source.get("efficiency") or 1.0), 2)
+
+
+def source_cost(input_kwh: float | None, source: Mapping[str, Any], price: float | None = None) -> float | None:
+    """Kosten einer Quelle aus ihrem Einsatz und dem Preis je kWh (nicht je Einheit)."""
+    if input_kwh is None:
+        return None
+    unit_price = float(source.get("price") or 0.0) if price is None else float(price)
+    return round(max(0.0, input_kwh) * max(0.0, unit_price), 2)

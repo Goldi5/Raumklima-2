@@ -1,3 +1,23 @@
+## 2.0.1b46 – 2026-11-30
+
+### Behoben
+- **Geräteauswahl im Änderungsdialog wirkte gelöscht (#109):** Nach „Weiter“ zeigte der nächste
+  Schritt die eben gewählten Fühler, Fensterkontakte und Feuchtesensoren nicht mehr an. Die
+  Auswahl wird jetzt über alle Schritte gehalten und in Schritt 2 als read-only Zusammenfassung
+  angezeigt; die Options-Flows nennen außerdem „Schritt N von M“ und ihren Bereich.
+
+### Neu
+- **Mehrere Wärmequellen (#113):** Neben der Hauptquelle lassen sich weitere Wärmequellen
+  eintragen – z. B. Holzofen, PV-Heizstäbe oder Fernwärme. Jede Quelle hat eigenen Zähler,
+  Faktor, Wirkungsgrad/COP und Preis; Karte und Bericht zeigen Einsatz, Wärme, Kosten und Anteil
+  getrennt. Ein Pufferspeicher kann optional als reine Anzeige hinterlegt werden; er zählt nicht
+  als Quelle und wird nicht doppelt in die Wärmesumme gerechnet.
+
+### Tests
+- Options-Flow: Auswahl aus Schritt 1 bleibt nach „Weiter“ erhalten und wird zusammengefasst.
+- Wärmequellen: Normalisierung, Gas/Holz/Direktwärme, Kosten und Puffer-Anzeige.
+
+## 2.0.1b45 – 2026-11-30
 ## 2.0.1b45 – 2026-11-30
 
 ### Behoben

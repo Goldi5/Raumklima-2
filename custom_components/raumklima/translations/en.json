@@ -139,7 +139,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Devices",
+        "title": "Devices & sensors",
+        "description": "Step 1 of 3: thermostat, sensors and window contacts. Your selection is kept when you continue.",
         "data": {
           "trv": "Radiator thermostat (TRV)",
           "temperature_sensor": "External temperature sensor",
@@ -166,6 +167,7 @@
       },
       "room": {
         "title": "The room",
+        "description": "Step 2 of 3: room type and temperatures. Selected so far: {devices}.",
         "data": {
           "room_type": "Room type",
           "comfort_temperature": "Preferred temperature (optional)",
@@ -213,6 +215,7 @@
       },
       "technical": {
         "title": "Technical",
+        "description": "Step 3 of 3: technical settings – only change them if something does not fit.",
         "data": {
           "offset_threshold": "Send offset only if change is at least",
           "offset_min_interval": "Minimum time between calibrations",

@@ -289,3 +289,37 @@ async def test_new_home_starts_empty(hass: HomeAssistant, setup, hass_ws_client)
     # Pfad für das automatisch anzulegende Dashboard kommt mit
     assert msg["result"]["dashboard"] == "heizung-ferienwohnung"
 
+
+
+async def test_energy_multiple_sources_werden_gelesen(hass: HomeAssistant, setup, hass_ws_client) -> None:
+    """#113: Hauptquelle plus weitere Quellen und Pufferspeicher."""
+    hub, _room = setup
+    kwh = {"unit_of_measurement": "kWh", "device_class": "energy", "state_class": "total_increasing"}
+    for eid in ("sensor.gas", "sensor.heizstab", "sensor.holz", "sensor.puffer"):
+        hass.states.async_set(eid, "100", kwh)
+    hass.config_entries.async_update_entry(
+        hub,
+        options={
+            **hub.options,
+            "energy_enabled": True,
+            "energy_source": "gas",
+            "energy_meter": "sensor.gas",
+            "energy_sources": [
+                {"id": "stab", "name": "PV-Heizstäbe", "type": "electric", "meter": "sensor.heizstab",
+                 "factor": 1.0, "efficiency": 1.0, "price": 0.0},
+                {"id": "holz", "name": "Holzofen", "type": "wood", "meter": "sensor.holz",
+                 "factor": 4.0, "efficiency": 0.85, "price": 0.05},
+            ],
+            "energy_buffer_entity": "sensor.puffer",
+            "energy_buffer_capacity": 1000,
+        },
+    )
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "raumklima/energy", "days": 7})
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    energy = msg["result"]["energy"]
+    assert energy["mixed"] is True and energy["source"] == "mixed"
+    assert [item["name"] for item in energy["sources"]] == ["Gas", "PV-Heizstäbe", "Holzofen"]
+    assert energy["buffer"]["entity"] == "sensor.puffer" and energy["buffer_capacity"] == 1000

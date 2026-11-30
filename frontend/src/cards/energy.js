@@ -187,7 +187,26 @@ export class RaumklimaEnergyCard extends HTMLElement {
     this._render();
   }
 
-  _source(e) { return t(SOURCES[e.source] || e.source || "automatisch"); }
+  _source(e) {
+    if (e.source === "mixed") return e.source_name || t("Mehrere Quellen");
+    return t(SOURCES[e.source] || e.source || "automatisch");
+  }
+
+  _sourcesBox(e) {
+    const sources = e.sources || [];
+    if (sources.length < 2 && !e.mixed) return "";
+    return `<div class="esrcs">${sources.map((s) => `<div class="esrc">
+      <ha-icon icon="mdi:fire"></ha-icon>
+      <div class="grow"><div class="nm">${esc(s.name)}</div><small>${s.input_kwh != null ? `${fmt(s.input_kwh, 0)} kWh ${t("Einsatz")}` : ""}${s.heat_kwh != null ? ` · ${fmt(s.heat_kwh, 0)} kWh ${t("Wärme")}` : ""}${s.cop != null ? ` · COP ${fmt(s.cop, 1)}` : ""}${s.share ? ` · ${fmt(s.share, 0)} %` : ""}</small></div>
+      <b>${s.cost != null ? `${fmt(s.cost, 2)} €` : "–"}</b></div>`).join("")}</div>`;
+  }
+
+  _bufferBox(e) {
+    const b = e.buffer;
+    if (!b || (b.kwh == null && b.value == null)) return "";
+    const value = b.kwh != null ? `${fmt(b.kwh, 0)} kWh` : `${fmt(b.value, 0)} ${b.unit || ""}`;
+    return `<div class="ekvs"><div class="ekv"><span>${t("Pufferspeicher")}</span><b>${value}</b></div>${b.capacity_kwh ? `<div class="ekv"><span>${t("Speicherinhalt")}</span><b>${fmt(b.capacity_kwh, 0)} kWh</b></div>` : ""}<div class="enote">${t("Nur Anzeige – der Speicher ist keine Wärmequelle.")}</div></div>`;
+  }
 
   // Kleines „?“: öffnet unter der Überschrift eine kurze Erklärung (Zustand bleibt beim Neuzeichnen)
   _q(key) {
@@ -475,6 +494,7 @@ export class RaumklimaEnergyCard extends HTMLElement {
     const ent = (id) => `<span data-more="${esc(id)}" style="cursor:pointer">${esc(id)}</span>`;
     return [
       this._row("Quelle", "mdi:transmission-tower", esc(this._source(e))),
+      ...(e.sources || []).map((s) => this._row(s.name, "mdi:fire", `${s.meter ? ent(s.meter) : ""}${s.input_kwh != null ? ` · ${fmt(s.input_kwh, 1)} kWh` : ""}${s.heat_kwh != null ? ` · ${fmt(s.heat_kwh, 1)} kWh ${t("Wärme")}` : ""}${s.cost != null ? ` · ${fmt(s.cost, 2)} €` : ""}`)),
       e.meter ? this._row("Zähler", "mdi:counter", ent(e.meter)) : "",
       e.heat_entity ? this._row("Wärmezähler", "mdi:radiator", ent(e.heat_entity)) : "",
       e.ww_meter ? this._row("Warmwasser-Zähler", "mdi:water-boiler", ent(e.ww_meter)) : "",
@@ -529,7 +549,7 @@ export class RaumklimaEnergyCard extends HTMLElement {
     if (!e.enabled) {
       return this._empty("mdi:lightning-bolt-off", "Energie-Erfassung ist aus. In den Einstellungen unter „Heizung & Energie“ aktivieren.");
     }
-    if (!e.meter && !e.tank && !e.oil_market) {
+    if (!e.meter && !e.tank && !e.oil_market && !(e.sources || []).some((x) => x.meter || x.heat_entity)) {
       return this._empty("mdi:counter", "Noch kein Zähler, Tank oder Marktpreis gewählt. In den Einstellungen unter „Heizung & Energie“ eine Quelle auswählen.");
     }
     const money = d.money || {};
@@ -552,7 +572,7 @@ export class RaumklimaEnergyCard extends HTMLElement {
       money.parts && money.parts.base ? t("Grundgebühr {v} € enthalten", { v: fmt(money.parts.base, 2) }) : "",
       money.basis === "tank" ? t("Basis: {b}", { b: t("Tank") }) : money.basis === "bill" ? t("Basis: {b}", { b: t("Abrechnung") }) : "",
     ].filter(Boolean).join(" · ");
-    const useLabel = { heatpump: "Strom Wärmepumpe", electric: "Strom Heizung", gas: "Gas", oil: "Heizöl", district: "Fernwärme" }[e.source] || "Verbrauch";
+    const useLabel = e.source === "mixed" ? "Eingesetzt" : { heatpump: "Strom Wärmepumpe", electric: "Strom Heizung", gas: "Gas", oil: "Heizöl", district: "Fernwärme" }[e.source] || "Verbrauch";
     const useDetail = [
       ww > 0 ? `${t("Heizung")} ${kwh(kwhHeat)} · ${t("Warmwasser")} ${kwh(ww)}` : "",
       e.liter != null ? `${fmt(e.liter, 0)} L` : e.m3 != null ? `${fmt(e.m3, 1)} m³` : "",
@@ -562,6 +582,10 @@ export class RaumklimaEnergyCard extends HTMLElement {
       this._tile("Kosten", "mdi:currency-eur", cost == null ? "–" : fmt(cost, 2), "€", costDetail || t("noch keine Schätzung"), "heat", HK.cost),
       this._tile(useLabel, "mdi:lightning-bolt", total == null ? "–" : fmt(total, total >= 100 ? 0 : 1), "kWh", useDetail, "warn", HK.use),
     ];
+    if (e.source === "mixed" && e.heat_kwh != null) {
+      tiles.push(this._tile("Wärme gesamt", "mdi:radiator", fmt(e.heat_kwh, 0), "kWh",
+        t("aus {n} Quellen", { n: (e.sources || []).length }), "heat", HK.heat));
+    }
     if (e.source === "heatpump" && e.heat_kwh != null) {
       const heatAll = e.heat_kwh + (e.ww_heat_kwh || 0);
       tiles.push(this._tile("Wärme erzeugt", "mdi:radiator", fmt(heatAll, 0), "kWh",
@@ -608,6 +632,10 @@ export class RaumklimaEnergyCard extends HTMLElement {
 
     // --- Boxen
     const boxes = [];
+    const sourceBox = this._sourcesBox(e);
+    if (sourceBox) boxes.push(this._box("Wärmequellen", "mdi:fire", sourceBox, HK.sources, true));
+    const bufferBox = this._bufferBox(e);
+    if (bufferBox) boxes.push(this._box("Pufferspeicher", "mdi:storage-tank", bufferBox, HK.tank));
     const chart = this._dailyChart(e.daily);
     if (chart) boxes.push(this._box((e.daily || []).length > 62 ? "Verbrauch pro Monat" : "Verbrauch pro Tag", "mdi:chart-bar", chart, HK.daily, true));
     const strip = electric ? this._priceChart(d.forecast) : "";

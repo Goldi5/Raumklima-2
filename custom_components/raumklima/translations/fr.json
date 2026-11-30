@@ -139,7 +139,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Appareils",
+        "title": "Appareils & sondes",
+        "description": "Étape 1 sur 3 : thermostat, sondes et contacts de fenêtre. La sélection est conservée lorsque vous continuez.",
         "data": {
           "trv": "Thermostat de radiateur (TRV)",
           "temperature_sensor": "Sonde de température externe",
@@ -166,6 +167,7 @@
       },
       "room": {
         "title": "La pièce",
+        "description": "Étape 2 sur 3 : type de pièce et températures. Sélection actuelle : {devices}.",
         "data": {
           "room_type": "Type de pièce",
           "comfort_temperature": "Température souhaitée (facultatif)",
@@ -213,6 +215,7 @@
       },
       "technical": {
         "title": "Technique",
+        "description": "Étape 3 sur 3 : réglages techniques – à modifier uniquement si quelque chose ne convient pas.",
         "data": {
           "offset_threshold": "N’envoyer le décalage que si la variation atteint au moins",
           "offset_min_interval": "Délai minimal entre deux calibrages",

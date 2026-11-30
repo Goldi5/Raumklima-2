@@ -11,11 +11,14 @@ from custom_components.raumklima.energy_calc import (
     heating_curve,
     hourly_cost,
     house_bill,
+    normalize_source,
     parse_forecast,
     ratio,
     self_share,
     shift_potential,
     short_label,
+    source_cost,
+    source_heat_kwh,
     split_total,
     step_means,
     suggest_from_ha_energy,
@@ -229,3 +232,27 @@ def test_suggest_from_ha_energy_current_and_old_format():
 def test_computed_house():
     house = computed_house({0: 1.0, 1: 0.0}, {0: 0.0, 1: 3.0}, {1: 1.0}, charge={1: 0.5}, discharge={0: 0.5})
     assert house == {0: 1.5, 1: 1.5}
+
+
+def test_waermequellen_normalisieren_und_rechnen():
+    """#113: Mehrere Quellen – Einsatz, Wärme und Kosten getrennt, Puffer ist keine Quelle."""
+    wood = normalize_source({"id": "holz", "name": "Holz", "type": "wood", "factor": 4.0, "efficiency": 0.85, "price": 0.05})
+    assert wood["basis"] == "input" and wood["factor"] == 4.0
+    # 100 kg × 4 kWh/kg × 0,85 = 340 kWh Wärme; Preis gilt je kWh Einsatz.
+    assert source_heat_kwh(400.0, wood) == 340.0
+    assert source_cost(100.0, wood) == 5.0
+
+    # Wärmemengenzähler: Zähler liefert direkt kWh Wärme, Preis gilt je kWh Wärme.
+    district = normalize_source({"id": "fw", "type": "district", "meter": "sensor.fw", "price": 0.1})
+    assert district["basis"] == "heat"
+    assert source_heat_kwh(80.0, district) == 80.0
+    assert source_cost(80.0, district) == 8.0
+
+    # Gas: m³-Faktor und Wirkungsgrad.
+    gas = normalize_source({"id": "gas", "type": "gas", "factor": 10.0, "efficiency": 0.9, "price": 0.11})
+    assert source_heat_kwh(1000.0, gas) == 900.0
+    assert source_cost(1000.0, gas) == 110.0
+
+    # Unbekannte Typen fallen sicher auf „Sonstiges“ zurück.
+    other = normalize_source({"id": "x", "type": "unbekannt"})
+    assert other["type"] == "other" and other["factor"] == 1.0

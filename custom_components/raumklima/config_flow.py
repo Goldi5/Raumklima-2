@@ -301,7 +301,24 @@ class RaumklimaOptionsFlow(OptionsFlowWithReload):
         self._home_asked = False
 
     def _current(self) -> dict[str, Any]:
-        return {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
+        # _options enthält die Schritte, die schon bestätigt wurden. Ohne sie zeigte Schritt 3
+        # nach „Weiter“ wieder die alten Werte – und die Auswahl aus Schritt 2 wirkte gelöscht (#109).
+        return {**DEFAULTS, **self.config_entry.data, **self.config_entry.options, **self._options}
+
+    def _device_summary(self, data: dict[str, Any]) -> str:
+        """Kurze, read-only Zusammenfassung der Geräteauswahl für Schritt 2/3 (#109)."""
+        def names(key: str) -> str:
+            value = data.get(key)
+            items = value if isinstance(value, list) else [value] if value else []
+            return " · ".join(
+                self.hass.states.get(entity).name if self.hass.states.get(entity) is not None else entity
+                for entity in items
+            )
+
+        parts = [names(key) for key in (
+            CONF_TRV, CONF_TEMP_SENSOR, CONF_HUMIDITY_SENSOR, CONF_WINDOWS, CONF_EXTRA_TRVS
+        )]
+        return " · ".join(part for part in parts if part) or "–"
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         # Bei mehreren Wohnungen zuerst fragen, zu welcher der Raum gehört
@@ -320,6 +337,7 @@ class RaumklimaOptionsFlow(OptionsFlowWithReload):
             else:
                 self._options.update(user_input)
                 return await self.async_step_room()
+            self._options.update(user_input)  # Auswahl auch bei einem Fehler nicht verlieren
         return self.async_show_form(
             step_id="init",
             data_schema=_devices_schema(
@@ -371,7 +389,10 @@ class RaumklimaOptionsFlow(OptionsFlowWithReload):
             step_id="room",
             data_schema=_room_schema(cur, trv_presets(self.hass, trv), monitor=monitor),
             errors=errors,
-            description_placeholders={"found": cur.get(CONF_CALIBRATION_ENTITY) or "–"},
+            description_placeholders={
+                "found": cur.get(CONF_CALIBRATION_ENTITY) or "–",
+                "devices": self._device_summary(cur),
+            },
         )
 
     def create_room_options(self) -> ConfigFlowResult:
