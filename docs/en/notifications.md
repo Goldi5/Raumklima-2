@@ -10,6 +10,7 @@ Under **Settings → General → Who gets what** you choose for each recipient w
 | 🪟 Close the window | recommended airing time reached | push |
 | 🥶 Room cooling down | below the minimum temperature or cooled down too much | push + voice |
 | ✅ Air exchanged | humidity below the limit again (and CO₂ below 800 ppm) | push, quiet |
+| 🔒 Window closed again | window was open and is closed again – heating continues | push, silent |
 | 🚪 Window open, nobody home | window open > 2 min, all residents away | push |
 | 🏠 Away & preheating | everyone away, away longer, “someone is coming – preheating”, welcome | off |
 | 🍂 Heating season start/end | heating season starts, heating pause, cold snap | push |

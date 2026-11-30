@@ -361,12 +361,15 @@
         "too_cold": "🥶 La pièce se refroidit",
         "vent_done": "✅ Air renouvelé",
         "window_away": "🚪 Fenêtre ouverte, personne à la maison",
+        "window_closed": "🔒 Fenêtre refermée",
         "presence": "🏠 Absence & préchauffage",
         "season": "🍂 Début/fin de la saison de chauffage",
         "trv_failure": "⚠️ Le thermostat ne répond pas",
         "health": "🩺 Santé du chauffage",
         "report": "📊 Rapport hebdomadaire",
-        "live": "📱 Compte à rebours d’aération sur l’écran verrouillé"
+        "live": "📱 Compte à rebours d’aération sur l’écran verrouillé",
+        "storm": "🌪 Tempête & fortes pluies",
+        "moisture": "🧺 Source d’humidité dans la pièce"
       }
     },
     "off_method": {

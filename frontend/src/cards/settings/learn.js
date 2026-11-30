@@ -4,7 +4,7 @@ import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL
 import { HELP } from "../../help.js";
 import { RK_NUM } from "../../fields.js";
 import { getLang } from "../../i18n.js";
-import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName } from "./const.js";
+import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName, ROOM_TABS, SETTINGS_SECTIONS } from "./const.js";
 
 export const LearnMethods = {
   // Gelernte Schlafzeiten (Wohnungsebene) – gehört zum Lernen, nicht zu den Einstellrädern.
@@ -60,19 +60,26 @@ export const LearnMethods = {
       const r = first(fn);
       return r ? `roomtab:${r.id}:${tab}` : "section:rooms";
     };
+    // #108: Wegbeschreibung aus denselben Namen wie die Leiste bauen – neue Ansicht: Bereiche,
+    // klassische Ansicht: Gruppen. Fest verdrahtete Texte liefen den Umbenennungen hinterher.
+    const hub = (g, sub) => {
+      const s = this._nav2 ? SETTINGS_SECTIONS.find((x) => x.groups.includes(g)) : RK_GROUP_META[g];
+      return [t("Einstellungen"), s ? t(s.label) : null, sub ? t(sub) : null].filter(Boolean).join(" → ");
+    };
+    const room = (id) => `${t("Raum")} → ${t((ROOM_TABS.find((x) => x.id === id) || {}).label || id)}`;
     const people = (this._hubOpt("residents") || []).length;
     const rec = Object.keys(this._hubOpt("recipients") || {}).length;
     const items = [
-      [t("Bewohner hinterlegt"), people > 0, t("Einstellungen → Anwesenheit & Absenkung"), "group:presence:presence"],
-      [t("Empfänger für Meldungen"), rec > 0, t("Einstellungen → Wer bekommt was"), "group:notify:notify"],
-      [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), t("Einstellungen → Wohnung"), "group:home:home"],
-      [t("Raum mit Thermostat"), any((r) => opts(r).trv), t("Raum → Geräte"), tabTarget("devices", (r) => opts(r).trv)],
-      [t("Fensterkontakt eingetragen"), any((r) => (opts(r).windows || []).length), t("Raum → Fenster & Lüften"), tabTarget("windows", (r) => (opts(r).windows || []).length)],
-      [t("Zeitplan angelegt"), any((r) => (opts(r).schedules || []).length), t("Raum → Zeitplan"), tabTarget("schedule", (r) => (opts(r).schedules || []).length)],
+      [t("Bewohner hinterlegt"), people > 0, hub("presence"), "group:presence:presence"],
+      [t("Empfänger für Meldungen"), rec > 0, hub("notify", "Wer bekommt was"), "group:notify:notify"],
+      [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), hub("home"), "group:home:home"],
+      [t("Raum mit Thermostat"), any((r) => opts(r).trv), room("devices"), tabTarget("devices", (r) => opts(r).trv)],
+      [t("Fensterkontakt eingetragen"), any((r) => (opts(r).windows || []).length), room("windows"), tabTarget("windows", (r) => (opts(r).windows || []).length)],
+      [t("Zeitplan angelegt"), any((r) => (opts(r).schedules || []).length), room("schedule"), tabTarget("schedule", (r) => (opts(r).schedules || []).length)],
     ];
     const optional = [
-      [t("Präsenzmelder eingetragen"), any((r) => (opts(r).presence_sensors || []).length), t("Raum → Anwesenheit im Raum"), tabTarget("presence", (r) => (opts(r).presence_sensors || []).length)],
-      [t("Sturmschwelle geprüft"), this._hubOpt("storm_warning") != null, t("Einstellungen → Sturm- und Regenwarnung"), "group:notify:notify"],
+      [t("Präsenzmelder eingetragen"), any((r) => (opts(r).presence_sensors || []).length), room("presence"), tabTarget("presence", (r) => (opts(r).presence_sensors || []).length)],
+      [t("Sturmschwelle geprüft"), this._hubOpt("storm_warning") != null, hub("notify", "Sturm- und Regenwarnung"), "group:notify:notify"],
     ];
     const done = items.filter((i) => i[1]).length;
     const chip = (on, optionalItem) =>

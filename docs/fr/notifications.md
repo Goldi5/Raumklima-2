@@ -10,6 +10,7 @@ Sous **Réglages → Général → Qui reçoit quoi**, vous choisissez pour chaq
 | 🪟 Fermez la fenêtre | durée d’aération recommandée atteinte | push |
 | 🥶 La pièce se refroidit | en dessous de la température minimale ou refroidissement trop important | push + voix |
 | ✅ Air renouvelé | humidité de nouveau sous la limite (et CO₂ sous 800 ppm) | push, silencieux |
+| 🔒 Fenêtre refermée | la fenêtre était ouverte et est de nouveau fermée – le chauffage reprend | push, silencieux |
 | 🚪 Fenêtre ouverte, personne à la maison | fenêtre ouverte > 2 min, tous les habitants absents | push |
 | 🏠 Absence et préchauffage | tout le monde absent, absence prolongée, « quelqu’un arrive – préchauffage », retour | désactivé |
 | 🍂 Début/fin de la saison de chauffage | la saison de chauffage commence, pause de chauffage, coup de froid | push |

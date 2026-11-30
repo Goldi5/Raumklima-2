@@ -1808,4 +1808,5 @@ export const EN = {
   "Nachlauf nach dem Ende": "Grace period after it stops",
   "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "no reminders for this long after it stops – then reminders resume as usual",
   "Lüften gewollt – Gerät läuft": "Airing intended – device running",
+  "Fenster wieder zu": "Window closed again",
 };

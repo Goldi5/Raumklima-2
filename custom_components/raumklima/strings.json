@@ -361,12 +361,15 @@
         "too_cold": "🥶 Room cooling down",
         "vent_done": "✅ Air exchanged",
         "window_away": "🚪 Window open, nobody home",
+        "window_closed": "🔒 Window closed again",
         "presence": "🏠 Absence & preheating",
         "season": "🍂 Heating season start/end",
         "trv_failure": "⚠️ Thermostat not responding",
         "health": "🩺 Heating health",
         "report": "📊 Weekly report",
-        "live": "📱 Airing countdown on the lock screen"
+        "live": "📱 Airing countdown on the lock screen",
+        "storm": "🌪 Storm & heavy rain",
+        "moisture": "🧺 Moisture source in the room"
       }
     },
     "off_method": {

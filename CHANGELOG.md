@@ -1,3 +1,19 @@
+## 2.0.1b45 – 2026-11-30
+
+### Behoben
+- **Einstellungen-Tab zeigte „Konfigurationsfehler“ (#112, seit b44):** Die in b44 neue
+  Nachrichtenart „Fenster wieder zu“ (#107) fehlte in der Karte. Der Bereich *Wer bekommt was* stürzte
+  beim Zeichnen ab und riss den ganzen Tab mit. Die Art hat jetzt ein Etikett, unbekannte Arten
+  bringen die Seite nicht mehr zum Absturz, und ein Test prüft, dass Backend und Karte dieselben
+  Arten kennen. Auch die Auswahl im Optionsdialog kennt jetzt „Fenster wieder zu“, „Sturm &
+  Starkregen“ und „Feuchtequelle im Raum“.
+- **Erste Schritte: Wegbeschreibungen passten nicht zur Leiste (#108):** Die Hinweise unter
+  *Erste Schritte* (z. B. „Einstellungen → Anwesenheit & Absenkung“) nutzen jetzt dieselben Namen
+  wie die Leiste – in der neuen Ansicht die Bereiche („Personen & Anwesenheit“), in der klassischen
+  die Gruppen, bei den Räumen die Namen der Raum-Unterseiten („Geräte & Sensoren“, „Präsenz“).
+- Doku: „Fenster wieder zu“ in der englischen und französischen Nachrichtenübersicht ergänzt,
+  Versionsangabe in README und Doku nachgezogen.
+
 ## 2.0.1b44 – 2026-11-29
 
 ### Behoben

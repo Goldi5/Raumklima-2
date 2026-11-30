@@ -41,6 +41,7 @@ export const RK_KINDS = tmap({
   too_cold: ["🥶", "Raum kühlt aus"],
   vent_done: ["✅", "Luft ausgetauscht"],
   window_away: ["🚪", "Fenster offen, niemand da"],
+  window_closed: ["🔒", "Fenster wieder zu"],
   presence: ["🏠", "Abwesenheit & Vorheizen"],
   season: ["🍂", "Heizsaison Start/Ende"],
   trv_failure: ["⚠️", "Thermostat reagiert nicht"],

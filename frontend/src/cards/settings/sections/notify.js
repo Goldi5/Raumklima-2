@@ -10,7 +10,11 @@ export const NotifySectionMethods = {
     const kinds = this._cfg.kinds || Object.keys(RK_KINDS);
     const card = (target, list, channel, i) => {
       const ks = kinds.filter((k) => k !== "live" || (channel === "push" && target.startsWith("notify.mobile_app_")));
-      const chips = ks.map((k) => `<button class="chip2 ${list.includes(k) ? "" : "off"}" data-kind="${k}" data-target="${esc(target)}" data-ch="${channel}" title="${RK_KINDS[k][1]}" ${this._admin ? "" : "disabled"}>${RK_KINDS[k][0]} ${RK_KINDS[k][1]}</button>`).join("");
+      // #112: eine Nachrichtenart, die die Karte (noch) nicht kennt, darf die Seite nicht abstürzen lassen
+      const chips = ks.map((k) => {
+        const [icon, label] = RK_KINDS[k] || ["🔔", k];
+        return `<button class="chip2 ${list.includes(k) ? "" : "off"}" data-kind="${k}" data-target="${esc(target)}" data-ch="${channel}" title="${esc(label)}" ${this._admin ? "" : "disabled"}>${icon} ${esc(label)}</button>`;
+      }).join("");
       return `<div class="row"><div class="l">
         <span class="rn" style="--c:${palette[i % palette.length]}"><i></i>${esc(rkPretty(target))}</span>
         <small>${channel === "tts" ? t("Sprachansage · nie in der Ruhezeit") : t("Push aufs Handy")} · ${esc(target)}</small></div>

@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b43 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b45 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1804,7 +1804,8 @@
     "Steckdosen gelten ab dieser Leistung als „läuft“": "plugs count as running from this power",
     "Nachlauf nach dem Ende": "Grace period after it stops",
     "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "no reminders for this long after it stops – then reminders resume as usual",
-    "Lüften gewollt – Gerät läuft": "Airing intended – device running"
+    "Lüften gewollt – Gerät läuft": "Airing intended – device running",
+    "Fenster wieder zu": "Window closed again"
   };
 
   // src/i18n/fr.js
@@ -3611,7 +3612,8 @@
     "Steckdosen gelten ab dieser Leistung als „läuft“": "les prises comptent comme en marche à partir de cette puissance",
     "Nachlauf nach dem Ende": "Délai après l’arrêt",
     "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "pas de rappel pendant ce délai après l’arrêt – ensuite les rappels reprennent",
-    "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche"
+    "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche",
+    "Fenster wieder zu": "Fenêtre refermée"
   };
 
   // src/i18n.js
@@ -3655,7 +3657,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b43";
+  var RK_VERSION = "2.0.1b45";
 
   // src/styles.js
   var STYLES = `
@@ -4550,6 +4552,7 @@
     too_cold: ["🥶", "Raum kühlt aus"],
     vent_done: ["✅", "Luft ausgetauscht"],
     window_away: ["🚪", "Fenster offen, niemand da"],
+    window_closed: ["🔒", "Fenster wieder zu"],
     presence: ["🏠", "Abwesenheit & Vorheizen"],
     season: ["🍂", "Heizsaison Start/Ende"],
     trv_failure: ["⚠️", "Thermostat reagiert nicht"],
@@ -7764,7 +7767,10 @@
       const kinds = this._cfg.kinds || Object.keys(RK_KINDS);
       const card = (target, list, channel, i) => {
         const ks = kinds.filter((k) => k !== "live" || channel === "push" && target.startsWith("notify.mobile_app_"));
-        const chips = ks.map((k) => `<button class="chip2 ${list.includes(k) ? "" : "off"}" data-kind="${k}" data-target="${esc(target)}" data-ch="${channel}" title="${RK_KINDS[k][1]}" ${this._admin ? "" : "disabled"}>${RK_KINDS[k][0]} ${RK_KINDS[k][1]}</button>`).join("");
+        const chips = ks.map((k) => {
+          const [icon, label] = RK_KINDS[k] || ["🔔", k];
+          return `<button class="chip2 ${list.includes(k) ? "" : "off"}" data-kind="${k}" data-target="${esc(target)}" data-ch="${channel}" title="${esc(label)}" ${this._admin ? "" : "disabled"}>${icon} ${esc(label)}</button>`;
+        }).join("");
         return `<div class="row"><div class="l">
         <span class="rn" style="--c:${palette[i % palette.length]}"><i></i>${esc(rkPretty(target))}</span>
         <small>${channel === "tts" ? t("Sprachansage · nie in der Ruhezeit") : t("Push aufs Handy")} · ${esc(target)}</small></div>
@@ -9554,19 +9560,24 @@
         const r = first(fn);
         return r ? `roomtab:${r.id}:${tab}` : "section:rooms";
       };
+      const hub = (g, sub) => {
+        const s = this._nav2 ? SETTINGS_SECTIONS.find((x) => x.groups.includes(g)) : RK_GROUP_META[g];
+        return [t("Einstellungen"), s ? t(s.label) : null, sub ? t(sub) : null].filter(Boolean).join(" → ");
+      };
+      const room = (id) => `${t("Raum")} → ${t((ROOM_TABS.find((x) => x.id === id) || {}).label || id)}`;
       const people = (this._hubOpt("residents") || []).length;
       const rec = Object.keys(this._hubOpt("recipients") || {}).length;
       const items = [
-        [t("Bewohner hinterlegt"), people > 0, t("Einstellungen → Anwesenheit & Absenkung"), "group:presence:presence"],
-        [t("Empfänger für Meldungen"), rec > 0, t("Einstellungen → Wer bekommt was"), "group:notify:notify"],
-        [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), t("Einstellungen → Wohnung"), "group:home:home"],
-        [t("Raum mit Thermostat"), any((r) => opts(r).trv), t("Raum → Geräte"), tabTarget("devices", (r) => opts(r).trv)],
-        [t("Fensterkontakt eingetragen"), any((r) => (opts(r).windows || []).length), t("Raum → Fenster & Lüften"), tabTarget("windows", (r) => (opts(r).windows || []).length)],
-        [t("Zeitplan angelegt"), any((r) => (opts(r).schedules || []).length), t("Raum → Zeitplan"), tabTarget("schedule", (r) => (opts(r).schedules || []).length)]
+        [t("Bewohner hinterlegt"), people > 0, hub("presence"), "group:presence:presence"],
+        [t("Empfänger für Meldungen"), rec > 0, hub("notify", "Wer bekommt was"), "group:notify:notify"],
+        [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), hub("home"), "group:home:home"],
+        [t("Raum mit Thermostat"), any((r) => opts(r).trv), room("devices"), tabTarget("devices", (r) => opts(r).trv)],
+        [t("Fensterkontakt eingetragen"), any((r) => (opts(r).windows || []).length), room("windows"), tabTarget("windows", (r) => (opts(r).windows || []).length)],
+        [t("Zeitplan angelegt"), any((r) => (opts(r).schedules || []).length), room("schedule"), tabTarget("schedule", (r) => (opts(r).schedules || []).length)]
       ];
       const optional = [
-        [t("Präsenzmelder eingetragen"), any((r) => (opts(r).presence_sensors || []).length), t("Raum → Anwesenheit im Raum"), tabTarget("presence", (r) => (opts(r).presence_sensors || []).length)],
-        [t("Sturmschwelle geprüft"), this._hubOpt("storm_warning") != null, t("Einstellungen → Sturm- und Regenwarnung"), "group:notify:notify"]
+        [t("Präsenzmelder eingetragen"), any((r) => (opts(r).presence_sensors || []).length), room("presence"), tabTarget("presence", (r) => (opts(r).presence_sensors || []).length)],
+        [t("Sturmschwelle geprüft"), this._hubOpt("storm_warning") != null, hub("notify", "Sturm- und Regenwarnung"), "group:notify:notify"]
       ];
       const done = items.filter((i) => i[1]).length;
       const chip = (on, optionalItem) => `<span class="chip2 ${on ? "" : "off"}" style="--c:var(--rk-${on ? "ok" : optionalItem ? "air" : "warn"})"><i></i>${on ? t("erledigt") : optionalItem ? t("optional") : t("offen")}</span>`;

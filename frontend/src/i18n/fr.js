@@ -1808,4 +1808,5 @@ export const FR = {
   "Nachlauf nach dem Ende": "Délai après l’arrêt",
   "so lange nach dem Abschalten noch keine Hinweise – danach wird wie gewohnt erinnert": "pas de rappel pendant ce délai après l’arrêt – ensuite les rappels reprennent",
   "Lüften gewollt – Gerät läuft": "Aération voulue – appareil en marche",
+  "Fenster wieder zu": "Fenêtre refermée",
 };
