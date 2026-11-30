@@ -224,6 +224,9 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._window_unavail_since: dict[str, datetime] = {}
         # Seit wann steht das Gerät auf einem anderen Sollwert als erwartet (Gesundheitsprüfung).
         self._setpoint_off_since: dict[str, datetime] = {}
+        # Zuletzt erwarteter Sollwert je Gerät: ändert er sich um eine Gerätestufe, beginnt die
+        # Wartezeit neu (#104 – sonst läuft die Uhr über mehrere Schreibbefehle weiter).
+        self._setpoint_ref: dict[str, float] = {}
         # Fenster ohne Kontakt (Temperatursturz)
         self._temp_hist: deque[tuple[datetime, float]] = deque(maxlen=40)
         self.mold_guard = MoldGuard()

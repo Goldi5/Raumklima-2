@@ -24,6 +24,29 @@ def test_eine_stufe_ist_kein_fehler() -> None:
     assert setpoint_limit(None) == 0.5
 
 
+async def test_springender_sollwert_setzt_mismatch_uhr_zurueck(
+    hass: HomeAssistant, trv: FakeTrv, sensors: None
+) -> None:
+    """#104: Jeder neue Schreibbefehl bekommt seine eigene Wartezeit.
+
+    Der Zusatz-TRV pendelte im Takt zwischen 19, 20 und 21 °C. Die Uhr startete beim ersten
+    Wert und lief weiter, obwohl jeder Wert bestätigt wurde – nach 20 Minuten kam ein Fehlalarm.
+    """
+    _hub, room = await _setup_room(hass)
+    c = hass.data[DOMAIN]["rooms"][room.entry_id]
+    now = dt_util.utcnow()
+    c._setpoint_off_since[""] = now - timedelta(minutes=30)
+    c._setpoint_ref[""] = 19.0
+
+    # Geschrieben wurde 20,0 – die alte Uhr darf nicht weiterlaufen.
+    assert c._mismatch_minutes(now, "", 19.0, 20.0) == 0
+    # Gleicher Sollwert, 10 Minuten später: jetzt zählt die Uhr wieder.
+    assert c._mismatch_minutes(now + timedelta(minutes=10), "", 19.0, 20.0) == 10
+    # Unveränderter Sollwert: die Uhr bleibt erhalten.
+    c._setpoint_off_since[""] = now - timedelta(minutes=30)
+    assert c._mismatch_minutes(now, "", 19.0, 20.0) == 30
+
+
 async def test_kurzes_oeffnen_unter_verzoegerung_zaehlt_nicht(hass: HomeAssistant, trv: FakeTrv, sensors: None) -> None:
     _hub, room = await _setup_room(hass, window_open_delay=10)
     c = hass.data[DOMAIN]["rooms"][room.entry_id]

@@ -1,3 +1,16 @@
+## 2.0.1b47 – 2026-11-30
+
+### Behoben
+- **Sollwert-Fehlalarm bei springendem Zusatz-TRV (#104):** Die Mismatch-Uhr wurde nur
+  zurückgesetzt, wenn Ist und Erwartet übereinstimmten. Änderte sich der geschriebene Sollwert
+  pro Takt um mindestens eine Gerätestufe, lief die Uhr über mehrere Takte weiter und meldete
+  nach 20 Minuten einen Fehler, obwohl das Gerät jeden Wert bestätigt hatte. Jetzt beginnt die
+  Wartezeit bei jeder Sollwertänderung um mindestens eine Gerätestufe neu.
+
+### Tests
+- Regressionstest: springender Sollwert setzt die Mismatch-Uhr zurück; ein unveränderter
+  Sollwert zählt weiter.
+
 ## 2.0.1b46 – 2026-11-30
 
 ### Behoben

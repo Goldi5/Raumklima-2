@@ -46,6 +46,7 @@ from .health import (
 )
 from .logic import (
     ValveModel,
+    device_step,
     is_valid,
     reading_fresh,
     shadow_opening,
@@ -562,11 +563,25 @@ class HealthMixin:
         st = self.hass.states.get(entity_id)
         return (st.attributes or {}).get("target_temp_step") if st else None
 
+    def _forget_setpoint(self, key: str) -> None:
+        """Mismatch-Uhr und Sollwert-Referenz eines Geräts vergessen."""
+        self._setpoint_off_since.pop(key, None)
+        self._setpoint_ref.pop(key, None)
+
     def _mismatch_minutes(
         self, now: datetime, key: str, actual: float | None, expected: float | None
     ) -> int | None:
         step = self._step_of(key) if key else self._trv_attr("target_temp_step")
-        if actual is None or expected is None or abs(actual - expected) < setpoint_limit(step):
+        if expected is None:
+            self._forget_setpoint(key)
+            return None
+        previous = self._setpoint_ref.get(key)
+        if previous is not None and abs(expected - previous) >= device_step(step) - 1e-6:
+            # Neuer Schreibbefehl: Das Gerät hatte für den alten Wert seine Chance. Die Wartezeit
+            # beginnt für den neuen Wert neu, sonst läuft die Uhr über mehrere Takte weiter (#104).
+            self._setpoint_off_since.pop(key, None)
+        self._setpoint_ref[key] = expected
+        if actual is None or abs(actual - expected) < setpoint_limit(step):
             self._setpoint_off_since.pop(key, None)
             return None
         since = self._setpoint_off_since.get(key)
@@ -584,14 +599,14 @@ class HealthMixin:
     def _setpoint_off_minutes(self, now: datetime) -> int | None:
         """Minuten, die das Haupt-Thermostat auf einem anderen Sollwert steht als erwartet."""
         if not self._regulating() or self.target_via != "setpoint" or self._planned_off():
-            self._setpoint_off_since.pop("", None)
+            self._forget_setpoint("")
             return None
         return self._mismatch_minutes(now, "", self.trv_target, self.trv_expected_target)
 
     def _extra_off_minutes(self, extra: Any, now: datetime) -> int | None:
         """Dasselbe für ein Zusatz-Thermostat – mit seinem eigenen Abgleich."""
         if not self._regulating() or self._planned_off():
-            self._setpoint_off_since.pop(extra.entity_id, None)
+            self._forget_setpoint(extra.entity_id)
             return None
         expected = (extra.summary() or {}).get("setpoint_expected")
         return self._mismatch_minutes(now, extra.entity_id, extra.setpoint, expected)
