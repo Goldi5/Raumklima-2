@@ -1,3 +1,23 @@
+## 2.0.1b45 – 2026-11-30
+
+### Behoben
+- **Zielerhöhung wurde nicht gesendet (#110, #111):** Die Sollwert-Gegenprobe verglich den neuen
+  Sollwert mit dem zuletzt geschriebenen Gerätewert. Lag das neue Ziel mehr als 2 K darüber
+  (z. B. 15,5 → 20,0 °C oder 19,0 → 22,0 °C), blockierte sie den Schreibbefehl und der Raum
+  blieb kalt. Der Guard erlaubt jetzt das aktuelle Ziel als Referenz; Ausreißer über dem Ziel
+  werden weiterhin abgefangen.
+- **Einstellungen-Tab brach bei `window_closed` ab (#112):** Die neue Nachrichtenart aus b44
+  fehlte in den Frontend-Labels. Dadurch scheiterte der Aufbau des Tabs mit einem
+  `TypeError`; Label und Standard-Push sind ergänzt.
+- **Link in „Erste Schritte“ führte zu falsch benanntem Bereich (#108):** Der Link heißt jetzt
+  „Einstellungen → Personen & Anwesenheit“, passend zur Navigationsgruppe und Überschrift.
+
+### Tests
+- Regressionstest für Zielerhöhungen über dem zuletzt geschriebenen Sollwert.
+- Repo-Test stellt sicher, dass jede backendseitige Meldungsart ein Frontend-Label hat.
+- b44-Tests repariert, die noch den live berechneten statt des zuletzt geschriebenen
+  Erwartungswerts prüften; außerdem Empfänger am Hub statt an der ConfigEntry.
+
 ## 2.0.1b44 – 2026-11-29
 
 ### Behoben

@@ -1,4 +1,4 @@
-/* Raumklima 2.0.1b43 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1b45 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3655,7 +3655,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.1b43";
+  var RK_VERSION = "2.0.1b45";
 
   // src/styles.js
   var STYLES = `
@@ -4550,6 +4550,7 @@
     too_cold: ["🥶", "Raum kühlt aus"],
     vent_done: ["✅", "Luft ausgetauscht"],
     window_away: ["🚪", "Fenster offen, niemand da"],
+    window_closed: ["🪟", "Fenster geschlossen"],
     presence: ["🏠", "Abwesenheit & Vorheizen"],
     season: ["🍂", "Heizsaison Start/Ende"],
     trv_failure: ["⚠️", "Thermostat reagiert nicht"],
@@ -4565,7 +4566,7 @@
     done: ["#00c83c", "Luft ausgetauscht"],
     problem: ["#ff0000", "Problem mit der Heizung"]
   });
-  var RK_DEFAULT_PUSH = ["vent_open", "vent_close", "too_cold", "vent_done", "window_away", "season", "trv_failure", "health", "report", "moisture"];
+  var RK_DEFAULT_PUSH = ["vent_open", "vent_close", "too_cold", "vent_done", "window_away", "window_closed", "season", "trv_failure", "health", "report", "moisture"];
   var RK_SEV = tmap({ alert: ["cold", "mdi:alert-octagon-outline", "Dringend"], warn: ["warn", "mdi:alert-outline", "Warnung"], info: ["air", "mdi:information-outline", "Hinweis"] });
   function rkIssueList(issues, withRoom, prefix) {
     if (!issues || !issues.length) return `<div class="hok"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${t("Alles in Ordnung – Thermostate, Fühler, Batterien und Funk unauffällig.")}</div>`;
@@ -7352,7 +7353,7 @@
           )
         ].join(""), "hub", ["presence_off", "guests_rooms", "long_away_hours", "preheat_km", "vacation_km", "vacation_hours", "work_zones", "work_zone_minutes", "home_sensors"])
       ].join("");
-      return this._grp("presence", "Anwesenheit & Absenkung", "mdi:home-account", "eco", presRows);
+      return this._grp("presence", "Personen & Anwesenheit", "mdi:home-account", "eco", presRows);
     },
     _groupNight(ctx) {
       const { ch, st, H } = ctx;
@@ -9557,7 +9558,7 @@
       const people = (this._hubOpt("residents") || []).length;
       const rec = Object.keys(this._hubOpt("recipients") || {}).length;
       const items = [
-        [t("Bewohner hinterlegt"), people > 0, t("Einstellungen → Anwesenheit & Absenkung"), "group:presence:presence"],
+        [t("Bewohner hinterlegt"), people > 0, t("Einstellungen") + " → " + t("Personen & Anwesenheit"), "group:presence:presence"],
         [t("Empfänger für Meldungen"), rec > 0, t("Einstellungen → Wer bekommt was"), "group:notify:notify"],
         [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), t("Einstellungen → Wohnung"), "group:home:home"],
         [t("Raum mit Thermostat"), any((r) => opts(r).trv), t("Raum → Geräte"), tabTarget("devices", (r) => opts(r).trv)],

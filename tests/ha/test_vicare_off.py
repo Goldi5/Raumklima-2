@@ -75,6 +75,7 @@ async def test_aufschlag_haelt_ventil_am_ziel_nicht_offen(hass: HomeAssistant, t
     hass.states.async_set(SENSOR, str(target), {"unit_of_measurement": "°C", "device_class": "temperature"})
     await hass.async_block_till_done()
     assert c._desired_setpoint() == target
+    c._last_written_target = None
     assert c.trv_expected_target == target
 
 

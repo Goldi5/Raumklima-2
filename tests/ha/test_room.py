@@ -1748,6 +1748,7 @@ async def test_erwarteter_sollwert_ignoriert_abschlag_im_kalten_raum(
     ctrl.target_temp = 20.5
 
     # Raum zu kalt (unter Ziel − 0,2 K): Abgleich wird ausgesetzt → Erwartung ist das Ziel
+    ctrl._last_written_target = None
     monkeypatch.setattr(type(ctrl), "current_temperature", property(lambda self: 19.0))
     assert ctrl.trv_expected_target == 20.5, "kein Abschlag, solange der Raum zu kalt ist"
 

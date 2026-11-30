@@ -41,6 +41,7 @@ export const RK_KINDS = tmap({
   too_cold: ["🥶", "Raum kühlt aus"],
   vent_done: ["✅", "Luft ausgetauscht"],
   window_away: ["🚪", "Fenster offen, niemand da"],
+  window_closed: ["🪟", "Fenster geschlossen"],
   presence: ["🏠", "Abwesenheit & Vorheizen"],
   season: ["🍂", "Heizsaison Start/Ende"],
   trv_failure: ["⚠️", "Thermostat reagiert nicht"],
@@ -56,7 +57,7 @@ export const RK_LIGHT_SIGNALS = tmap({
   done: ["#00c83c", "Luft ausgetauscht"],
   problem: ["#ff0000", "Problem mit der Heizung"],
 });
-export const RK_DEFAULT_PUSH = ["vent_open", "vent_close", "too_cold", "vent_done", "window_away", "season", "trv_failure", "health", "report", "moisture"];
+export const RK_DEFAULT_PUSH = ["vent_open", "vent_close", "too_cold", "vent_done", "window_away", "window_closed", "season", "trv_failure", "health", "report", "moisture"];
 export const RK_SEV = tmap({ alert: ["cold", "mdi:alert-octagon-outline", "Dringend"], warn: ["warn", "mdi:alert-outline", "Warnung"], info: ["air", "mdi:information-outline", "Hinweis"] });
 export function rkIssueList(issues, withRoom, prefix) {
   if (!issues || !issues.length) return `<div class="hok"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${t("Alles in Ordnung – Thermostate, Fühler, Batterien und Funk unauffällig.")}</div>`;

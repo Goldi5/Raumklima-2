@@ -614,6 +614,11 @@ class TrvMixin:
         expected = self.trv_expected_target
         if expected is None:
             return setpoint
+        # Ein neues Ziel darf über dem zuletzt geschriebenen Wert liegen (z. B. 19 -> 22).
+        # Der Guard soll nur Ausreißer über dem Ziel abfangen, nicht die Zielerhöhung selbst.
+        target = self.effective_target
+        if target is not None:
+            expected = max(expected, target)
         if setpoint - expected > SETPOINT_GUARD_K:
             return None
         return setpoint

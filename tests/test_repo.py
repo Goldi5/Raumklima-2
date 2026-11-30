@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 
+from custom_components.raumklima.const import KINDS
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "custom_components/raumklima/manifest.json").read_text())["version"]
 
@@ -37,3 +39,10 @@ def test_card_version():
     assert f'export const RK_VERSION = "{VERSION}"' in (ROOT / "frontend/src/version.js").read_text(), "npm run build ausführen"
     built = (ROOT / "custom_components/raumklima/www/raumklima-card.js").read_text()
     assert f"/* Raumklima {VERSION} " in built, "Karte neu bauen: cd frontend && npm run build"
+
+
+def test_frontend_hat_label_fuer_jede_meldungsart():
+    """Sonst bricht der Einstellungen-Tab mit RK_KINDS[k][1] (#112)."""
+    src = (ROOT / "frontend/src/labels.js").read_text()
+    missing = [kind for kind in KINDS if f"{kind}: [" not in src]
+    assert not missing, f"Frontend-Label fehlt für: {', '.join(missing)}"

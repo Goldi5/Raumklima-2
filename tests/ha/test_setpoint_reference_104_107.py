@@ -76,6 +76,7 @@ async def test_floor_erwartungswert_nimmt_keinen_vorgezogenen_taktwert(
     ctrl = _ctrl(hass, room)
     assert ctrl.floor_mode
     ctrl.target_temp = 21.0
+    ctrl._last_written_target = None
     ctrl._floor_last_setpoint = 21.0
     ctrl._floor_last_change = dt_util.utcnow()
 
@@ -88,7 +89,8 @@ async def test_fenster_wieder_geschlossen_meldet_an_empfaenger(
     hass: HomeAssistant, trv, sensors: None
 ) -> None:
     """#107: Nach „Fenster zu“ geht genau eine Rückmeldung an die Empfänger."""
-    hub, room = await _setup(hass, trv, sensors)
+    _hub_entry, room = await _setup(hass, trv, sensors)
+    hub = domain_data(hass)["hub"]
     target = "notify.mobile_app_test"
     hub.config[CONF_RECIPIENTS] = {target: [KIND_WINDOW_CLOSED]}
     sent: list[dict[str, Any]] = []

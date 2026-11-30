@@ -105,7 +105,7 @@ export const PresenceSectionMethods = {
         (st.sensed && st.sensed.length) ? t("gerade jemand in: {r}", { r: esc(st.sensed.join(", ")) }) : "sieht ein Melder jemanden, wird nicht abgesenkt – PIR löst auch bei Haustieren aus, darum standardmäßig nur mmWave; im Urlaub zählen Melder nie"),
       ].join(""), "hub", ["presence_off", "guests_rooms", "long_away_hours", "preheat_km", "vacation_km", "vacation_hours", "work_zones", "work_zone_minutes", "home_sensors"]),
     ].join("");
-    return this._grp("presence", "Anwesenheit & Absenkung", "mdi:home-account", "eco", presRows);
+    return this._grp("presence", "Personen & Anwesenheit", "mdi:home-account", "eco", presRows);
   },
 
   _groupNight(ctx) {

@@ -63,7 +63,7 @@ export const LearnMethods = {
     const people = (this._hubOpt("residents") || []).length;
     const rec = Object.keys(this._hubOpt("recipients") || {}).length;
     const items = [
-      [t("Bewohner hinterlegt"), people > 0, t("Einstellungen → Anwesenheit & Absenkung"), "group:presence:presence"],
+      [t("Bewohner hinterlegt"), people > 0, t("Einstellungen") + " → " + t("Personen & Anwesenheit"), "group:presence:presence"],
       [t("Empfänger für Meldungen"), rec > 0, t("Einstellungen → Wer bekommt was"), "group:notify:notify"],
       [t("Wetterquelle gewählt"), !!this._hubOpt("weather_entity"), t("Einstellungen → Wohnung"), "group:home:home"],
       [t("Raum mit Thermostat"), any((r) => opts(r).trv), t("Raum → Geräte"), tabTarget("devices", (r) => opts(r).trv)],
