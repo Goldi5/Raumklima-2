@@ -12,7 +12,14 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .health import Issue, battery_days_left, check_battery_forecast, check_radio_busy, radio_per_day
+from .health import (
+    Issue,
+    battery_days_left,
+    check_battery_forecast,
+    check_radio_busy,
+    check_trv_reading_frozen,
+    radio_per_day,
+)
 from .logic import to_float
 
 RF_KEEP_DAYS = 14
@@ -92,6 +99,10 @@ class RadioMixin:
             for f in self.battery_forecast()
             if (i := check_battery_forecast(f["name"], f["days_left"], per_day)) is not None
         ]
+        frozen_fn = getattr(self, "trv_reading_frozen", None)
+        if callable(frozen_fn) and (frozen := check_trv_reading_frozen(frozen_fn())) is not None:
+            # Zuerst: ein stummes Thermostat erklärt meist auch das „funkt auffällig viel“.
+            issues.insert(0, frozen)
         if (busy := check_radio_busy(per_day)) is not None and not issues:
             issues.append(busy)
         return issues

@@ -1,3 +1,20 @@
+## 2.0.3 – 2026-12-03
+
+### Behoben
+- **Offset lief bis an den Anschlag, wenn das Thermostat keine Temperatur mehr meldet:**
+  Der Abgleich rechnet „Rohwert = gemeldeter Wert − aktueller Offset“. Meldet das Thermostat nichts
+  Neues (Funkloch, Zigbee-Router ohne Strom), enthält der gemeldete Wert den gerade gesendeten Offset
+  noch nicht – jede Runde schob den Offset um denselben Fehler weiter, bis −10 / +10 K. Folge:
+  Ventile zu, obwohl der Raum zu kalt war, und Hunderte Funkbefehle am Tag.
+  - Nach einem Offset rechnet Raumklima erst wieder nach, wenn das Thermostat einen neuen Wert meldet.
+  - Neue Gesundheitswarnung **„Thermostat meldet keine neue Temperatur“**, wenn das Gerät über
+    6 Stunden denselben Wert meldet, während der Raumfühler sich um mindestens 1 K bewegt.
+  - „Jetzt kalibrieren“ rechnet weiterhin sofort.
+
+### Hinweis
+- Steht ein Offset nach so einer Störung noch weit daneben (z. B. ±8 K oder mehr), einmal auf 0 setzen
+  oder „Jetzt kalibrieren“ drücken, sobald das Thermostat wieder meldet.
+
 ## 2.0.2 – 2026-12-03
 
 ### Behoben

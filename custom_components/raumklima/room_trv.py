@@ -71,6 +71,7 @@ from .logic import (
     round_device,
     setpoint_tolerance,
     to_float,
+    trv_reading_moved,
     values_match,
 )
 from .msg import dec, tr
@@ -778,6 +779,11 @@ class TrvMixin:
             # senden, damit ein bekannter Ausgangswert für die Rechnung existiert.
             await self._send_offset(0.0)
             return
+        self._track_trv_reading()
+        if not force and not trv_reading_moved(getattr(self, "_cal_trv_temp", None), self.trv_temperature):
+            # Seit dem letzten Offset kein neuer Messwert vom Thermostat: der gemeldete Wert kennt
+            # den neuen Offset noch nicht – nachrechnen würde ihn immer weiter schieben.
+            return
         steady = bool(self.config.get(CONF_OFFSET_STEADY)) and not force
         if steady:
             self._note_offset_sample(to_float(cal_state.state))
@@ -842,11 +848,35 @@ class TrvMixin:
             return
         self._offset_hist.append((now, float(ext) - (float(trv) - (current_offset or 0.0))))
 
+    def _track_trv_reading(self) -> None:
+        """Merken, seit wann das Thermostat denselben Wert meldet und wie weit der Raumfühler lief."""
+        now = dt_util.utcnow()
+        value = self.trv_temperature
+        ext = self._ext_value
+        seen = getattr(self, "_trv_reading", None)
+        if value is None:
+            return
+        if seen is None or abs(seen["value"] - value) > 1e-6:
+            self._trv_reading = {"value": value, "since": now, "ext_min": ext, "ext_max": ext}
+            return
+        if ext is not None:
+            seen["ext_min"] = ext if seen["ext_min"] is None else min(seen["ext_min"], ext)
+            seen["ext_max"] = ext if seen["ext_max"] is None else max(seen["ext_max"], ext)
+
+    def trv_reading_frozen(self) -> tuple[float, float] | None:
+        """(Stunden, Kelvin), wenn das Thermostat lange denselben Wert meldet, der Raum sich aber bewegt."""
+        seen = getattr(self, "_trv_reading", None)
+        if not seen or seen.get("ext_min") is None or seen.get("ext_max") is None:
+            return None
+        hours = (dt_util.utcnow() - seen["since"]).total_seconds() / 3600
+        return hours, seen["ext_max"] - seen["ext_min"]
+
     async def _send_offset(self, new: float) -> None:
         if not self.cal_entity:
             return
         self._last_cal_send = dt_util.utcnow()
         self._last_cal_value = new
+        self._cal_trv_temp = self.trv_temperature
         entity = self.cal_entity
         await self.sync.request(
             "offset",

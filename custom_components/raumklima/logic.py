@@ -100,6 +100,19 @@ def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
+def trv_reading_moved(at_send: float | None, now: float | None) -> bool:
+    """Hat das Thermostat seit dem letzten Offset einen neuen Messwert gemeldet?
+
+    `calc_offset` rechnet den Rohwert als „gemeldet − aktueller Offset“. Meldet das Gerät nichts
+    Neues (Funkloch, Router ohne Strom), enthält der gemeldete Wert den neuen Offset noch nicht –
+    jede weitere Runde schöbe den Offset um denselben Fehler weiter, bis an den Anschlag ±10 K
+    (gesehen in Berlin: −9,9 und +9,8 nach fünf Tagen ohne Meldung). Ohne Bezugswert gilt: ja.
+    """
+    if at_send is None or now is None:
+        return True
+    return abs(now - at_send) > 1e-6
+
+
 def calc_offset(
     external: float | None,
     trv_reported: float | None,

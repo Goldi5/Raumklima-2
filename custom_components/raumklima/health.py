@@ -520,6 +520,29 @@ def check_own_program(count_24h: int, tado: bool) -> Issue | None:
     )
 
 
+TRV_FROZEN_HOURS = 6.0  # so lange derselbe Messwert …
+TRV_FROZEN_ROOM_K = 1.0  # … während der Raumfühler sich mindestens so weit bewegt
+
+
+def check_trv_reading_frozen(frozen: tuple[float, float] | None) -> Issue | None:
+    """Thermostat meldet stundenlang denselben Wert, obwohl der Raum sich bewegt (Funkloch, Router weg)."""
+    if frozen is None:
+        return None
+    hours, moved = frozen
+    if hours < TRV_FROZEN_HOURS or moved < TRV_FROZEN_ROOM_K:
+        return None
+    return Issue(
+        "trv_reading_frozen",
+        SEV_WARN,
+        tr("Thermostat meldet keine neue Temperatur"),
+        tr(
+            "Seit {h} Stunden meldet das Thermostat denselben Messwert, obwohl der Raumfühler sich um {k} K bewegt hat. Raumklima stellt den Offset so lange nicht weiter nach. Meist hilft es zu prüfen, ob der Zigbee-Router in der Nähe Strom hat, oder das Gerät in Zigbee2MQTT neu zu konfigurieren („Reconfigure“).",
+            h=f"{hours:.0f}",
+            k=f"{moved:.1f}".replace(".", ","),
+        ),
+    )
+
+
 def check_radio_busy(per_day: float | None) -> Issue | None:
     """Sehr viele Funkbefehle je Tag – meist ein Gegeneinander (Automation, Gerätezeitplan) oder Abgleich."""
     if per_day is None or per_day < RADIO_BUSY_PER_DAY:

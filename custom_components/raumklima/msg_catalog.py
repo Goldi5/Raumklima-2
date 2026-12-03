@@ -167,6 +167,12 @@ _ROWS: list[tuple[str, str, str]] = [
     ('Thermostat eingeschaltet', 'Thermostat switched on', 'Thermostat allumé'),
     ('Thermostat erreichbar', 'Thermostat reachable', 'Thermostat joignable'),
     ('Thermostat funkt auffällig viel', 'Thermostat transmits unusually often', 'Le thermostat émet anormalement souvent'),
+    ('Thermostat meldet keine neue Temperatur', 'Thermostat reports no new temperature', 'Le thermostat ne transmet plus de nouvelle température'),
+    (
+        'Seit {h} Stunden meldet das Thermostat denselben Messwert, obwohl der Raumfühler sich um {k} K bewegt hat. Raumklima stellt den Offset so lange nicht weiter nach. Meist hilft es zu prüfen, ob der Zigbee-Router in der Nähe Strom hat, oder das Gerät in Zigbee2MQTT neu zu konfigurieren („Reconfigure“).',
+        'For {h} hours the thermostat has reported the same reading although the room sensor moved by {k} K. Raumklima stops adjusting the offset until then. It usually helps to check that the nearby Zigbee router has power, or to reconfigure the device in Zigbee2MQTT ("Reconfigure").',
+        'Depuis {h} heures, le thermostat transmet la même valeur alors que le capteur de la pièce a varié de {k} K. Raumklima n’ajuste plus le décalage d’ici là. Il suffit souvent de vérifier que le routeur Zigbee voisin est alimenté, ou de reconfigurer l’appareil dans Zigbee2MQTT (« Reconfigure »).',
+    ),
     ('Ventilpflege', 'Valve care', 'Entretien de vanne'),
     ('Ventil 0 %', 'Valve 0 %', 'Vanne 0 %'),
     ('HA-SMTP-Dienst und Notify-Entität prüfen', 'Check HA SMTP service and notify entity', 'Vérifier le service SMTP HA et l’entité notify'),
