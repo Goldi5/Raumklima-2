@@ -1,6 +1,6 @@
-/* Raumklima 2.0.1b48 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.1 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
-  // frontend/src/i18n/en.js
+  // src/i18n/en.js
   var EN = {
     "Kalender – jetzt": "Calendar – now",
     "Kalender – als Nächstes": "Calendar – next",
@@ -1842,7 +1842,7 @@
     "aus {n} Quellen": "from {n} sources"
   };
 
-  // frontend/src/i18n/fr.js
+  // src/i18n/fr.js
   var FR = {
     "Kalender – jetzt": "Calendrier – maintenant",
     "Kalender – als Nächstes": "Calendrier – suivant",
@@ -3684,7 +3684,7 @@
     "aus {n} Quellen": "de {n} sources"
   };
 
-  // frontend/src/i18n.js
+  // src/i18n.js
   var TABLES = { en: EN, fr: FR };
   var lang = "de";
   var locale = "de-DE";
@@ -3724,10 +3724,10 @@
     });
   }
 
-  // frontend/src/version.js
-  var RK_VERSION = "2.0.1b48";
+  // src/version.js
+  var RK_VERSION = "2.0.1";
 
-  // frontend/src/styles.js
+  // src/styles.js
   var STYLES = `
   .boostwrap { display:inline-flex; align-items:center; flex:none; border-radius:999px; overflow:hidden;
     background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); color: var(--secondary-text-color); }
@@ -4437,7 +4437,7 @@
   .glass.dark .rooms { background: color-mix(in srgb, #fff 6%, transparent); }
 `;
 
-  // frontend/src/util.js
+  // src/util.js
   var esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   var escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function rkRelevantPersons(all, residents, keep = []) {
@@ -4456,7 +4456,7 @@
     return `var(--rk-${tone || "off"})`;
   }
 
-  // frontend/src/rooms.js
+  // src/rooms.js
   var RK_COLORS = ["#ff7a45", "#4f9dff", "#a78bfa", "#2ec4a6", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
   var RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false };
   var RK_LAYOUT_CACHE = /* @__PURE__ */ new Map();
@@ -4583,7 +4583,7 @@
     return mine;
   }
 
-  // frontend/src/labels.js
+  // src/labels.js
   var RK_ROOM_TYPES = tmap({ living: "Wohnraum", kitchen: "Küche", bedroom: "Schlafzimmer", bathroom: "Bad", children: "Kinderzimmer", office: "Arbeitszimmer", guest: "Gästezimmer", hallway: "Flur", gym: "Sportzimmer", rarely_used: "Selten genutzt" });
   var RK_CAL = tmap({ offset: "Offset am Thermostat", target: "Sollwert-Ausgleich", none: "Ohne Abgleich", hysteresis: "Hysterese (auf/zu)" });
   var RK_OFF = tmap({ auto: "Automatisch", preset: "Preset „aus“", hvac: "Modus „aus“", min_temp: "Minimaltemperatur", setpoint: "Fester Sollwert" });
@@ -4652,7 +4652,7 @@
     return s.split("_").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ") || target;
   }
 
-  // frontend/src/shared.js
+  // src/shared.js
   var rkManualUrl = () => `https://github.com/Goldi5/Raumklima-2/releases/latest/download/${getLang() === "de" ? "Raumklima-Handbuch.pdf" : "Raumklima-Manual.pdf"}`;
   function rkBugReportUrl({ version, haVersion, language, rooms, homeCount, thermostats, parts = false }) {
     const models = [...new Set(thermostats.filter(Boolean))].sort();
@@ -5058,7 +5058,7 @@
     return look === "modern" ? MODERN_STYLES : look === "glass" ? GLASS_STYLES : "";
   }
 
-  // frontend/src/cards/room.js
+  // src/cards/room.js
   var BOOST_CSS = `
 .bsheet{margin:8px 12px 4px;padding:10px 12px;border-radius:14px;background:var(--card-background-color,#fff);box-shadow:0 2px 10px rgba(0,0,0,.12);position:relative;z-index:3}
 .bshead{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--primary-text-color,#111)}
@@ -5543,7 +5543,7 @@
     }
   };
 
-  // frontend/src/cards/overview.js
+  // src/cards/overview.js
   var RaumklimaOverviewCard = class extends HTMLElement {
     // Neu zeichnen ohne Springen der Seite
     set _html(html) {
@@ -5797,7 +5797,7 @@
     }
   };
 
-  // frontend/src/cards/history.js
+  // src/cards/history.js
   function rkSoloToggle(hidden, allIds, id, additive) {
     const next = new Set(hidden);
     if (additive) {
@@ -6166,7 +6166,7 @@
     }
   };
 
-  // frontend/src/help.js
+  // src/help.js
   var HELP = {
     "Aktiv ab Leistung": ["Ab dieser Leistung gilt eine Steckdose bei „Lüften gewollt, solange aktiv“ als „läuft“. Im Stand-by ziehen viele Geräte 1–3 W – die Grenze sollte darüber liegen.", "From this power a plug counts as running for “Airing intended while active”. Many devices draw 1–3 W on standby – keep the limit above that.", "À partir de cette puissance, une prise compte comme en marche pour « Aération voulue tant qu’actif ». En veille, beaucoup d’appareils consomment 1–3 W – restez au-dessus."],
     "Nachlauf nach dem Ende": ["Nach dem Sport bleibt das Fenster oft noch kurz offen. So lange nach dem Abschalten des Geräts gibt es noch keine Hinweise; danach erinnert Raumklima wieder wie gewohnt.", "After exercise the window often stays open a little longer. For this long after the device stops there are no reminders; then Raumklima reminds you as usual.", "Après le sport, la fenêtre reste souvent ouverte un peu. Pendant ce délai après l’arrêt, pas de rappel ; ensuite Raumklima rappelle comme d’habitude."],
@@ -6995,7 +6995,7 @@
     "Wärmemenge (optional)": ["Eigener Wärmemengenzähler der Quelle als Gesamtzähler in kWh. Dann zählt die gemessene Wärme statt der Schätzung über den Wirkungsgrad; der Einsatzzähler bleibt für die Kosten zuständig.", "Separate heat meter for the source as a total meter in kWh. The measured heat then replaces the efficiency estimate; the input meter still drives the cost.", "Compteur de chaleur propre à la source, total en kWh. La chaleur mesurée remplace alors l’estimation par rendement ; le compteur d’apport reste utilisé pour le coût."]
   };
 
-  // frontend/src/fields.js
+  // src/fields.js
   var RK_NUM = {
     away_delay: { unit: " min", step: 5, min: 0, max: 240, dec: 0 },
     school_shift_minutes: { unit: " min", step: 15, min: 0, max: 180, dec: 0 },
@@ -7077,7 +7077,7 @@
     room_eco_drop: { unit: " °C", step: 0.5, min: 0.5, max: 4, dec: 1 }
   };
 
-  // frontend/src/cards/settings/const.js
+  // src/cards/settings/const.js
   var RK_GROUP_META = {
     home: { label: "Wohnung", icon: "mdi:home-outline" },
     room: { label: "Raum", icon: "mdi:door-open" },
@@ -7257,7 +7257,7 @@
   ];
   var rkFacadeName = (v) => v ? (RK_FACADES().find((f) => f.id === v) || {}).name || v : t("nur Vorhersage");
 
-  // frontend/src/cards/settings/sections/home.js
+  // src/cards/settings/sections/home.js
   var HomeSectionMethods = {
     _groupHomeWelcome(ctx) {
       const { ch, st } = ctx;
@@ -7315,7 +7315,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sections/presence.js
+  // src/cards/settings/sections/presence.js
   var PresenceSectionMethods = {
     _groupPresence(ctx) {
       const { ch, st, H, hubIds, pres, residents, persons } = ctx;
@@ -7488,7 +7488,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sections/heating.js
+  // src/cards/settings/sections/heating.js
   var HeatingSectionMethods = {
     _groupHeating(ctx) {
       const { ch, st, H, seas } = ctx;
@@ -7513,7 +7513,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sections/energy.js
+  // src/cards/settings/sections/energy.js
   var EnergySectionMethods = {
     _sensorInfo(entityId) {
       const st = entityId ? this._hass && this._hass.states[entityId] : null;
@@ -7890,7 +7890,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sections/notify.js
+  // src/cards/settings/sections/notify.js
   var NotifySectionMethods = {
     _groupRecipients(ctx) {
       const { ch } = ctx;
@@ -7974,7 +7974,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sections/system.js
+  // src/cards/settings/sections/system.js
   var SystemSectionMethods = {
     _groupHealth(ctx) {
       const { st } = ctx;
@@ -8008,7 +8008,7 @@
     }
   };
 
-  // frontend/src/cards/settings/room/overview.js
+  // src/cards/settings/room/overview.js
   var RoomOverviewMethods = {
     _roomOverviewGroup(r) {
       const a = r.attrs || {};
@@ -8083,7 +8083,7 @@
     }
   };
 
-  // frontend/src/cards/settings/sheet.js
+  // src/cards/settings/sheet.js
   var SheetMethods = {
     async _repairDashboards() {
       const homes = this._cfg && this._cfg.homes || [];
@@ -8303,7 +8303,7 @@
     }
   };
 
-  // frontend/src/cards/settings/general.js
+  // src/cards/settings/general.js
   var GeneralMethods = {
     // Raumkacheln – gemeinsam für „Alle Räume“ und die Räume-Liste (Phase 1).
     _roomTiles(q = "") {
@@ -8479,7 +8479,7 @@
     }
   };
 
-  // frontend/src/cards/settings/layout.js
+  // src/cards/settings/layout.js
   var LayoutMethods = {
     // ---------------------------------------------------------------- Darstellung (A3)
     _loadLayout() {
@@ -8544,7 +8544,7 @@
     }
   };
 
-  // frontend/src/cards/settings/schedule.js
+  // src/cards/settings/schedule.js
   var ScheduleMethods = {
     // ---------------------------------------------------------------- Raum
     // ---------------------------------------------------------------- Zeitpläne
@@ -8923,7 +8923,7 @@
     }
   };
 
-  // frontend/src/cards/settings/room.js
+  // src/cards/settings/room.js
   var RoomMethods = {
     // Gruppen einer Raum-Unterseite zuordnen, ohne die gewachsenen Gruppen-Bausteine
     // doppelt zu pflegen. _filter() blendet anschließend alles außer der aktiven Seite aus.
@@ -9643,7 +9643,7 @@
     }
   };
 
-  // frontend/src/cards/settings/learn.js
+  // src/cards/settings/learn.js
   var LearnMethods = {
     // Gelernte Schlafzeiten (Wohnungsebene) – gehört zum Lernen, nicht zu den Einstellrädern.
     // ---------------------------------------------------------------- Lernen (Unterreiter)
@@ -9873,7 +9873,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind_general.js
+  // src/cards/settings/bind_general.js
   var BindGeneralMethods = {
     _bindGeneral(k) {
       const { on, $, ws, apply, sp, roomList, mailSettings, roomLights, roomPres } = k;
@@ -10134,7 +10134,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind_schedule.js
+  // src/cards/settings/bind_schedule.js
   var BindScheduleMethods = {
     _bindSchedule(k) {
       const { on, $, ws, apply, sp, roomList, mailSettings, roomLights, roomPres } = k;
@@ -10379,7 +10379,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind_hub.js
+  // src/cards/settings/bind_hub.js
   var BindHubMethods = {
     _bindHub(k) {
       const { on, $, ws, apply, sp, roomList, mailSettings, roomLights, roomPres } = k;
@@ -10564,7 +10564,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind_notify.js
+  // src/cards/settings/bind_notify.js
   var BindNotifyMethods = {
     _bindNotify(k) {
       const { on, $, ws, apply, sp, roomList, mailSettings, roomLights, roomPres } = k;
@@ -10813,7 +10813,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind_energy.js
+  // src/cards/settings/bind_energy.js
   var DEFAULTS = {
     gas: { factor: 10, efficiency: 0.9, basis: "input", price: 0.11 },
     oil: { factor: 10, efficiency: 0.9, basis: "input", price: 0.1 },
@@ -10868,7 +10868,7 @@
     }
   };
 
-  // frontend/src/cards/settings/bind.js
+  // src/cards/settings/bind.js
   var BindMethods = {
     // Ein Listener je Ereignistyp an der Schatten-Wurzel. Er läuft vom Ziel nach außen (wie das
     // normale Aufsteigen eines Ereignisses) und ruft jeden passenden Handler; stopPropagation() im
@@ -10939,7 +10939,7 @@
     }
   };
 
-  // frontend/src/cards/settings/onboarding.js
+  // src/cards/settings/onboarding.js
   var STEPS = [
     {
       id: "start",
@@ -11279,7 +11279,7 @@
     }
   };
 
-  // frontend/src/cards/settings.js
+  // src/cards/settings.js
   var RaumklimaSettingsCard = class extends HTMLElement {
     static getConfigForm() {
       return { schema: [{ name: "title", selector: { text: {} } }, { name: "strip_prefix", selector: { text: {} } }] };
@@ -11972,7 +11972,7 @@
   };
   Object.assign(RaumklimaSettingsCard.prototype, SheetMethods, GeneralMethods, LayoutMethods, ScheduleMethods, RoomMethods, RoomOverviewMethods, LearnMethods, BindMethods, HomeSectionMethods, PresenceSectionMethods, HeatingSectionMethods, EnergySectionMethods, NotifySectionMethods, SystemSectionMethods, OnboardingMethods);
 
-  // frontend/src/cards/report.js
+  // src/cards/report.js
   var RaumklimaReportCard = class extends HTMLElement {
     // Neu zeichnen ohne Springen der Seite
     set _html(html) {
@@ -12246,7 +12246,7 @@
     }
   };
 
-  // frontend/src/cards/log.js
+  // src/cards/log.js
   var RK_LOG_CATS = tmap({
     presence: ["Anwesenheit", "mdi:home-account", "eco"],
     season: ["Heizsaison", "mdi:radiator", "heat"],
@@ -12532,7 +12532,7 @@
     }
   };
 
-  // frontend/src/cards/energy.js
+  // src/cards/energy.js
   var SOURCES = {
     auto: "automatisch",
     electric: "Strom",
@@ -13241,7 +13241,7 @@
     }
   };
 
-  // frontend/src/cards/learning.js
+  // src/cards/learning.js
   var RaumklimaLearningCard = class extends HTMLElement {
     set _html(html) {
       rkPaint(this, html);
@@ -13383,7 +13383,7 @@
     }
   };
 
-  // frontend/src/cards/demo.js
+  // src/cards/demo.js
   var STATUS2 = {
     heating: { label: "Heizt", icon: "mdi:fire", tone: "heat" },
     idle: { label: "Bereit", icon: "mdi:check-circle-outline", tone: "ok" },
@@ -13480,7 +13480,7 @@
     }
   };
 
-  // frontend/src/cards/strategy.js
+  // src/cards/strategy.js
   function roomSort(config = {}) {
     const collator = new Intl.Collator(void 0, { numeric: true, sensitivity: "base" });
     const mode = config.sort || "floor";
@@ -13638,7 +13638,7 @@
     }
   };
 
-  // frontend/src/index.js
+  // src/index.js
   if (!customElements.get("raumklima-card")) customElements.define("raumklima-card", RaumklimaCard);
   if (!customElements.get("raumklima-medium-card")) customElements.define("raumklima-medium-card", RaumklimaMediumCard);
   if (!customElements.get("raumklima-overview-card")) customElements.define("raumklima-overview-card", RaumklimaOverviewCard);

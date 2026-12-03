@@ -1,3 +1,34 @@
+## 2.0.1 – 2026-12-03
+
+**Stabile Version:** bündelt die 48 Betas seit 2.0.0 – vor allem Fehlerbehebungen aus euren Issues, weniger Fehlalarme, eine Karte, die auf dem Handy funktioniert, und einige neue Einstellungen. Danke an alle, die getestet, Diagnosen geschickt und Messreihen ausgewertet haben!
+
+### Neu
+- **Mehrere Thermostate pro Raum** mit eigenem Offset je Heizkörper; Räume gelten als „heizt“, sobald einer heizt.
+- **Anwesenheit:** Quelle wählbar (GPS, WLAN/Router oder beides), Lampen, Steckdosen, Helfer und Schalter als Präsenz, Homeoffice pro Raum, nicht relevante Personen ausblendbar, Anwesenheit ohne Handy-App.
+- **Fremdwärme und Wärmequellen:** Kamin/Holzofen, Klimaanlage als Heizquelle, mehrere Wärmequellen mit Erfassung und Preis.
+- **Lüften gewollt, solange ein Gerät läuft** (Sport, Dunstabzug): keine „Bitte schließen“-Meldungen, solange es aktiv ist.
+- **Rückmeldung „Fenster wieder zu“** für alle, die unterwegs „Fenster offen, niemand da“ bekommen haben.
+- **Raumfühler-Korrektur** mit Anzeige des Messwerts, „Ausschalten über festen Sollwert“ und „Betriebsart nie umschalten“ für schwierige Thermostate.
+- **Übersicht nach Stockwerken**, neue mittlere Raumkarte, Verlauf eines Raums mit einem Tipp, Status „Heizt noch nicht“ mit Grund und „Gerät heizt – Raum schon warm“.
+- **Diagnose und Export:** Sollwert-Verlauf, berechnete Ventilzeit aufgeteilt in Grundlast und Bedarf, Einstellungs-Check im Selbsttest, Debug-Protokoll abschaltbar.
+
+### Zum Ausprobieren (Beta-Schalter)
+- **Offset ruhig nachführen** (je Raum): weniger Offset-Schreibvorgänge bei schwankendem Fühler – im Test von 38 auf etwa 4 pro Tag.
+- **Grobe Fühler berücksichtigen** (je Raum): keine Fenster-Fehlalarme bei Fühlern mit 0,5/1-K-Stufen.
+- **Volle Breite** (Darstellung): Einstellungen, Bericht, Protokoll und Energie als Panel-Ansicht.
+
+### Behoben
+- **Weniger Fehlalarme:** „Thermostat übernimmt den Sollwert nicht“ (Gerätestufe, Zusatz-Thermostat, Fußbodenheizung), „Fensterkontakt meldet sehr oft“, „Fühler ausgefallen“ ohne externen Fühler, Fenster-Fehlalarme beim Anheizen.
+- **Hängende Zustände:** „Fenster offen“ blieb nach Neustart hängen, Boost ließ sich nicht ausschalten, hängender Raumfühler regelte weiter, „Leer seit“ ging beim Neustart verloren.
+- **Regelung:** Schimmelschutz heizt nicht mehr gegen trockene Winterluft an, Sollwert-Ausgleich schließt am Ziel, Vorheizen nach Ankunftszeit begrenzt, Viessmann/ViCare-Warmwasser bleibt an, IKEA-Matter-Status korrekt.
+- **Funk:** Wachsende Pausen bei dauerhaft unerreichbarem Thermostat (z. B. Zigbee `NWK_NO_ROUTE`) statt Wiederholungen alle paar Minuten.
+- **Handy und Karte:** Einstellungen, Raum-Unterseiten und Schnellzugriff auf schmalen Bildschirmen, Schnellzugriff in der klassischen Ansicht, sortierte und durchsuchbare Auswahllisten.
+- **Attribut `min_temp`** kommt wieder vom Thermostat; die Lüften-Grenze heißt jetzt `airing_min_temp`.
+
+### Hinweis
+- Wer die Lüften-Grenze in eigenen Automationen über `min_temp` ausgelesen hat, muss auf **`airing_min_temp`** umstellen.
+- Alle Einzelheiten stehen in den Beta-Abschnitten 2.0.1b1 bis 2.0.1b48 unten.
+
 ## 2.0.1b48 – 2026-12-03
 
 ### Behoben

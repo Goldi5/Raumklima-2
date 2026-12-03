@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -27,6 +28,25 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
+
+      - name: Auf grüne Tests warten
+        # Kein Release ohne grünes „Validate“ für genau diesen Commit (b44 und b48 gingen mit
+        # roten Tests raus). Wartet bis zu 30 Minuten auf den Lauf und bricht bei Fehlern ab.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            RUNS=$(gh api "repos/${{ github.repository }}/actions/workflows/validate.yml/runs?head_sha=${{ github.sha }}&event=push" \
+              --jq '[.workflow_runs[] | {s: .status, c: .conclusion}]')
+            if [ "$(echo "$RUNS" | jq 'length')" -gt 0 ] && [ "$(echo "$RUNS" | jq '[.[] | select(.s != "completed")] | length')" -eq 0 ]; then
+              if [ "$(echo "$RUNS" | jq '[.[] | select(.c != "success")] | length')" -eq 0 ]; then
+                echo "Validate grün"; exit 0
+              fi
+              echo "::error::Validate ist für diesen Commit nicht grün – kein Release"; exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::Validate nach 30 Minuten nicht fertig – kein Release"; exit 1
 
       - name: Version lesen
         id: v
