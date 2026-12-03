@@ -28,6 +28,7 @@ NUM: dict[str, NumField] = {
     "school_shift_minutes": NumField(" min", 15, 0, 180, 0, 'int', 0, 180),
     "long_away_hours": NumField(" h", 1, 2, 168, 0, 'float', 1, 720),
     "preheat_km": NumField(" km", 1, 0, 200, 0, 'float', 0, 500),
+    "preheat_eta_km": NumField(" km", 10, 0, 200, 0, 'float', 0, 500),
     "vacation_km": NumField(" km", 10, 0, 1000, 0, 'float', 0, 1000),
     "vacation_hours": NumField(" h", 1, 1, 96, 0, 'float', 1, 336),
     "work_zone_minutes": NumField(" min", 1, 0, 120, 0, 'float', 0, 120),

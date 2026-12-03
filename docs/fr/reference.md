@@ -9,6 +9,7 @@
 | Abaisser après | 30 min | délai avant que « brève absence » s’applique |
 | « Absent plus longtemps » à partir de | 24 h | puis abaissement « long » |
 | Préchauffer à partir de | 10 km | s’approcher à moins de cette distance → préchauffage (0 = désactivé) |
+| Préchauffer selon l’heure d’arrivée jusqu’à | 150 km | limite stricte supplémentaire pour le préchauffage selon l’heure d’arrivée estimée – 0 = désactivé, seul « Préchauffer à partir de » s’applique alors |
 | Coûts de chauffage par an | – | facultatif, € d’après votre facture – uniquement pour l’estimation en euros dans le rapport PDF (`annual_cost`) |
 | Rapports PDF | semaine, mois, saison de chauffage | créés automatiquement (`report_pdf`) |
 | PDF par e-mail | désactivé | interrupteur ; `raumklima` = envoi intégré (login `mail_server`, `mail_port`, `mail_security`, `mail_user`, `mail_password`, `mail_from`, `mail_to`) ou un service `notify` (`report_email`) |

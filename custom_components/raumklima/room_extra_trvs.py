@@ -161,6 +161,10 @@ class ExtraTrv:
             valve = to_float(self.attr("valve_position"))
         if valve is not None:
             return valve >= VALVE_HEATING_MIN
+        current = self.temperature
+        setpoint = self.setpoint
+        if current is not None and setpoint is not None and current >= setpoint + SETPOINT_MATCH_TOLERANCE:
+            return False
         return self.attr("hvac_action") == "heating" or self.attr("running_state") == "heat"
 
     def tracked(self) -> list[str]:

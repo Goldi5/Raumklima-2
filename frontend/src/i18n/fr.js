@@ -611,6 +611,8 @@ export const FR = {
   "Von Hand": "Manuel",
   "Vorheizen": "Préchauffage",
   "Vorheizen ab": "Préchauffer à partir de",
+  "Vorheizen nach Ankunftszeit bis": "Préchauffer selon l’heure d’arrivée jusqu’à",
+  "0 = aus; nur bis zu dieser Entfernung darf die Ankunftszeit Vorheizen auslösen": "0 = désactivé ; le préchauffage selon l’heure d’arrivée ne s’applique que jusqu’à cette distance",
   "Vormonat": "mois précédent",
   "Vorwoche": "semaine précédente",
   "Warum": "Pourquoi",

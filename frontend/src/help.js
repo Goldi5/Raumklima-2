@@ -112,6 +112,11 @@ export const HELP = {
     "When someone gets closer than this distance, heating starts early so it is warm on arrival. Raumklima also preheats based on the learned heat-up time. 0 turns distance-based preheating off.",
     "Quand quelqu’un s’approche à moins de cette distance, le préchauffage commence pour qu’il fasse chaud à l’arrivée. Raumklima préchauffe aussi selon le temps de montée en température appris. 0 désactive le préchauffage par la distance.",
   ],
+  "Vorheizen nach Ankunftszeit bis": [
+    "Zweite, harte Grenze für das Vorheizen nach der geschätzten Ankunftszeit: Es greift nur bis zu dieser Entfernung. 0 schaltet diesen Weg komplett aus – dann zählt nur „Vorheizen ab“. Für Außendienst oder häufige Fahrten in der Nähe klein halten, damit nicht schon 70 km vor Zuhause vorgeheizt wird.",
+    "Second, hard limit for preheating based on the estimated arrival time: it only applies up to this distance. 0 turns this path off completely – then only “Preheat from” applies. Keep it small for field service or frequent drives nearby so preheating does not start 70 km before home.",
+    "Deuxième limite stricte pour le préchauffage selon l’heure d’arrivée estimée : il ne s’applique que jusqu’à cette distance. 0 désactive complètement ce mode – seul « Préchauffer à partir de » compte alors. À réduire pour les déplacements professionnels ou les trajets fréquents à proximité, afin de ne pas préchauffer 70 km avant la maison.",
+  ],
   "Präsenzmelder zählen": [
     "Sieht ein Präsenzmelder in einem Raum jemanden, gilt die Wohnung als bewohnt – auch wenn alle Handys weg sind (Besuch, Kinder ohne Handy). „Nur mmWave“ ist der sichere Standard, weil Bewegungsmelder (PIR) auch auf Haustiere reagieren. Im Urlaub zählen Melder nie.",
     "If a presence sensor sees someone in a room, the home counts as occupied – even when all phones are away (visitors, children without a phone). “mmWave only” is the safe default because motion sensors (PIR) also react to pets. During vacation sensors never count.",
@@ -673,12 +678,12 @@ export const HELP = {
     "Qui reçoit les messages se règle de façon centrale sous Général → Qui reçoit quoi.",
   ],
   "Thermostat": [
-    "Das Thermostat am Heizkörper. Ändern über Geräte & Technik.",
-    "The radiator thermostat. Change it under devices & technical settings.",
-    "Le thermostat du radiateur. Se modifie dans Appareils & réglages techniques.",
+    "Das Thermostat am Heizkörper. Ändern über Geräte & Technik. Hinweis: Neue IKEA-Matter-Modelle (z. B. Liljebagge) melden oft dauerhaft „heizt“; Raumklima ignoriert das per Workaround, sobald der Raumfühler den Sollwert erreicht hat.",
+    "The radiator thermostat. Change it under devices & technical settings. Note: New IKEA Matter models (e.g. Liljebagge) often keep reporting “heating”; Raumklima works around this and treats them as idle once the room sensor reaches the setpoint.",
+    "Le thermostat du radiateur. Se modifie dans Appareils & réglages techniques. Remarque : les nouveaux modèles IKEA Matter (p. ex. Liljebagge) rapportent souvent « chauffe » en permanence ; Raumklima applique un contournement et les considère comme au repos dès que le capteur de la pièce atteint la consigne.",
   ],
   "Weitere Thermostate": [
-    "Für Räume mit mehreren Heizkörpern. Diese Thermostate bekommen dieselben Befehle wie das Haupt-Thermostat (an/aus, Preset, Sollwert) – jedes mit eigener Prüfung, eigenem Korrekturwert und eigener Fehlermeldung. Fällt eins aus, heizen die anderen weiter. Hinzufügen oder entfernen über Geräte & Technik → Zahnrad beim Raum.",
+    "Für Räume mit mehreren Heizkörpern. Diese Thermostate bekommen dieselben Befehle wie das Haupt-Thermostat (an/aus, Preset, Sollwert) – jedes mit eigener Prüfung, eigenem Korrekturwert und eigener Fehlermeldung. Fällt eins aus, heizen die anderen weiter. Hinzufügen oder entfernen über Geräte & Technik → Zahnrad beim Raum. Hinweis: Neue IKEA-Matter-Modelle melden oft dauerhaft „heizt“; der Workaround behandelt sie als idle, sobald der Raumfühler den Sollwert erreicht hat.",
     "For rooms with several radiators. These thermostats get the same commands as the main thermostat (on/off, preset, setpoint) – each with its own check, its own correction and its own failure notice. If one fails, the others keep heating. Add or remove them under devices & technical settings → gear icon of the room.",
     "Pour les pièces avec plusieurs radiateurs. Ces thermostats reçoivent les mêmes commandes que le thermostat principal (marche/arrêt, préréglage, consigne) – chacun avec sa propre vérification, sa propre correction et sa propre alerte. Si l’un tombe en panne, les autres continuent de chauffer. Ajouter ou retirer dans Appareils & réglages techniques → roue dentée de la pièce.",
   ],

@@ -94,6 +94,7 @@ export const PresenceSectionMethods = {
       ),
       this._row("„Länger weg“ ab", this._num(H, "long_away_hours", this._hubOpt("long_away_hours"))),
       this._row("Vorheizen ab", this._num(H, "preheat_km", this._hubOpt("preheat_km")), "wenn sich jemand nähert"),
+      this._row("Vorheizen nach Ankunftszeit bis", this._num(H, "preheat_eta_km", this._hubOpt("preheat_eta_km") ?? 150), "0 = aus; nur bis zu dieser Entfernung darf die Ankunftszeit Vorheizen auslösen"),
       this._row("Urlaub automatisch ab", this._num(H, "vacation_km", this._hubOpt("vacation_km") ?? 0), "sind alle Bewohner weiter weg, gilt nach der Wartezeit Urlaub – 0 = aus"),
       this._row("… nach", this._num(H, "vacation_hours", this._hubOpt("vacation_hours") ?? 12), "erst so lange weit weg zählt als Urlaub (Tagesausflug löst nicht aus)"),
       this._row("Arbeitsplätze", `<div class="chips">${(ch.zones || []).map((z) => {
@@ -103,7 +104,7 @@ export const PresenceSectionMethods = {
       this._row("… gilt nach", this._num(H, "work_zone_minutes", this._hubOpt("work_zone_minutes") ?? 5), "so lange dort, dann gilt die Wohnung sofort als leer (kein Vorheizen, keine Wartezeit)"),
       this._row("Präsenzmelder zählen", this._segs(H, "home_sensors", RK_HOMESENS, this._hubOpt("home_sensors") || "mmwave"),
         (st.sensed && st.sensed.length) ? t("gerade jemand in: {r}", { r: esc(st.sensed.join(", ")) }) : "sieht ein Melder jemanden, wird nicht abgesenkt – PIR löst auch bei Haustieren aus, darum standardmäßig nur mmWave; im Urlaub zählen Melder nie"),
-      ].join(""), "hub", ["presence_off", "guests_rooms", "long_away_hours", "preheat_km", "vacation_km", "vacation_hours", "work_zones", "work_zone_minutes", "home_sensors"]),
+      ].join(""), "hub", ["presence_off", "guests_rooms", "long_away_hours", "preheat_km", "preheat_eta_km", "vacation_km", "vacation_hours", "work_zones", "work_zone_minutes", "home_sensors"]),
     ].join("");
     return this._grp("presence", "Personen & Anwesenheit", "mdi:home-account", "eco", presRows);
   },

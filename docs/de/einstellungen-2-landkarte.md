@@ -18,7 +18,7 @@
 | Erste Schritte | Checkliste (Bewohner, Empfänger, Wetter, Raum, Fenster, Zeitplan) | Wohnungen → Erste Schritte | G | ok |
 | Gesundheit der Heizung | Batterien, „wird nicht warm“, Fühler, Funk, Fensterkontakt | System & Diagnose → Gesundheit | G | ok |
 | Anwesenheit & Absenkung | Wer wohnt hier, Zone, Absenken nach, Urlaub, Gäste, Homeoffice, Kalender | Personen & Anwesenheit → Anwesenheit | G | ok |
-| Anwesenheit & Absenkung → Weitere | Anwesenheit aus, Gäste gelten für, „länger weg“ ab, Vorheizen ab, Urlaub automatisch, Arbeitsplätze, Präsenzmelder zählen | Personen & Anwesenheit → Anwesenheit (erweitert) | G | ok |
+| Anwesenheit & Absenkung → Weitere | Anwesenheit aus, Gäste gelten für, „länger weg“ ab, Vorheizen ab, Vorheizen nach Ankunftszeit bis, Urlaub automatisch, Arbeitsplätze, Präsenzmelder zählen | Personen & Anwesenheit → Anwesenheit (erweitert) | G | ok |
 | Heizsaison & Heizgrenze | Betriebsart, Heizgrenze, Heute heizen | Heizung & Energie → Heizsaison | G | ok |
 | Heizsaison & Heizgrenze → Weitere | Heizsaison, Außentemperatur von, Kälteeinbruch, Sicherung, Frostnacht, Sommerpflege | Heizung & Energie → Heizsaison & Wetter | G | ok |
 | Wer bekommt was | Empfänger-Karten, Empfänger hinzufügen | Benachrichtigungen → Empfänger | G | ok |

@@ -259,6 +259,7 @@
           "away_delay": "Abaisser le chauffage après",
           "long_away_hours": "« Absent longtemps » après",
           "preheat_km": "Préchauffer à moins de",
+          "preheat_eta_km": "Préchauffer selon l’heure d’arrivée jusqu’à",
           "building_type": "Type de bâtiment",
           "work_zones": "Lieux de travail (zones)",
           "work_zone_minutes": "… compte après"
@@ -267,6 +268,7 @@
           "residents": "Compte dès qu’un de leurs téléphones est dans la zone. **Uniquement des appareils qui quittent la maison** – un Mac/iPad fixe à la maison empêche la détection.",
           "away_delay": "Pour qu’une courte course ne déclenche rien.",
           "preheat_km": "Si quelqu’un approche à moins de cette distance, le chauffage démarre plus tôt. 0 = désactivé.",
+          "preheat_eta_km": "Le préchauffage selon l’heure d’arrivée ne s’applique que jusqu’à cette distance. 0 = désactivé ; seul « Préchauffer à moins de » compte alors. À réduire pour les déplacements professionnels.",
           "work_zones": "Zones où l’on travaille – ceux qui y sont ne reviennent pas de sitôt (pas de préchauffage, pas d’attente).",
           "work_zone_minutes": "Nombre de minutes sur le lieu de travail avant que cela s’applique."
         },

@@ -16,6 +16,7 @@ from .const import (
     CONF_GUESTS_ROOMS,
     CONF_HOME_SENSORS,
     CONF_LONG_AWAY_HOURS,
+    CONF_PREHEAT_ETA_KM,
     CONF_PREHEAT_KM,
     CONF_PRESENCE_OFF,
     CONF_PRESENCE_SOURCE,
@@ -41,7 +42,6 @@ from .planning import (
     AWAY_STAGES,
     CAL_AWAY,
     CAL_HOME,
-    ETA_MAX_KM,
     STAGE_AWAY_LONG,
     STAGE_AWAY_SHORT,
     STAGE_GUESTS,
@@ -292,12 +292,15 @@ class PresenceMixin(CalendarMixin):
                 if p["distance_km"] is not None and p["distance_km"] <= float(self.opt(CONF_PREHEAT_KM))
             ]
             coming = [p for p in near if p["approaching"]]
-            # Nach Ankunftszeit: so früh, wie der langsamste Raum zum Aufheizen braucht
+            # Nach Ankunftszeit: so früh, wie der langsamste Raum zum Aufheizen braucht.
+            # Eigene harte Obergrenze – 0 schaltet diesen Weg komplett aus. Damit lässt sich
+            # das frühe Vorheizen im Außendienst abschalten oder enger begrenzen.
             need = self.preheat_needed_minutes()
+            eta_limit = to_float(self.opt(CONF_PREHEAT_ETA_KM)) or 0.0
             timely = [
                 p for p in self.persons.values()
-                if p not in near and p["approaching"] and p.get("eta_min") is not None
-                and need is not None and p["distance_km"] is not None and p["distance_km"] <= ETA_MAX_KM
+                if eta_limit > 0 and p not in near and p["approaching"] and p.get("eta_min") is not None
+                and need is not None and p["distance_km"] is not None and p["distance_km"] <= eta_limit
                 and p["eta_min"] <= need + 10
             ]
             if not anyone and (coming or timely):

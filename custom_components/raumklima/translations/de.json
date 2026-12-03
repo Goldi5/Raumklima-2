@@ -259,6 +259,7 @@
           "away_delay": "Absenken erst nach",
           "long_away_hours": "„Länger weg“ ab",
           "preheat_km": "Vorheizen ab Entfernung",
+          "preheat_eta_km": "Vorheizen nach Ankunftszeit bis",
           "building_type": "Bauart",
           "work_zones": "Arbeitsplätze (Zonen)",
           "work_zone_minutes": "… gilt nach"
@@ -267,6 +268,7 @@
           "residents": "Zählt, sobald eines ihrer Handys in der Zone ist. **Nur Geräte, die das Haus verlassen** – ein fester Mac/iPad zu Hause verhindert die Erkennung.",
           "away_delay": "Damit ein kurzer Einkauf nichts auslöst.",
           "preheat_km": "Nähert sich jemand und ist näher als das, wird schon vorgeheizt. 0 = aus.",
+          "preheat_eta_km": "Nur bis zu dieser Entfernung darf die Ankunftszeit Vorheizen auslösen. 0 = aus – dann zählt nur „Vorheizen ab Entfernung“. Für Außendienst klein halten.",
           "work_zones": "Zonen, in denen gearbeitet wird – wer dort ist, kommt so schnell nicht zurück (kein Vorheizen, keine Wartezeit).",
           "work_zone_minutes": "So viele Minuten am Arbeitsplatz, bevor das gilt."
         },

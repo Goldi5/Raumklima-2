@@ -171,6 +171,7 @@ CONF_LONGITUDE: Final = "longitude"
 CONF_WORK_ZONES: Final = "work_zones"  # zone.* die als Arbeitsplatz gelten
 CONF_WORK_ZONE_MINUTES: Final = "work_zone_minutes"  # min dort, bevor „definitiv weg“ gilt
 CONF_PREHEAT_KM: Final = "preheat_km"
+CONF_PREHEAT_ETA_KM: Final = "preheat_eta_km"  # max. Entfernung für Vorheizen nach Ankunftszeit, 0 = aus
 CONF_BUILDING: Final = "building_type"  # unrenovated / renovated / new
 CONF_SEASON_MODE: Final = "season_mode"
 # Optik: „auto" folgt dem Theme des Nutzers (hass.themes.darkMode), sonst erzwingt der Wert.
@@ -360,6 +361,7 @@ HUB_DEFAULTS: Final = {
     CONF_LATITUDE: None,
     CONF_LONGITUDE: None,
     CONF_PREHEAT_KM: 10,
+    CONF_PREHEAT_ETA_KM: 150,
     CONF_WORK_ZONES: [],
     CONF_WORK_ZONE_MINUTES: 5,
     CONF_BUILDING: "renovated",

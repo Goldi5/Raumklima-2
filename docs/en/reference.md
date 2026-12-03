@@ -9,6 +9,7 @@
 | Set back after | 30 min | delay before “briefly away” applies |
 | “Away longer” from | 24 h | then setback “long” |
 | Preheat from | 10 km | approaching closer than this → preheat (0 = off) |
+| Preheat by arrival time up to | 150 km | additional hard limit for preheating based on estimated arrival time – 0 = off, then only “Preheat from” applies |
 | Heating costs per year | – | optional, € from your bill – only for the euro estimate in the PDF report (`annual_cost`) |
 | PDF reports | week, month, heating season | created automatically (`report_pdf`) |
 | PDF by email | off | switch; `raumklima` = built-in sending (login `mail_server`, `mail_port`, `mail_security`, `mail_user`, `mail_password`, `mail_from`, `mail_to`) or a `notify` service (`report_email`) |

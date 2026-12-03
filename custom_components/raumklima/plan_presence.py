@@ -87,7 +87,6 @@ def approaching(history: list[tuple[datetime, float]], now: datetime, min_drop_k
 
 ETA_MIN_SPEED = 10.0  # km/h – langsamer zählt nicht als Anfahrt
 ETA_MAX_SPEED = 160.0
-ETA_MAX_KM = 150.0  # weiter weg wird nicht nach Ankunftszeit vorgeheizt
 
 
 def eta_minutes(history: list[tuple[datetime, float]], now: datetime) -> float | None:

@@ -65,7 +65,6 @@ from .plan_mold import (  # noqa: F401
     temp_for_pressure,
 )
 from .plan_presence import (  # noqa: F401
-    ETA_MAX_KM,
     ETA_MAX_SPEED,
     ETA_MIN_SPEED,
     Fix,

@@ -67,7 +67,7 @@ Die Wörter sind einstellbar (Komma-getrennt, Groß-/Kleinschreibung egal). Komm
 
 Die Werte stammen aus den Empfehlungen der Verbraucherzentrale bzw. des vzbv: bei kurzer Abwesenheit etwa 18 °C, bei längerer nicht unter 16 °C, die Heizung nie ganz ausschalten. Jedes Grad weniger spart rund 6 % Heizenergie.
 
-**Aufheizzeit und Vorheizen nach Ankunftszeit:** Jeder Raum lernt, wie schnell er warm wird – in °C pro Stunde, abhängig von der Außentemperatur (aus den letzten 30 Aufheizvorgängen, ab 3 gilt es). Nähert sich jemand, schätzt die Integration die Ankunftszeit aus der Geschwindigkeit der letzten Minuten. Ist die Person früher da, als die Wohnung zum Aufheizen braucht (plus 10 Minuten), wird vorgeheizt – auch jenseits der km-Grenze, bis 150 km. Solange noch nichts gelernt ist, gilt nur die km-Grenze.
+**Aufheizzeit und Vorheizen nach Ankunftszeit:** Jeder Raum lernt, wie schnell er warm wird – in °C pro Stunde, abhängig von der Außentemperatur (aus den letzten 30 Aufheizvorgängen, ab 3 gilt es). Nähert sich jemand, schätzt die Integration die Ankunftszeit aus der Geschwindigkeit der letzten Minuten. Ist die Person früher da, als die Wohnung zum Aufheizen braucht (plus 10 Minuten), wird vorgeheizt – auch jenseits der km-Grenze, aber nur bis zur eigenen Grenze „Vorheizen nach Ankunftszeit bis“ (Standard 150 km). 0 schaltet diesen Weg ab; dann gilt nur die km-Grenze. Solange noch nichts gelernt ist, gilt nur die km-Grenze.
 
 ## 5b. Außerhalb der Zeitfenster
 
