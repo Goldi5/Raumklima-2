@@ -32,6 +32,12 @@ ACTUATOR_EXCLUDE = ("closing", "schliess", "schließ", "calibration", "kalibrier
 WEAK_KEYWORDS: dict[str, str] = {
     "position": "nur an einem Gerät mit Thermostat",
 }
+# Zusammenfassungen mehrerer Ventile (eigene Vorlagen wie „VT Summe Ventilöffnung“, #28):
+# klingen nach Ventil, gehören aber zu keinem einzelnen Thermostat.
+AGGREGATE_KEYWORDS = (
+    "summe", "_sum", "sum_", "total", "gesamt", "mittel", "durchschnitt", "average", "avg",
+    "_max", "max_", "maximum", "_min", "min_", "minimum",
+)
 # Endungen, die im Namensstamm eines Thermostats nichts bedeuten
 STEM_SUFFIXES = ("_thermostat", "_trv", "_valve", "_climate", "_heizkorper", "_heizkoerper")
 
@@ -122,6 +128,9 @@ class ValveFinder:
         if "%" not in unit:
             return False  # RSSI, Ventilhub-Historie usw. aussortieren
         hay = f"{entry.entity_id} {entry.original_name or ''} {entry.translation_key or ''}".lower()
+        names = f"{hay} {entry.name or ''} {attrs.get('friendly_name') or ''}".lower()
+        if any(k in names for k in AGGREGATE_KEYWORDS):
+            return False  # Summe/Mittel über mehrere Ventile – nie die Öffnung eines Thermostats (#28)
         if any(k in hay for k in STRONG_KEYWORDS):
             return True
         return any(k in hay for k in WEAK_KEYWORDS) and entry.device_id in self._heating_devices
@@ -227,7 +236,13 @@ class ValveFinder:
         )
 
     def _step_only_one(self) -> str | None:
-        loose = [e.entity_id for e in self.registry.entities.values() if self.usable(e) and self.same_area(e)]
+        # Nur Sensoren an einem Gerät: eine Vorlage ohne Gerät ist fast immer eine eigene
+        # Auswertung (Summe, Mittel) und nicht die Öffnung eines bestimmten Thermostats (#28).
+        loose = [
+            e.entity_id
+            for e in self.registry.entities.values()
+            if e.device_id and self.usable(e) and self.same_area(e)
+        ]
         return loose[0] if len(loose) == 1 else None
 
     # ------------------------------------------------------------ Stellglied

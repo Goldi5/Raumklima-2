@@ -1374,6 +1374,41 @@ async def test_ventilsensor_mehrdeutig_wird_nicht_geraten(hass: HomeAssistant, s
     assert ctrl._find_valve_sensor() is None
 
 
+async def test_summen_vorlage_ist_kein_ventilsensor(hass: HomeAssistant, setup, trv: FakeTrv) -> None:
+    """#28: Eine eigene Vorlage „VT Summe Ventilöffnung“ (ohne Gerät) wurde als einziger
+    Kandidat zur Ventilstellung eines Thermostats, das selbst gar keine meldet."""
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from custom_components.raumklima.shared import domain_data
+
+    _hub, room = setup
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    devs = dr.async_get(hass)
+    regs = er.async_get(hass)
+    trv_dev = devs.async_get_or_create(config_entry_id=room.entry_id, identifiers={("demo", "gast2")}, name="Gast2 Thermostat")
+    regs.async_get_or_create("climate", "demo", "g2", suggested_object_id="gast2_thermostat", device_id=trv_dev.id)
+    ctrl.trv = "climate.gast2_thermostat"
+
+    # Summen-Vorlage ohne Gerät
+    regs.async_get_or_create("sensor", "template", "vt_sum", suggested_object_id="vt_summe_ventiloeffnung")
+    hass.states.async_set(
+        "sensor.vt_summe_ventiloeffnung", "42", {"unit_of_measurement": "%", "friendly_name": "VT Summe Ventiloeffnung"}
+    )
+    assert ctrl._find_valve_sensor() is None
+
+    # Auch an einem Gerät: Mittelwert über mehrere Ventile zählt nicht
+    hub_dev = devs.async_get_or_create(config_entry_id=room.entry_id, identifiers={("demo", "hub")}, name="Heizungs-Hub")
+    regs.async_get_or_create("sensor", "demo", "avg", suggested_object_id="ventil_durchschnitt", device_id=hub_dev.id)
+    hass.states.async_set("sensor.ventil_durchschnitt", "35", {"unit_of_measurement": "%"})
+    assert ctrl._find_valve_sensor() is None
+
+    # Ein echter einzelner Ventilsensor an einem Gerät wird weiter gefunden
+    dev = devs.async_get_or_create(config_entry_id=room.entry_id, identifiers={("demo", "v-one")}, name="Ventil Gast 2")
+    regs.async_get_or_create("sensor", "demo", "one", suggested_object_id="gast_2_valve_opening", device_id=dev.id)
+    hass.states.async_set("sensor.gast_2_valve_opening", "30", {"unit_of_measurement": "%"})
+    assert ctrl._find_valve_sensor() == "sensor.gast_2_valve_opening"
+
+
 async def test_fuehler_gilt_nicht_als_ausgefallen_nur_weil_der_wert_alt_ist(hass: HomeAssistant, setup, trv: FakeTrv, freezer) -> None:
     """Fühler, die nur bei Änderung senden, sind nicht ausgefallen (Issue #11)."""
     from datetime import timedelta

@@ -1,3 +1,16 @@
+## 2.0.2 – 2026-12-03
+
+### Behoben
+- **Fremder Ventilsensor als Ventilstellung übernommen (#28):** Meldet ein Thermostat selbst keine
+  Ventilöffnung, nahm Raumklima als letzten Ausweg den einzigen passenden %-Sensor im System – auch
+  eine eigene Vorlage wie „Summe Ventilöffnung“ über mehrere Heizkörper. Der Vergleich
+  „gerechnet / Gerät“ und die Ventil-Spalten im Export bezogen sich dann auf die falsche Quelle.
+  - Summen, Mittelwerte sowie Höchst- und Tiefstwerte (Name enthält z. B. „Summe“, „total“,
+    „gesamt“, „Mittel“, „Durchschnitt“, „avg“, „max“, „min“) gelten nie als Ventilsensor.
+  - Der Suchschritt „einziger Kandidat“ nimmt nur noch Sensoren, die zu einem Gerät gehören.
+  - Ein Ventilsensor am Thermostat selbst, mit gleichem Namen oder im selben Bereich wird wie bisher
+    gefunden.
+
 ## 2.0.1 – 2026-12-03
 
 **Stabile Version:** bündelt die 48 Betas seit 2.0.0 – vor allem Fehlerbehebungen aus euren Issues, weniger Fehlalarme, eine Karte, die auf dem Handy funktioniert, und einige neue Einstellungen. Danke an alle, die getestet, Diagnosen geschickt und Messreihen ausgewertet haben!
