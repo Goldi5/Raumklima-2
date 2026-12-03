@@ -57,6 +57,7 @@ from .const import (
     CONF_OFFSET_THRESHOLD,
     CONF_ON_PRESET,
     CONF_PM25_SENSOR,
+    CONF_PREHEAT_ETA_KM,
     CONF_PREHEAT_KM,
     CONF_RECIPIENTS,
     CONF_RESIDENTS,
@@ -481,6 +482,7 @@ def _hub_presence_schema(cur: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_AWAY_DELAY, default=cur[CONF_AWAY_DELAY]): _number(0, 240, 5, "min"),
             vol.Required(CONF_LONG_AWAY_HOURS, default=cur[CONF_LONG_AWAY_HOURS]): _number(2, 168, 1, "h"),
             vol.Required(CONF_PREHEAT_KM, default=cur[CONF_PREHEAT_KM]): _number(0, 200, 1, "km"),
+            vol.Required(CONF_PREHEAT_ETA_KM, default=cur.get(CONF_PREHEAT_ETA_KM, 150)): _number(0, 200, 10, "km"),
             vol.Optional(CONF_WORK_ZONES, description=_suggest(cur.get(CONF_WORK_ZONES))): EntitySelector(
                 EntitySelectorConfig(domain="zone", multiple=True)
             ),

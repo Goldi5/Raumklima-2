@@ -611,6 +611,8 @@ export const EN = {
   "Von Hand": "Manual",
   "Vorheizen": "Preheating",
   "Vorheizen ab": "Preheat from",
+  "Vorheizen nach Ankunftszeit bis": "Preheat by arrival time up to",
+  "0 = aus; nur bis zu dieser Entfernung darf die Ankunftszeit Vorheizen auslösen": "0 = off; arrival-time preheating only applies up to this distance",
   "Vormonat": "previous month",
   "Vorwoche": "previous week",
   "Warum": "Why",

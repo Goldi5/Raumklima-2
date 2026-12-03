@@ -70,3 +70,26 @@ async def test_raum_heizt_wenn_ein_zusatzgeraet_heizt(hass: HomeAssistant, trv: 
     hass.states.async_set(EXTRA, "heat", {"temperature": 22.0, "current_temperature": 18.5, "valve_position": 40})
     if ctrl._main_hvac_action() == HVACAction.IDLE:
         assert ctrl.hvac_action == HVACAction.HEATING
+
+
+async def test_ikea_matter_heizt_nicht_wenn_raum_ueber_sollwert(hass: HomeAssistant, trv: FakeTrv, sensors: None) -> None:
+    """IKEA-Matter-Thermostate melden „heating“ auch im Leerlauf; der Raumfühler entscheidet."""
+    _hub, room = await _setup(hass)
+    ctrl = hass.data[DOMAIN]["rooms"][room.entry_id]
+    extra = ctrl.extra_trvs[0]
+    hass.states.async_set(EXTRA, "heat", {"temperature": 14.5, "current_temperature": 18.3, "hvac_action": "heating"})
+    assert extra.heating is False
+    hass.states.async_set(EXTRA, "heat", {"temperature": 21.5, "current_temperature": 18.3, "hvac_action": "heating"})
+    assert extra.heating is True
+
+
+async def test_ikea_matter_als_hauptthermostat_wird_idle(hass: HomeAssistant, trv: FakeTrv, sensors: None) -> None:
+    """Auch das Haupt-Thermostat darf bei Raum über Sollwert nicht dauerhaft „heizt“ melden."""
+    from homeassistant.components.climate import HVACAction
+
+    _hub, room = await _setup(hass, extra=False)
+    ctrl = hass.data[DOMAIN]["rooms"][room.entry_id]
+    trv.set(temperature=14.5, current_temperature=18.3, hvac_action="heating")
+    assert ctrl.hvac_action == HVACAction.IDLE
+    trv.set(temperature=21.5, current_temperature=18.3, hvac_action="heating")
+    assert ctrl.hvac_action == HVACAction.HEATING

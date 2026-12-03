@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     OFF_SOURCE_TRV,
     OVERHEAT_TRIM_AT,
+    SETPOINT_MATCH_TOLERANCE,
     STATUS_EXT_HEAT,
     STATUS_HEATING,
     STATUS_IDLE,
@@ -91,15 +92,18 @@ class StatusMixin:
             closed = valve is not None and float(valve) < VALVE_HEATING_MIN
         except (TypeError, ValueError):
             closed = False
+        current = self.current_temperature
+        setpoint = to_float(self._trv_attr("temperature"))
+        above = current is not None and setpoint is not None and current >= setpoint + SETPOINT_MATCH_TOLERANCE
         if self.hvac_auto:
             action = self._trv_attr("hvac_action")
-            if closed:
+            if closed or above:
                 return HVACAction.IDLE
             return action if action in (HVACAction.HEATING, HVACAction.IDLE) else HVACAction.IDLE
         if not self.hvac_on or self.paused or not self.peek_plan()[0]:
             return HVACAction.OFF
         action = self._trv_attr("hvac_action")
-        if closed:
+        if closed or above:
             return HVACAction.IDLE
         if action == HVACAction.HEATING or self._trv_attr("running_state") == "heat":
             return HVACAction.HEATING

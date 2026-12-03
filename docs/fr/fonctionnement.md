@@ -69,7 +69,7 @@ Les mots peuvent être modifiés (séparés par des virgules, insensibles à la 
 
 Les valeurs suivent les recommandations des associations de consommateurs allemandes : environ 18 °C pour les absences courtes, pas en dessous de 16 °C pour les plus longues, ne jamais couper complètement le chauffage. Chaque degré en moins économise environ 6 % d'énergie de chauffage.
 
-**Temps de chauffe et préchauffage selon l'heure d'arrivée :** chaque pièce apprend à quelle vitesse elle se réchauffe – en °C par heure, selon la température extérieure (à partir des 30 derniers cycles de chauffe, valide à partir de 3). Quand quelqu'un approche, l'intégration estime l'heure d'arrivée à partir de la vitesse des dernières minutes. Si la personne doit arriver plus tôt que le temps nécessaire à la maison pour chauffer (plus 10 minutes), le préchauffage démarre – même au-delà de la limite en km, jusqu'à 150 km. Tant que rien n'a été appris, seule la limite en km s'applique.
+**Temps de chauffe et préchauffage selon l'heure d'arrivée :** chaque pièce apprend à quelle vitesse elle se réchauffe – en °C par heure, selon la température extérieure (à partir des 30 derniers cycles de chauffe, valide à partir de 3). Quand quelqu'un approche, l'intégration estime l'heure d'arrivée à partir de la vitesse des dernières minutes. Si la personne doit arriver plus tôt que le temps nécessaire à la maison pour chauffer (plus 10 minutes), le préchauffage démarre – même au-delà de la limite en km, mais uniquement jusqu’à la limite séparée « Préchauffer selon l’heure d’arrivée jusqu’à » (150 km par défaut). 0 désactive ce mode ; seule la limite en km s’applique alors. Tant que rien n’a été appris, seule la limite en km s’applique.
 
 ## 6. Protection contre les moisissures
 

@@ -1,3 +1,20 @@
+## Unreleased
+
+### Behoben
+- **IKEA-Matter-Thermostate melden Dauerheizen:** Neue IKEA-Thermostate per Matter melden `hvac_action=heating`, auch wenn sie im Leerlauf sind. Raumklima wertet sie jetzt als idle, sobald der Raumfühler den Sollwert erreicht hat – als Haupt- wie als Zusatzthermostat. Sonst blieb die Heizung im Status „heizt“ und löste Fehlalarme aus.
+- **Vorheizen im Außendienst (#Außendienst):** Das Vorheizen nach geschätzter Ankunftszeit
+  nutzte fest 150 km und ließ sich mit „Vorheizen ab“ nicht abschalten. Wer beruflich in der
+  Nähe von Zuhause unterwegs war, bekam dadurch schon weit vor der Haustür „kommt nach Hause“
+  und Vorheizen. Dafür gibt es jetzt die eigene, harte Grenze „Vorheizen nach Ankunftszeit bis“.
+
+### Neu
+- **Vorheizen nach Ankunftszeit bis:** Einstellbar von 0 bis 200 km (Standard 150 km).
+  `0` schaltet diesen Weg komplett ab; dann zählt nur „Vorheizen ab“. Kleinere Werte begrenzen
+  das frühe Vorheizen, ohne den normalen Näherungsradius zu verändern.
+
+### Tests
+- 60 km vor Zuhause: außerhalb der ETA-Grenze kein Vorheizen, innerhalb schon; `0` schaltet ab.
+
 ## 2.0.1b47 – 2026-11-30
 
 ### Behoben

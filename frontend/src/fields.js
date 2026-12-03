@@ -5,6 +5,7 @@ export const RK_NUM = {
   school_shift_minutes: { unit: " min", step: 15, min: 0, max: 180, dec: 0 },
   long_away_hours: { unit: " h", step: 1, min: 2, max: 168, dec: 0 },
   preheat_km: { unit: " km", step: 1, min: 0, max: 200, dec: 0 },
+  preheat_eta_km: { unit: " km", step: 10, min: 0, max: 200, dec: 0 },
   vacation_km: { unit: " km", step: 10, min: 0, max: 1000, dec: 0 },
   vacation_hours: { unit: " h", step: 1, min: 1, max: 96, dec: 0 },
   work_zone_minutes: { unit: " min", step: 1, min: 0, max: 120, dec: 0 },

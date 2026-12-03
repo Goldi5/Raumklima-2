@@ -256,6 +256,7 @@
           "away_delay": "Lower heating after",
           "long_away_hours": "'Away longer' after",
           "preheat_km": "Preheat within",
+          "preheat_eta_km": "Preheat by arrival time up to",
           "building_type": "Building type",
           "work_zones": "Arbeitsplätze (Zonen)",
           "work_zone_minutes": "… gilt nach"
@@ -264,6 +265,7 @@
           "residents": "Zählt, sobald eines ihrer Handys in der Zone ist. **Nur Geräte, die das Haus verlassen** – ein fester Mac/iPad zu Hause verhindert die Erkennung.",
           "away_delay": "So a short errand doesn't trigger anything.",
           "preheat_km": "If someone approaches within this distance, heating starts early. 0 = off.",
+          "preheat_eta_km": "Arrival-time preheating only applies up to this distance. 0 = off; then only “Preheat within” applies. Keep it small for field service.",
           "work_zones": "Zonen, in denen gearbeitet wird – wer dort ist, kommt so schnell nicht zurück (kein Vorheizen, keine Wartezeit).",
           "work_zone_minutes": "So viele Minuten am Arbeitsplatz, bevor das gilt."
         },

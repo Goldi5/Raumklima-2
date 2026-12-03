@@ -9,6 +9,7 @@
 | Absenken nach | 30 min | Wartezeit, bevor „kurz weg“ gilt |
 | „Länger weg“ ab | 24 h | danach Absenkung „länger“ |
 | Vorheizen ab | 10 km | Annäherung näher als das → vorheizen (0 = aus) |
+| Vorheizen nach Ankunftszeit bis | 150 km | zusätzliche harte Grenze für das Vorheizen nach geschätzter Ankunftszeit – 0 = aus, dann gilt nur „Vorheizen ab“ |
 | Heizkosten pro Jahr | – | optional, € laut Abrechnung – nur für die Euro-Schätzung im PDF-Bericht (`annual_cost`) |
 | PDF-Berichte | Woche, Monat, Heizsaison | automatisch erstellen (`report_pdf`) |
 | PDF per E-Mail | aus | Schalter; `raumklima` = eingebauter Versand (Zugangsdaten `mail_server`, `mail_port`, `mail_security`, `mail_user`, `mail_password`, `mail_from`, `mail_to`) oder ein `notify`-Dienst (`report_email`) |

@@ -69,7 +69,7 @@ The words can be changed (comma-separated, case-insensitive). If someone comes h
 
 The values follow the recommendations of German consumer organisations: about 18 °C for short absences, not below 16 °C for longer ones, never turn the heating off completely. Each degree less saves about 6 % heating energy.
 
-**Heat-up time and preheating by arrival time:** each room learns how fast it warms up – in °C per hour, depending on the outdoor temperature (from the last 30 heat-ups, valid from 3). When someone approaches, the integration estimates the arrival time from the speed of the last minutes. If the person will arrive sooner than the home needs to heat up (plus 10 minutes), preheating starts – even beyond the km limit, up to 150 km. Until something has been learned, only the km limit applies.
+**Heat-up time and preheating by arrival time:** each room learns how fast it warms up – in °C per hour, depending on the outdoor temperature (from the last 30 heat-ups, valid from 3). When someone approaches, the integration estimates the arrival time from the speed of the last minutes. If the person will arrive sooner than the home needs to heat up (plus 10 minutes), preheating starts – even beyond the km limit, but only up to the separate “Preheat by arrival time up to” limit (default 150 km). 0 turns this path off; then only the km limit applies. Until something has been learned, only the km limit applies.
 
 ## 6. Mould protection
 
