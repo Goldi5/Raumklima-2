@@ -1,4 +1,4 @@
-## Unreleased
+## 2.0.1b48 – 2026-12-03
 
 ### Behoben
 - **IKEA-Matter-Thermostate melden Dauerheizen:** Neue IKEA-Thermostate per Matter melden `hvac_action=heating`, auch wenn sie im Leerlauf sind. Raumklima wertet sie jetzt als idle, sobald der Raumfühler den Sollwert erreicht hat – als Haupt- wie als Zusatzthermostat. Sonst blieb die Heizung im Status „heizt“ und löste Fehlalarme aus.
@@ -14,6 +14,7 @@
 
 ### Tests
 - 60 km vor Zuhause: außerhalb der ETA-Grenze kein Vorheizen, innerhalb schon; `0` schaltet ab.
+- IKEA-Matter: Haupt- und Zusatzthermostat werden bei Raum über Sollwert als idle gewertet.
 
 ## 2.0.1b47 – 2026-11-30
 
