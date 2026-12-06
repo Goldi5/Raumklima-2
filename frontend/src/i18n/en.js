@@ -766,6 +766,7 @@ export const EN = {
   "Melder": "Sensors",
   "Melder hinzufügen": "Add sensor",
   "Melder/Gerät hinzufügen": "Add sensor/device",
+  "Schalter als Präsenz (PIR)": "switch as presence (PIR)",
   "Melder oder Gerät hinzufügen (z. B. PC/Lampe) – dann kann der Raum bei Anwesenheit wärmer werden": "Add sensor/device (e.g. PC/lamp) – the room can then heat on presence",
   "PIR": "PIR",
   "Präsenzmelder": "Presence sensors",

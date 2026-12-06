@@ -766,6 +766,7 @@ export const FR = {
   "Melder": "Détecteurs",
   "Melder hinzufügen": "Ajouter un détecteur",
   "Melder/Gerät hinzufügen": "Ajouter un capteur/appareil",
+  "Schalter als Präsenz (PIR)": "interrupteur comme présence (PIR)",
   "Melder oder Gerät hinzufügen (z. B. PC/Lampe) – dann kann der Raum bei Anwesenheit wärmer werden": "Ajouter un capteur/appareil (p. ex. PC/lampe) – la pièce peut alors chauffer en cas de présence",
   "PIR": "PIR",
   "Präsenzmelder": "Détecteurs de présence",

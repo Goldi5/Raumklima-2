@@ -335,6 +335,7 @@ test("Quelle hinzufügen: liest die Auswahl neben dem Knopf und löst den Fokus"
     _handlers: [],
     _delegate() {},
     _addSelect: BindMethods._addSelect,
+    _addPick: BindMethods._addPick,
     _hass: { callWS: async () => ({}) },
     _cfg: { choices: { climate: [{ id: "climate.ac", name: "Klima" }] } },
     _flash() { throw new Error("kein Fehler erwartet"); },

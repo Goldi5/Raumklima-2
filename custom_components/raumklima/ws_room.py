@@ -26,6 +26,7 @@ from .const import (
     CONF_NAME,
     CONF_OFF_METHOD,
     CONF_PM25_SENSOR,
+    CONF_PRESENCE,
     CONF_ROOM_TYPE,
     CONF_SCHEDULES,
     CONF_SETBACK_LONG,
@@ -122,6 +123,17 @@ async def ws_room_update(hass: HomeAssistant, connection: websocket_api.ActiveCo
     result: dict[str, Any] = {"ok": True, "reloaded": not live}
     if adjusted:
         result["adjusted"] = adjusted  # nur wenn der Raumtyp Werte nachgezogen hat
+    # Schalter/Helfer als Präsenzmelder sind erlaubt (z. B. PC-Steckdose), können aber
+    # versehentlich einen unpassenden Schalter (z. B. Internetzugang) einschleusen. Deshalb
+    # hier eine Warnung mitgeben, statt still zu speichern (#114).
+    if CONF_PRESENCE in changes:
+        switches = [e for e in changes[CONF_PRESENCE] if e.startswith(("switch.", "input_boolean."))]
+        if switches:
+            result["warning"] = tr(
+                "Als Präsenzmelder wurden Schalter/Helfer gewählt: {entities}. "
+                "Prüfe, ob das wirklich Anwesenheit meldet – sonst besser einen Bewegungsmelder (binary_sensor) verwenden.",
+                entities=", ".join(switches),
+            )
     connection.send_result(msg["id"], result)
 
 

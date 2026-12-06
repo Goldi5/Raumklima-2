@@ -192,8 +192,7 @@ export const BindScheduleMethods = {
     });
     on("click", "[data-srcadd]", (el) => () => {
       const id = el.dataset.srcadd;
-      const sel = this._addSelect(el);
-      const entity = sel ? sel.value : "";
+      const entity = this._addPick(el);
       if (!entity) { this._flash(t("Bitte zuerst eine Quelle auswählen")); return; }
       const st = this._st(entity);
       const modes = (st && st.attributes && st.attributes.hvac_modes) || [];
@@ -229,7 +228,12 @@ export const BindScheduleMethods = {
       if (el.value) map[el.dataset.planmap] = el.value; else delete map[el.dataset.planmap];
       apply(el.dataset.scope, { schedule_by_plan: map });
     });
-    on("change", ".addrow select", (el) => () => el.blur());
+    on("change", ".addrow select", (el) => () => {
+      // Auswahl merken, damit ein Neuzeichnen zwischen Auswählen und „+“ den Wert nicht verwirft.
+      this._picks = this._picks || {};
+      if (el.id) this._picks[el.id] = el.value;
+      el.blur();
+    });
     on("change", "[data-md]", (el) => () => {
       const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value.trim());
       if (iso) { this._setHub({ [el.dataset.md]: `${iso[2]}-${iso[3]}` }, 200); return; }

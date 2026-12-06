@@ -94,17 +94,17 @@ export const BindNotifyMethods = {
       this._setRoom(el.dataset.entry, { presence_sensors: roomPres(el.dataset.entry).filter((x) => x !== el.dataset.presrm) }, 200);
     });
     on("click", "[data-presadd]", (el) => () => {
-      const sel = this._addSelect(el);
-      if (sel && sel.value) this._setRoom(el.dataset.presadd, { presence_sensors: [...roomPres(el.dataset.presadd), sel.value] }, 200);
+      const value = this._addPick(el);
+      if (value) this._setRoom(el.dataset.presadd, { presence_sensors: [...roomPres(el.dataset.presadd), value] }, 200);
     });
     on("click", "[data-plightadd]", (el) => () => {
-      const sel = this._addSelect(el);
-      if (sel && sel.value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), sel.value] }, 200);
+      const value = this._addPick(el);
+      if (value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), value] }, 200);
     });
     on("click", "[data-actadd]", (el) => () => {
-      const sel = this._addSelect(el);
+      const value = this._addPick(el);
       const cur = roomList(el.dataset.actadd, "airing_activity", []);
-      if (sel && sel.value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, sel.value] }, 200);
+      if (value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, value] }, 200);
     });
     on("click", "[data-actrm]", (el) => () => {
       this._setRoom(el.dataset.entry, { airing_activity: roomList(el.dataset.entry, "airing_activity", []).filter((x) => x !== el.dataset.actrm) }, 200);
@@ -116,8 +116,8 @@ export const BindNotifyMethods = {
       this._setRoom(el.dataset.entry, { signal_lights: roomList(el.dataset.entry, "signal_lights", []).filter((x) => x !== el.dataset.lightrm) }, 200);
     });
     on("click", "[data-lightadd]", (el) => () => {
-      const sel = this._addSelect(el);
-      if (sel && sel.value) this._setRoom(el.dataset.lightadd, { signal_lights: [...roomList(el.dataset.lightadd, "signal_lights", []), sel.value] }, 200);
+      const value = this._addPick(el);
+      if (value) this._setRoom(el.dataset.lightadd, { signal_lights: [...roomList(el.dataset.lightadd, "signal_lights", []), value] }, 200);
     });
     on("click", "[data-lsig]", (el) => () => {
       const list = roomList(el.dataset.entry, "light_signals", ["open", "close"]);
@@ -133,8 +133,8 @@ export const BindNotifyMethods = {
       this._setHub({ sleep_signals: (this._hubOpt("sleep_signals") || []).filter((x) => x !== el.dataset.sigrm) });
     });
     on("click", "[data-sigadd]", (el) => () => {
-      const sel = this._addSelect(el);
-      if (sel && sel.value) this._setHub({ sleep_signals: [...(this._hubOpt("sleep_signals") || []), sel.value] });
+      const value = this._addPick(el);
+      if (value) this._setHub({ sleep_signals: [...(this._hubOpt("sleep_signals") || []), value] });
     });
     on("click", "[data-kind]", (el) => () => {
       const key = el.dataset.ch === "tts" ? "tts" : "recipients";

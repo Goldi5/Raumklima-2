@@ -183,8 +183,8 @@ export class RaumklimaSettingsCard extends HTMLElement {
     delete this._pendingRoom[entryId];
     if (!changes) return;
     try {
-      await this._hass.callWS({ type: "raumklima/room/update", entry_id: entryId, changes });
-      this._flash("Gespeichert – Raum übernimmt die Werte");
+      const res = await this._hass.callWS({ type: "raumklima/room/update", entry_id: entryId, changes });
+      this._flash(res && res.warning ? res.warning : "Gespeichert – Raum übernimmt die Werte");
     } catch (e) { this._flash(t("Fehler: {e}", { e: e.message || e })); }
     await this._load();
     if (this._sched) delete this._sched[entryId];

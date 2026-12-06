@@ -766,6 +766,7 @@
     "Melder": "Sensors",
     "Melder hinzufügen": "Add sensor",
     "Melder/Gerät hinzufügen": "Add sensor/device",
+    "Schalter als Präsenz (PIR)": "switch as presence (PIR)",
     "Melder oder Gerät hinzufügen (z. B. PC/Lampe) – dann kann der Raum bei Anwesenheit wärmer werden": "Add sensor/device (e.g. PC/lamp) – the room can then heat on presence",
     "PIR": "PIR",
     "Präsenzmelder": "Presence sensors",
@@ -2608,6 +2609,7 @@
     "Melder": "Détecteurs",
     "Melder hinzufügen": "Ajouter un détecteur",
     "Melder/Gerät hinzufügen": "Ajouter un capteur/appareil",
+    "Schalter als Präsenz (PIR)": "interrupteur comme présence (PIR)",
     "Melder oder Gerät hinzufügen (z. B. PC/Lampe) – dann kann der Raum bei Anwesenheit wärmer werden": "Ajouter un capteur/appareil (p. ex. PC/lampe) – la pièce peut alors chauffer en cas de présence",
     "PIR": "PIR",
     "Präsenzmelder": "Détecteurs de présence",
@@ -9523,8 +9525,12 @@
         const on = this._st(e) && this._st(e).state === "on";
         return `<span class="chip2" style="--c:${on ? "var(--rk-ok)" : "var(--rk-off)"}"><i></i>${esc(info[e] && info[e].name || this._name(e))} ${badge(kindOf(e))}${editable ? ` <button class="mini x" data-presrm="${esc(e)}" data-entry="${id}" title="${t("entfernen")}">✕</button>` : ""}</span>`;
       }).join("");
-      const avail = all.filter((x) => !list.includes(x.id));
-      const addRow = editable && avail.length ? `<div class="addrow"><select class="sel" id="addPres-${id}">${avail.map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${x.kind === "mmwave" ? "mmWave" : "PIR"})</option>`).join("")}</select><button class="btn" data-presadd="${id}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:plus"></ha-icon>${t("Melder/Gerät hinzufügen")}</button></div>` : "";
+      const avail = all.filter((x) => !list.includes(x.id)).sort((a2, b) => {
+        const sw = (x) => /^(switch|input_boolean)\./.test(x.id) ? 1 : 0;
+        return sw(a2) - sw(b) || a2.name.localeCompare(b.name);
+      });
+      const optLabel = (x) => /^(switch|input_boolean)\./.test(x.id) ? `${x.name} (${t("Schalter als Präsenz (PIR)")})` : `${x.name} (${x.kind === "mmwave" ? "mmWave" : "PIR"})`;
+      const addRow = editable && avail.length ? `<div class="addrow"><select class="sel" id="addPres-${id}">${avail.map((x) => `<option value="${esc(x.id)}">${esc(optLabel(x))}</option>`).join("")}</select><button class="btn" data-presadd="${id}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:plus"></ha-icon>${t("Melder/Gerät hinzufügen")}</button></div>` : "";
       const lights = this._roomOpt(r, "presence_lights") ?? [];
       const allLights = this._cfg && this._cfg.choices && (this._cfg.choices.presence_lights || this._cfg.choices.lights) || [];
       const lightName = (e) => (allLights.find((x) => x.id === e) || {}).name || this._name(e);
@@ -10318,8 +10324,7 @@
       });
       on("click", "[data-srcadd]", (el) => () => {
         const id = el.dataset.srcadd;
-        const sel = this._addSelect(el);
-        const entity = sel ? sel.value : "";
+        const entity = this._addPick(el);
         if (!entity) {
           this._flash(t("Bitte zuerst eine Quelle auswählen"));
           return;
@@ -10361,7 +10366,11 @@
         else delete map[el.dataset.planmap];
         apply(el.dataset.scope, { schedule_by_plan: map });
       });
-      on("change", ".addrow select", (el) => () => el.blur());
+      on("change", ".addrow select", (el) => () => {
+        this._picks = this._picks || {};
+        if (el.id) this._picks[el.id] = el.value;
+        el.blur();
+      });
       on("change", "[data-md]", (el) => () => {
         const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value.trim());
         if (iso) {
@@ -10673,17 +10682,17 @@
         this._setRoom(el.dataset.entry, { presence_sensors: roomPres(el.dataset.entry).filter((x) => x !== el.dataset.presrm) }, 200);
       });
       on("click", "[data-presadd]", (el) => () => {
-        const sel = this._addSelect(el);
-        if (sel && sel.value) this._setRoom(el.dataset.presadd, { presence_sensors: [...roomPres(el.dataset.presadd), sel.value] }, 200);
+        const value = this._addPick(el);
+        if (value) this._setRoom(el.dataset.presadd, { presence_sensors: [...roomPres(el.dataset.presadd), value] }, 200);
       });
       on("click", "[data-plightadd]", (el) => () => {
-        const sel = this._addSelect(el);
-        if (sel && sel.value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), sel.value] }, 200);
+        const value = this._addPick(el);
+        if (value) this._setRoom(el.dataset.plightadd, { presence_lights: [...roomLights(el.dataset.plightadd), value] }, 200);
       });
       on("click", "[data-actadd]", (el) => () => {
-        const sel = this._addSelect(el);
+        const value = this._addPick(el);
         const cur = roomList(el.dataset.actadd, "airing_activity", []);
-        if (sel && sel.value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, sel.value] }, 200);
+        if (value) this._setRoom(el.dataset.actadd, { airing_activity: [...cur, value] }, 200);
       });
       on("click", "[data-actrm]", (el) => () => {
         this._setRoom(el.dataset.entry, { airing_activity: roomList(el.dataset.entry, "airing_activity", []).filter((x) => x !== el.dataset.actrm) }, 200);
@@ -10695,8 +10704,8 @@
         this._setRoom(el.dataset.entry, { signal_lights: roomList(el.dataset.entry, "signal_lights", []).filter((x) => x !== el.dataset.lightrm) }, 200);
       });
       on("click", "[data-lightadd]", (el) => () => {
-        const sel = this._addSelect(el);
-        if (sel && sel.value) this._setRoom(el.dataset.lightadd, { signal_lights: [...roomList(el.dataset.lightadd, "signal_lights", []), sel.value] }, 200);
+        const value = this._addPick(el);
+        if (value) this._setRoom(el.dataset.lightadd, { signal_lights: [...roomList(el.dataset.lightadd, "signal_lights", []), value] }, 200);
       });
       on("click", "[data-lsig]", (el) => () => {
         const list = roomList(el.dataset.entry, "light_signals", ["open", "close"]);
@@ -10713,8 +10722,8 @@
         this._setHub({ sleep_signals: (this._hubOpt("sleep_signals") || []).filter((x) => x !== el.dataset.sigrm) });
       });
       on("click", "[data-sigadd]", (el) => () => {
-        const sel = this._addSelect(el);
-        if (sel && sel.value) this._setHub({ sleep_signals: [...this._hubOpt("sleep_signals") || [], sel.value] });
+        const value = this._addPick(el);
+        if (value) this._setHub({ sleep_signals: [...this._hubOpt("sleep_signals") || [], value] });
       });
       on("click", "[data-kind]", (el) => () => {
         const key = el.dataset.ch === "tts" ? "tts" : "recipients";
@@ -10894,6 +10903,20 @@
       const sel = (el.closest(".addrow") || el.parentElement || el).querySelector("select");
       if (sel) sel.blur();
       return sel;
+    },
+    // Wie _addSelect, aber der Wert wird beim „change“ in this._picks gemerkt und beim Klick
+    // verbraucht. So bleibt die Auswahl erhalten, wenn die Karte zwischen Auswählen und Klick
+    // neu zeichnet (60-s-Poll, Speichern, focusout) – sonst sprang das <select> auf die erste
+    // Option zurück und es wurde die falsche Entität (z. B. ein Internet-Schalter) gespeichert.
+    _addPick(el) {
+      const sel = (el.closest(".addrow") || el.parentElement || el).querySelector("select");
+      const key = sel && sel.id ? sel.id : null;
+      const picks = this._picks = this._picks || {};
+      const picked = key ? picks[key] : void 0;
+      if (key) delete picks[key];
+      if (sel) sel.blur();
+      if (picked !== void 0) return picked;
+      return sel ? sel.value : "";
     },
     _bind() {
       this._handlers = [];
@@ -11464,8 +11487,8 @@
       delete this._pendingRoom[entryId];
       if (!changes) return;
       try {
-        await this._hass.callWS({ type: "raumklima/room/update", entry_id: entryId, changes });
-        this._flash("Gespeichert – Raum übernimmt die Werte");
+        const res = await this._hass.callWS({ type: "raumklima/room/update", entry_id: entryId, changes });
+        this._flash(res && res.warning ? res.warning : "Gespeichert – Raum übernimmt die Werte");
       } catch (e) {
         this._flash(t("Fehler: {e}", { e: e.message || e }));
       }

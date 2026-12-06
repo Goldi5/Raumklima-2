@@ -507,8 +507,16 @@ export const RoomMethods = {
     const kindOf = (e) => (pk === "mmwave" || pk === "pir" ? pk : kinds[e] || (info[e] && info[e].kind) || "pir");
     const badge = (k) => `<b class="kb">${k === "mmwave" ? "mmWave" : "PIR"}</b>`;
     const chips = list.map((e) => { const on = this._st(e) && this._st(e).state === "on"; return `<span class="chip2" style="--c:${on ? "var(--rk-ok)" : "var(--rk-off)"}"><i></i>${esc((info[e] && info[e].name) || this._name(e))} ${badge(kindOf(e))}${editable ? ` <button class="mini x" data-presrm="${esc(e)}" data-entry="${id}" title="${t("entfernen")}">✕</button>` : ""}</span>`; }).join("");
-    const avail = all.filter((x) => !list.includes(x.id));
-    const addRow = editable && avail.length ? `<div class="addrow"><select class="sel" id="addPres-${id}">${avail.map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${x.kind === "mmwave" ? "mmWave" : "PIR"})</option>`).join("")}</select><button class="btn" data-presadd="${id}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:plus"></ha-icon>${t("Melder/Gerät hinzufügen")}</button></div>` : "";
+    const avail = all.filter((x) => !list.includes(x.id)).sort((a, b) => {
+      // Echte Melder (binary_sensor) zuerst, Schalter/Helfer zuletzt – so ist der Default
+      // nie ein Schalter und die Auswahl springt nicht ungewollt auf einen Internet-Schalter.
+      const sw = (x) => (/^(switch|input_boolean)\./.test(x.id) ? 1 : 0);
+      return sw(a) - sw(b) || a.name.localeCompare(b.name);
+    });
+    const optLabel = (x) => (/^(switch|input_boolean)\./.test(x.id)
+      ? `${x.name} (${t("Schalter als Präsenz (PIR)")})`
+      : `${x.name} (${x.kind === "mmwave" ? "mmWave" : "PIR"})`);
+    const addRow = editable && avail.length ? `<div class="addrow"><select class="sel" id="addPres-${id}">${avail.map((x) => `<option value="${esc(x.id)}">${esc(optLabel(x))}</option>`).join("")}</select><button class="btn" data-presadd="${id}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:plus"></ha-icon>${t("Melder/Gerät hinzufügen")}</button></div>` : "";
     const lights = this._roomOpt(r, "presence_lights") ?? [];
     const allLights = (this._cfg && this._cfg.choices && (this._cfg.choices.presence_lights || this._cfg.choices.lights)) || [];
     const lightName = (e) => (allLights.find((x) => x.id === e) || {}).name || this._name(e);

@@ -1,3 +1,13 @@
+## 2.0.4b1 – 2026-12-06
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #114 rückmelden, ob der FP400 jetzt zuverlässig gespeichert wird.
+
+### Behoben
+- **Raumbezogener Präsenzmelder (FP400) wurde nicht gespeichert (#114):** In der Einstellungs-Karte sprang die „Melder/Gerät hinzufügen“-Auswahl beim Neuzeichnen auf die erste Option zurück – statt des FP400 wurde dann z. B. ein Internet-Schalter eingetragen.
+  - Die Auswahl wird jetzt beim Ändern gemerkt und beim Hinzufügen verbraucht; ein Neuzeichnen (60-s-Poll, Speichern, Feld verlassen) verwirft sie nicht mehr.
+  - Echte Melder (`binary_sensor`) stehen in der Liste zuerst, Schalter/Helfer zuletzt und sind klar als „Schalter als Präsenz (PIR)“ benannt.
+  - Wird ein Schalter/Helfer als Präsenz gespeichert, meldet die Karte eine Warnung statt still zu speichern.
+
 ## 2.0.3 – 2026-12-03
 
 ### Behoben

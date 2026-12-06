@@ -40,6 +40,21 @@ export const BindMethods = {
     return sel;
   },
 
+  // Wie _addSelect, aber der Wert wird beim „change“ in this._picks gemerkt und beim Klick
+  // verbraucht. So bleibt die Auswahl erhalten, wenn die Karte zwischen Auswählen und Klick
+  // neu zeichnet (60-s-Poll, Speichern, focusout) – sonst sprang das <select> auf die erste
+  // Option zurück und es wurde die falsche Entität (z. B. ein Internet-Schalter) gespeichert.
+  _addPick(el) {
+    const sel = (el.closest(".addrow") || el.parentElement || el).querySelector("select");
+    const key = sel && sel.id ? sel.id : null;
+    const picks = (this._picks = this._picks || {});
+    const picked = key ? picks[key] : undefined;
+    if (key) delete picks[key];
+    if (sel) sel.blur();
+    if (picked !== undefined) return picked;
+    return sel ? sel.value : "";
+  },
+
   _bind() {
     // Alle Klicks/Änderungen laufen über einen Verteiler an der Wurzel (siehe _delegate):
     // on(typ, selektor, (el) => handler) – handler bekommt das Ereignis wie bei addEventListener.
