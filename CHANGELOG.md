@@ -1,3 +1,13 @@
+## 2.0.4b2 – 2026-12-06
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #97 rückmelden, ob die Raumauswahl im Protokoll jetzt wie im Verlauf funktioniert.
+
+### Behoben
+- **Raumauswahl im Protokoll arbeitet jetzt wie im Verlauf (#97):** Bisher schaltete ein Tipp auf einen Raum-Knopf nur einen Raum dazu/weg.
+  - **Tipp auf einen Raum** zeigt nur noch diesen; ein zweiter Tipp auf denselben Raum zeigt wieder alle.
+  - **Lang drücken** (am PC Strg- oder Umschalt-Klick) nimmt einen Raum dazu oder weg.
+  - „Alle Räume“ hebt die Auswahl wieder auf.
+
 ## 2.0.4b1 – 2026-12-06
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #114 rückmelden, ob der FP400 jetzt zuverlässig gespeichert wird.

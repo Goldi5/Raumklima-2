@@ -46,6 +46,18 @@ const LOG_STYLES = `
     background: color-mix(in srgb, var(--rk-warn) 18%, transparent); color: color-mix(in srgb, var(--rk-warn) 70%, var(--primary-text-color)); }
 `;
 
+/** Raumauswahl im Protokoll (#97): Tipp zeigt nur diesen Raum (nochmal: alle), ``additive`` schaltet dazu/weg. */
+export function rkLogRoomToggle(sel, allIds, id, additive) {
+  if (additive) {
+    // Leere Auswahl = alle; beim ersten Umschalten erst alle eintragen, dann kippt der Raum.
+    const base = new Set(sel.size ? sel : allIds);
+    base.has(id) ? base.delete(id) : base.add(id);
+    return allIds.every((x) => base.has(x)) ? new Set() : base;
+  }
+  if (sel.size === 1 && sel.has(id)) return new Set();
+  return new Set([id]);
+}
+
 export class RaumklimaLogCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
   set _html(html) { rkPaint(this, html); }
@@ -190,7 +202,7 @@ export class RaumklimaLogCard extends HTMLElement {
     if (cur !== null) html += `</div>`;
     this._fresh = null; // Aufblitzen nur beim ersten Anzeigen
     const roomChips = [`<button class="chip2 ${this._roomSel.size ? "off" : ""}" data-room="" style="--c:var(--rk-off)"><i></i>${t("Alle Räume")}</button>`]
-      .concat(this._rooms.map((r) => { const id = (r.attrs.settings || {}).entry_id; return `<button class="chip2 ${this._roomSel.has(id) ? "" : "off"}" data-room="${id}" style="--c:${r.color}"><i></i>${esc(r.name)}</button>`; })).join("");
+      .concat(this._rooms.map((r) => { const id = (r.attrs.settings || {}).entry_id; return `<button class="chip2 ${this._roomSel.has(id) ? "" : "off"}" data-room="${id}" style="--c:${r.color}" title="${t("Tippen: nur dieser Raum · lang drücken: dazu/weg")}"><i></i>${esc(r.name)}</button>`; })).join("");
     const catChips = Object.entries(RK_LOG_CATS).map(([k, m]) => `<button class="chip2 ${this._cats.has(k) ? "" : "off"}" data-cat="${k}" style="--c:${toneVar(m[2])}"><ha-icon icon="${m[1]}"></ha-icon>${m[0]}</button>`).join("");
     const empty = this._err ? `<div class="err">${t("Protokoll nicht verfügbar: {e}", { e: esc(this._err) })}</div>`
       : !this._entries.length ? `<div class="empty">${t("Noch keine Einträge. Ab jetzt steht hier jede Entscheidung mit Begründung.")}</div>`
@@ -211,14 +223,25 @@ export class RaumklimaLogCard extends HTMLElement {
         ${this._entries.length && !this._end ? `<div class="more"><button class="btn" data-more><ha-icon icon="mdi:history"></ha-icon>${t("Ältere laden")}</button></div>` : ""}
       </ha-card>`;
     const $ = (s) => this.shadowRoot.querySelectorAll(s);
-    // Antippen schaltet einen Raum dazu/weg; „Alle Räume“ hebt die Auswahl auf (#81)
-    $("[data-room]").forEach((b) => b.addEventListener("click", () => {
-      const id = b.dataset.room;
-      if (!id) this._roomSel = new Set();
-      else if (this._roomSel.has(id)) this._roomSel.delete(id);
-      else this._roomSel.add(id);
-      this._save(); this._render(); this._load();
-    }));
+    // Tipp: nur diesen Raum zeigen (nochmal: alle). „Alle Räume“ hebt auf.
+    // Lang drücken / Strg / Umschalt: dazu oder weg (#97)
+    const allRoomIds = this._rooms.map((r) => (r.attrs.settings || {}).entry_id).filter(Boolean);
+    $("[data-room]").forEach((b) => {
+      let timer = null;
+      let long = false;
+      b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; }, 500); });
+      const clear = () => { clearTimeout(timer); timer = null; };
+      b.addEventListener("pointerup", clear);
+      b.addEventListener("pointerleave", clear);
+      b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+      b.addEventListener("click", (ev) => {
+        const id = b.dataset.room;
+        const additive = long || ev.ctrlKey || ev.metaKey || ev.shiftKey;
+        long = false;
+        this._roomSel = id ? rkLogRoomToggle(this._roomSel, allRoomIds, id, additive) : new Set();
+        this._save(); this._render(); this._load();
+      });
+    });
     $("[data-cat]").forEach((b) => b.addEventListener("click", () => { const c = b.dataset.cat; this._cats.has(c) ? this._cats.delete(c) : this._cats.add(c); this._save(); this._render(); this._load(); }));
     $("[data-more]").forEach((b) => b.addEventListener("click", () => this._load(true)));
     $("[data-showall]").forEach((b) => b.addEventListener("click", () => { this._cats = new Set(Object.keys(RK_LOG_CATS)); this._roomSel = new Set(); this._hiddenNew = 0; this._save(); this._load(); }));

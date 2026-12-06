@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b1 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b2 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3727,7 +3727,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b1";
+  var RK_VERSION = "2.0.4b2";
 
   // src/styles.js
   var STYLES = `
@@ -12315,6 +12315,15 @@
   .rep { display:inline-block; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:1px;
     background: color-mix(in srgb, var(--rk-warn) 18%, transparent); color: color-mix(in srgb, var(--rk-warn) 70%, var(--primary-text-color)); }
 `;
+  function rkLogRoomToggle(sel, allIds, id, additive) {
+    if (additive) {
+      const base = new Set(sel.size ? sel : allIds);
+      base.has(id) ? base.delete(id) : base.add(id);
+      return allIds.every((x) => base.has(x)) ? /* @__PURE__ */ new Set() : base;
+    }
+    if (sel.size === 1 && sel.has(id)) return /* @__PURE__ */ new Set();
+    return /* @__PURE__ */ new Set([id]);
+  }
   var RaumklimaLogCard = class extends HTMLElement {
     // Neu zeichnen ohne Springen der Seite
     set _html(html) {
@@ -12498,7 +12507,7 @@
       this._fresh = null;
       const roomChips = [`<button class="chip2 ${this._roomSel.size ? "off" : ""}" data-room="" style="--c:var(--rk-off)"><i></i>${t("Alle Räume")}</button>`].concat(this._rooms.map((r) => {
         const id = (r.attrs.settings || {}).entry_id;
-        return `<button class="chip2 ${this._roomSel.has(id) ? "" : "off"}" data-room="${id}" style="--c:${r.color}"><i></i>${esc(r.name)}</button>`;
+        return `<button class="chip2 ${this._roomSel.has(id) ? "" : "off"}" data-room="${id}" style="--c:${r.color}" title="${t("Tippen: nur dieser Raum · lang drücken: dazu/weg")}"><i></i>${esc(r.name)}</button>`;
       })).join("");
       const catChips = Object.entries(RK_LOG_CATS).map(([k, m]) => `<button class="chip2 ${this._cats.has(k) ? "" : "off"}" data-cat="${k}" style="--c:${toneVar(m[2])}"><ha-icon icon="${m[1]}"></ha-icon>${m[0]}</button>`).join("");
       const empty = this._err ? `<div class="err">${t("Protokoll nicht verfügbar: {e}", { e: esc(this._err) })}</div>` : !this._entries.length ? `<div class="empty">${t("Noch keine Einträge. Ab jetzt steht hier jede Entscheidung mit Begründung.")}</div>` : !list.length ? `<div class="empty">${t("Keine Einträge für diese Auswahl.")}</div>` : "";
@@ -12518,15 +12527,33 @@
         ${this._entries.length && !this._end ? `<div class="more"><button class="btn" data-more><ha-icon icon="mdi:history"></ha-icon>${t("Ältere laden")}</button></div>` : ""}
       </ha-card>`;
       const $ = (s2) => this.shadowRoot.querySelectorAll(s2);
-      $("[data-room]").forEach((b) => b.addEventListener("click", () => {
-        const id = b.dataset.room;
-        if (!id) this._roomSel = /* @__PURE__ */ new Set();
-        else if (this._roomSel.has(id)) this._roomSel.delete(id);
-        else this._roomSel.add(id);
-        this._save();
-        this._render();
-        this._load();
-      }));
+      const allRoomIds = this._rooms.map((r) => (r.attrs.settings || {}).entry_id).filter(Boolean);
+      $("[data-room]").forEach((b) => {
+        let timer = null;
+        let long = false;
+        b.addEventListener("pointerdown", () => {
+          long = false;
+          timer = setTimeout(() => {
+            long = true;
+          }, 500);
+        });
+        const clear = () => {
+          clearTimeout(timer);
+          timer = null;
+        };
+        b.addEventListener("pointerup", clear);
+        b.addEventListener("pointerleave", clear);
+        b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+        b.addEventListener("click", (ev) => {
+          const id = b.dataset.room;
+          const additive = long || ev.ctrlKey || ev.metaKey || ev.shiftKey;
+          long = false;
+          this._roomSel = id ? rkLogRoomToggle(this._roomSel, allRoomIds, id, additive) : /* @__PURE__ */ new Set();
+          this._save();
+          this._render();
+          this._load();
+        });
+      });
       $("[data-cat]").forEach((b) => b.addEventListener("click", () => {
         const c = b.dataset.cat;
         this._cats.has(c) ? this._cats.delete(c) : this._cats.add(c);
