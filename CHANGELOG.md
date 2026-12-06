@@ -1,3 +1,11 @@
+## 2.0.4b3 – 2026-12-06
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #114 rückmelden, ob die Auswahl jetzt sichtbar bleibt.
+
+### Behoben
+- **Ausgewählter Melder war nach dem Auswählen nicht mehr sichtbar (#114):** Der FP400 wurde zwar korrekt gespeichert, im „Melder/Gerät hinzufügen“-Feld sprang die Anzeige aber beim Neuzeichnen der Karte auf die erste Option zurück.
+  - Die gemerkte Auswahl wird jetzt nach jedem Neuzeichnen wieder im Feld angezeigt.
+
 ## 2.0.4b2 – 2026-12-06
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #97 rückmelden, ob die Raumauswahl im Protokoll jetzt wie im Verlauf funktioniert.

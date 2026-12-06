@@ -404,6 +404,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
         ${this._timePop()}
       </ha-card>`, { admin: this._admin }));
     this._bind();
+    this._restorePicks();
     this._reopenTime();
     this._filter();
     this._decFetch();

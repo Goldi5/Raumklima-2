@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b2 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b3 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3727,7 +3727,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b2";
+  var RK_VERSION = "2.0.4b3";
 
   // src/styles.js
   var STYLES = `
@@ -10918,6 +10918,16 @@
       if (picked !== void 0) return picked;
       return sel ? sel.value : "";
     },
+    // Nach dem Neuzeichnen die gemerkten „Hinzufügen“-Auswahlen wieder anzeigen. rkPaint ersetzt
+    // die Schatten-Wurzel komplett, deshalb sprang das <select> sonst auf die erste Option zurück
+    // und die Auswahl war zwar gemerkt, aber nicht mehr sichtbar (#114).
+    _restorePicks() {
+      const picks = this._picks;
+      if (!picks) return;
+      this.shadowRoot.querySelectorAll(".addrow select").forEach((s) => {
+        if (s.id && picks[s.id] !== void 0) s.value = picks[s.id];
+      });
+    },
     _bind() {
       this._handlers = [];
       const on = (type, sel, make) => this._handlers.push({ type, sel, make });
@@ -11714,6 +11724,7 @@
         ${this._timePop()}
       </ha-card>`, { admin: this._admin }));
       this._bind();
+      this._restorePicks();
       this._reopenTime();
       this._filter();
       this._decFetch();

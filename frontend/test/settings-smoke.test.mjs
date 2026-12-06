@@ -354,6 +354,17 @@ test("Quelle hinzufügen: liest die Auswahl neben dem Knopf und löst den Fokus"
   assert.equal(saved.delay, 700);
 });
 
+test("#114: Gemerkte Hinzufügen-Auswahl wird nach dem Neuzeichnen wieder angezeigt", () => {
+  const sel = { id: "addPres-room1", value: "" };
+  const card = {
+    _picks: { "addPres-room1": "binary_sensor.fp400" },
+    shadowRoot: { querySelectorAll: (s) => (s === ".addrow select" ? [sel] : []) },
+    _restorePicks: BindMethods._restorePicks,
+  };
+  card._restorePicks();
+  assert.equal(sel.value, "binary_sensor.fp400");
+});
+
 test("Entfeuchter: eigene Ein- und Ausschaltschwelle in den Raumeinstellungen", () => {
   const html = renderRoom((card) => {
     card._cfg.rooms[0].options.dehumidifier_entity = "switch.bad_dehumidifier";

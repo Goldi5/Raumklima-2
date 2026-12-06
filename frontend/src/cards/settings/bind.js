@@ -55,6 +55,17 @@ export const BindMethods = {
     return sel ? sel.value : "";
   },
 
+  // Nach dem Neuzeichnen die gemerkten „Hinzufügen“-Auswahlen wieder anzeigen. rkPaint ersetzt
+  // die Schatten-Wurzel komplett, deshalb sprang das <select> sonst auf die erste Option zurück
+  // und die Auswahl war zwar gemerkt, aber nicht mehr sichtbar (#114).
+  _restorePicks() {
+    const picks = this._picks;
+    if (!picks) return;
+    this.shadowRoot.querySelectorAll(".addrow select").forEach((s) => {
+      if (s.id && picks[s.id] !== undefined) s.value = picks[s.id];
+    });
+  },
+
   _bind() {
     // Alle Klicks/Änderungen laufen über einen Verteiler an der Wurzel (siehe _delegate):
     // on(typ, selektor, (el) => handler) – handler bekommt das Ereignis wie bei addEventListener.
