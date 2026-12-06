@@ -8,6 +8,11 @@ from __future__ import annotations
 
 _ROWS: list[tuple[str, str, str]] = [
     (
+        "Als Präsenzmelder wurden Schalter/Helfer gewählt: {entities}. Prüfe, ob das wirklich Anwesenheit meldet – sonst besser einen Bewegungsmelder (binary_sensor) verwenden.",
+        "Switches/helpers were selected as presence sensors: {entities}. Check that they really report presence – otherwise better use a motion sensor (binary_sensor).",
+        "Des interrupteurs/entrées ont été choisis comme capteurs de présence : {entities}. Vérifiez qu’ils signalent bien une présence – sinon utilisez plutôt un détecteur de mouvement (binary_sensor).",
+    ),
+    (
         "Bewohner ohne Entität",
         "Resident without an entity",
         "Habitant sans entité",
