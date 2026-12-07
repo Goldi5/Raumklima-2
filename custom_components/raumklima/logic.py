@@ -100,6 +100,17 @@ def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
+def offset_has_effect(moved: float, gap_change: float) -> bool:
+    """Hat sich der Abstand Gerät − Raum mit dem Offset mitbewegt (mindestens zu einem Drittel)?
+
+    Übernimmt das Gerät den Offset in seine gemeldete Temperatur, wandert der Abstand fast um
+    denselben Betrag. Bleibt er stehen, wirkt der Offset nicht (IKEA über Matter).
+    """
+    if abs(moved) < 1e-6:
+        return True
+    return gap_change / moved >= 1 / 3
+
+
 def trv_reading_moved(at_send: float | None, now: float | None) -> bool:
     """Hat das Thermostat seit dem letzten Offset einen neuen Messwert gemeldet?
 

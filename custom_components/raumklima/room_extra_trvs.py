@@ -24,6 +24,7 @@ from .const import (
     CONF_ON_PRESET,
     CONF_SYNC_MAX_RETRIES,
     CONF_SYNC_VERIFY_DELAY,
+    EXTRA_SETPOINT_HOLD_MIN,
     OFF_HVAC,
     OFF_MIN_TEMP,
     OFF_PRESET,
@@ -78,6 +79,8 @@ class ExtraTrv:
         self.valve_sensor: str | None = None
         self._deviation_note: tuple[float, float] | None = None  # zuletzt gemeldete Fühler-Abweichung
         self._last_written: float | None = None  # zuletzt geschriebener Sollwert (#104)
+        self._last_written_at: datetime | None = None
+        self._last_target: float | None = None  # Ziel, zu dem _last_written gehört
         self.sync = SyncManager(
             schedule=controller._schedule,
             run_task=lambda coro: controller.hass.async_create_task(coro),
@@ -281,8 +284,11 @@ class ExtraTrv:
             )
         else:
             self.sync.cancel("mode")
-        setpoint = self.setpoint_for(target)
+        setpoint = self._steady(target, self.setpoint_for(target))
+        if setpoint != self._last_written or self._last_written_at is None:
+            self._last_written_at = dt_util.utcnow()
         self._last_written = setpoint
+        self._last_target = target
         await self.sync.request(
             "setpoint",
             tr("Sollwert {t}", t=fmt_temp(setpoint)),
@@ -291,6 +297,23 @@ class ExtraTrv:
                 self.attr(ATTR_TEMPERATURE), setpoint, setpoint_tolerance(self.step, SETPOINT_MATCH_TOLERANCE)
             ),
         )
+
+    def _steady(self, target: float, setpoint: float) -> float:
+        """Beim Sollwert-Ausgleich nicht jedem Zehntel hinterherfunken.
+
+        Der Ausgleich folgt Raum- und Gerätefühler; nahe am Ziel kippt schon 0,1 K die Rundung auf die
+        nächste 0,5-K-Stufe – ein IKEA-Thermostat bekam so 37–44 Befehle am Tag (19,0 ↔ 19,5).
+        Bei gleichem Ziel bleibt eine Abweichung um eine Stufe deshalb ``EXTRA_SETPOINT_HOLD_MIN``
+        Minuten stehen; ein neues Ziel oder ein größerer Sprung geht sofort raus.
+        """
+        last, at, last_target = self._last_written, self._last_written_at, self._last_target
+        if last is None or at is None or last_target is None:
+            return setpoint
+        if abs(last_target - target) > 0.05 or abs(setpoint - last) > self.step + 0.01:
+            return setpoint
+        if (dt_util.utcnow() - at).total_seconds() < EXTRA_SETPOINT_HOLD_MIN * 60:
+            return last
+        return setpoint
 
     async def calibrate(self, force: bool = False) -> None:
         """Offset nach der eigenen Temperatur (wie beim Haupt-Thermostat)."""

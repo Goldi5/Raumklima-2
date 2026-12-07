@@ -172,6 +172,18 @@ _ROWS: list[tuple[str, str, str]] = [
     ('Thermostat eingeschaltet', 'Thermostat switched on', 'Thermostat allumé'),
     ('Thermostat erreichbar', 'Thermostat reachable', 'Thermostat joignable'),
     ('Thermostat funkt auffällig viel', 'Thermostat transmits unusually often', 'Le thermostat émet anormalement souvent'),
+    ('Offset wirkt nicht', 'Offset has no effect', 'Le décalage est sans effet'),
+    ('Offset wirkt nicht – Abgleich angehalten', 'Offset has no effect – calibration paused', 'Le décalage est sans effet – calibrage suspendu'),
+    (
+        'Der Offset wurde um {k} K verstellt, die gemeldete Temperatur des Thermostats hat sich kaum bewegt. Besser auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen.',
+        'The offset was moved by {k} K, but the temperature reported by the thermostat barely changed. Better switch to "setpoint compensation" and set the offset on the device to 0.',
+        'Le décalage a été modifié de {k} K, mais la température transmise par le thermostat a à peine bougé. Mieux vaut passer en « compensation de consigne » et remettre le décalage de l’appareil à 0.',
+    ),
+    (
+        'Das Thermostat meldet seine Temperatur ohne den eingestellten Offset (z. B. IKEA über Matter). Raumklima verstellt ihn deshalb nicht weiter. In den Raum-Einstellungen unter „Kalibrierung“ auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen.',
+        'The thermostat reports its temperature without the configured offset (e.g. IKEA via Matter). Raumklima therefore stops adjusting it. In the room settings under "Calibration", switch to "setpoint compensation" and set the offset on the device to 0.',
+        'Le thermostat transmet sa température sans le décalage réglé (par ex. IKEA via Matter). Raumklima cesse donc de l’ajuster. Dans les réglages de la pièce, sous « Calibrage », choisir « compensation de consigne » et remettre le décalage de l’appareil à 0.',
+    ),
     ('Thermostat meldet keine neue Temperatur', 'Thermostat reports no new temperature', 'Le thermostat ne transmet plus de nouvelle température'),
     (
         'Seit {h} Stunden meldet das Thermostat denselben Messwert, obwohl der Raumfühler sich um {k} K bewegt hat. Raumklima stellt den Offset so lange nicht weiter nach. Meist hilft es zu prüfen, ob der Zigbee-Router in der Nähe Strom hat, oder das Gerät in Zigbee2MQTT neu zu konfigurieren („Reconfigure“).',

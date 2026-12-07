@@ -1,3 +1,29 @@
+## 2.0.4b4 – 2026-12-07
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Absenkung griff nicht, wenn der Wunsch schon niedrig stand:** Mit eigenen Personen im Raum
+  verglich die Absenkung ihren Wert mit der Wunschtemperatur statt mit dem gerade gültigen Zeitplan.
+  Stand der Wunsch auf 16 °C und „kurz weg“ auf 16,5 °C, gab sie auf – und das Zeitfenster heizte
+  mit 21 °C, obwohl niemand da war. Jetzt zählt im Zeitfenster der Zeitplan.
+- **Offset, der am Gerät nicht ankommt (z. B. IKEA über Matter):** Manche Thermostate melden ihre
+  Temperatur ohne den eingestellten Offset; der Abgleich sah nie eine Wirkung und lief bis −10 K.
+  Raumklima erkennt das jetzt (Offset ≥ 3 K verstellt, gemeldete Temperatur bleibt stehen), stellt
+  nicht weiter nach und zeigt die Warnung **„Offset wirkt nicht“** mit dem Tipp, auf
+  „Sollwert-Ausgleich“ umzustellen. „Jetzt kalibrieren“ hebt die Sperre auf.
+- **tado-Thermostate in einem Raum stellten sich gegenseitig um:** tado gleicht die Sollwerte der
+  Geräte eines tado-Raums selbst an. Nahm der Überhitzungsschutz nur das Hauptgerät 1 K zurück,
+  zogen die anderen nach und umgekehrt – bis Raumklima den Wert für einen Handgriff hielt und als
+  neue Wunschtemperatur übernahm (Folge: am nächsten Morgen Homeoffice mit 16,5 °C).
+  - Der Überhitzungsschutz gilt jetzt für alle Thermostate des Raums gleich.
+  - Ein Wert, den Raumklima in den letzten 15 Minuten einem anderen Thermostat des Raums
+    geschickt hat, gilt am Hauptgerät nicht mehr als „am Thermostat gedreht“.
+- **Zusatz-Thermostate funken weniger:** Beim Sollwert-Ausgleich kippte nahe am Ziel schon 0,1 K
+  die Rundung auf die nächste 0,5-K-Stufe – ein IKEA-Thermostat bekam so 37–44 Befehle am Tag.
+  Bei gleichem Ziel bleibt eine Abweichung um eine Stufe jetzt 30 Minuten stehen; ein neues Ziel
+  oder ein größerer Sprung geht sofort raus.
+
 ## 2.0.4b3 – 2026-12-06
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Bitte in #114 rückmelden, ob die Auswahl jetzt sichtbar bleibt.

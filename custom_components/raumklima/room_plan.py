@@ -400,7 +400,11 @@ class PlanMixin:
             self.frost_night_low = frost if target < self.target_temp else None
         if frost is not None and target < self.target_temp:
             target = min(self.target_temp, max(target, frost_night_setback(target, self.target_temp)))
-        if target < self.target_temp:
+        # Verglichen wird mit dem, was sonst gälte: im Zeitfenster der Zeitplan, sonst der Wunsch.
+        # Lag der Wunsch schon auf dem Absenkwert (Wunsch 16 °C, „kurz weg“ 16,5 °C), gab die
+        # Regel auf – und das Zeitfenster heizte mit 21 °C, obwohl niemand da war (Basti, 7.12.).
+        reference = self.target_temp if scheduled is None else max(self.target_temp, scheduled)
+        if target < reference:
             return True, target, stage
         # Nichts zu senken (Wunsch liegt schon auf dem Absenkwert, z. B. Sportzimmer 18,0 °C):
         # trotzdem als „abgesenkt" melden – außer ein Zeitplanfenster gilt gerade.

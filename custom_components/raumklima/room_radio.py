@@ -16,6 +16,7 @@ from .health import (
     Issue,
     battery_days_left,
     check_battery_forecast,
+    check_offset_ineffective,
     check_radio_busy,
     check_trv_reading_frozen,
     radio_per_day,
@@ -100,6 +101,8 @@ class RadioMixin:
             if (i := check_battery_forecast(f["name"], f["days_left"], per_day)) is not None
         ]
         frozen_fn = getattr(self, "trv_reading_frozen", None)
+        if (dead := check_offset_ineffective(bool(getattr(self, "offset_ineffective", False)))) is not None:
+            issues.insert(0, dead)
         if callable(frozen_fn) and (frozen := check_trv_reading_frozen(frozen_fn())) is not None:
             # Zuerst: ein stummes Thermostat erklärt meist auch das „funkt auffällig viel“.
             issues.insert(0, frozen)

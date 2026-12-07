@@ -20,6 +20,7 @@ from .const import (
     OFF_MIN_TEMP,
     OFF_PRESET,
     OFF_SETPOINT,
+    OVERHEAT_TRIM_K,
 )
 from .decision_log import (
     CAT_DEVICE,
@@ -438,6 +439,11 @@ class ApplyMixin:
 
     async def _apply_extras(self, want_on: bool, method: str, target: float, boosting: bool) -> None:
         """Weitere Heizquellen je Auswahl schalten (TRV oder Klimaanlage)."""
+        # Überhitzungsschutz für alle Thermostate des Raums gleich: tado gleicht die Sollwerte der
+        # Geräte eines tado-Raums selbst an – nimmt nur das Hauptgerät 1 K zurück, stellen sie sich
+        # gegenseitig um, und Raumklima hielt das für einen Handgriff (Basti, 3.12.).
+        if self.overheat_trim_active and not boosting:
+            target = max(self.trv_min, target - OVERHEAT_TRIM_K)
         for src in self.source_cfg:
             on = self._source_on(src, want_on, boosting)
             if on is None:

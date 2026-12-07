@@ -39,6 +39,7 @@ from .const import (
     OFF_SETPOINT,
     OFF_SOURCE_TRV,
     OFF_TEMP_DEFAULT,
+    OFFSET_DEAD_K,
     OFFSET_MATCH_TOLERANCE,
     OFFSET_MAX,
     OFFSET_MIN,
@@ -51,6 +52,7 @@ from .const import (
     PRESET_GRACE_SECONDS,
     SETPOINT_GUARD_K,
     SETPOINT_MATCH_TOLERANCE,
+    SIBLING_ECHO_MINUTES,
     SLOW_RETRY_INTERVAL,
     VALVE_HEATING_MIN,
 )
@@ -68,6 +70,7 @@ from .logic import (
     compensated_shift,
     device_step,
     is_valid,
+    offset_has_effect,
     round_device,
     setpoint_tolerance,
     to_float,
@@ -343,6 +346,12 @@ class TrvMixin:
         # Gerät verstellt – auch dann übernehmen, wenn der Versatz mitgeschrieben wird (#11).
         if values_match(new_t, self._desired_setpoint(), self.setpoint_tol):
             return
+        if self._sibling_echo(new_t):
+            # Wert, den Raumklima gerade einem anderen Thermostat des Raums geschickt hat: tado (und
+            # andere) gleichen die Geräte eines Raums untereinander an. Kein Handgriff – zurückstellen.
+            _LOGGER.debug("%s: Sollwert %s kommt von einem Geräte-Abgleich im Raum – ignoriert", self.name, new_t)
+            self.hass.async_create_task(self._apply())
+            return
         if self._preset_changed_at and dt_util.utcnow() - self._preset_changed_at < timedelta(
             seconds=PRESET_GRACE_SECONDS
         ):
@@ -356,6 +365,18 @@ class TrvMixin:
             return
         # Erst übernehmen, wenn der Wert stabil steht (siehe MANUAL_STABLE_SECONDS).
         self._queue_manual_setpoint(new_t)
+
+    def _sibling_echo(self, value: float) -> bool:
+        """Hat Raumklima diesen Sollwert kürzlich einem Zusatz-Thermostat desselben Raums geschickt?"""
+        now = dt_util.utcnow()
+        for extra in getattr(self, "extra_trvs", []) or []:
+            written = getattr(extra, "_last_written", None)
+            at = getattr(extra, "_last_written_at", None)
+            if written is None or at is None or now - at > timedelta(minutes=SIBLING_ECHO_MINUTES):
+                continue
+            if values_match(value, written, self.setpoint_tol):
+                return True
+        return False
 
     def _queue_manual_setpoint(self, value: float) -> None:
         """Handeingriff vormerken und nach kurzer Standzeit übernehmen."""
@@ -780,6 +801,11 @@ class TrvMixin:
             await self._send_offset(0.0)
             return
         self._track_trv_reading()
+        if force:
+            self._offset_dead = False
+            self._offset_ref = None
+        elif self._offset_ineffective(to_float(cal_state.state)):
+            return
         if not force and not trv_reading_moved(getattr(self, "_cal_trv_temp", None), self.trv_temperature):
             # Seit dem letzten Offset kein neuer Messwert vom Thermostat: der gemeldete Wert kennt
             # den neuen Offset noch nicht – nachrechnen würde ihn immer weiter schieben.
@@ -847,6 +873,47 @@ class TrvMixin:
         if ext is None or trv is None:
             return
         self._offset_hist.append((now, float(ext) - (float(trv) - (current_offset or 0.0))))
+
+    def _offset_ineffective(self, current: float | None) -> bool:
+        """Kommt der Offset in der gemeldeten Temperatur an? Wenn nicht: nicht weiter verstellen.
+
+        Manche Geräte (IKEA über Matter) melden ihre Temperatur ohne den eingestellten Offset. Dann
+        sieht der Abgleich nie eine Wirkung und dreht bis an den Anschlag (Basti, Küche: −10 K).
+        Geprüft wird über eine Strecke von ``OFFSET_DEAD_K``: hat sich der Abstand Gerät − Raum
+        dabei nicht mindestens zu einem Drittel mitbewegt, wirkt der Offset nicht.
+        """
+        trv, ext = self.trv_temperature, self._ext_value
+        dead = bool(getattr(self, "_offset_dead", False))
+        if trv is None or ext is None or current is None:
+            return dead
+        gap = trv - ext
+        ref = getattr(self, "_offset_ref", None)
+        if ref is None:
+            self._offset_ref = {"offset": current, "gap": gap}
+            return False
+        moved = current - ref["offset"]
+        if abs(moved) < OFFSET_DEAD_K:
+            return dead
+        if offset_has_effect(moved, gap - ref["gap"]):
+            self._offset_ref = {"offset": current, "gap": gap}
+            self._offset_dead = False
+            return False
+        if not dead:
+            self.log(
+                CAT_DEVICE,
+                tr("Offset wirkt nicht – Abgleich angehalten"),
+                tr(
+                    "Der Offset wurde um {k} K verstellt, die gemeldete Temperatur des Thermostats hat sich kaum bewegt. "
+                    "Besser auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen.",
+                    k=dec(abs(moved)),
+                ),
+            )
+        self._offset_dead = True
+        return True
+
+    @property
+    def offset_ineffective(self) -> bool:
+        return bool(getattr(self, "_offset_dead", False))
 
     def _track_trv_reading(self) -> None:
         """Merken, seit wann das Thermostat denselben Wert meldet und wie weit der Raumfühler lief."""

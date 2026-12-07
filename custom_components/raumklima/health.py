@@ -543,6 +543,20 @@ def check_trv_reading_frozen(frozen: tuple[float, float] | None) -> Issue | None
     )
 
 
+def check_offset_ineffective(dead: bool) -> Issue | None:
+    """Der Offset kommt in der gemeldeten Temperatur nicht an – Sollwert-Ausgleich empfehlen."""
+    if not dead:
+        return None
+    return Issue(
+        "offset_ineffective",
+        SEV_WARN,
+        tr("Offset wirkt nicht"),
+        tr(
+            "Das Thermostat meldet seine Temperatur ohne den eingestellten Offset (z. B. IKEA über Matter). Raumklima verstellt ihn deshalb nicht weiter. In den Raum-Einstellungen unter „Kalibrierung“ auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen."
+        ),
+    )
+
+
 def check_radio_busy(per_day: float | None) -> Issue | None:
     """Sehr viele Funkbefehle je Tag – meist ein Gegeneinander (Automation, Gerätezeitplan) oder Abgleich."""
     if per_day is None or per_day < RADIO_BUSY_PER_DAY:

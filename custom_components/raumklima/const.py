@@ -667,6 +667,9 @@ VALVE_HEATING_MIN: Final = 5.0
 # bis der Raum wieder am Ziel ist.
 OVERHEAT_TRIM_AT: Final = 0.5
 OVERHEAT_TRIM_K: Final = 1.0
+OFFSET_DEAD_K: Final = 3.0  # so weit muss der Offset gewandert sein, bevor „wirkt nicht“ geprüft wird
+SIBLING_ECHO_MINUTES: Final = 15  # Sollwert eines Zusatz-Thermostats, der am Hauptgerät zurückkommt (tado-Raumabgleich)
+EXTRA_SETPOINT_HOLD_MIN: Final = 30  # Zusatz-Thermostat: Ein-Stufen-Wackler so lange nicht senden
 # Ventilstellung gilt als veraltet, wenn ihr Sensor so lange nichts gemeldet hat (Gerät stumm,
 # Batterie leer) – sonst zeigte ein toter Stellantrieb tagelang „heizt mit 25 %“.
 VALVE_STALE_MINUTES: Final = 180.0
