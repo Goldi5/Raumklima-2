@@ -444,6 +444,12 @@ export const SETTINGS_STYLES = `
     .segs button { flex: 1; text-align: center; }
     .person { padding: 12px; }
   }
+  /* #115: Auf schmalen Handys ist neben −/+ kein Platz für Beschriftung und „Raum“/„Standard“-Hinweis –
+     die Knöpfe kommen unter den Text. */
+  @container (max-width: 440px) {
+    .row:has(> .stepper) { grid-template-columns: minmax(0,1fr); row-gap: 8px; }
+    .row:has(> .stepper) > .stepper { justify-self: start; }
+  }
   .person { display:flex; gap:14px; align-items:flex-start; padding:16px; border-radius:18px; background: var(--ha-card-background, var(--card-background-color)); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
   .av { width:48px; height:48px; border-radius:14px; flex:none; display:grid; place-items:center; font-weight:700; font-size:1.2rem; color:#fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 60%, #000)); }
   .av ha-icon { --mdc-icon-size:22px; }

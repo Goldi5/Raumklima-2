@@ -100,6 +100,46 @@ export const ROOM_SEARCH = [
   { terms: ["lernen", "aufheizen", "verlauf"], tab: "learn", label: "Lernen & Verlauf" },
 ];
 
+// #116: Freitext wie „Büro EG Temperatur ändern“ – Raumname heraussuchen, Füllwörter weglassen,
+// übrige Wörter müssen alle vorkommen (UND). Ein paar Alltagswörter werden auf die Begriffe der Karte
+// abgebildet.
+const SEARCH_STOP = new Set([
+  "ändern", "aendern", "änder", "einstellen", "stelle", "stell", "ein", "mache", "mach", "gehe", "einstellung", "einstellungen", "stellen", "setzen", "anpassen",
+  "wo", "wie", "was", "ist", "sind", "kann", "man", "ich", "will", "möchte", "bitte", "finde", "finden",
+  "der", "die", "das", "den", "dem", "des", "im", "in", "am", "an", "für", "fuer", "von", "vom", "zu", "zum", "zur", "und", "mit",
+  "change", "set", "the", "in", "of", "for", "where", "how", "to",
+]);
+const SEARCH_SYNONYM = {
+  temp: "temperatur", grad: "temperatur", wärme: "temperatur", waerme: "temperatur",
+  nachtabsenkung: "absenkung", absenken: "absenkung", heizplan: "zeitplan", plan: "zeitplan", zeiten: "zeitplan",
+  benachrichtigung: "meldung", benachrichtigungen: "meldung", push: "meldung", nachricht: "meldung",
+  offset: "kalibrierung", abgleich: "kalibrierung", lüftung: "lüften", lueften: "lüften",
+};
+
+export function rkParseSearch(q, rooms = []) {
+  const words = String(q || "").toLowerCase().split(/\s+/).map((w) => w.replace(/[„“"'.,!?:;]/g, "")).filter(Boolean);
+  let room = null;
+  let rest = words;
+  const named = rooms
+    .map((r) => ({ r, toks: String(r.name || "").toLowerCase().split(/\s+/).filter(Boolean) }))
+    .filter((x) => x.toks.length)
+    .sort((a, b) => b.toks.length - a.toks.length);
+  for (const { r, toks } of named) {
+    if (toks.every((tok) => words.includes(tok))) {
+      room = r;
+      rest = words.filter((w) => !toks.includes(w));
+      break;
+    }
+  }
+  const terms = [...new Set(rest.filter((w) => !SEARCH_STOP.has(w)).map((w) => SEARCH_SYNONYM[w] || w))];
+  return { room, terms };
+}
+
+export function rkSearchMatch(text, terms) {
+  const hay = String(text || "").toLowerCase();
+  return terms.every((term) => hay.includes(term));
+}
+
 export const RK_SHADE = () => ({
   off: t("Aus"),
   advise: t("Nur empfehlen"),

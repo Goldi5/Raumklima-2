@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b4 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b5 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3727,7 +3727,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b4";
+  var RK_VERSION = "2.0.4b5";
 
   // src/styles.js
   var STYLES = `
@@ -4170,6 +4170,12 @@
     .segs { width: 100%; }
     .segs button { flex: 1; text-align: center; }
     .person { padding: 12px; }
+  }
+  /* #115: Auf schmalen Handys ist neben −/+ kein Platz für Beschriftung und „Raum“/„Standard“-Hinweis –
+     die Knöpfe kommen unter den Text. */
+  @container (max-width: 440px) {
+    .row:has(> .stepper) { grid-template-columns: minmax(0,1fr); row-gap: 8px; }
+    .row:has(> .stepper) > .stepper { justify-self: start; }
   }
   .person { display:flex; gap:14px; align-items:flex-start; padding:16px; border-radius:18px; background: var(--ha-card-background, var(--card-background-color)); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
   .av { width:48px; height:48px; border-radius:14px; flex:none; display:grid; place-items:center; font-weight:700; font-size:1.2rem; color:#fff; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 60%, #000)); }
@@ -7236,6 +7242,102 @@
     { terms: ["schimmel", "wand"], tab: "mold", label: "Schimmel" },
     { terms: ["lernen", "aufheizen", "verlauf"], tab: "learn", label: "Lernen & Verlauf" }
   ];
+  var SEARCH_STOP = /* @__PURE__ */ new Set([
+    "ändern",
+    "aendern",
+    "änder",
+    "einstellen",
+    "stelle",
+    "stell",
+    "ein",
+    "mache",
+    "mach",
+    "gehe",
+    "einstellung",
+    "einstellungen",
+    "stellen",
+    "setzen",
+    "anpassen",
+    "wo",
+    "wie",
+    "was",
+    "ist",
+    "sind",
+    "kann",
+    "man",
+    "ich",
+    "will",
+    "möchte",
+    "bitte",
+    "finde",
+    "finden",
+    "der",
+    "die",
+    "das",
+    "den",
+    "dem",
+    "des",
+    "im",
+    "in",
+    "am",
+    "an",
+    "für",
+    "fuer",
+    "von",
+    "vom",
+    "zu",
+    "zum",
+    "zur",
+    "und",
+    "mit",
+    "change",
+    "set",
+    "the",
+    "in",
+    "of",
+    "for",
+    "where",
+    "how",
+    "to"
+  ]);
+  var SEARCH_SYNONYM = {
+    temp: "temperatur",
+    grad: "temperatur",
+    wärme: "temperatur",
+    waerme: "temperatur",
+    nachtabsenkung: "absenkung",
+    absenken: "absenkung",
+    heizplan: "zeitplan",
+    plan: "zeitplan",
+    zeiten: "zeitplan",
+    benachrichtigung: "meldung",
+    benachrichtigungen: "meldung",
+    push: "meldung",
+    nachricht: "meldung",
+    offset: "kalibrierung",
+    abgleich: "kalibrierung",
+    lüftung: "lüften",
+    lueften: "lüften"
+  };
+  function rkParseSearch(q, rooms = []) {
+    const words = String(q || "").toLowerCase().split(/\s+/).map((w) => w.replace(/[„“"'.,!?:;]/g, "")).filter(Boolean);
+    let room = null;
+    let rest = words;
+    const named = rooms.map((r) => ({ r, toks: String(r.name || "").toLowerCase().split(/\s+/).filter(Boolean) })).filter((x) => x.toks.length).sort((a, b) => b.toks.length - a.toks.length);
+    for (const { r, toks } of named) {
+      if (toks.every((tok) => words.includes(tok))) {
+        room = r;
+        rest = words.filter((w) => !toks.includes(w));
+        break;
+      }
+    }
+    const terms = [...new Set(rest.filter((w) => !SEARCH_STOP.has(w)).map((w) => SEARCH_SYNONYM[w] || w))];
+    return { room, terms };
+  }
+  function rkSearchMatch(text, terms) {
+    const hay = String(text || "").toLowerCase();
+    return terms.every((term) => hay.includes(term));
+  }
   var RK_SHADE = () => ({
     off: t("Aus"),
     advise: t("Nur empfehlen"),
@@ -8395,11 +8497,12 @@
       ].join("")}</div>`;
     },
     _roomSearchBlock(q) {
-      const needle = String(q || "").toLowerCase().trim();
+      const parsed = rkParseSearch(q, this._rooms || []);
+      const needle = parsed.terms.join(" ");
       if (!needle) return "";
-      const hit = ROOM_SEARCH.find((x) => x.terms.some((term) => needle.includes(term) || term.includes(needle)));
+      const hit = ROOM_SEARCH.find((x) => x.terms.some((term) => parsed.terms.some((w) => w.includes(term) || term.includes(w))));
       if (!hit) return "";
-      const rooms = this._orderedRooms().filter((r) => !r.attrs.monitor || hit.tab !== "sources");
+      const rooms = this._orderedRooms().filter((r) => !parsed.room || r.id === parsed.room.id).filter((r) => !r.attrs.monitor || hit.tab !== "sources");
       if (!rooms.length) return "";
       return `<div class="grp roomhits" data-g="search-rooms"><div class="gh"><div class="ic"><ha-icon icon="mdi:door-open"></ha-icon></div><b>${t("Räume")}</b><span class="chip" style="--tone:var(--rk-air)">${t(hit.label)}</span></div><div class="rws"><div class="roomgrid">${rooms.map((r) => `<button class="rtile" data-goto="roomtab:${r.id}:${hit.tab}" style="--c:${r.color}"><span class="rtop"><span class="rname">${esc(r.name)}</span><span class="rtyp">${t(hit.label)}</span></span><span class="rsub">${t("öffnen")}</span></button>`).join("")}</div></div></div>`;
     },
@@ -8410,8 +8513,8 @@
     // Treffer in den Einstellungen anderer Räume – als „Auch in“-Leiste.
     // Bewusst ohne DOM-Zwang: fehlt querySelectorAll (Tests), bleibt die Liste leer.
     _roomSettingHits(q) {
-      const needle = String(q || "").toLowerCase().trim();
-      if (!needle || typeof document === "undefined") return [];
+      const parsed = rkParseSearch(q, this._rooms || []);
+      if (!parsed.terms.length || typeof document === "undefined") return [];
       let box;
       try {
         box = document.createElement("div");
@@ -8422,8 +8525,9 @@
       const hits = [];
       for (const room of this._orderedRooms()) {
         if (room.id === this._tab) continue;
+        if (parsed.room && room.id !== parsed.room.id) continue;
         box.innerHTML = this._room(room);
-        const tabs = [...new Set([...box.querySelectorAll(".grp[data-room]")].filter((el) => String(el.textContent || "").toLowerCase().includes(needle)).map((el) => el.dataset.room || ROOM_TAB_DEFAULT))];
+        const tabs = [...new Set([...box.querySelectorAll(".grp[data-room]")].filter((el) => rkSearchMatch(el.textContent, parsed.terms)).map((el) => el.dataset.room || ROOM_TAB_DEFAULT))];
         for (const tab of tabs) hits.push({ room, tab });
       }
       return hits;
@@ -8436,7 +8540,8 @@
       const groups = SETTINGS_SECTIONS.filter((x) => x.id !== "rooms").map((x) => this._sectionBody(x.id, ctx)).join("");
       const room = (this._rooms || []).find((r) => r.id === this._tab);
       const roomGroups = room ? this._room(room) : "";
-      const nameHits = this._roomTiles(q);
+      const parsed = rkParseSearch(q, this._rooms || []);
+      const nameHits = parsed.room ? parsed.terms.length ? "" : this._roomTiles(parsed.room.name) : this._roomTiles(q);
       const roomBlock = nameHits ? `<div class="grp roomhits" data-g="search-rooms"><div class="gh"><div class="ic"><ha-icon icon="mdi:door-open"></ha-icon></div><b>${t("Räume")}</b></div><div class="rws"><div class="roomgrid">${nameHits}</div></div></div>` : this._roomSearchBlock(q);
       const settingHits = this._roomSettingHits(q);
       const settingBlock = settingHits.length ? `<div class="grp roomhits" data-g="search-rooms"><div class="gh"><div class="ic"><ha-icon icon="mdi:map-search-outline"></ha-icon></div><b>${t("Auch in")}</b><span class="chip" style="--tone:var(--rk-air)">${settingHits.length}</span></div><div class="rws"><div class="roomgrid">${settingHits.map((h) => `<button class="rtile" data-goto="roomtab:${h.room.id}:${h.tab}" style="--c:${h.room.color}"><span class="rtop"><span class="rname">${esc(h.room.name)}</span><span class="rtyp">${esc(this._tabLabel(h.tab))}</span></span><span class="rsub">${t("öffnen")}</span></button>`).join("")}</div></div></div>` : "";
@@ -11928,11 +12033,20 @@
       this._flash(t("{n} Räume übernommen", { n: ok }));
       this._render();
     }
+    // #116: Trifft eine Gruppe die (zerlegte) Suche? Raumgruppen nur für den genannten Raum.
+    _searchHit(el, parsed) {
+      if (el.dataset.g === "search-rooms") return true;
+      const isRoomGroup = el.dataset.room !== void 0;
+      if (parsed.room && isRoomGroup && parsed.room.id !== this._tab) return false;
+      if (!parsed.terms.length) return !!parsed.room && isRoomGroup && parsed.room.id === this._tab;
+      return rkSearchMatch(el.textContent, parsed.terms);
+    }
     // Gruppenleiste + Suche: blendet Gruppen im bereits gezeichneten Inhalt aus.
     _filter() {
       const root = this.shadowRoot;
       if (!root) return;
       const q = String(this._search || "").toLowerCase().trim();
+      const parsed = rkParseSearch(q, this._rooms || []);
       const searching = !!q && !!this._nav2;
       const secs = [...root.querySelectorAll(".grp")];
       const allowed = !searching && this._nav2 && this._allowedGroups ? new Set(this._allowedGroups) : null;
@@ -11958,14 +12072,14 @@
           return;
         }
         present.add(g);
-        const hit = !q || el.textContent.toLowerCase().includes(q);
+        const hit = !q || this._searchHit(el, parsed);
         const tab = el.dataset.room || ROOM_TAB_DEFAULT;
         const vis = q ? hit : roomTab ? tab === roomTab : g === active;
         el.style.display = vis ? "" : "none";
         if (vis) shown += 1;
       });
       root.querySelectorAll("details.more").forEach((d) => {
-        d.open = q ? d.textContent.toLowerCase().includes(q) : d.dataset.open === "1";
+        d.open = q ? parsed.terms.length > 0 && rkSearchMatch(d.textContent, parsed.terms) : d.dataset.open === "1";
       });
       const visible = secs.filter((el) => el.style.display !== "none");
       secs.forEach((el) => el.classList.toggle("solo", visible.length === 1 && el.style.display !== "none"));

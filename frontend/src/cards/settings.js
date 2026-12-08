@@ -2,7 +2,7 @@ import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL
 import { HELP } from "../help.js";
 import { RK_NUM } from "../fields.js";
 import { getLang } from "../i18n.js";
-import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName, SETTINGS_SECTIONS, SETTINGS_ROOM_GROUPS, NAV2_DEFAULT, ROOM_APPLY_KEYS, ROOM_TABS, ROOM_TAB_DEFAULT } from "./settings/const.js";
+import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName, SETTINGS_SECTIONS, SETTINGS_ROOM_GROUPS, NAV2_DEFAULT, ROOM_APPLY_KEYS, ROOM_TABS, ROOM_TAB_DEFAULT, rkParseSearch, rkSearchMatch } from "./settings/const.js";
 import { HomeSectionMethods } from "./settings/sections/home.js";
 import { PresenceSectionMethods } from "./settings/sections/presence.js";
 import { HeatingSectionMethods } from "./settings/sections/heating.js";
@@ -602,11 +602,21 @@ export class RaumklimaSettingsCard extends HTMLElement {
     this._render();
   }
 
+  // #116: Trifft eine Gruppe die (zerlegte) Suche? Raumgruppen nur für den genannten Raum.
+  _searchHit(el, parsed) {
+    if (el.dataset.g === "search-rooms") return true;
+    const isRoomGroup = el.dataset.room !== undefined;
+    if (parsed.room && isRoomGroup && parsed.room.id !== this._tab) return false;
+    if (!parsed.terms.length) return !!parsed.room && isRoomGroup && parsed.room.id === this._tab;
+    return rkSearchMatch(el.textContent, parsed.terms);
+  }
+
   // Gruppenleiste + Suche: blendet Gruppen im bereits gezeichneten Inhalt aus.
   _filter() {
     const root = this.shadowRoot;
     if (!root) return;
     const q = String(this._search || "").toLowerCase().trim();
+    const parsed = rkParseSearch(q, this._rooms || []);
     const searching = !!q && !!this._nav2;
     const secs = [...root.querySelectorAll(".grp")];
     const allowed = !searching && this._nav2 && this._allowedGroups ? new Set(this._allowedGroups) : null;
@@ -626,7 +636,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
       const g = el.dataset.g || "advanced";
       if (allowed && !allowed.has(g)) { el.style.display = "none"; return; }
       present.add(g);
-      const hit = !q || el.textContent.toLowerCase().includes(q);
+      const hit = !q || this._searchHit(el, parsed);
       const tab = el.dataset.room || ROOM_TAB_DEFAULT;
       const vis = q ? hit : roomTab ? tab === roomTab : g === active;
       el.style.display = vis ? "" : "none";
@@ -634,7 +644,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
     });
     // Suche klappt Aufklapper mit Treffer auf; ohne Suche gilt wieder der gemerkte Zustand.
     root.querySelectorAll("details.more").forEach((d) => {
-      d.open = q ? d.textContent.toLowerCase().includes(q) : d.dataset.open === "1";
+      d.open = q ? parsed.terms.length > 0 && rkSearchMatch(d.textContent, parsed.terms) : d.dataset.open === "1";
     });
     // Ist nur eine Gruppe sichtbar, soll sie die volle Breite nutzen (sonst klafft rechts eine Lücke).
     const visible = secs.filter((el) => el.style.display !== "none");

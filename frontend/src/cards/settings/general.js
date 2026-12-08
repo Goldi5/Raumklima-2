@@ -4,7 +4,7 @@ import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL
 import { HELP } from "../../help.js";
 import { RK_NUM } from "../../fields.js";
 import { getLang } from "../../i18n.js";
-import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName, SETTINGS_SECTIONS, ROOM_SEARCH, ROOM_TABS, ROOM_TAB_DEFAULT } from "./const.js";
+import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADES, rkFacadeName, SETTINGS_SECTIONS, ROOM_SEARCH, ROOM_TABS, ROOM_TAB_DEFAULT, rkParseSearch, rkSearchMatch } from "./const.js";
 
 export const GeneralMethods = {
   // Raumkacheln – gemeinsam für „Alle Räume“ und die Räume-Liste (Phase 1).
@@ -96,11 +96,14 @@ export const GeneralMethods = {
   },
 
   _roomSearchBlock(q) {
-    const needle = String(q || "").toLowerCase().trim();
+    const parsed = rkParseSearch(q, this._rooms || []);
+    const needle = parsed.terms.join(" ");
     if (!needle) return "";
-    const hit = ROOM_SEARCH.find((x) => x.terms.some((term) => needle.includes(term) || term.includes(needle)));
+    const hit = ROOM_SEARCH.find((x) => x.terms.some((term) => parsed.terms.some((w) => w.includes(term) || term.includes(w))));
     if (!hit) return "";
-    const rooms = this._orderedRooms().filter((r) => !r.attrs.monitor || hit.tab !== "sources");
+    const rooms = this._orderedRooms()
+      .filter((r) => !parsed.room || r.id === parsed.room.id)
+      .filter((r) => !r.attrs.monitor || hit.tab !== "sources");
     if (!rooms.length) return "";
     return `<div class="grp roomhits" data-g="search-rooms"><div class="gh"><div class="ic"><ha-icon icon="mdi:door-open"></ha-icon></div><b>${t("Räume")}</b><span class="chip" style="--tone:var(--rk-air)">${t(hit.label)}</span></div><div class="rws"><div class="roomgrid">${rooms.map((r) => `<button class="rtile" data-goto="roomtab:${r.id}:${hit.tab}" style="--c:${r.color}"><span class="rtop"><span class="rname">${esc(r.name)}</span><span class="rtyp">${t(hit.label)}</span></span><span class="rsub">${t("öffnen")}</span></button>`).join("")}</div></div></div>`;
   },
@@ -113,8 +116,8 @@ export const GeneralMethods = {
   // Treffer in den Einstellungen anderer Räume – als „Auch in“-Leiste.
   // Bewusst ohne DOM-Zwang: fehlt querySelectorAll (Tests), bleibt die Liste leer.
   _roomSettingHits(q) {
-    const needle = String(q || "").toLowerCase().trim();
-    if (!needle || typeof document === "undefined") return [];
+    const parsed = rkParseSearch(q, this._rooms || []);
+    if (!parsed.terms.length || typeof document === "undefined") return [];
     let box;
     try {
       box = document.createElement("div");
@@ -125,9 +128,10 @@ export const GeneralMethods = {
     const hits = [];
     for (const room of this._orderedRooms()) {
       if (room.id === this._tab) continue;
+      if (parsed.room && room.id !== parsed.room.id) continue;
       box.innerHTML = this._room(room);
       const tabs = [...new Set([...box.querySelectorAll(".grp[data-room]")]
-        .filter((el) => String(el.textContent || "").toLowerCase().includes(needle))
+        .filter((el) => rkSearchMatch(el.textContent, parsed.terms))
         .map((el) => el.dataset.room || ROOM_TAB_DEFAULT))];
       for (const tab of tabs) hits.push({ room, tab });
     }
@@ -143,7 +147,9 @@ export const GeneralMethods = {
       .map((x) => this._sectionBody(x.id, ctx)).join("");
     const room = (this._rooms || []).find((r) => r.id === this._tab);
     const roomGroups = room ? this._room(room) : "";
-    const nameHits = this._roomTiles(q);
+    const parsed = rkParseSearch(q, this._rooms || []);
+    // Nur ein Raumname (z. B. „Büro EG“): die Kachel dieses Raums. Raum + Begriff: direkt die Fundstellen.
+    const nameHits = parsed.room ? (parsed.terms.length ? "" : this._roomTiles(parsed.room.name)) : this._roomTiles(q);
     const roomBlock = nameHits
       ? `<div class="grp roomhits" data-g="search-rooms"><div class="gh"><div class="ic"><ha-icon icon="mdi:door-open"></ha-icon></div><b>${t("Räume")}</b></div><div class="rws"><div class="roomgrid">${nameHits}</div></div></div>`
       : this._roomSearchBlock(q);

@@ -1,3 +1,19 @@
+## 2.0.4b5 – 2026-12-08
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Verbessert
+- **Suche versteht ganze Sätze (#116):** „Büro EG Temperatur ändern“ findet jetzt die passende Stelle.
+  Die Suche erkennt einen Raumnamen in der Eingabe, lässt Füllwörter wie „ändern“, „wo“ oder
+  „einstellen“ weg und verlangt, dass alle übrigen Wörter vorkommen. Ein paar Alltagswörter werden
+  übersetzt (Nachtabsenkung → Absenkung, Heizplan → Zeitplan, Offset → Kalibrierung, Push → Meldung).
+  Ist der genannte Raum nicht der geöffnete, erscheinen seine Fundstellen als Sprungknöpfe.
+
+### Behoben
+- **Handy: −/+‑Knöpfe überdeckten die Beschriftung (#115):** Auf schmalen Bildschirmen (unter etwa
+  440 px) stehen die Knöpfe jetzt unter dem Text, damit Beschriftung und „Raum“/„Standard“-Hinweis
+  lesbar bleiben.
+
 ## 2.0.4b4 – 2026-12-07
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
