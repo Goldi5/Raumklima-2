@@ -28,6 +28,7 @@ export const ScheduleMethods = {
         end: w.end || "21:00",
         temperature: Number(w.temperature ?? 22),
         sources: [...(w.sources || [])],
+        always: !!w.always,
       }));
     }
     return this._sched[id];
@@ -55,6 +56,7 @@ export const ScheduleMethods = {
       end: w.end,
       temperature: w.temperature,
       sources: [...(w.sources || [])].sort(),
+      always: !!w.always,
     }));
     this._setRoom(id, { schedules: list }, 700);
   },
@@ -89,6 +91,13 @@ export const ScheduleMethods = {
       return `<button class="chip2 ${on ? "" : "off"}${off}" data-schedsrc="${id}|${i}|${esc(src.id)}" title="${esc(src.entity)}"${dis}><i></i>${esc(src.name)}</button>`;
     }).join("");
     return this._row("Quellen", `<div class="chips">${chips}</div>`, all ? t("alle Quellen – antippen schließt eine aus") : t("nur die gewählten Quellen"));
+  },
+
+  _schedAlwaysRow(id, w, i, ro) {
+    const on = !!w.always;
+    return this._row("Auch wenn niemand da ist",
+      `<button class="tgl ${on ? "on" : ""}" data-schedalways="${id}|${i}" ${ro ? "disabled" : ""} aria-label="${t("umschalten")}"></button>`,
+      on ? t("gilt auch bei Abwesenheit – nur Urlaub senkt ab") : t("bei Abwesenheit wird wie gewohnt abgesenkt"));
   },
 
   _scheduleGroup(r, id, editable) {
@@ -201,6 +210,7 @@ export const ScheduleMethods = {
       list.forEach((w, i) => {
         windowRows.push(this._row(t("Zeitfenster {n}", { n: i + 1 }), this._schedWin(id, w, i, ro), esc(schedDaysLabel(w.days))));
         windowRows.push(this._schedSourcesRow(id, w, i, ro));
+        windowRows.push(this._schedAlwaysRow(id, w, i, ro));
       });
     }
     if (list.length > 3) {

@@ -1,3 +1,13 @@
+## 2.0.4b6 – 2026-12-08
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Zeitfenster „Auch wenn niemand da ist“:** Jedes Zeitfenster hat einen eigenen Schalter. Ist er an,
+  gilt das Fenster auch bei Abwesenheit – „kurz weg“, „länger weg“ und Raum-Personen senken dann nicht
+  ab (z. B. 19–23 Uhr 21 °C, damit es beim Heimkommen warm ist). Offenes Fenster, Frost- und
+  Schimmelschutz bleiben vorrangig, und im Urlaub wird weiter abgesenkt. Standard: aus.
+
 ## 2.0.4b5 – 2026-12-08
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

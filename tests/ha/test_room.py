@@ -397,6 +397,50 @@ async def test_abwesenheit_nie_waermer_als_zeitplan(
     assert target == 12.5
 
 
+async def test_zeitfenster_auch_wenn_niemand_da(
+    hass: HomeAssistant, setup, trv: FakeTrv, freezer
+) -> None:
+    """Fenster mit „auch wenn niemand da ist“: Abwesenheit senkt nicht ab, Urlaub schon."""
+    from custom_components.raumklima.const import CONF_FROST_NIGHT, CONF_SCHEDULES, CONF_SETBACK_LONG, CONF_SETBACK_SHORT
+    from custom_components.raumklima.planning import STAGE_AWAY_LONG, STAGE_AWAY_SHORT, STAGE_HOME
+    from custom_components.raumklima.shared import domain_data, get_hub
+
+    freezer.move_to("2026-06-15 12:00:00+00:00")
+    _hub, room = setup
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    ctrl.target_temp = 19.0
+    ctrl.config[CONF_SETBACK_SHORT] = 16.0
+    ctrl.config[CONF_SETBACK_LONG] = 14.0
+    hub = get_hub(hass, None)
+    hub.config[CONF_FROST_NIGHT] = False
+    hub.stage = STAGE_AWAY_SHORT
+
+    ctrl.config[CONF_SCHEDULES] = [
+        {"days": [], "start": "00:00", "end": "00:00", "temperature": 21.0, "always": True}
+    ]
+    _on, target, reason = ctrl.plan()
+    assert reason == "schedule"
+    assert target == 21.0
+
+    # ohne Haken: wie bisher abgesenkt
+    ctrl.config[CONF_SCHEDULES] = [{"days": [], "start": "00:00", "end": "00:00", "temperature": 21.0}]
+    _on, target, reason = ctrl.plan()
+    assert reason == STAGE_AWAY_SHORT
+    assert target < 21.0
+
+    # Urlaub senkt auch ein „immer“-Fenster ab
+    ctrl.config[CONF_SCHEDULES] = [
+        {"days": [], "start": "00:00", "end": "00:00", "temperature": 21.0, "always": True}
+    ]
+    hub.vacation = True
+    hub.stage = STAGE_AWAY_LONG
+    _on, target, reason = ctrl.plan()
+    assert reason == STAGE_AWAY_LONG
+    assert target < 21.0
+    hub.vacation = False
+    hub.stage = STAGE_HOME
+
+
 async def test_homeoffice_fenster(hass: HomeAssistant, setup, trv: FakeTrv, freezer) -> None:
     """Homeoffice: im Fenster gilt der Wunsch, außerhalb der Zeitplan; Raumauswahl wird beachtet."""
     from custom_components.raumklima.const import (

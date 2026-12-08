@@ -1844,4 +1844,7 @@ export const EN = {
   "Pufferspeicher": "Buffer tank",
   "Wärme gesamt": "Total heat",
   "aus {n} Quellen": "from {n} sources",
+  "Auch wenn niemand da ist": "Even when nobody is home",
+  "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "applies when away too – only vacation lowers it",
+  "bei Abwesenheit wird wie gewohnt abgesenkt": "lowered as usual when nobody is home",
 };

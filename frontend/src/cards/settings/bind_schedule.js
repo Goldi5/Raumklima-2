@@ -119,6 +119,13 @@ export const BindScheduleMethods = {
       if (w.sources.length === ids.length) w.sources = [];
       this._pushSched(id);
     });
+    on("click", "[data-schedalways]", (el) => () => {
+      const [id, i] = sp(el.dataset.schedalways);
+      const w = this._schedList(id, this._schedSeed(id) || [])[parseInt(i, 10)];
+      if (!w) return;
+      w.always = !w.always;
+      this._pushSched(id);
+    });
     on("click", "[data-scheddel]", (el) => () => {
       const [id, i] = sp(el.dataset.scheddel);
       this._schedList(id, this._schedSeed(id) || []).splice(parseInt(i, 10), 1);

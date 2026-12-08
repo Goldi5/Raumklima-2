@@ -1844,4 +1844,7 @@ export const FR = {
   "Pufferspeicher": "Ballon tampon",
   "Wärme gesamt": "Chaleur totale",
   "aus {n} Quellen": "de {n} sources",
+  "Auch wenn niemand da ist": "Même en cas d’absence",
+  "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "s’applique aussi en absence – seul le mode vacances abaisse",
+  "bei Abwesenheit wird wie gewohnt abgesenkt": "abaissé comme d’habitude en absence",
 };

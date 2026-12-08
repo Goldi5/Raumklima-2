@@ -26,7 +26,7 @@ Oui. L’abaissement et le préchauffage suivent votre présence réelle (télé
 ### Puis-je définir des heures de chauffe fixes ?
 Oui – sous *Réglages → pièce → Planning*. Vous y créez des plages horaires avec jours de la semaine, de/à et
 température cible, p. ex. « tous les jours 19–21 h 22 °C ». Le planning ne règle que la consigne : fenêtre, gel,
-moisissures, pause de chauffage et absence restent prioritaires. Pour « un peu plus chaud un moment », il y a le
+moisissures, pause de chauffage et absence restent prioritaires – sauf si vous activez **Même en cas d’absence** pour la plage (bêta) : elle s’applique alors même quand personne n’est là (seul le mode vacances abaisse). Pour « un peu plus chaud un moment », il y a le
 bouton **Plus chaud** (boost) sur la carte de pièce. Une fois la vitesse de chauffe apprise, la pièce démarre à temps pour être chaude au début de la plage.
 
 ## Le chauffage ne fait pas ce que je veux

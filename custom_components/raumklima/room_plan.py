@@ -52,6 +52,7 @@ from .planning import (
     STAGE_AWAY_SHORT,
     frost_night_setback,
     schedule_target,
+    schedule_window,
     schedule_window_end,
     setback_target,
 )
@@ -382,6 +383,10 @@ class PlanMixin:
         stage = hub.stage_for_room(self.entry.entry_id)
         if stage not in AWAY_STAGES:
             return None
+        if self.schedule_always_active(ctx):
+            # Zeitfenster mit „auch wenn niemand da ist“: der Zeitplan gilt (Facebook-Wunsch,
+            # z. B. 19–23 Uhr 21 °C, egal ob jemand zu Hause ist). Urlaub senkt weiter ab.
+            return None
         if self._manual_until and ctx.now < self._manual_until:
             return True, self.target_temp, REASON_MANUAL
         mold = None
@@ -411,6 +416,13 @@ class PlanMixin:
         if schedule_target(self.plan_schedules, ctx.local_now) is None:
             return True, target, stage
         return None
+
+    def schedule_always_active(self, ctx: _PlanContext) -> bool:
+        """Läuft gerade ein eigenes Zeitfenster, das auch bei Abwesenheit gilt?"""
+        if self.schedule_entity or ctx.hub.vacation:
+            return False
+        win = schedule_window(self.plan_schedules, ctx.local_now)
+        return bool(win and win.get("always"))
 
     def _rule_expire_manual(self, ctx: _PlanContext) -> PlanResult:
         """Kein Ergebnis – räumt nur auf: abgelaufene Handverstellung verwerfen.

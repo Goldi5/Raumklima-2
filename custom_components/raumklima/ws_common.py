@@ -556,6 +556,8 @@ ROOM_CHANGES = vol.Schema(
                             vol.All(vol.Coerce(int), vol.Range(0, 6))
                         ],
                         vol.Optional("sources", default=[]): [str],
+                        # Fenster gilt auch, wenn niemand da ist (Abwesenheit senkt nicht ab)
+                        vol.Optional("always", default=False): vol.Boolean(),
                     }
                 ],
                 vol.Length(max=SCHEDULE_MAX),
