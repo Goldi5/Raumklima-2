@@ -13,9 +13,12 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AC_HEAT,
+    CONF_EXTRA_TRVS,
     CONF_SOLAR_FACADE,
+    CONF_TRV,
     CONF_TRV_INTERVAL,
     CONF_VALVE_CONTROL,
+    DOMAIN,
     STATUS_HEATING,
     STATUS_TRV,
     VALVE_STALE_MINUTES,
@@ -78,15 +81,33 @@ OUTAGE_MIN_SECONDS = 300.0
 class HealthMixin:
     """Gesundheits- und Diagnose-Teil des Raum-Controllers."""
 
+    def _other_room_trvs(self) -> list[str]:
+        """Thermostate der anderen Räume (#121).
+
+        Die Konfigurationen stehen in den Config-Einträgen – die sind auch dann schon da,
+        wenn die Räume gerade erst nacheinander starten.
+        """
+        own = getattr(getattr(self, "entry", None), "entry_id", None)
+        out: list[str] = []
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if entry.entry_id == own:
+                continue
+            cfg = {**(getattr(entry, "data", None) or {}), **(getattr(entry, "options", None) or {})}
+            trv = cfg.get(CONF_TRV)
+            if trv:
+                out.append(str(trv))
+            out.extend(str(x) for x in (cfg.get(CONF_EXTRA_TRVS) or []) if x)
+        return out
+
     def _find_valve_sensor(self) -> str | None:
         """Ventilstellung passend zum Thermostat finden (Suchschritte: valve_finder.STEPS)."""
         extras = [getattr(extra, "entity_id", "") for extra in getattr(self, "extra_trvs", [])]
-        return ValveFinder(self.hass, self.trv, extras).find()
+        return ValveFinder(self.hass, self.trv, extras, self._other_room_trvs()).find()
 
     def _find_valve_actuator(self) -> str | None:
         """Stellglied für die direkte Ventilöffnung finden (`number`, z. B. SONOFF TRVZB)."""
         extras = [getattr(extra, "entity_id", "") for extra in getattr(self, "extra_trvs", [])]
-        return ValveFinder(self.hass, self.trv, extras).find_actuator()
+        return ValveFinder(self.hass, self.trv, extras, self._other_room_trvs()).find_actuator()
 
     @property
     def ac_heat_active(self) -> bool:

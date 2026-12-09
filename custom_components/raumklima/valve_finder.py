@@ -81,14 +81,39 @@ def name_related(candidate: str, target: str) -> bool:
 class ValveFinder:
     """Sucht den Ventilsensor für ein Thermostat (siehe ``STEPS``)."""
 
-    def __init__(self, hass: HomeAssistant, trv: str, extra_trvs: Iterable[str] = ()) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        trv: str,
+        extra_trvs: Iterable[str] = (),
+        foreign_trvs: Iterable[str] = (),
+    ) -> None:
         self.hass = hass
         self.trv = trv
         self.extra_trvs = list(extra_trvs)
+        # Thermostate der anderen Räume: deren Ventilsensoren gehören nicht zu diesem Raum (#121)
+        self.foreign_trvs = [e for e in foreign_trvs if e]
         self.registry = er.async_get(hass)
         self.devices = dr.async_get(hass)
         self.trv_entry = self.registry.async_get(trv)
         self.trv_area = self.area_of(self.trv_entry) if self.trv_entry else None
+        self._own_devices_set = {
+            e.device_id
+            for e in (self.registry.async_get(x or "") for x in [trv, *self.extra_trvs])
+            if e is not None and e.device_id
+        }
+        self._foreign_devices = {
+            e.device_id
+            for e in (self.registry.async_get(x) for x in self.foreign_trvs)
+            if e is not None and e.device_id
+        }
+        # Der Ventilsensor kann auf einem zweiten Gerät desselben Thermostats liegen (#15, Danfoss Ally).
+        # Dann verrät der Gerätename die Zugehörigkeit.
+        self._foreign_devices_names = {
+            name
+            for name in (self.name_of(e) for e in (self.registry.async_get(x) for x in self.foreign_trvs) if e)
+            if name
+        }
         self._heating_devices = {
             e.device_id for e in self.registry.entities.values() if e.domain == "climate" and e.device_id
         }
@@ -151,6 +176,21 @@ class ValveFinder:
             if self.usable(entry):
                 return entry.entity_id
         return None
+
+    def _foreign_thermostat_device(self, entry: er.RegistryEntry) -> bool:
+        """Hängt der Sensor am Gerät eines *anderen* Raums? (#121)
+
+        Der letzte Suchschritt („der einzige passende Sensor") nahm bisher den einzigen
+        Ventilsensor der ganzen Anlage – auch wenn er am Thermostat eines anderen Raums saß.
+        Nach einem Neustart zeigten dann alle Räume die Ventilstellung dieses einen Geräts.
+        """
+        if entry.device_id is None or entry.device_id in self._own_devices_set:
+            return False
+        if entry.device_id in self._foreign_devices:
+            return True
+        # Zweites Gerät desselben Thermostats: gleicher Gerätename (#15, Danfoss Ally)
+        name = self.name_of(entry)
+        return bool(name) and name in self._foreign_devices_names
 
     def pick_actuator(self, entries: Iterable[er.RegistryEntry]) -> str | None:
         """Bevorzugt ausdrücklich „Öffnung“ (…_valve_opening_degree), sonst das erste passende."""
@@ -241,7 +281,10 @@ class ValveFinder:
         loose = [
             e.entity_id
             for e in self.registry.entities.values()
-            if e.device_id and self.usable(e) and self.same_area(e)
+            if e.device_id
+            and self.usable(e)
+            and self.same_area(e)
+            and not self._foreign_thermostat_device(e)
         ]
         return loose[0] if len(loose) == 1 else None
 
@@ -291,5 +334,9 @@ class ValveFinder:
         )
 
     def _step_only_one_actuator(self) -> str | None:
-        loose = [e.entity_id for e in self.registry.entities.values() if self.usable_actuator(e) and self.same_area(e)]
+        loose = [
+            e.entity_id
+            for e in self.registry.entities.values()
+            if self.usable_actuator(e) and self.same_area(e) and not self._foreign_thermostat_device(e)
+        ]
         return loose[0] if len(loose) == 1 else None

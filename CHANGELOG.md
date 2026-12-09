@@ -1,3 +1,14 @@
+## 2.0.4b10 – 2026-12-09
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Fremdes Ventil nach dem Neustart (#121):** Meldet in der ganzen Anlage nur ein Raum seine
+  Ventilstellung, bekamen bisher *alle* Räume ohne eigenen Sensor diesen Wert – nach einem
+  Neustart stand dann überall das Ventil dieses einen Raums. Der letzte Suchschritt („der einzige
+  passende Sensor“) überspringt jetzt Sensoren und Stellglieder, die am Thermostat eines anderen
+  Raums hängen. Der eigene Raum findet seinen Sensor unverändert.
+
 ## 2.0.4b9 – 2026-12-09
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
