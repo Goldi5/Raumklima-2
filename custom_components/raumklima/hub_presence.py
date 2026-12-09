@@ -262,6 +262,13 @@ class PresenceMixin(CalendarMixin):
             new = STAGE_HOME
             anyone = True
         else:
+            # Beim Start ist der Kalender noch nicht abgefragt (der Abruf läuft als Task).
+            # Dann die aus dem Speicher wiederhergestellte Stufe stehen lassen: sonst rechnet
+            # der erste Durchlauf mit calendar_mode=None und senkt die Wohnung für eine
+            # Sekunde ab, bis „Homeoffice/zu Hause“ bekannt ist. Der Kalenderabruf wertet
+            # danach selbst neu aus (siehe ``async_check_calendar``).
+            if initial and self.opt(CONF_CALENDAR) and self._calendar_fetched is None:
+                return
             self.persons = {p: self._person_status(p, geo, now) for p in self.residents}
             phones = any(p["present"] for p in self.persons.values())
             # Präsenzmelder: jemand ist zu Hause, auch ohne Handy (nicht im Urlaub – Katze, Blumengießer)
@@ -510,7 +517,9 @@ class PresenceMixin(CalendarMixin):
         parts = []
         if self.calendar_mode:
             parts.append(tr("Kalender: „{s}“", s=self.calendar_summary))
-        if stage == STAGE_GUESTS:
+        if stage == STAGE_GUESTS and self.guests:
+            # Nur der Schalter – ein Homeoffice-Termin im Kalender steht schon oben und darf
+            # nicht als „Schalter ist an“ erscheinen.
             parts.append(tr("Schalter „Gäste da“ ist an"))
         if self.vacation:
             parts.append(tr("Urlaub ist an"))

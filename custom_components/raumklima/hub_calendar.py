@@ -184,6 +184,10 @@ class CalendarMixin:
             school_calendar = self.opt(CONF_SCHOOL_CALENDAR)
             if not configured and not school_calendar:
                 return
+            # Erster Abruf nach dem Start: danach auch ohne Moduswechsel neu auswerten.
+            # Beim Start wartet die Anwesenheit auf den Kalender (siehe ``_evaluate_presence``);
+            # ohne diesen Anstoß bliebe sie bis zum nächsten Takt auf dem gespeicherten Stand.
+            first = self._calendar_fetched is None
             now = dt_util.now()
             start = now - timedelta(hours=1)
             end = now + timedelta(days=7)
@@ -259,7 +263,7 @@ class CalendarMixin:
                 (e for e in all_events if not any(a is e for a in active) and str(e.get("start") or "") > now.isoformat()),
                 key=lambda e: str(e.get("start") or ""),
             )[:10]
-            if self._apply_calendar(found_mode, found_summary, found_source):
+            if self._apply_calendar(found_mode, found_summary, found_source) or first:
                 self._evaluate_presence()
             self._apply_school_holiday(found_school, school_dates)
         finally:

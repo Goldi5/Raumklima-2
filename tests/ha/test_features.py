@@ -65,6 +65,55 @@ async def test_calendar_vacation_and_homeoffice(hass: HomeAssistant, trv: FakeTr
     assert trv.setpoint == 22.0
 
 
+async def test_neustart_mit_homeoffice_senkt_raeume_nicht_kurz_ab(
+    hass: HomeAssistant, trv: FakeTrv, sensors
+) -> None:
+    """Beim Start wartet die Anwesenheit auf den Kalender (Bastis Diagnose 9.12.).
+
+    Vorher rechnete der erste Durchlauf mit ``calendar_mode=None``, senkte alle Räume für
+    eine Sekunde ab und schrieb die Werte an die Thermostate; der Kalenderabruf hob sie
+    gleich danach wieder auf.
+    """
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": []})
+    hub, _room = await _setup(
+        hass, {"calendar_entity": "calendar.familie", "residents": ["person.b"], "zone": "zone.home"}
+    )
+    h = hub.runtime_data
+    assert h.stage == "guests"
+    h.last_present = dt_util.utcnow() - timedelta(hours=2)
+    # Neustart nachstellen: Stufe kommt aus dem Speicher, der Kalender ist noch nicht da.
+    h.stage = "guests"
+    h.calendar_mode = None
+    h._calendar_fetched = None
+    with patch.object(h, "_maybe_refresh_calendar", lambda: None):  # Abruf läuft noch
+        h._evaluate_presence(initial=True)
+    assert h.stage == "guests", "ohne Kalender darf der Start nicht auf „kurz weg“ springen"
+    assert trv.setpoint == 22.0, "in der ersten Sekunde darf kein Absenk-Sollwert rausgehen"
+
+
+async def test_gaeste_grund_nennt_schalter_nur_wenn_er_an_ist(
+    hass: HomeAssistant, trv: FakeTrv, sensors
+) -> None:
+    """Ein Homeoffice-Termin ist kein „Schalter Gäste da“ (falscher Log-Text)."""
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": []})
+    hub, _room = await _setup(
+        hass, {"calendar_entity": "calendar.familie", "residents": ["person.b"], "zone": "zone.home"}
+    )
+    h = hub.runtime_data
+    h.guests = False
+    h.calendar_mode = "home"
+    h.calendar_summary = "Homeoffice"
+    why = h._presence_why("guests")
+    assert "Homeoffice" in why
+    assert "Schalter" not in why
+    h.guests = True
+    assert "Schalter" in h._presence_why("guests")
+
+
 async def test_school_holidays_shift_morning_schedule(
     hass: HomeAssistant, trv: FakeTrv, sensors, freezer
 ) -> None:

@@ -1,3 +1,16 @@
+## 2.0.4b7 – 2026-12-09
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Neustart senkte die Wohnung kurz ab, obwohl „Homeoffice“ im Kalender stand:** Nach einem Neustart
+  wurde die Anwesenheit ausgewertet, bevor der Kalender gelesen war. Für rund eine Sekunde galt
+  „niemand da“, alle Räume bekamen Absenk-Sollwerte, und der gleich folgende Kalenderabruf hob sie
+  wieder auf. Die erste Auswertung wartet jetzt auf den Kalender; der erste Abruf wertet danach auf
+  jeden Fall neu aus.
+- **Falscher Grund im Protokoll:** Bei einem Homeoffice-Termin stand „Schalter ‚Gäste da‘ ist an“,
+  obwohl der Schalter aus war. Der Text nennt den Schalter jetzt nur, wenn er wirklich an ist.
+
 ## 2.0.4b6 – 2026-12-08
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
