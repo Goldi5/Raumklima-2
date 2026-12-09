@@ -116,18 +116,24 @@ class PresenceInput:
     vacation: bool
     guests: bool
     preheat: bool
+    calendar_home: bool = False  # Kalender sagt „jemand ist zu Hause“ (ohne Schalter)
 
 
 def presence_stage(p: PresenceInput) -> str:
     """Stufe der Wohnung bestimmen."""
     if not p.configured or p.anyone_present:
         return STAGE_HOME
+    # Der Schalter „Gäste da“ ist eine bewusste Entscheidung und gilt immer.
     if p.guests:
         return STAGE_GUESTS
     if p.preheat:
         return STAGE_PREHEAT
+    # Urlaub schlägt den Kalender: sonst bliebe die Wohnung wegen eines
+    # Homeoffice-Termins im Kalender während des Urlaubs warm.
     if p.vacation:
         return STAGE_AWAY_LONG
+    if p.calendar_home:
+        return STAGE_GUESTS
     minutes = p.minutes_since_present
     if minutes is None or minutes < p.away_delay_min:
         return STAGE_HOME

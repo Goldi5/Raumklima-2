@@ -472,6 +472,16 @@ export const HELP = {
     "From the calendar, home office only applies when presence tracking sees someone at home — an event alone is not enough, you may be at the office. The “Home office” switch is pressed on purpose and heats without presence tracking. Turn this off if the calendar should decide alone.",
     "Depuis le calendrier, le télétravail ne s’applique que si la détection voit quelqu’un à la maison — un rendez-vous seul ne suffit pas, on peut être au bureau. L’interrupteur « Télétravail » est actionné volontairement et chauffe sans détection. Désactiver si le calendrier doit décider seul.",
   ],
+  "Homeoffice prüfen ab": [
+    "So weit müssen alle Bewohner nachweislich weg sein, damit der Kalender-Termin „jemand ist zu Hause“ als überholt gilt. Wer zu Hause ist, dessen Handy liegt in der Regel in der Wohnung – dann wird nicht abgesenkt. Ohne bekannte Ortung bleibt der Kalender die Rückfalllösung. 0,5 km ist der kleinste sinnvolle Wert.",
+    "All residents must verifiably be at least this far away before the calendar event “someone is home” counts as outdated. Someone at home usually leaves their phone in the flat – then heating is not lowered. Without a known location, the calendar remains the fallback. 0.5 km is the smallest sensible value.",
+    "Tous les habitants doivent être au moins à cette distance pour que l’événement « quelqu’un est à la maison » soit considéré comme obsolète. Quand on est à la maison, le téléphone reste en général dans le logement – le chauffage n’est alors pas abaissé. Sans localisation connue, le calendrier reste la solution de repli. 0,5 km est la plus petite valeur utile.",
+  ],
+  "… und das seit": [
+    "So lange müssen alle Bewohner schon weiter als die eingestellte Entfernung weg sein, ohne dass jemand näher kommt. Erst dann wird abgesenkt – und genau einmal gemeldet, nicht bei jedem Takt. Der Schalter „Gäste da“ und ein von Hand eingeschaltetes Homeoffice bleiben davon unberührt.",
+    "All residents must already have been farther away than the configured distance for this long, without anyone approaching. Only then is heating lowered – and you are notified exactly once, not on every tick. The “Guests present” switch and a manually switched-on home office are not affected.",
+    "Tous les habitants doivent déjà être plus loin que la distance réglée depuis aussi longtemps, sans que personne ne s’approche. C’est seulement alors que le chauffage est abaissé – et une notification est envoyée une seule fois, pas à chaque cycle. L’interrupteur « Invités présents » et un télétravail activé manuellement ne sont pas concernés.",
+  ],
   "Homeoffice-Fenster": [
     "Von wann bis wann Homeoffice gilt. Außerhalb dieser Zeit verhält sich der Raum wie immer — der Zeitplan gilt.",
     "When home office applies. Outside this window the room behaves as usual — the schedule applies.",

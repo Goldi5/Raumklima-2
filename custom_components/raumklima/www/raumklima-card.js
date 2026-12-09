@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b7 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b8 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1240,6 +1240,10 @@
     "in dieser Zeit heizen die gewählten Räume auf Wunsch; danach läuft der Zeitplan weiter": "during this time the selected rooms heat to the wish; afterwards the schedule runs again",
     "Homeoffice nur wenn jemand da": "Home office only when someone is home",
     "gilt für Kalendertermine; der Schalter heizt auch ohne Ortung": "applies to calendar events; the switch heats even without presence tracking",
+    "Homeoffice prüfen ab": "Check home office from",
+    "sind alle Bewohner weiter weg, gilt der Kalender nach der Zeit unten als überholt": "if all residents are farther away, the calendar counts as outdated after the time below",
+    "… und das seit": "… and for",
+    "so lange müssen alle weg sein – dann wird abgesenkt und einmal gemeldet": "everyone must be away for this long – then heating is lowered and you are notified once",
     "0 °C = aus; sonst gilt der Zeitplan": "0 °C = off; otherwise the schedule applies",
     "Anwesend · {v}°": "Occupied · {v}°",
     "Bei Anwesenheit": "When someone is present",
@@ -3086,6 +3090,10 @@
     "in dieser Zeit heizen die gewählten Räume auf Wunsch; danach läuft der Zeitplan weiter": "pendant cette période, les pièces choisies chauffent à la consigne ; ensuite la plage horaire reprend",
     "Homeoffice nur wenn jemand da": "Télétravail seulement si quelqu’un est là",
     "gilt für Kalendertermine; der Schalter heizt auch ohne Ortung": "s’applique aux rendez-vous du calendrier ; l’interrupteur chauffe même sans détection de présence",
+    "Homeoffice prüfen ab": "Vérifier le télétravail à partir de",
+    "sind alle Bewohner weiter weg, gilt der Kalender nach der Zeit unten als überholt": "si tous les habitants sont plus loin, le calendrier est considéré comme obsolète après le délai ci-dessous",
+    "… und das seit": "… et depuis",
+    "so lange müssen alle weg sein – dann wird abgesenkt und einmal gemeldet": "tous doivent être absents aussi longtemps – ensuite le chauffage est abaissé et une notification est envoyée",
     "0 °C = aus; sonst gilt der Zeitplan": "0 °C = désactivé ; sinon la plage horaire s’applique",
     "Anwesend · {v}°": "Présence · {v}°",
     "Bei Anwesenheit": "En cas de présence",
@@ -3733,7 +3741,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b7";
+  var RK_VERSION = "2.0.4b8";
 
   // src/styles.js
   var STYLES = `
@@ -6651,6 +6659,16 @@
       "From the calendar, home office only applies when presence tracking sees someone at home — an event alone is not enough, you may be at the office. The “Home office” switch is pressed on purpose and heats without presence tracking. Turn this off if the calendar should decide alone.",
       "Depuis le calendrier, le télétravail ne s’applique que si la détection voit quelqu’un à la maison — un rendez-vous seul ne suffit pas, on peut être au bureau. L’interrupteur « Télétravail » est actionné volontairement et chauffe sans détection. Désactiver si le calendrier doit décider seul."
     ],
+    "Homeoffice prüfen ab": [
+      "So weit müssen alle Bewohner nachweislich weg sein, damit der Kalender-Termin „jemand ist zu Hause“ als überholt gilt. Wer zu Hause ist, dessen Handy liegt in der Regel in der Wohnung – dann wird nicht abgesenkt. Ohne bekannte Ortung bleibt der Kalender die Rückfalllösung. 0,5 km ist der kleinste sinnvolle Wert.",
+      "All residents must verifiably be at least this far away before the calendar event “someone is home” counts as outdated. Someone at home usually leaves their phone in the flat – then heating is not lowered. Without a known location, the calendar remains the fallback. 0.5 km is the smallest sensible value.",
+      "Tous les habitants doivent être au moins à cette distance pour que l’événement « quelqu’un est à la maison » soit considéré comme obsolète. Quand on est à la maison, le téléphone reste en général dans le logement – le chauffage n’est alors pas abaissé. Sans localisation connue, le calendrier reste la solution de repli. 0,5 km est la plus petite valeur utile."
+    ],
+    "… und das seit": [
+      "So lange müssen alle Bewohner schon weiter als die eingestellte Entfernung weg sein, ohne dass jemand näher kommt. Erst dann wird abgesenkt – und genau einmal gemeldet, nicht bei jedem Takt. Der Schalter „Gäste da“ und ein von Hand eingeschaltetes Homeoffice bleiben davon unberührt.",
+      "All residents must already have been farther away than the configured distance for this long, without anyone approaching. Only then is heating lowered – and you are notified exactly once, not on every tick. The “Guests present” switch and a manually switched-on home office are not affected.",
+      "Tous les habitants doivent déjà être plus loin que la distance réglée depuis aussi longtemps, sans que personne ne s’approche. C’est seulement alors que le chauffage est abaissé – et une notification est envoyée une seule fois, pas à chaque cycle. L’interrupteur « Invités présents » et un télétravail activé manuellement ne sont pas concernés."
+    ],
     "Homeoffice-Fenster": [
       "Von wann bis wann Homeoffice gilt. Außerhalb dieser Zeit verhält sich der Raum wie immer — der Zeitplan gilt.",
       "When home office applies. Outside this window the room behaves as usual — the schedule applies.",
@@ -7019,6 +7037,8 @@
     preheat_eta_km: { unit: " km", step: 10, min: 0, max: 200, dec: 0 },
     vacation_km: { unit: " km", step: 10, min: 0, max: 1e3, dec: 0 },
     vacation_hours: { unit: " h", step: 1, min: 1, max: 96, dec: 0 },
+    home_office_check_km: { unit: " km", step: 0.5, min: 0.5, max: 20, dec: 1 },
+    home_office_check_minutes: { unit: " min", step: 15, min: 15, max: 240, dec: 0 },
     work_zone_minutes: { unit: " min", step: 1, min: 0, max: 120, dec: 0 },
     heating_limit: { unit: " °C", step: 0.5, min: 5, max: 25, dec: 1 },
     cold_snap_temp: { unit: " °C", step: 0.5, min: 0, max: 20, dec: 1 },
@@ -7130,6 +7150,8 @@
     home_office_from: "08:00",
     home_office_to: "17:00",
     home_office_check: true,
+    home_office_check_km: 1,
+    home_office_check_minutes: 90,
     home_sensors: "mmwave",
     work_zone_minutes: 5,
     vacation_km: 0,
@@ -7481,6 +7503,16 @@
             this._optToggle(H, "home_office_check", this._hubOpt("home_office_check") !== false),
             "gilt für Kalendertermine; der Schalter heizt auch ohne Ortung"
           ),
+          this._hubOpt("home_office_check") !== false ? this._row(
+            "Homeoffice prüfen ab",
+            this._num(H, "home_office_check_km", this._hubOpt("home_office_check_km") ?? 1),
+            "sind alle Bewohner weiter weg, gilt der Kalender nach der Zeit unten als überholt"
+          ) : "",
+          this._hubOpt("home_office_check") !== false ? this._row(
+            "… und das seit",
+            this._num(H, "home_office_check_minutes", this._hubOpt("home_office_check_minutes") ?? 90),
+            "so lange müssen alle weg sein – dann wird abgesenkt und einmal gemeldet"
+          ) : "",
           this._row(
             "Homeoffice über Entität",
             this._select(H, "home_office_entity", ch.signals || [], this._hubOpt("home_office_entity"), "– keiner –"),
@@ -7505,7 +7537,7 @@
             this._hubOpt("plan_selector") ? t("gerade: {p} – je Raum unter Zeitplan → Weitere Einstellungen festlegen, was in welchem Plan gilt", { p: esc((st.plan || {}).now || "–") }) : "z. B. Auswahl-Helfer „Arbeitszeit / frei / krank“ – jeder Raum bekommt je Plan seinen eigenen Zeitplan"
           ),
           this._hubOpt("school_calendar_entity") ? this._row(t("Schulferien – jetzt"), this._v(st.school_holiday ? `${esc(st.school_holiday)} · ${st.school_shift_minutes ? t("morgens {n} min später", { n: st.school_shift_minutes }) : t("keine Verschiebung")}` : t("keine Schulferien"), !st.school_holiday), "") : ""
-        ].join(""), "hub", ["home_office_from", "home_office_to", "home_office_rooms", "home_office_check", "home_office_entity", "calendar_entity", "school_calendar_entity", "school_shift_minutes"]),
+        ].join(""), "hub", ["home_office_from", "home_office_to", "home_office_rooms", "home_office_check", "home_office_check_km", "home_office_check_minutes", "home_office_entity", "calendar_entity", "school_calendar_entity", "school_shift_minutes"]),
         ...(() => {
           const cal = st.calendar;
           if (!cal) return [];

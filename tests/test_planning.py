@@ -155,6 +155,9 @@ def test_stages():
     assert presence_stage(_p(minutes_since_present=60 * 30)) == STAGE_AWAY_LONG
     assert presence_stage(_p(vacation=True, minutes_since_present=1)) == STAGE_AWAY_LONG
     assert presence_stage(_p(guests=True, minutes_since_present=999)) == STAGE_GUESTS
+    assert presence_stage(_p(calendar_home=True, minutes_since_present=999)) == STAGE_GUESTS
+    # Der Kalender darf den Urlaub nicht aushebeln (Homeoffice-Termin + Urlaubsschalter).
+    assert presence_stage(_p(calendar_home=True, vacation=True, minutes_since_present=999)) == STAGE_AWAY_LONG
     assert presence_stage(_p(preheat=True, minutes_since_present=999)) == STAGE_PREHEAT
     assert presence_stage(_p(configured=False)) == STAGE_HOME
 

@@ -188,6 +188,8 @@ CONF_HOME_OFFICE_FROM: Final = "home_office_from"  # Homeoffice-Fenster: von
 CONF_HOME_OFFICE_TO: Final = "home_office_to"  # Homeoffice-Fenster: bis
 CONF_HOME_OFFICE_ROOMS: Final = "home_office_rooms"  # Räume (leer = alle mit Thermostat)
 CONF_HOME_OFFICE_CHECK: Final = "home_office_check"  # Kalender-Homeoffice nur, wenn jemand da ist
+CONF_HOME_OFFICE_CHECK_KM: Final = "home_office_check_km"  # … und alle weiter als so viele km weg sind
+CONF_HOME_OFFICE_CHECK_MINUTES: Final = "home_office_check_minutes"  # … und das schon so viele Minuten
 CONF_NIGHT_ENTITY: Final = "night_entity"  # HA-Schalter, der die Nachtruhe schaltet
 CONF_HOME_OFFICE_ENTITY: Final = "home_office_entity"  # HA-Schalter, der Homeoffice schaltet
 CONF_PRESENCE_TARGET: Final = "presence_target"  # °C, solange jemand im Raum ist (0 = aus)
@@ -381,6 +383,8 @@ HUB_DEFAULTS: Final = {
     CONF_HOME_OFFICE_TO: "17:00",
     CONF_HOME_OFFICE_ROOMS: [],
     CONF_HOME_OFFICE_CHECK: True,
+    CONF_HOME_OFFICE_CHECK_KM: 1.0,
+    CONF_HOME_OFFICE_CHECK_MINUTES: 90,
     CONF_NIGHT_ENTITY: None,
     CONF_HOME_OFFICE_ENTITY: None,
     CONF_CALENDAR: None,

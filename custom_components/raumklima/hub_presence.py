@@ -14,6 +14,9 @@ from .const import (
     CONF_AWAY_DELAY,
     CONF_CALENDAR,
     CONF_GUESTS_ROOMS,
+    CONF_HOME_OFFICE_CHECK,
+    CONF_HOME_OFFICE_CHECK_KM,
+    CONF_HOME_OFFICE_CHECK_MINUTES,
     CONF_HOME_SENSORS,
     CONF_LONG_AWAY_HOURS,
     CONF_PREHEAT_ETA_KM,
@@ -259,6 +262,8 @@ class PresenceMixin(CalendarMixin):
         if self.opt(CONF_PRESENCE_OFF) or not self.presence_configured or (geo is None and self.presence_source != PRESENCE_SOURCE_WIFI):
             self.persons = {}
             self.sensed = []
+            self._cal_home_away_since = None
+            self._cal_home_expired = False
             new = STAGE_HOME
             anyone = True
         else:
@@ -284,6 +289,7 @@ class PresenceMixin(CalendarMixin):
                 self.persons[p]["approaching"] = False
                 self.persons[p]["eta_min"] = None
             self._auto_vacation(anyone, now)
+            self._update_calendar_home(cal, anyone, now)
             if anyone:
                 if self._was_present is False and self.vacation and phones:
                     _LOGGER.info("Ankunft – Urlaub beendet")
@@ -346,7 +352,8 @@ class PresenceMixin(CalendarMixin):
                     away_delay_min=0.0 if self._work_bypass else float(self.opt(CONF_AWAY_DELAY)),
                     long_away_hours=float(self.opt(CONF_LONG_AWAY_HOURS)),
                     vacation=self.vacation or cal == CAL_AWAY,
-                    guests=self.guests or cal == CAL_HOME,
+                    guests=self.guests,
+                    calendar_home=cal == CAL_HOME and not self._cal_home_expired,
                     preheat=self._preheat_until is not None,
                 )
             )
@@ -377,6 +384,55 @@ class PresenceMixin(CalendarMixin):
         else:
             self._save()
             self._changed(rooms=False)
+
+    def _update_calendar_home(self, cal: str | None, anyone: bool, now: datetime) -> None:
+        """Kalender-„jemand ist zu Hause“ auf Bewährung: prüfen, ob wirklich jemand da ist.
+
+        Der Kalender ist der Rückfall, wenn keine Ortung verfügbar ist (Handy aus, kein
+        Tracker, Gast ohne Handy). Sind dagegen alle Bewohner nachweislich weit weg und
+        kommt niemand näher, gilt der Termin nach der eingestellten Zeit als überholt und
+        die Wohnung wird normal abgesenkt. Bewusst nicht dauerhaft gespeichert: nach einem
+        Neustart wird wieder von vorn geprüft. Der Schalter „Gäste da“ und ein von Hand
+        eingeschaltetes Homeoffice bleiben davon unberührt.
+        """
+        manual = self.home_office or self.home_office_entity_on()
+        if (
+            cal != CAL_HOME
+            or not self.opt(CONF_HOME_OFFICE_CHECK)
+            or manual
+            or self.guests
+            or self.vacation
+            or anyone
+            or not self.persons
+        ):
+            self._cal_home_away_since = None
+            self._cal_home_expired = False
+            return
+        km = float(self.opt(CONF_HOME_OFFICE_CHECK_KM) or 0)
+        minutes = float(self.opt(CONF_HOME_OFFICE_CHECK_MINUTES) or 0)
+        valid = [p for p in self.persons.values() if p.get("distance_km") is not None]
+        far = (
+            km > 0
+            and len(valid) == len(self.persons)
+            and all(p["distance_km"] > km for p in valid)
+            and not any(p.get("approaching") for p in valid)
+        )
+        if not far:
+            self._cal_home_away_since = None
+            self._cal_home_expired = False
+            return
+        if self._cal_home_away_since is None:
+            self._cal_home_away_since = now
+        if self._cal_home_expired or now - self._cal_home_away_since < timedelta(minutes=minutes):
+            return
+        self._cal_home_expired = True
+        away_min = f"{minutes:.0f}"
+        away_km = dec(km, 0 if float(km).is_integer() else 1)
+        self.log.add(
+            CAT_PRESENCE,
+            tr("Kalender-Heim gilt nicht mehr"),
+            tr("alle Bewohner seit {m} min weiter als {km} km weg – abgesenkt", m=away_min, km=away_km),
+        )
 
     def _auto_vacation(self, anyone: bool, now: datetime) -> None:
         """Urlaub erkennen: alle Bewohner weit weg – und das schon eine Weile.
@@ -517,6 +573,8 @@ class PresenceMixin(CalendarMixin):
         parts = []
         if self.calendar_mode:
             parts.append(tr("Kalender: „{s}“", s=self.calendar_summary))
+        if self.calendar_mode == CAL_HOME and self._cal_home_expired:
+            parts.append(tr("Kalender-Heim gilt nicht – alle Bewohner weit weg"))
         if stage == STAGE_GUESTS and self.guests:
             # Nur der Schalter – ein Homeoffice-Termin im Kalender steht schon oben und darf
             # nicht als „Schalter ist an“ erscheinen.
@@ -547,7 +605,21 @@ class PresenceMixin(CalendarMixin):
         return "; ".join(parts)
 
     def _announce_stage(self, old: str, new: str) -> None:
-        if new == STAGE_AWAY_SHORT:
+        if self.calendar_mode == CAL_HOME and self._cal_home_expired and new in AWAY_STAGES:
+            # Eine Meldung statt „Alle weg“ + Extrameldung – mit dem Grund (Kalender-Termin).
+            km = float(self.opt(CONF_HOME_OFFICE_CHECK_KM) or 0)
+            minutes = float(self.opt(CONF_HOME_OFFICE_CHECK_MINUTES) or 0)
+            self.notify(
+                KIND_PRESENCE,
+                tr("🏠 Homeoffice im Kalender, aber niemand da"),
+                tr(
+                    "Alle sind seit {m} min mehr als {km} km weg – die Heizung{where} ist abgesenkt.",
+                    m=f"{minutes:.0f}",
+                    km=dec(km, 0 if float(km).is_integer() else 1),
+                    where=self._where(),
+                ),
+            )
+        elif new == STAGE_AWAY_SHORT:
             self.notify(KIND_PRESENCE, tr("🏠 Alle weg"), tr("Heizung{where} ist abgesenkt (kurze Abwesenheit).", where=self._where()))
         elif new == STAGE_AWAY_LONG:
             self.notify(KIND_PRESENCE, tr("🧳 Länger weg"), tr("Heizung{where} ist auf die Abwesenheits-Temperatur abgesenkt.", where=self._where()))
@@ -573,7 +645,7 @@ class PresenceMixin(CalendarMixin):
         if (
             not self.presence_configured
             or self.guests
-            or self.calendar_mode == CAL_HOME
+            or self.calendar_home
             or self.home_office_active
         ):
             return False

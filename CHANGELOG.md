@@ -1,3 +1,21 @@
+## 2.0.4b8 – 2026-12-09
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Homeoffice im Kalender, aber alle sind weg:** Steht „jemand ist zu Hause“ nur im Kalender und
+  sind alle Bewohner nachweislich weiter weg, gilt der Termin nach einer einstellbaren Zeit als
+  überholt – die Wohnung wird dann normal abgesenkt. Zwei neue Regler: Entfernung (Standard 1 km)
+  und Dauer (Standard 90 min). Die Meldung kommt genau einmal, nicht bei jedem Takt. Wer zu Hause
+  ist, dessen Handy liegt in der Regel in der Wohnung; ein unbekannter Standort lässt den Kalender
+  als Rückfall stehen. Der Schalter „Gäste da“ und ein von Hand eingeschaltetes Homeoffice bleiben
+  unberührt.
+
+### Behoben
+- **Homeoffice-Termin blockierte den Urlaub:** Ein Kalender-Termin „zu Hause“ verhinderte bisher
+  auch bei eingeschaltetem Urlaub das Absenken. Urlaub hat jetzt Vorrang – der Schalter „Gäste da“
+  weiterhin auch davor.
+
 ## 2.0.4b7 – 2026-12-09
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

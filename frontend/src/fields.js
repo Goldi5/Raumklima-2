@@ -8,6 +8,8 @@ export const RK_NUM = {
   preheat_eta_km: { unit: " km", step: 10, min: 0, max: 200, dec: 0 },
   vacation_km: { unit: " km", step: 10, min: 0, max: 1000, dec: 0 },
   vacation_hours: { unit: " h", step: 1, min: 1, max: 96, dec: 0 },
+  home_office_check_km: { unit: " km", step: 0.5, min: 0.5, max: 20, dec: 1 },
+  home_office_check_minutes: { unit: " min", step: 15, min: 15, max: 240, dec: 0 },
   work_zone_minutes: { unit: " min", step: 1, min: 0, max: 120, dec: 0 },
   heating_limit: { unit: " °C", step: 0.5, min: 5, max: 25, dec: 1 },
   cold_snap_temp: { unit: " °C", step: 0.5, min: 0, max: 20, dec: 1 },

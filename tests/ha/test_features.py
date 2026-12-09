@@ -114,6 +114,79 @@ async def test_gaeste_grund_nennt_schalter_nur_wenn_er_an_ist(
     assert "Schalter" in h._presence_why("guests")
 
 
+async def test_homeoffice_verfaellt_wenn_alle_nachweislich_weg_sind(
+    hass: HomeAssistant, trv: FakeTrv, sensors, freezer
+) -> None:
+    """Bastis Idee: Homeoffice im Kalender, aber alle sind weit weg → nach der Prüfzeit absenken.
+
+    Die Meldung kommt genau einmal, nicht bei jedem Takt. Der Schalter „Gäste da“ und
+    unbekannte Ortungen bleiben davon unberührt (siehe nächster Test).
+    """
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": ["device_tracker.handy"]})
+    hass.states.async_set(
+        "device_tracker.handy", "not_home", {"latitude": 52.6, "longitude": 13.5, "gps_accuracy": 20}
+    )
+    hub, _room = await _setup(
+        hass,
+        {
+            "calendar_entity": "calendar.familie",
+            "residents": ["person.b"],
+            "zone": "zone.home",
+            "home_office_check_km": 1,
+            "home_office_check_minutes": 90,
+        },
+    )
+    h = hub.runtime_data
+    h.last_present = dt_util.utcnow() - timedelta(hours=3)
+    h._evaluate_presence()
+    assert h.stage == "guests"
+
+    def meldungen() -> int:
+        return len([e for e in h.log.entries if "Kalender-Heim gilt nicht mehr" in str(e.get("msg") or "")])
+
+    freezer.tick(timedelta(minutes=89))
+    h._evaluate_presence()
+    assert h.stage == "guests", "vor Ablauf der Prüfzeit gilt der Kalender weiter"
+
+    freezer.tick(timedelta(minutes=2))
+    h._evaluate_presence()
+    assert h.stage == "away_short"
+    assert meldungen() == 1
+
+    freezer.tick(timedelta(minutes=5))
+    h._evaluate_presence()
+    assert h.stage == "away_short"
+    assert meldungen() == 1, "kein Dauerfeuer bei jedem Takt"
+
+
+async def test_homeoffice_pruefung_wartet_auf_bekannte_ortung(
+    hass: HomeAssistant, trv: FakeTrv, sensors, freezer
+) -> None:
+    """Handy ohne Standort: der Kalender bleibt der Rückfall, es wird nicht abgesenkt."""
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": ["device_tracker.handy"]})
+    hass.states.async_set("device_tracker.handy", "not_home")  # keine Koordinaten
+    hub, _room = await _setup(
+        hass,
+        {
+            "calendar_entity": "calendar.familie",
+            "residents": ["person.b"],
+            "zone": "zone.home",
+            "home_office_check_km": 1,
+            "home_office_check_minutes": 30,
+        },
+    )
+    h = hub.runtime_data
+    h.last_present = dt_util.utcnow() - timedelta(hours=3)
+    freezer.tick(timedelta(hours=2))
+    h._evaluate_presence()
+    assert h.persons["person.b"]["distance_km"] is None
+    assert h.stage == "guests", "ohne Ortung darf der Kalender nicht verfallen"
+
+
 async def test_school_holidays_shift_morning_schedule(
     hass: HomeAssistant, trv: FakeTrv, sensors, freezer
 ) -> None:

@@ -31,6 +31,8 @@ NUM: dict[str, NumField] = {
     "preheat_eta_km": NumField(" km", 10, 0, 200, 0, 'float', 0, 500),
     "vacation_km": NumField(" km", 10, 0, 1000, 0, 'float', 0, 1000),
     "vacation_hours": NumField(" h", 1, 1, 96, 0, 'float', 1, 336),
+    "home_office_check_km": NumField(" km", 0.5, 0.5, 20, 1, 'float', 0.1, 100),
+    "home_office_check_minutes": NumField(" min", 15, 15, 240, 0, 'int', 1, 1440),
     "work_zone_minutes": NumField(" min", 1, 0, 120, 0, 'float', 0, 120),
     "heating_limit": NumField(" °C", 0.5, 5, 25, 1, 'float', 5, 25),
     "cold_snap_temp": NumField(" °C", 0.5, 0, 20, 1, 'float', 0, 20),

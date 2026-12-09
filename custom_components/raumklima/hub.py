@@ -77,6 +77,7 @@ from .insights import Insights
 from .msg import tr
 from .planning import (
     BUILDING_FRSI,
+    CAL_HOME,
     STAGE_HOME,
     STAGE_PREHEAT,
     ForecastHour,
@@ -197,6 +198,10 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self.calendar_mode: str | None = None  # laufender Termin: away / home
         self.calendar_summary: str | None = None
         self.calendar_source: str | None = None  # Kalender-Entität, die den Termin liefert
+        # Kalender sagt „jemand ist zu Hause“: nach einer Weile ohne Anwesenheit prüfen,
+        # ob wirklich niemand da ist (nicht dauerhaft speichern – nach dem Start neu prüfen).
+        self._cal_home_away_since: datetime | None = None
+        self._cal_home_expired = False
         self.school_holiday: str | None = None  # laufender Schulferien-Termin
         self.school_holiday_dates: set[date] = set()  # Ferientage für Zeitplan-Vorlauf
         self._calendar_fetched = None  # letzter get_events-Abruf (datetime)
@@ -297,6 +302,11 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
     @property
     def presence_configured(self) -> bool:
         return bool(self.residents and self.zone)
+
+    @property
+    def calendar_home(self) -> bool:
+        """Kalender sagt „jemand ist zu Hause“ – und die Prüfung hat ihn nicht verworfen."""
+        return self.calendar_mode == CAL_HOME and not self._cal_home_expired
 
     @property
     def frsi(self) -> float:

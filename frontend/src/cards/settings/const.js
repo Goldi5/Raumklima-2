@@ -25,7 +25,7 @@ export const RK_IMPLICIT = {
   preheat_mode: "auto", quiet_mode: "auto", mold_cap: 1.5, wall: "auto", night_airing: "auto", virtual_window: "auto",
   co2_limit: 1000, trv_interval: 0, fast_poll: false, schedule_fallback: "wish", override_minutes: 120, boost_sources: "selected",
   airing_min_minutes: 0, long_airing_minutes: 20, long_airing_remind: 90, airing_occupied_only: true,
-  home_office_from: "08:00", home_office_to: "17:00", home_office_check: true, home_sensors: "mmwave", work_zone_minutes: 5,
+  home_office_from: "08:00", home_office_to: "17:00", home_office_check: true, home_office_check_km: 1, home_office_check_minutes: 90, home_sensors: "mmwave", work_zone_minutes: 5,
   vacation_km: 0, vacation_hours: 12, night_level: "long", report_metric: "auto", storm_gust_kmh: 70, storm_rain_mm: 8,
   presence_delay_min: 5, presence_release_min: 5, presence_pir: false, presence_kind: "auto", room_eco: "auto",
   solar_gain: false, presence_off: false, presence_source: "both", learn_shift: false, frost_night: false,
