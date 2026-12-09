@@ -269,10 +269,10 @@ class PresenceMixin(CalendarMixin):
         else:
             # Beim Start ist der Kalender noch nicht abgefragt (der Abruf läuft als Task).
             # Dann die aus dem Speicher wiederhergestellte Stufe stehen lassen: sonst rechnet
-            # der erste Durchlauf mit calendar_mode=None und senkt die Wohnung für eine
-            # Sekunde ab, bis „Homeoffice/zu Hause“ bekannt ist. Der Kalenderabruf wertet
-            # danach selbst neu aus (siehe ``async_check_calendar``).
-            if initial and self.opt(CONF_CALENDAR) and self._calendar_fetched is None:
+            # ein Durchlauf mit calendar_mode=None und senkt die Wohnung für eine Sekunde ab,
+            # bis „Homeoffice/zu Hause“ bekannt ist (im Log: Gäste → kurz weg → Gäste).
+            # Der Kalenderabruf wertet danach selbst neu aus (siehe ``async_check_calendar``).
+            if self.opt(CONF_CALENDAR) and self._calendar_fetched is None:
                 return
             self.persons = {p: self._person_status(p, geo, now) for p in self.residents}
             phones = any(p["present"] for p in self.persons.values())
@@ -391,9 +391,14 @@ class PresenceMixin(CalendarMixin):
         Der Kalender ist der Rückfall, wenn keine Ortung verfügbar ist (Handy aus, kein
         Tracker, Gast ohne Handy). Sind dagegen alle Bewohner nachweislich weit weg und
         kommt niemand näher, gilt der Termin nach der eingestellten Zeit als überholt und
-        die Wohnung wird normal abgesenkt. Bewusst nicht dauerhaft gespeichert: nach einem
-        Neustart wird wieder von vorn geprüft. Der Schalter „Gäste da“ und ein von Hand
+        die Wohnung wird normal abgesenkt. Der Schalter „Gäste da“ und ein von Hand
         eingeschaltetes Homeoffice bleiben davon unberührt.
+
+        Die Prüfzeit wird *angehalten*, nicht zurückgesetzt, wenn eine Ortung kurz
+        aussetzt oder jemand kurz „kommt näher“ meldet (GPS-Wackler): sonst käme die
+        Frist bei lebendiger Ortung nie zum Ablauf. Zurückgesetzt wird nur, wenn jemand
+        da ist oder wieder in die Nähe kommt. Die Frist selbst wird gespeichert, damit
+        ein Neustart sie nicht wieder auf null stellt.
         """
         manual = self.home_office or self.home_office_entity_on()
         if (
@@ -417,22 +422,25 @@ class PresenceMixin(CalendarMixin):
             and all(p["distance_km"] > km for p in valid)
             and not any(p.get("approaching") for p in valid)
         )
-        if not far:
+        if far:
+            if self._cal_home_away_since is None:
+                self._cal_home_away_since = now
+            if self._cal_home_expired or now - self._cal_home_away_since < timedelta(minutes=minutes):
+                return
+            self._cal_home_expired = True
+            away_min = f"{minutes:.0f}"
+            away_km = dec(km, 0 if float(km).is_integer() else 1)
+            self.log.add(
+                CAT_PRESENCE,
+                tr("Kalender-Heim gilt nicht mehr"),
+                tr("alle Bewohner seit {m} min weiter als {km} km weg – abgesenkt", m=away_min, km=away_km),
+            )
+            return
+        # Jemand ist wieder in der Nähe: der Termin ist wieder glaubwürdig.
+        if km > 0 and any(p["distance_km"] <= km for p in valid):
             self._cal_home_away_since = None
             self._cal_home_expired = False
-            return
-        if self._cal_home_away_since is None:
-            self._cal_home_away_since = now
-        if self._cal_home_expired or now - self._cal_home_away_since < timedelta(minutes=minutes):
-            return
-        self._cal_home_expired = True
-        away_min = f"{minutes:.0f}"
-        away_km = dec(km, 0 if float(km).is_integer() else 1)
-        self.log.add(
-            CAT_PRESENCE,
-            tr("Kalender-Heim gilt nicht mehr"),
-            tr("alle Bewohner seit {m} min weiter als {km} km weg – abgesenkt", m=away_min, km=away_km),
-        )
+        # Sonst (Ortung kurz unbekannt oder Annäherungs-Flackern): Frist anhalten, nicht zurücksetzen.
 
     def _auto_vacation(self, anyone: bool, now: datetime) -> None:
         """Urlaub erkennen: alle Bewohner weit weg – und das schon eine Weile.

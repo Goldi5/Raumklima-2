@@ -351,6 +351,8 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self.guests = bool(stored.get("guests", False))
         self.home_office = bool(stored.get("home_office", False))
         self.last_present = parse_dt(stored.get("last_present"))
+        self._cal_home_away_since = parse_dt(stored.get("cal_home_away_since"))
+        self._cal_home_expired = bool(stored.get("cal_home_expired", False))
         self.heat_today_until = parse_dt(stored.get("heat_today_until"))
         season = stored.get("season") or {}
         self.season = SeasonState(
@@ -492,6 +494,8 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
             "home_office": self.home_office,
             "storm_notified": getattr(self, "_storm_notified", None),
             "last_present": iso(self.last_present),
+            "cal_home_away_since": iso(getattr(self, "_cal_home_away_since", None)),
+            "cal_home_expired": bool(getattr(self, "_cal_home_expired", False)),
             "heat_today_until": iso(self.heat_today_until),
             "stage": self.stage,
             "decision": self.decision,

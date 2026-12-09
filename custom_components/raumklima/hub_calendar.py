@@ -263,6 +263,9 @@ class CalendarMixin:
                 (e for e in all_events if not any(a is e for a in active) and str(e.get("start") or "") > now.isoformat()),
                 key=lambda e: str(e.get("start") or ""),
             )[:10]
+            # Vor der Auswertung als „abgerufen“ markieren: ``_evaluate_presence`` wartet
+            # bis zum ersten Abruf, sonst würde genau diese Auswertung übersprungen.
+            self._calendar_fetched = dt_util.utcnow()
             if self._apply_calendar(found_mode, found_summary, found_source) or first:
                 self._evaluate_presence()
             self._apply_school_holiday(found_school, school_dates)

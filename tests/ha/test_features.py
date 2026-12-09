@@ -187,6 +187,120 @@ async def test_homeoffice_pruefung_wartet_auf_bekannte_ortung(
     assert h.stage == "guests", "ohne Ortung darf der Kalender nicht verfallen"
 
 
+async def test_homeoffice_frist_ueberlebt_kurze_ortungsluecke(
+    hass: HomeAssistant, trv: FakeTrv, sensors, freezer
+) -> None:
+    """Eine kurze Ortungslücke darf die Prüfzeit nicht wieder auf null setzen.
+
+    Sonst käme die Frist bei einem Handy, das zwischendurch kurz keinen Standort
+    meldet, nie zum Ablauf – genau das war bei Basti der Fall.
+    """
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": ["device_tracker.handy"]})
+    far = {"latitude": 52.6, "longitude": 13.5, "gps_accuracy": 20}
+    hass.states.async_set("device_tracker.handy", "not_home", far)
+    hub, _room = await _setup(
+        hass,
+        {
+            "calendar_entity": "calendar.familie",
+            "residents": ["person.b"],
+            "zone": "zone.home",
+            "home_office_check_km": 1,
+            "home_office_check_minutes": 90,
+        },
+    )
+    h = hub.runtime_data
+    h.last_present = dt_util.utcnow() - timedelta(hours=3)
+    h._evaluate_presence()
+    assert h.stage == "guests"
+    since = h._cal_home_away_since
+    assert since is not None
+
+    # Kurze Lücke: Tracker ohne Koordinaten – keine Anwesenheit, aber auch kein „weit weg“.
+    freezer.tick(timedelta(minutes=45))
+    hass.states.async_set("device_tracker.handy", "not_home")
+    h._evaluate_presence()
+    assert h.stage == "guests"
+    assert h._cal_home_away_since == since, "Lücke setzt die Frist nicht zurück"
+
+    # Ortung ist wieder da: die Frist läuft weiter und ist nach insgesamt > 90 min abgelaufen.
+    freezer.tick(timedelta(minutes=46))
+    hass.states.async_set("device_tracker.handy", "not_home", far)
+    h._evaluate_presence()
+    assert h.stage == "away_short"
+    assert len([e for e in h.log.entries if "Kalender-Heim gilt nicht mehr" in str(e.get("msg") or "")]) == 1
+
+
+async def test_homeoffice_frist_ueberlebt_neustart(
+    hass: HomeAssistant, trv: FakeTrv, sensors, freezer
+) -> None:
+    """Die Prüfzeit wird gespeichert und nach einem Neustart weitergeführt (Basti)."""
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": ["device_tracker.handy"]})
+    hass.states.async_set(
+        "device_tracker.handy", "not_home", {"latitude": 52.6, "longitude": 13.5, "gps_accuracy": 20}
+    )
+    hub, _room = await _setup(
+        hass,
+        {
+            "calendar_entity": "calendar.familie",
+            "residents": ["person.b"],
+            "zone": "zone.home",
+            "home_office_check_km": 1,
+            "home_office_check_minutes": 90,
+        },
+    )
+    h = hub.runtime_data
+    h.last_present = dt_util.utcnow() - timedelta(hours=3)
+
+    # So, als wäre der Zeitpunkt vor dem Neustart gespeichert worden:
+    h._cal_home_away_since = dt_util.utcnow() - timedelta(minutes=89)
+    h._cal_home_expired = False
+    h._evaluate_presence()
+    assert h.stage == "guests", "89 min sind noch nicht abgelaufen"
+    assert h._stored()["cal_home_away_since"] is not None
+    assert h._stored()["cal_home_expired"] is False
+
+    # Nach dem Neustart steht der gespeicherte Zeitpunkt weiter zur Verfügung.
+    h._cal_home_away_since = dt_util.utcnow() - timedelta(minutes=91)
+    h._evaluate_presence()
+    assert h.stage == "away_short"
+    assert len([e for e in h.log.entries if "Kalender-Heim gilt nicht mehr" in str(e.get("msg") or "")]) == 1
+
+
+async def test_homeoffice_verfall_bleibt_nach_neustart_bestaetigt(
+    hass: HomeAssistant, trv: FakeTrv, sensors, freezer
+) -> None:
+    """Ein bereits abgelaufener Kalender-Termin meldet sich nach dem Neustart nicht erneut."""
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"device_trackers": ["device_tracker.handy"]})
+    hass.states.async_set(
+        "device_tracker.handy", "not_home", {"latitude": 52.6, "longitude": 13.5, "gps_accuracy": 20}
+    )
+    hub, _room = await _setup(
+        hass,
+        {
+            "calendar_entity": "calendar.familie",
+            "residents": ["person.b"],
+            "zone": "zone.home",
+            "home_office_check_km": 1,
+            "home_office_check_minutes": 90,
+        },
+    )
+    h = hub.runtime_data
+    h.last_present = dt_util.utcnow() - timedelta(hours=3)
+    h._cal_home_away_since = dt_util.utcnow() - timedelta(hours=2)
+    h._cal_home_expired = True
+    h.stage = "away_short"  # so wurde es vor dem Neustart gespeichert
+
+    h._evaluate_presence()
+    assert h.stage == "away_short"
+    assert not [e for e in h.log.entries if "Kalender-Heim gilt nicht mehr" in str(e.get("msg") or "")]
+
+
 async def test_school_holidays_shift_morning_schedule(
     hass: HomeAssistant, trv: FakeTrv, sensors, freezer
 ) -> None:

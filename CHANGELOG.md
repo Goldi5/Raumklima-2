@@ -1,3 +1,17 @@
+## 2.0.4b11 – 2026-12-09
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Kalender-Homeoffice „Goldschmidt“ verfällt nicht mehr nie (#118-Nachspiel):** Sind alle
+  Bewohner nachweislich weiter weg, gilt der Kalender-Termin nach der eingestellten Zeit
+  („weit weg“ und Dauer) als überholt – und die Wohnung wird abgesenkt. Die Prüfzeit wird jetzt
+  *angehalten*, wenn eine Ortung kurz aussetzt oder jemand nur kurz „kommt näher“ (GPS-Wackler):
+  sie wird nicht bei jedem Takt zurückgesetzt. Zusätzlich wird die Prüfzeit gespeichert, sodass
+  ein Neustart (z. B. mehrfach an einem Tag) sie nicht wieder auf null setzt.
+- **Startauswertung wartet auf den ersten Kalenderabruf:** Beim Start wird die Anwesenheit
+  nicht mehr für eine Sekunde mit noch fehlendem Kalendermodus berechnet.
+
 ## 2.0.4b10 – 2026-12-09
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
