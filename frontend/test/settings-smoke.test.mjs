@@ -167,6 +167,21 @@ test("Zeitplan: aufgeklappte Zeitfenster bleiben beim Neuzeichnen offen", () => 
   assert.match(card.shadowRoot.innerHTML, /<details class="sched-collapse"[^>]* open/);
 });
 
+test("Übersicht warnt, wenn die Anwesenheits-Temperatur nur PIR-Melder hat (#120)", () => {
+  const patch = (c, pir) => {
+    const o = c._cfg.rooms[0].options;
+    o.presence_target = 23;
+    o.presence_pir = pir;
+    c._hass.states["climate.bad"].attributes.settings.presence_sensors = { "input_boolean.buero": "pir" };
+    c._hass.states["climate.bad"].attributes.occupied = true;
+  };
+  const html = renderRoom((c) => patch(c, false));
+  assert.match(html, /Präsenzstatus/);
+  assert.match(html, /greift nicht: Die eingetragenen Melder zählen nur als Bewegung/);
+  // Mit „auch Bewegungsmelder“ zählt der PIR und der Hinweis verschwindet.
+  assert.doesNotMatch(renderRoom((c) => patch(c, true)), /greift nicht: Die eingetragenen Melder/);
+});
+
 test("Raum-Regelung zeigt Frostschutz", () => {
   const html = renderRoom();
   assert.match(html, /Frostschutz/);

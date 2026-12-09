@@ -96,3 +96,16 @@ test("Mittlere Raumkarte rendert kompakt ohne Regler und Boost-Auswahl", () => {
   assert.equal(card._config.variant, "medium");
   assert.equal(card.getCardSize(), 3);
 });
+
+test("Mittlere Karte nimmt eine Handverstellung zurück (#119)", () => {
+  const html = render({ wish: 18, comfort_temperature: 22 }, {}, { variant: "medium" });
+  assert.match(html, /class="mactions"/);
+  assert.match(html, /data-resume/);
+  assert.match(html, /Handverstellt · zurück auf 22,0 °C/);
+  // Ohne Abweichung kein Knopf
+  assert.doesNotMatch(render({ wish: 22, comfort_temperature: 22 }, {}, { variant: "medium" }), /data-resume/);
+  // Laufende Handverstellung: „Zeitplan fortsetzen“ statt „Handverstellt“
+  const settings = { ...fixture.states["climate.bad"].attributes.settings, schedules: [{}] };
+  const ov = render({ wish: 20, override_until: new Date(Date.now() + 3600e3).toISOString(), settings }, {}, { variant: "medium" });
+  assert.match(ov, /Zeitplan fortsetzen/);
+});

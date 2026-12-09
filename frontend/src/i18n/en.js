@@ -1279,6 +1279,7 @@ export const EN = {
   "Einschalten ({t})": "Turn on ({t})",
   "Melder hinzufügen – dann kann der Raum bei Anwesenheit wärmer werden": "Add a sensor – then the room can get warmer while someone is in it",
   "Nur Bewegungsmelder (PIR) gewählt – für die Anwesenheits-Temperatur unten „auch Bewegungsmelder“ einschalten oder einen mmWave-Melder hinzufügen.": "Only motion sensors (PIR) selected – for the presence temperature turn on “also motion sensors” below or add an mmWave sensor.",
+  "„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).": "“When occupied” {t} °C does not apply: the configured sensors only count as motion. Under “Presence sensors” → “More settings” → set “Type” to mmWave (or turn on “also motion sensors”).",
   "PIR sieht auch Haustiere und nach ein paar Minuten Stillsitzen niemanden mehr – dann „zurück nach“ eher 20 min": "PIR also sees pets and nobody after a few minutes of sitting still – then set “back after” to about 20 min",
   "aus – der Raum heizt nach Wunsch und Zeitplan": "off – the room heats by desired temperature and schedule",
   "ausschalten": "turn off",

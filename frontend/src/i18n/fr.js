@@ -1279,6 +1279,7 @@ export const FR = {
   "Einschalten ({t})": "Activer ({t})",
   "Melder hinzufügen – dann kann der Raum bei Anwesenheit wärmer werden": "Ajouter un capteur – la pièce peut alors chauffer davantage quand quelqu’un s’y trouve",
   "Nur Bewegungsmelder (PIR) gewählt – für die Anwesenheits-Temperatur unten „auch Bewegungsmelder“ einschalten oder einen mmWave-Melder hinzufügen.": "Seuls des détecteurs de mouvement (PIR) sont choisis – pour la température de présence, activez « aussi détecteurs de mouvement » ci-dessous ou ajoutez un capteur mmWave.",
+  "„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).": "« En présence » {t} °C ne s’applique pas : les capteurs configurés comptent seulement comme mouvement. Sous « Capteurs de présence » → « Autres réglages » → réglez « Type » sur mmWave (ou activez « aussi détecteurs de mouvement »).",
   "PIR sieht auch Haustiere und nach ein paar Minuten Stillsitzen niemanden mehr – dann „zurück nach“ eher 20 min": "Un PIR voit aussi les animaux et plus personne après quelques minutes d’immobilité – réglez alors « retour après » plutôt sur 20 min",
   "aus – der Raum heizt nach Wunsch und Zeitplan": "désactivé – la pièce chauffe selon la consigne et le programme",
   "ausschalten": "désactiver",

@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b8 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b9 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1278,6 +1278,7 @@
     "Einschalten ({t})": "Turn on ({t})",
     "Melder hinzufügen – dann kann der Raum bei Anwesenheit wärmer werden": "Add a sensor – then the room can get warmer while someone is in it",
     "Nur Bewegungsmelder (PIR) gewählt – für die Anwesenheits-Temperatur unten „auch Bewegungsmelder“ einschalten oder einen mmWave-Melder hinzufügen.": "Only motion sensors (PIR) selected – for the presence temperature turn on “also motion sensors” below or add an mmWave sensor.",
+    "„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).": "“When occupied” {t} °C does not apply: the configured sensors only count as motion. Under “Presence sensors” → “More settings” → set “Type” to mmWave (or turn on “also motion sensors”).",
     "PIR sieht auch Haustiere und nach ein paar Minuten Stillsitzen niemanden mehr – dann „zurück nach“ eher 20 min": "PIR also sees pets and nobody after a few minutes of sitting still – then set “back after” to about 20 min",
     "aus – der Raum heizt nach Wunsch und Zeitplan": "off – the room heats by desired temperature and schedule",
     "ausschalten": "turn off",
@@ -3128,6 +3129,7 @@
     "Einschalten ({t})": "Activer ({t})",
     "Melder hinzufügen – dann kann der Raum bei Anwesenheit wärmer werden": "Ajouter un capteur – la pièce peut alors chauffer davantage quand quelqu’un s’y trouve",
     "Nur Bewegungsmelder (PIR) gewählt – für die Anwesenheits-Temperatur unten „auch Bewegungsmelder“ einschalten oder einen mmWave-Melder hinzufügen.": "Seuls des détecteurs de mouvement (PIR) sont choisis – pour la température de présence, activez « aussi détecteurs de mouvement » ci-dessous ou ajoutez un capteur mmWave.",
+    "„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).": "« En présence » {t} °C ne s’applique pas : les capteurs configurés comptent seulement comme mouvement. Sous « Capteurs de présence » → « Autres réglages » → réglez « Type » sur mmWave (ou activez « aussi détecteurs de mouvement »).",
     "PIR sieht auch Haustiere und nach ein paar Minuten Stillsitzen niemanden mehr – dann „zurück nach“ eher 20 min": "Un PIR voit aussi les animaux et plus personne après quelques minutes d’immobilité – réglez alors « retour après » plutôt sur 20 min",
     "aus – der Raum heizt nach Wunsch und Zeitplan": "désactivé – la pièce chauffe selon la consigne et le programme",
     "ausschalten": "désactiver",
@@ -3741,7 +3743,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b8";
+  var RK_VERSION = "2.0.4b9";
 
   // src/styles.js
   var STYLES = `
@@ -3874,6 +3876,9 @@
   .mctrl { display:flex; align-items:center; gap:5px; flex:none; }
   .mctrl button.round { width:34px; height:34px; }
   .mctrl button.round ha-icon { --mdc-icon-size:18px; }
+  /* Zurücknehmen der Handverstellung auch in der mittleren Karte (#119) */
+  .mactions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .mactions .pill { padding:6px 10px; font-size:.78rem; }
   .mmeta { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:10px; font-size:.76rem; color:var(--secondary-text-color); font-variant-numeric:tabular-nums; }
   .mmeta:empty { display:none; }
   .mmeta span { display:inline-flex; align-items:center; gap:4px; min-width:0; }
@@ -5329,8 +5334,18 @@
         this._html = `<style>${STYLES}</style><ha-card class="rcard"><div class="err">${esc(t("Karte konnte nicht gezeichnet werden"))}: ${esc(String(e && e.message || e))}</div></ha-card>`;
       }
     }
+    /** „Handverstellt“ bzw. laufende Handverstellung zurücknehmen – große und mittlere Karte. */
+    _resumePill(a, mon, isOff) {
+      if (mon || isOff || !a) return "";
+      if (a.override_until && Date.parse(a.override_until) > Date.now()) {
+        return `<button class="pill" data-resume style="--c:var(--rk-eco)"><ha-icon icon="mdi:calendar-check-outline"></ha-icon>${(a.settings && a.settings.schedules || []).length ? t("Zeitplan fortsetzen") : t("Wunschtemperatur fortsetzen")}</button>`;
+      }
+      if (!rkHandAdjusted(a, mon, isOff)) return "";
+      return `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>`;
+    }
     _renderMedium({ a, sib, mon, status, target, isOff, name, accent, winOpen }) {
       const cfgS = a.settings || {};
+      const resume = this._resumePill(a, mon, isOff);
       const boostMin = boostMinutes(a);
       const boostOn = !!(a.boost_until || a.boost_open);
       const calOff = a.offset != null ? a.offset : a.offset_auto;
@@ -5369,6 +5384,7 @@
             <button class="round" data-step="0.5" ${isOff ? "disabled" : ""} aria-label="${t("wärmer")}"><ha-icon icon="mdi:plus"></ha-icon></button>
           </div>`}
         </div>
+        ${resume ? `<div class="mactions">${resume}</div>` : ""}
         ${meta ? `<div class="mmeta">${meta}</div>` : ""}
       </ha-card>`;
       this._bind(isOff);
@@ -5511,7 +5527,7 @@
         <div class="stats">${stats}</div>
         ${devLine}
         <div class="actions">
-          ${!mon && a.override_until && Date.parse(a.override_until) > Date.now() ? `<button class="pill" data-resume style="--c:var(--rk-eco)"><ha-icon icon="mdi:calendar-check-outline"></ha-icon>${(a.settings && a.settings.schedules || []).length ? t("Zeitplan fortsetzen") : t("Wunschtemperatur fortsetzen")}</button>` : rkHandAdjusted(a, mon, isOff) ? `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>` : ""}
+          ${this._resumePill(a, mon, isOff)}
           ${wlogic ? `<button class="pill ${wlogic.state === "on" ? "on" : ""}" data-toggle="${sib.window_logic}"><ha-icon icon="mdi:window-shutter-auto"></ha-icon>${t("Fensterlogik")}</button>` : ""}
           ${notif ? `<button class="pill ${notif.state === "on" ? "on" : ""}" data-toggle="${sib.notifications}"><ha-icon icon="${notif.state === "on" ? "mdi:bell-ring-outline" : "mdi:bell-off-outline"}"></ha-icon>${t("Hinweise")}</button>` : ""}
           ${mon ? "" : `<span class="sync ${syncCls}"><ha-icon icon="${a.sync === "ok" ? "mdi:check-circle-outline" : "mdi:sync"}"></ha-icon>${syncLabel}</span>`}
@@ -8214,7 +8230,13 @@
           const melder = a.occupied === true ? t("belegt") : a.occupied === false ? a.room_eco ? t("leer – abgesenkt") : t("leer") : "";
           const text = melder && swTxt ? `${melder} · ${swTxt}` : melder || swTxt || t("keine Melder eingetragen");
           const busy = a.occupied === true || swOn.length > 0;
-          return this._row(t("Präsenzstatus"), this._v(esc(text), !busy), t("aus Meldern, Lampen und den Schaltern unter „Gilt für Personen“"));
+          const pt = Number(this._roomOpt(r, "presence_target") || 0);
+          const kinds = Object.values(s.presence_sensors || {});
+          const pirOn = !!this._roomOpt(r, "presence_pir");
+          const lights = (this._roomOpt(r, "presence_lights") || []).length;
+          const counts = lights > 0 || kinds.some((k) => k === "mmwave" || pirOn && k === "pir");
+          const hint = pt > 0 && !counts ? `<div class="hint warn">${esc(t("„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).", { t: `${fmt(pt)} °C` }))}</div>` : "";
+          return this._row(t("Präsenzstatus"), this._v(esc(text), !busy), t("aus Meldern, Lampen und den Schaltern unter „Gilt für Personen“")) + hint;
         })(),
         this._row(
           t("Schnellzugriff"),

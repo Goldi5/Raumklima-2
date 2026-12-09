@@ -130,6 +130,9 @@ export const STYLES = `
   .mctrl { display:flex; align-items:center; gap:5px; flex:none; }
   .mctrl button.round { width:34px; height:34px; }
   .mctrl button.round ha-icon { --mdc-icon-size:18px; }
+  /* Zurücknehmen der Handverstellung auch in der mittleren Karte (#119) */
+  .mactions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .mactions .pill { padding:6px 10px; font-size:.78rem; }
   .mmeta { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:10px; font-size:.76rem; color:var(--secondary-text-color); font-variant-numeric:tabular-nums; }
   .mmeta:empty { display:none; }
   .mmeta span { display:inline-flex; align-items:center; gap:4px; min-width:0; }

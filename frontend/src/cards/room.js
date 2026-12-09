@@ -252,8 +252,19 @@ export class RaumklimaCard extends HTMLElement {
     }
   }
 
+  /** „Handverstellt“ bzw. laufende Handverstellung zurücknehmen – große und mittlere Karte. */
+  _resumePill(a, mon, isOff) {
+    if (mon || isOff || !a) return "";
+    if (a.override_until && Date.parse(a.override_until) > Date.now()) {
+      return `<button class="pill" data-resume style="--c:var(--rk-eco)"><ha-icon icon="mdi:calendar-check-outline"></ha-icon>${((a.settings && a.settings.schedules) || []).length ? t("Zeitplan fortsetzen") : t("Wunschtemperatur fortsetzen")}</button>`;
+    }
+    if (!rkHandAdjusted(a, mon, isOff)) return "";
+    return `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>`;
+  }
+
   _renderMedium({ a, sib, mon, status, target, isOff, name, accent, winOpen }) {
     const cfgS = a.settings || {};
+    const resume = this._resumePill(a, mon, isOff);
     const boostMin = boostMinutes(a);
     const boostOn = !!(a.boost_until || a.boost_open);
     const calOff = a.offset != null ? a.offset : a.offset_auto;
@@ -300,6 +311,7 @@ export class RaumklimaCard extends HTMLElement {
             <button class="round" data-step="0.5" ${isOff ? "disabled" : ""} aria-label="${t("wärmer")}"><ha-icon icon="mdi:plus"></ha-icon></button>
           </div>`}
         </div>
+        ${resume ? `<div class="mactions">${resume}</div>` : ""}
         ${meta ? `<div class="mmeta">${meta}</div>` : ""}
       </ha-card>`;
     this._bind(isOff);
@@ -479,7 +491,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="stats">${stats}</div>
         ${devLine}
         <div class="actions">
-          ${!mon && a.override_until && Date.parse(a.override_until) > Date.now() ? `<button class="pill" data-resume style="--c:var(--rk-eco)"><ha-icon icon="mdi:calendar-check-outline"></ha-icon>${((a.settings && a.settings.schedules) || []).length ? t("Zeitplan fortsetzen") : t("Wunschtemperatur fortsetzen")}</button>` : rkHandAdjusted(a, mon, isOff) ? `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>` : ""}
+          ${this._resumePill(a, mon, isOff)}
           ${wlogic ? `<button class="pill ${wlogic.state === "on" ? "on" : ""}" data-toggle="${sib.window_logic}"><ha-icon icon="mdi:window-shutter-auto"></ha-icon>${t("Fensterlogik")}</button>` : ""}
           ${notif ? `<button class="pill ${notif.state === "on" ? "on" : ""}" data-toggle="${sib.notifications}"><ha-icon icon="${notif.state === "on" ? "mdi:bell-ring-outline" : "mdi:bell-off-outline"}"></ha-icon>${t("Hinweise")}</button>` : ""}
           ${mon ? "" : `<span class="sync ${syncCls}"><ha-icon icon="${a.sync === "ok" ? "mdi:check-circle-outline" : "mdi:sync"}"></ha-icon>${syncLabel}</span>`}

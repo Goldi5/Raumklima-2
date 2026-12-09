@@ -69,7 +69,17 @@ export const RoomOverviewMethods = {
         const melder = a.occupied === true ? t("belegt") : a.occupied === false ? (a.room_eco ? t("leer – abgesenkt") : t("leer")) : "";
         const text = melder && swTxt ? `${melder} · ${swTxt}` : melder || swTxt || t("keine Melder eingetragen");
         const busy = a.occupied === true || swOn.length > 0;
-        return this._row(t("Präsenzstatus"), this._v(esc(text), !busy), t("aus Meldern, Lampen und den Schaltern unter „Gilt für Personen“"));
+        // #120: Anwesenheits-Temperatur eingestellt, aber kein Melder zählt dafür (nur PIR).
+        // Auf der Übersicht sichtbar machen – die Warnung im Präsenz-Tab wird sonst übersehen.
+        const pt = Number(this._roomOpt(r, "presence_target") || 0);
+        const kinds = Object.values(s.presence_sensors || {});
+        const pirOn = !!this._roomOpt(r, "presence_pir");
+        const lights = (this._roomOpt(r, "presence_lights") || []).length;
+        const counts = lights > 0 || kinds.some((k) => k === "mmwave" || (pirOn && k === "pir"));
+        const hint = pt > 0 && !counts
+          ? `<div class="hint warn">${esc(t("„Bei Anwesenheit“ {t} °C greift nicht: Die eingetragenen Melder zählen nur als Bewegung. Unter „Präsenzmelder“ → „Weitere Einstellungen“ → „Art“ auf mmWave stellen (oder „auch Bewegungsmelder“ einschalten).", { t: `${fmt(pt)} °C` }))}</div>`
+          : "";
+        return this._row(t("Präsenzstatus"), this._v(esc(text), !busy), t("aus Meldern, Lampen und den Schaltern unter „Gilt für Personen“")) + hint;
       })(),
       this._row(
         t("Schnellzugriff"),

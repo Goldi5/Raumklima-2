@@ -1,3 +1,19 @@
+## 2.0.4b9 – 2026-12-09
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Medium-Karte nimmt eine Handverstellung zurück (#119):** Verstellt jemand die Temperatur von Hand
+  oder läuft noch ein Zeitfenster, erscheint jetzt auch in der kompakten Raumkarte der Knopf
+  „Handverstellt · zurück auf … °C“ bzw. „Zeitplan fortsetzen“. Bisher gab es den nur in der großen
+  Karte – auf einem Shelly-Display war die Rückkehr zur Automatik damit nicht möglich.
+
+### Verbessert
+- **Hinweis auf der Raum-Übersicht (#120):** Ist „Bei Anwesenheit“ eingestellt, aber kein Melder
+  zählt dafür (z. B. nur ein Schalter/Helfer, der standardmäßig wie ein Bewegungsmelder behandelt
+  wird), steht der Grund jetzt direkt in der Übersicht – mit dem Weg zum Umstellen. Vorher war die
+  Warnung nur im Präsenz-Tab zu sehen.
+
 ## 2.0.4b8 – 2026-12-09
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
