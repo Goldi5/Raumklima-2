@@ -251,6 +251,8 @@ class PresenceMixin:
                 wake = due
         else:
             self._ph_active, self._ph_since = False, None
+        if self._ph_active and not ph_was:
+            self._ph_started_at = now  # ab hier zählt eine Handverstellung gegen die Anwesenheit (#122)
         if wake is not None:
             self._presence_timer = self._schedule(max(1.0, (wake - now).total_seconds() + 1), self.update_presence)
         eco = self.room_eco_applies()

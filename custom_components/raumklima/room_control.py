@@ -105,6 +105,7 @@ class ControlMixin:
                 # Auch ohne Zeitplan: Die Handverstellung bekommt ein Zeitfenster, damit die
                 # Karte „Zeitplan fortsetzen“ bzw. „Wunschtemperatur fortsetzen“ zeigen kann.
                 self._manual_until = now + timedelta(minutes=self.override_minutes)
+            self._manual_set_at = now
         if changed:
             self.log(
                 CAT_MANUAL,

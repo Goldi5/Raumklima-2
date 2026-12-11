@@ -426,6 +426,7 @@ class TrvMixin:
             # #122: wie eine Verstellung in der Karte – sonst gewinnt im laufenden Zeitfenster
             # sofort wieder der Zeitplan und der gedrehte Wert ist weg.
             self._manual_until = dt_util.utcnow() + timedelta(minutes=self.override_minutes)
+        self._manual_set_at = dt_util.utcnow()
         self.target_temp = wish
         self._save()
         self._notify()

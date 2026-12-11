@@ -452,3 +452,15 @@ async def test_haengender_fuehler_notbetrieb(hass: HomeAssistant, trv: FakeTrv, 
     c._trv_at_ext_change = c.trv_temperature
     assert c.ext_sensor_frozen is False
     assert c.ext_sensor_ok is True
+
+
+async def test_handverstellung_waehrend_anwesenheit_gilt(hass: HomeAssistant, trv: FakeTrv, sensors, freezer) -> None:
+    """#122: Wer bei aktiver Anwesenheits-Temperatur von Hand verstellt, behält seinen Wert."""
+    _radar(hass, True)
+    _hub, room = await _setup(hass, room_type="office", presence_sensors=[RADAR], presence_target=21.0)
+    c = room.runtime_data
+    await _later(hass, freezer, 6)
+    assert c.plan()[1:] == (21.0, "presence")
+    await c.async_set_target(19.5)
+    await _later(hass, freezer, 1)
+    assert c.plan()[1:] == (19.5, "manual")

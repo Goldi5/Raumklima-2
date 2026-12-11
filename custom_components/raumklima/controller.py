@@ -253,6 +253,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._virtual_low: float = 0.0
         self._virtual_cancel: Callable[[], None] | None = None
         self._batteries: dict[str, str] = {}
+        self._manual_set_at: datetime | None = None  # wann zuletzt von Hand verstellt
+        self._ph_started_at: datetime | None = None  # seit wann die Anwesenheits-Temperatur gilt
         self._battery_last: dict[str, float] = {}  # letzter gültiger Stand je Batterie
         self._battery_flagged: set[str] = set()  # gerade als schwach gemeldet (Abstand bis 25 %)
         self._store: Store[dict[str, Any]] = Store(
