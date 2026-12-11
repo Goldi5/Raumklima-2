@@ -198,6 +198,22 @@ async def ws_room_resume(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/room/window_closed",
+        vol.Required("entry_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_room_window_closed(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """#124: Geschätzt offenes Fenster (ohne Kontakt) als geschlossen bestätigen."""
+    room = domain_data(hass)["rooms"].get(msg["entry_id"])
+    if room is None:
+        connection.send_error(msg["id"], "not_found", tr("Raum nicht gefunden"))
+        return
+    connection.send_result(msg["id"], {"ok": room.confirm_window_closed()})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/room/create",
         vol.Required("name"): str,
         vol.Required("temperature_sensor"): str,

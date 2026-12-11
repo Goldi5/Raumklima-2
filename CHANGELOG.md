@@ -1,9 +1,30 @@
+## 2.0.4b12 – 2026-12-11
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Fenster ohne Kontakt per Tipp schließen (#124):** Wurde ein Fenster nur am Temperatursturz erkannt,
+  ist das Fenster-Symbol in der Übersichts-Kachel gestrichelt umrandet. Ein Tipp darauf meldet „Fenster zu“,
+  die Heizung läuft sofort weiter, statt bis zu 30 min zu warten. Bei echten Fensterkontakten passiert nichts.
+
+### Behoben
+- **Am Thermostat gedreht – Zeitplan stellt sofort zurück (#122):** Der gedrehte Wert wurde zwar übernommen,
+  aber die Zeitplan-Pause startete nicht. Jetzt gilt er wie eine Verstellung in der Karte für
+  „Zeitplan überschreiben“ (Standard 120 min).
+- **Handverstellung bei „Bei Anwesenheit“ (#122):** Ist jemand im Raum und die Anwesenheits-Temperatur aktiv,
+  hat eine Handverstellung jetzt ebenfalls für diese Dauer Vorrang.
+- **Batterie-Warnung mehrmals am Tag (#122):** Pendelt der Stand um 20 % oder ist der Sensor kurz weg, kam die
+  Meldung immer wieder neu. Eine gemeldete Batterie gilt jetzt erst ab 25 % wieder als gut, und kurze
+  Aussetzer behalten den letzten Stand.
+- **Belegt-Symbol trotz Absenkung (#123):** Steuern Raum-Schalter („Gilt für Personen“) die Absenkung, folgt das
+  Symbol in Kachel und Raumkarte jetzt dem Schalter – auch wenn ein Melder oder PC gerade „belegt“ meldet.
+
 ## 2.0.4b11 – 2026-12-09
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
 ### Behoben
-- **Kalender-Homeoffice „Goldschmidt“ verfällt bei nachweislicher Abwesenheit (#118-Nachspiel):**
+- **Kalender-Homeoffice verfällt bei nachweislicher Abwesenheit:**
   Sind alle Bewohner nachweislich weiter weg, gilt der Kalender-Termin nach der eingestellten
   Zeit („weit weg“ und Dauer) als überholt – und die Wohnung wird dann abgesenkt. Die Prüfzeit
   wird jetzt *angehalten*, wenn eine Ortung kurz aussetzt oder jemand nur kurz „kommt näher“

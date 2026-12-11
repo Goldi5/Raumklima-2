@@ -186,9 +186,20 @@ class WindowMixin:
         self.log(
             CAT_WINDOW,
             tr("Fenster vermutlich wieder zu"),
-            tr("Temperatur steigt wieder (nach {m} min)", m=f"{minutes:.0f}") if reason == "recovered" else tr("nach {m} min – Heizung läuft wieder", m=f"{minutes:.0f}"),
+            tr("Temperatur steigt wieder (nach {m} min)", m=f"{minutes:.0f}")
+            if reason == "recovered"
+            else tr("von Hand als geschlossen bestätigt (nach {m} min)", m=f"{minutes:.0f}")
+            if reason == "confirmed"
+            else tr("nach {m} min – Heizung läuft wieder", m=f"{minutes:.0f}"),
         )
         self._evaluate_windows()
+
+    def confirm_window_closed(self) -> bool:
+        """#124: Geschätztes Fenster per Tipp als geschlossen bestätigen (nie bei echtem Kontakt)."""
+        if self.virtual_open_at is None or any_open(self._last_valid_windows, self.windows):
+            return False
+        self._close_virtual("confirmed")
+        return True
 
     def _on_window(self, entity_id: str, new: State | None) -> None:
         if new is None or not is_valid(new.state):

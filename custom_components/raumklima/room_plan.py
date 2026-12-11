@@ -362,6 +362,10 @@ class PlanMixin:
     def _rule_presence(self, ctx: _PlanContext) -> PlanResult:
         """Jemand im Raum: auf die Anwesenheits-Temperatur heizen (z. B. Arbeitszimmer 19 → 21)."""
         if self.presence_heat_active and not ctx.hub.vacation:
+            manual = bool(self._manual_until and ctx.now < self._manual_until)
+            if manual and not values_match(self.target_temp, self.presence_target, 0.05):
+                # Von Hand gestellt (#122): gilt bis „Zeitplan überschreiben“ abläuft
+                return True, min(self.target_temp, self.trv_max), REASON_MANUAL
             return True, min(self.presence_target, self.trv_max), REASON_PRESENCE
         return None
 

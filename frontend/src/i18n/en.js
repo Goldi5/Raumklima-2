@@ -1852,4 +1852,7 @@ export const EN = {
   "Auch wenn niemand da ist": "Even when nobody is home",
   "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "applies when away too – only vacation lowers it",
   "bei Abwesenheit wird wie gewohnt abgesenkt": "lowered as usual when nobody is home",
+  "(Melder meldet belegt)": "(sensor reports occupied)",
+  "von Hand als geschlossen bestätigt (nach {m} min)": "confirmed closed by hand (after {m} min)",
+  "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Window is closed – tap to resume heating right away",
 };

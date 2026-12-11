@@ -100,9 +100,13 @@ export function rkEnhanceSelects(html, { admin = true, min = 8 } = {}) {
 export function rkOccupancy(a) {
   const sw = (a && a.room_switches) || [];
   const on = sw.filter((x) => x.on).map((x) => x.name);
-  if (a && a.occupied === true) return { in: true, why: t("Jemand im Raum") };
   if (on.length) return { in: true, why: t("„{n}“ ist an", { n: on.join("“, „") }) };
-  if (sw.length) return { in: false, switch: true, why: t("„{n}“ ist aus – Raum wird abgesenkt", { n: sw.map((x) => x.name).join("“, „") }) };
+  // #123: Steuern Schalter die Absenkung, zählen sie – auch wenn ein Melder/PC gerade „belegt“ meldet
+  if (sw.length) {
+    const why = t("„{n}“ ist aus – Raum wird abgesenkt", { n: sw.map((x) => x.name).join("“, „") });
+    return { in: false, switch: true, why: a && a.occupied === true ? why + " " + t("(Melder meldet belegt)") : why };
+  }
+  if (a && a.occupied === true) return { in: true, why: t("Jemand im Raum") };
   if (a && a.occupied === false) return { in: false, switch: false, why: t("Raum leer") };
   return null;
 }

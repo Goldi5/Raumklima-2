@@ -167,7 +167,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
             return `<ha-icon class="occ${o.in ? "" : " off"}" icon="${o.in ? "mdi:account" : "mdi:account-off-outline"}" title="${esc(o.why)}"></ha-icon>`;
           })()}
           ${a.dehumidifier_active ? `<span class="dehum${a.dehumidifier_maxed ? " maxed" : ""}" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
-          ${a.window_open ? `<span class="wopen"><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => { const s = rkOpenSince(this._hass, a); return s ? `<span title="${t("offen seit {c}", { c: rkClock(s) })}">${rkDuration(Date.now() - s)}</span>` : ""; })()}</span>` : ""}</div>
+          ${a.window_open ? `<span class="wopen${a.window_virtual && a.room ? " tap" : ""}" ${a.window_virtual && a.room ? `data-winclose="${esc(a.room)}" title="${esc(t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter"))}" role="button"` : ""}><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => { const s = rkOpenSince(this._hass, a); return s ? `<span title="${t("offen seit {c}", { c: rkClock(s) })}">${rkDuration(Date.now() - s)}</span>` : ""; })()}</span>` : ""}</div>
         <div class="rn">${esc(name)}</div>
         <div class="rs">${label}${mon ? "" : moldBadge(a)}${trvNote}</div>
         <div class="rbottom">
@@ -213,6 +213,8 @@ export class RaumklimaOverviewCard extends HTMLElement {
       @keyframes rkdehum { 0%,100% { opacity:1; } 50% { opacity:.45; } }
       @media (prefers-reduced-motion: reduce) { .dehum ha-icon { animation:none; } }
       .wopen { display:inline-flex; align-items:center; gap:4px; color:var(--rk-air); font-size:.78rem; font-weight:600; font-variant-numeric:tabular-nums; }
+      .wopen.tap { cursor:pointer; padding:2px 8px; border-radius:999px; border:1px dashed currentColor; }
+      .wopen.tap:hover { background:color-mix(in srgb, currentColor 12%, transparent); }
       .rn { font-weight:650; color:var(--primary-text-color); }
       .rs { font-size:.78rem; color: var(--tone); font-weight:600; }
       .homes { display:flex; gap:6px; margin:-4px 0 14px; flex-wrap:wrap; }
@@ -263,6 +265,13 @@ export class RaumklimaOverviewCard extends HTMLElement {
         return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div><div class="rooms">${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
+    this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) =>
+      b.addEventListener("click", (ev) => {
+        // #124: geschätztes Fenster (ohne Kontakt) als geschlossen bestätigen
+        ev.stopPropagation();
+        this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: b.dataset.winclose })
+          .catch((e) => console.error("raumklima window_closed:", e));
+      }));
     this.shadowRoot.querySelectorAll("[data-more]").forEach((b) =>
       b.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
     this.shadowRoot.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {

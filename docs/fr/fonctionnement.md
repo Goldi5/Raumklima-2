@@ -14,7 +14,7 @@ Un thermostat sur le radiateur mesure juste à côté des ailettes chaudes – i
 - Fenêtre **fermée ≥ 10 s** → l'état précédent revient.
 - Les coupures de connexion (`unavailable`) ne comptent ni comme « ouverte » ni comme « fermée ».
 
-**Fenêtre sans contact :** si une pièce n'a pas de contact de fenêtre (ou que celui-ci est injoignable), l'intégration détecte une fenêtre ouverte à partir d'une chute de température : si celle-ci baisse de 1 °C en 6 minutes et qu'il fait au moins 5 °C de moins dehors, le chauffage se met en pause. Il reprend dès que la température remonte de 0,3 °C (au plus tôt après 10 minutes, au plus tard après 30). Par pièce : Automatique / Oui / Non.
+**Fenêtre sans contact :** si une pièce n'a pas de contact de fenêtre (ou que celui-ci est injoignable), l'intégration détecte une fenêtre ouverte à partir d'une chute de température : si celle-ci baisse de 1 °C en 6 minutes et qu'il fait au moins 5 °C de moins dehors, le chauffage se met en pause. Il reprend dès que la température remonte de 0,3 °C (au plus tôt après 10 minutes, au plus tard après 30). Si vous l'avez déjà fermée, touchez l'icône de fenêtre en pointillés sur la tuile de la vue d'ensemble – le chauffage reprend aussitôt. Par pièce : Automatique / Oui / Non.
 
 ## 3. Fiabilité sur les liaisons radio et VPN instables
 

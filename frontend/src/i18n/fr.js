@@ -1852,4 +1852,7 @@ export const FR = {
   "Auch wenn niemand da ist": "Même en cas d’absence",
   "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "s’applique aussi en absence – seul le mode vacances abaisse",
   "bei Abwesenheit wird wie gewohnt abgesenkt": "abaissé comme d’habitude en absence",
+  "(Melder meldet belegt)": "(le détecteur signale occupé)",
+  "von Hand als geschlossen bestätigt (nach {m} min)": "confirmée fermée à la main (après {m} min)",
+  "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Fenêtre fermée – touchez pour reprendre le chauffage",
 };

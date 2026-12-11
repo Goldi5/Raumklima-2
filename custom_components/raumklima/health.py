@@ -13,6 +13,7 @@ SEV_ALERT = "alert"
 
 BATTERY_WARN = 20.0
 BATTERY_ALERT = 10.0
+BATTERY_CLEAR = 25.0  # erst darüber gilt eine gemeldete Batterie wieder als gut (#122: 20 ↔ 19 %)
 NOT_WARM_WINDOW = timedelta(hours=2)
 NOT_WARM_VALVE = 60.0  # % Ventil im Mittel
 NOT_WARM_RISE = 0.3  # K Anstieg in 2 h
@@ -76,15 +77,20 @@ class HistoryPoint:
     heating: bool = False  # Gerät heizt (gemeldet oder Ventil offen)
 
 
-def check_battery(levels: dict[str, float]) -> list[Issue]:
-    """Batteriestände (Name → %) prüfen."""
+def check_battery(levels: dict[str, float], flagged: set[str] | frozenset[str] = frozenset()) -> list[Issue]:
+    """Batteriestände (Name → %) prüfen.
+
+    ``flagged``: Namen, die schon als schwach gemeldet sind – die bleiben es bis BATTERY_CLEAR,
+    sonst kommt die Meldung bei jedem Pendeln um 20 % neu.
+    """
     issues = []
     for name, level in sorted(levels.items()):
         if level is None:
             continue
+        warn = BATTERY_CLEAR if name in flagged else BATTERY_WARN
         if level < BATTERY_ALERT:
             issues.append(Issue(f"battery:{name}", SEV_ALERT, tr("Batterie fast leer"), tr("{name}: noch {level} % – bald wechseln.", name=name, level=f"{level:.0f}")))
-        elif level < BATTERY_WARN:
+        elif level < warn:
             issues.append(Issue(f"battery:{name}", SEV_WARN, tr("Batterie schwach"), tr("{name}: noch {level} %.", name=name, level=f"{level:.0f}")))
     return issues
 

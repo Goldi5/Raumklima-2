@@ -521,6 +521,7 @@ _ROWS: list[tuple[str, str, str]] = [
     (" – Heizung pausiert, bis es wieder wärmer wird (höchstens 30 min)", " – heating pauses until it gets warmer (max. 30 min)", " – le chauffage fait une pause jusqu’à ce qu’il fasse plus chaud (30 min max.)"),
     ("Temperatur steigt wieder (nach {m} min)", "Temperature rising again (after {m} min)", "La température remonte (après {m} min)"),
     ("nach {m} min – Heizung läuft wieder", "after {m} min – heating running again", "après {m} min – le chauffage reprend"),
+    ("von Hand als geschlossen bestätigt (nach {m} min)", "confirmed closed by hand (after {m} min)", "confirmée fermée à la main (après {m} min)"),
     ("Temperatur in wenigen Minuten um {t} gefallen", "Temperature dropped by {t} within a few minutes", "Température en baisse de {t} en quelques minutes"),
     ("{time} liegt nicht im Nachtlüften-Fenster {start}–{end}", "{time} is outside the night airing window {start}–{end}", "{time} est hors de la plage d’aération nocturne {start}–{end}"),
     ("niemand zu Hause", "nobody home", "personne à la maison"),

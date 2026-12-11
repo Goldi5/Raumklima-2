@@ -14,7 +14,7 @@ A thermostat on the radiator measures right next to the hot fins – it usually 
 - Window **closed ≥ 10 s** → the previous state returns.
 - Connection drops (`unavailable`) count as neither “open” nor “closed”.
 
-**Window without a contact:** if a room has no window contact (or it is unreachable), the integration detects an open window from a temperature drop: if it falls by 1 °C within 6 minutes and it is at least 5 °C colder outside, heating pauses. It resumes as soon as it gets 0.3 °C warmer again (after 10 minutes at the earliest, 30 at the latest). Per room: Automatic / Yes / No.
+**Window without a contact:** if a room has no window contact (or it is unreachable), the integration detects an open window from a temperature drop: if it falls by 1 °C within 6 minutes and it is at least 5 °C colder outside, heating pauses. It resumes as soon as it gets 0.3 °C warmer again (after 10 minutes at the earliest, 30 at the latest). If you have already closed it, tap the dashed window icon on the overview tile – heating resumes right away. Per room: Automatic / Yes / No.
 
 ## 3. Reliability over flaky radio and VPN links
 

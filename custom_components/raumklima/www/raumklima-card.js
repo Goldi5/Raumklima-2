@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b11 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b12 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1848,7 +1848,10 @@
     "aus {n} Quellen": "from {n} sources",
     "Auch wenn niemand da ist": "Even when nobody is home",
     "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "applies when away too – only vacation lowers it",
-    "bei Abwesenheit wird wie gewohnt abgesenkt": "lowered as usual when nobody is home"
+    "bei Abwesenheit wird wie gewohnt abgesenkt": "lowered as usual when nobody is home",
+    "(Melder meldet belegt)": "(sensor reports occupied)",
+    "von Hand als geschlossen bestätigt (nach {m} min)": "confirmed closed by hand (after {m} min)",
+    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Window is closed – tap to resume heating right away"
   };
 
   // src/i18n/fr.js
@@ -3699,7 +3702,10 @@
     "aus {n} Quellen": "de {n} sources",
     "Auch wenn niemand da ist": "Même en cas d’absence",
     "gilt auch bei Abwesenheit – nur Urlaub senkt ab": "s’applique aussi en absence – seul le mode vacances abaisse",
-    "bei Abwesenheit wird wie gewohnt abgesenkt": "abaissé comme d’habitude en absence"
+    "bei Abwesenheit wird wie gewohnt abgesenkt": "abaissé comme d’habitude en absence",
+    "(Melder meldet belegt)": "(le détecteur signale occupé)",
+    "von Hand als geschlossen bestätigt (nach {m} min)": "confirmée fermée à la main (après {m} min)",
+    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Fenêtre fermée – touchez pour reprendre le chauffage"
   };
 
   // src/i18n.js
@@ -3743,7 +3749,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b11";
+  var RK_VERSION = "2.0.4b12";
 
   // src/styles.js
   var STYLES = `
@@ -4551,9 +4557,12 @@
   function rkOccupancy(a) {
     const sw = a && a.room_switches || [];
     const on = sw.filter((x) => x.on).map((x) => x.name);
-    if (a && a.occupied === true) return { in: true, why: t("Jemand im Raum") };
     if (on.length) return { in: true, why: t("„{n}“ ist an", { n: on.join("“, „") }) };
-    if (sw.length) return { in: false, switch: true, why: t("„{n}“ ist aus – Raum wird abgesenkt", { n: sw.map((x) => x.name).join("“, „") }) };
+    if (sw.length) {
+      const why = t("„{n}“ ist aus – Raum wird abgesenkt", { n: sw.map((x) => x.name).join("“, „") });
+      return { in: false, switch: true, why: a && a.occupied === true ? why + " " + t("(Melder meldet belegt)") : why };
+    }
+    if (a && a.occupied === true) return { in: true, why: t("Jemand im Raum") };
     if (a && a.occupied === false) return { in: false, switch: false, why: t("Raum leer") };
     return null;
   }
@@ -5732,7 +5741,7 @@
           return `<ha-icon class="occ${o.in ? "" : " off"}" icon="${o.in ? "mdi:account" : "mdi:account-off-outline"}" title="${esc(o.why)}"></ha-icon>`;
         })()}
           ${a.dehumidifier_active ? `<span class="dehum${a.dehumidifier_maxed ? " maxed" : ""}" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
-          ${a.window_open ? `<span class="wopen"><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => {
+          ${a.window_open ? `<span class="wopen${a.window_virtual && a.room ? " tap" : ""}" ${a.window_virtual && a.room ? `data-winclose="${esc(a.room)}" title="${esc(t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter"))}" role="button"` : ""}><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => {
           const s2 = rkOpenSince(this._hass, a);
           return s2 ? `<span title="${t("offen seit {c}", { c: rkClock(s2) })}">${rkDuration(Date.now() - s2)}</span>` : "";
         })()}</span>` : ""}</div>
@@ -5780,6 +5789,8 @@
       @keyframes rkdehum { 0%,100% { opacity:1; } 50% { opacity:.45; } }
       @media (prefers-reduced-motion: reduce) { .dehum ha-icon { animation:none; } }
       .wopen { display:inline-flex; align-items:center; gap:4px; color:var(--rk-air); font-size:.78rem; font-weight:600; font-variant-numeric:tabular-nums; }
+      .wopen.tap { cursor:pointer; padding:2px 8px; border-radius:999px; border:1px dashed currentColor; }
+      .wopen.tap:hover { background:color-mix(in srgb, currentColor 12%, transparent); }
       .rn { font-weight:650; color:var(--primary-text-color); }
       .rs { font-size:.78rem; color: var(--tone); font-weight:600; }
       .homes { display:flex; gap:6px; margin:-4px 0 14px; flex-wrap:wrap; }
@@ -5827,6 +5838,10 @@
         return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div><div class="rooms">${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
+      this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) => b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: b.dataset.winclose }).catch((e) => console.error("raumklima window_closed:", e));
+      }));
       this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
       this.shadowRoot.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
         history.pushState(null, "", el.dataset.nav);

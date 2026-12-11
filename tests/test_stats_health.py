@@ -80,6 +80,10 @@ def test_week_message():
 
 
 def test_battery():
+    # #122: einmal gemeldet, bleibt die Warnung bis 25 % – kein Neu-Melden bei 20 ↔ 19 %
+    assert check_battery({"Bad": 21}) == []
+    assert [i.code for i in check_battery({"Bad": 21}, {"Bad"})] == ["battery:Bad"]
+    assert check_battery({"Bad": 26}, {"Bad"}) == []
     issues = check_battery({"Bad Thermostat": 15, "Küche Thermostat": 8, "Wohnzimmer": 80})
     assert [i.severity for i in issues] == ["warn", "alert"]
 

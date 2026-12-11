@@ -461,12 +461,20 @@ class HealthMixin:
     def health_issues(self, now: datetime) -> list[Issue]:
         issues: list[Issue] = []
         levels = {}
+        last = self._battery_last
         for name, entity in self._batteries.items():
             state = self.hass.states.get(entity)
             value = to_float(state.state) if state else None
             if value is not None:
+                last[name] = value
                 levels[name] = value
-        issues += check_battery(levels)
+            elif name in last:
+                # Kurz nicht erreichbar: letzten Stand behalten, sonst gilt die Warnung als
+                # erledigt und kommt beim nächsten Wert neu (#122)
+                levels[name] = last[name]
+        battery = check_battery(levels, self._battery_flagged)
+        self._battery_flagged = {i.code.split(":", 1)[1] for i in battery}
+        issues += battery
         issues += self.radio_issues()
         if self.monitor:
             # Überwachungsraum: nur Fühler, Batterien und Fenster – nichts am Thermostat

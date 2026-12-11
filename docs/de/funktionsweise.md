@@ -14,7 +14,7 @@ Ein Thermostat am Heizkörper misst direkt neben der warmen Rippe – es hält d
 - Fenster **≥ 10 s zu** → alter Zustand kommt zurück.
 - Verbindungsabbrüche (`unavailable`) zählen nicht als „offen“ oder „zu“.
 
-**Fenster ohne Kontakt:** Hat ein Raum keinen Fensterkontakt (oder ist er nicht erreichbar), erkennt die Integration ein offenes Fenster am Temperatursturz: fällt es in 6 Minuten um 1 °C und ist es draußen mindestens 5 °C kälter, pausiert die Heizung. Sie läuft weiter, sobald es wieder 0,3 °C wärmer wird (frühestens nach 10, spätestens nach 30 Minuten). Pro Raum einstellbar: Automatisch / Ja / Nein.
+**Fenster ohne Kontakt:** Hat ein Raum keinen Fensterkontakt (oder ist er nicht erreichbar), erkennt die Integration ein offenes Fenster am Temperatursturz: fällt es in 6 Minuten um 1 °C und ist es draußen mindestens 5 °C kälter, pausiert die Heizung. Sie läuft weiter, sobald es wieder 0,3 °C wärmer wird (frühestens nach 10, spätestens nach 30 Minuten). Hast du das Fenster schon zu, tippst du in der Übersicht auf das gestrichelte Fenster-Symbol der Kachel – dann heizt der Raum sofort weiter. Pro Raum einstellbar: Automatisch / Ja / Nein.
 
 ## 3. Absicherung bei Funk- und VPN-Aussetzern
 

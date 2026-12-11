@@ -107,6 +107,27 @@ async def test_manual_change_at_trv_is_followed(hass: HomeAssistant, setup, trv:
     assert hass.states.get("climate.bad").attributes["temperature"] == 19.0
 
 
+async def test_drehen_am_thermostat_pausiert_zeitplan(hass: HomeAssistant, setup, trv: FakeTrv) -> None:
+    """#122: Im laufenden Zeitfenster gedreht → der gedrehte Wert gilt, der Zeitplan pausiert."""
+    from custom_components.raumklima.const import CONF_SCHEDULES
+    from custom_components.raumklima.shared import domain_data
+
+    _hub, room = setup
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    ctrl.config[CONF_SCHEDULES] = [{"days": [], "start": "00:00", "end": "00:00", "temperature": 22.0}]
+    await ctrl._apply()
+    await hass.async_block_till_done()
+    await advance(hass, 20)
+    assert ctrl.plan()[2] == "schedule"
+    trv.set(temperature=19.0)
+    await hass.async_block_till_done()
+    await advance(hass, 50)
+    on, target, reason = ctrl.plan()
+    assert reason == "manual", reason
+    assert target == 19.0
+    assert ctrl._manual_until is not None
+
+
 async def test_sollwert_runde_am_tageswechsel_wird_ignoriert(hass: HomeAssistant, setup, trv: FakeTrv) -> None:
     """Tuya zählt um Mitternacht drei Sollwerte durch – das ist kein Handeingriff."""
     before = hass.states.get("climate.bad").attributes["temperature"]
