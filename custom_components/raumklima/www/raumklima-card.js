@@ -4490,21 +4490,28 @@
   }
 
   // src/rooms.js
-  var RK_COLORS = ["#ff7a45", "#4f9dff", "#a78bfa", "#2ec4a6", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
+  var RK_COLORS = ["#ff7a45", "#4f9dff", "#2ec4a6", "#a78bfa", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
   var RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false };
   var RK_LAYOUT_CACHE = /* @__PURE__ */ new Map();
+  var RK_LAYOUT_READY = /* @__PURE__ */ new Map();
   function rkLayout(hass, home) {
     const key = String(home || "");
     if (!RK_LAYOUT_CACHE.has(key)) {
       RK_LAYOUT_CACHE.set(
         key,
-        hass.callWS({ type: "raumklima/layout/get", home: home || null }).then((r) => ({ ...RK_LAYOUT_EMPTY, ...r && r.layout || {} })).catch(() => ({ ...RK_LAYOUT_EMPTY }))
+        hass.callWS({ type: "raumklima/layout/get", home: home || null }).then((r) => ({ ...RK_LAYOUT_EMPTY, ...r && r.layout || {} })).catch(() => ({ ...RK_LAYOUT_EMPTY })).then((L) => {
+          RK_LAYOUT_READY.set(key, L);
+          return L;
+        })
       );
     }
     return RK_LAYOUT_CACHE.get(key);
   }
   function rkLayoutRemember(layout, home) {
-    if (layout) RK_LAYOUT_CACHE.set(String(home || ""), Promise.resolve({ ...RK_LAYOUT_EMPTY, ...layout }));
+    if (!layout) return;
+    const L = { ...RK_LAYOUT_EMPTY, ...layout };
+    RK_LAYOUT_CACHE.set(String(home || ""), Promise.resolve(L));
+    RK_LAYOUT_READY.set(String(home || ""), L);
   }
   function rkLayoutChanged(home) {
     try {
@@ -4613,8 +4620,10 @@
       return { id: e.entity_id, name: prefix ? full.replace(new RegExp("^" + escRe(prefix) + "\\s*"), "") : full, attrs: st ? st.attributes : {}, sib };
     }).sort((a, b) => a.name.localeCompare(b.name));
     const mine = home ? rooms.filter((r) => !r.attrs.home || r.attrs.home === home) : rooms;
+    const lay = RK_LAYOUT_READY.get(String(home || ""));
+    if (!lay && hass && hass.callWS) rkLayout(hass, home);
     mine.forEach((r, i) => {
-      r.color = RK_COLORS[i % RK_COLORS.length];
+      r.color = rkLayoutColor(lay, r.id) || RK_COLORS[i % RK_COLORS.length];
     });
     return mine;
   }
@@ -5927,7 +5936,7 @@
         this._layoutLoading = true;
         rkLayout(hass, rkHomeId(hass, this._config)).then((L) => {
           this._layout = L;
-          this._rooms = rkRoomsOrdered(this._rooms || [], L);
+          this._rooms = rkRoomsOrdered(rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config)), L);
           this._draw();
         });
       }
@@ -12632,7 +12641,7 @@
         this._rooms = rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config));
         rkLayout(hass, rkHomeId(hass, this._config)).then((L) => {
           this._layout = L;
-          this._rooms = rkRoomsOrdered(this._rooms || [], L);
+          this._rooms = rkRoomsOrdered(rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config)), L);
           this._render();
         });
         if (this._config.entity) {
@@ -13552,7 +13561,7 @@
       if (!this._layout) {
         rkLayout(hass, rkHomeId(hass, this._config)).then((L) => {
           this._layout = L || {};
-          this._rooms = rkRoomsOrdered(this._rooms || [], this._layout);
+          this._rooms = rkRoomsOrdered(rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config)), this._layout);
           this._render();
         }).catch(() => {
         });

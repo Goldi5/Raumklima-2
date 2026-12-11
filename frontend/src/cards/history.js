@@ -65,7 +65,7 @@ export class RaumklimaHistoryCard extends HTMLElement {
       this._layoutLoading = true;
       rkLayout(hass, rkHomeId(hass, this._config)).then((L) => {
         this._layout = L;
-        this._rooms = rkRoomsOrdered(this._rooms || [], L);
+        this._rooms = rkRoomsOrdered(rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config)), L);
         this._draw();
       });
     }

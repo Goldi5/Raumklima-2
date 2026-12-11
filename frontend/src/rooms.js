@@ -2,11 +2,14 @@
 import { loc, t, tmap } from "./i18n.js";
 import { esc, escRe } from "./util.js";
 
-export const RK_COLORS = ["#ff7a45", "#4f9dff", "#a78bfa", "#2ec4a6", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
+// Gleiche Reihenfolge wie ROOM_COLORS (Dashboard), damit ein Raum ohne eigene Farbe überall gleich aussieht.
+export const RK_COLORS = ["#ff7a45", "#4f9dff", "#2ec4a6", "#a78bfa", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
 
 // ---------------------------------------------------------------- Darstellung je Wohnung (A3)
 const RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false };
 const RK_LAYOUT_CACHE = new Map();
+// Bereits geladene Darstellung (synchron lesbar) – für die Raumfarben in rkRooms (#125).
+const RK_LAYOUT_READY = new Map();
 
 export function rkLayout(hass, home) {
   const key = String(home || "");
@@ -15,14 +18,18 @@ export function rkLayout(hass, home) {
       key,
       hass.callWS({ type: "raumklima/layout/get", home: home || null })
         .then((r) => ({ ...RK_LAYOUT_EMPTY, ...((r && r.layout) || {}) }))
-        .catch(() => ({ ...RK_LAYOUT_EMPTY })),
+        .catch(() => ({ ...RK_LAYOUT_EMPTY }))
+        .then((L) => { RK_LAYOUT_READY.set(key, L); return L; }),
     );
   }
   return RK_LAYOUT_CACHE.get(key);
 }
 
 export function rkLayoutRemember(layout, home) {
-  if (layout) RK_LAYOUT_CACHE.set(String(home || ""), Promise.resolve({ ...RK_LAYOUT_EMPTY, ...layout }));
+  if (!layout) return;
+  const L = { ...RK_LAYOUT_EMPTY, ...layout };
+  RK_LAYOUT_CACHE.set(String(home || ""), Promise.resolve(L));
+  RK_LAYOUT_READY.set(String(home || ""), L);
 }
 
 /** Alle Karten dieser Seite über eine Layout-Änderung informieren. */
@@ -177,7 +184,11 @@ export function rkRooms(hass, prefix, home) {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const mine = home ? rooms.filter((r) => !r.attrs.home || r.attrs.home === home) : rooms;
-  mine.forEach((r, i) => { r.color = RK_COLORS[i % RK_COLORS.length]; });
+  // #125: die in „Darstellung“ gewählte Farbe gilt überall (Einstellungen, Protokoll, Verlauf …),
+  // nicht nur im Dashboard. Ist die Darstellung noch nicht geladen, wird sie angestoßen.
+  const lay = RK_LAYOUT_READY.get(String(home || ""));
+  if (!lay && hass && hass.callWS) rkLayout(hass, home);
+  mine.forEach((r, i) => { r.color = rkLayoutColor(lay, r.id) || RK_COLORS[i % RK_COLORS.length]; });
   return mine;
 }
 

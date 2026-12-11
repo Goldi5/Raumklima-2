@@ -35,7 +35,7 @@ export class RaumklimaLearningCard extends HTMLElement {
     if (!this._layout) {
       rkLayout(hass, rkHomeId(hass, this._config)).then((L) => {
         this._layout = L || {};
-        this._rooms = rkRoomsOrdered(this._rooms || [], this._layout);
+        this._rooms = rkRoomsOrdered(rkRooms(hass, this._config.strip_prefix || "", rkHomeId(hass, this._config)), this._layout);
         this._render();
       }).catch(() => {});
     }
