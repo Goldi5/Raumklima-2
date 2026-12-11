@@ -1,3 +1,13 @@
+## 2.0.4b13 – 2026-12-11
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Raumfarben aus „Darstellung“ wurden ignoriert (#125):** Die gewählte Farbe galt nur im Dashboard und im
+  Bericht. Einstellungen, Protokoll, Verlauf und Lernen färbten die Räume weiter nach einer festen Reihenfolge.
+  Jetzt gilt die gewählte Farbe überall. Räume ohne eigene Farbe haben überall dieselbe Standardfarbe wie
+  im Dashboard (bisher waren dort zwei Farben vertauscht).
+
 ## 2.0.4b12 – 2026-12-11
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
