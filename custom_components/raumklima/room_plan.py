@@ -17,6 +17,8 @@ from .const import (
     CONF_EXT_HEAT_AFTER,
     CONF_FLOOR_LEAD_MIN,
     CONF_MOLD_MODE,
+    CONF_PARTY_MEMBER,
+    CONF_PARTY_TEMP,
     CONF_PREHEAT_LEAD,
     CONF_PREHEAT_MODE,
     CONF_PREHEAT_NOT_BEFORE,
@@ -71,6 +73,7 @@ from .room_const import (
     REASON_MOLD,
     REASON_MONITOR,
     REASON_NORMAL,
+    REASON_PARTY,
     REASON_PRESENCE,
     REASON_PRESENCE_PREHEAT,
     REASON_SCHEDULE,
@@ -345,6 +348,29 @@ class PlanMixin:
         if self.external_heat_active:
             return False, self.target_temp, REASON_EXT_HEAT
         return None
+
+    @property
+    def party_temperature(self) -> float:
+        return float(self.config.get(CONF_PARTY_TEMP) or 19.0)
+
+    def party_active_until(self, now: datetime) -> datetime | None:
+        """Bis wann der Party-Modus hier gilt – eigener Raum-Party oder die der Wohnung (#118)."""
+        if self.party_until is not None and now >= self.party_until:
+            self.party_until = None
+        if self.party_until is not None:
+            return self.party_until
+        hub_until = getattr(self.hub, "party_until", None) if self.hub is not None else None
+        if hub_until is not None and now < hub_until and self.config.get(CONF_PARTY_MEMBER):
+            return hub_until
+        return None
+
+    def _rule_party(self, ctx: _PlanContext) -> PlanResult:
+        """Party-Modus: feste Temperatur (wärmer oder kühler) für ein paar Stunden. Urlaub geht vor."""
+        if ctx.hub is not None and ctx.hub.vacation:
+            return None
+        if self.party_active_until(ctx.now) is None:
+            return None
+        return True, min(self.party_temperature, self.trv_max), REASON_PARTY
 
     def _rule_boost(self, ctx: _PlanContext) -> PlanResult:
         """Boost: bewusste Nutzeraktion – schlägt die Absenkung bei Abwesenheit."""
@@ -749,6 +775,7 @@ class PlanMixin:
             REASON_SCHEDULE_PREHEAT: tr("Vorheizen für das nächste Zeitfenster – {t}", t=fmt_temp(target)),
             REASON_PRESENCE_PREHEAT: tr("Vorwärmen – der Raum ist um diese Zeit meist belegt – {t}", t=fmt_temp(target)),
             REASON_BOOST: tr("Boost – {t}", t=fmt_temp(target)),
+            REASON_PARTY: tr("Party-Modus – {t}", t=fmt_temp(target)),
             REASON_HOME_OFFICE: tr("Homeoffice – Wunschtemperatur {t}", t=fmt_temp(target)),
             REASON_MONITOR: tr("nur Messen, kein Thermostat"),
             REASON_DEVICE_AUTO: tr("Gerät im Auto-Modus – fährt sein eigenes Programm"),

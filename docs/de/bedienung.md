@@ -109,7 +109,7 @@ Oben filterst du nach Raum und Kategorie oder suchst nach einem Wort. Die *Therm
 Hier ist **alles zu sehen und direkt änderbar**:
 
 **Allgemein**
-- *Anwesenheit & Absenkung:* Bewohner antippen, Zone wählen, Wartezeit, „länger weg“, Vorheizen, Urlaub, Gäste. Man sieht, wer gerade da ist und wie weit die anderen entfernt sind.
+- *Personen & Anwesenheit:* Bewohner antippen, Zone wählen, Wartezeit, „länger weg“, Vorheizen, Urlaub, Gäste. Man sieht, wer gerade da ist und wie weit die anderen entfernt sind.
 - *Heizsaison & Heizgrenze:* Betriebsart, Heizgrenze, Saisonzeitraum, Kälteeinbruch, Sicherung, Sommerpflege, **Heute heizen**. Darüber das aktuelle Außen-Mittel und die Vorhersage.
 - *Wer bekommt was:* je Empfänger die Nachrichtenarten antippen, **Test** senden, Empfänger hinzufügen oder entfernen (Push oder Sprachansage).
 - *Benachrichtigungen allgemein:* Lüfthinweise von–bis, nur an anwesende Personen, Sturm- und Regenwarnung; eingeklappt: Erinnerungsabstand, Fehler in der HA-Glocke.
@@ -152,6 +152,13 @@ Absenkung. Die Karte zeigt, wenn gerade ein Zeitplan gilt („Zeitplan · Ziel 2
 `button.<raum>_wärmer_boost`) heizt für eine feste Zeit wärmer – praktisch vor dem Duschen. Wie viel wärmer und
 wie lange, stellst du unter *Zeitplan* ein (Standard 2 K / 30 min). Die Karte zeigt während des Boosts die
 Restzeit; erneut drücken beendet ihn sofort. Der Boost gilt auch dann, wenn sonst abgesenkt würde.
+
+**Party-Modus (Beta):** Unter *Zeitplan* legst du je Raum fest, ob er bei der Party mitmacht, welche
+Temperatur dann gilt (wärmer oder kühler als sonst) und wie lange der Party-Knopf an der Raumkarte wirkt.
+Der Schalter `switch.<wohnung>_party` setzt alle Räume mit Haken für 4 Stunden auf ihre Party-Temperatur,
+die anderen laufen normal weiter. Der Party-Knopf an der Raumkarte startet die Party nur in diesem Raum.
+In der mittleren Karte erscheint er über `show: [party]` oder sobald der Raum mitmacht. Urlaub, offene
+Fenster und Frostschutz gehen vor.
 
 **Vorheizen:** Damit es zum Beginn eines Fensters schon warm ist, rechnet der Raum aus seiner gelernten
 Aufheizzeit aus, wann er loslegen muss, und fängt rechtzeitig an (10 Minuten Puffer). Die Karte zeigt dann

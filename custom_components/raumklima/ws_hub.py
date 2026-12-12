@@ -223,8 +223,9 @@ async def ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/hub/action", vol.Optional("home"): vol.Any(None, str),
-        vol.Required("action"): vol.In(["heat_today", "cancel_heat_today", "vacation", "guests"]),
+        vol.Required("action"): vol.In(["heat_today", "cancel_heat_today", "vacation", "guests", "party"]),
         vol.Optional("value"): bool,
+        vol.Optional("hours"): vol.All(vol.Coerce(float), vol.Range(1, 24)),
     }
 )
 @websocket_api.require_admin
@@ -242,6 +243,8 @@ def ws_hub_action(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         hub.set_vacation(bool(msg.get("value", True)))
     elif action == "guests":
         hub.set_guests(bool(msg.get("value", True)))
+    elif action == "party":
+        hub.set_party(msg.get("hours", 4) if msg.get("value", True) else None)
     connection.send_result(msg["id"], {"ok": True})
 
 

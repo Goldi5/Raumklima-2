@@ -56,7 +56,7 @@ Pour toute la maison, vous définissez **qui habite ici** (personnes) et **quell
 - Les **vacances** se terminent automatiquement dès que quelqu'un arrive.
 - Si personne n'est à la maison, il n'y a **aucun rappel d'aération** – à la place, le message « fenêtre ouverte, personne à la maison ».
 
-**Calendrier (en option) :** sous *Général → Présence et abaissement → Calendrier*, choisissez un `calendar.*`. Tant qu'un événement est en cours et que son titre contient l'un des mots :
+**Calendrier (en option) :** sous *Général → Personnes et présence → Calendrier*, choisissez un `calendar.*`. Tant qu'un événement est en cours et que son titre contient l'un des mots :
 
 | L'événement contient (par défaut) | Effet |
 |---|---|

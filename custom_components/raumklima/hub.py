@@ -23,6 +23,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CAT_MANUAL,
     CONF_AC_COP,
     CONF_BUILDING,
     CONF_CALENDAR,
@@ -212,6 +213,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self.season = SeasonState()
         self.decision = "heating"
         self.heat_today_until: datetime | None = None
+        self.party_until: datetime | None = None  # Party-Modus der Wohnung (#118) – gilt in den Räumen, die mitmachen
         self.samples: list[tuple[datetime, float]] = []
         self.mean_past: float | None = None
         self.mean_forecast: float | None = None
@@ -354,6 +356,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self._cal_home_away_since = parse_dt(stored.get("cal_home_away_since"))
         self._cal_home_expired = bool(stored.get("cal_home_expired", False))
         self.heat_today_until = parse_dt(stored.get("heat_today_until"))
+        self.party_until = parse_dt(stored.get("party_until"))
         season = stored.get("season") or {}
         self.season = SeasonState(
             heating=season.get("heating"),
@@ -497,6 +500,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
             "cal_home_away_since": iso(getattr(self, "_cal_home_away_since", None)),
             "cal_home_expired": bool(getattr(self, "_cal_home_expired", False)),
             "heat_today_until": iso(self.heat_today_until),
+            "party_until": iso(self.party_until),
             "stage": self.stage,
             "decision": self.decision,
             "season": {
@@ -527,6 +531,26 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         return remove
 
     @callback
+    def party_active_until(self) -> datetime | None:
+        """Läuft der Party-Modus der Wohnung noch?"""
+        if self.party_until is not None and dt_util.utcnow() >= self.party_until:
+            self.party_until = None
+        return self.party_until
+
+    def set_party(self, hours: float | None) -> None:
+        """Party-Modus der Wohnung (#118): Räume mit „bei Party mitmachen“ nehmen ihre Party-Temperatur."""
+        if not hours:
+            if self.party_until is None:
+                return
+            self.party_until = None
+            self.log.add(CAT_MANUAL, tr("Party-Modus beendet"))
+        else:
+            hours = max(1.0, min(24.0, float(hours)))
+            self.party_until = dt_util.utcnow() + timedelta(hours=hours)
+            self.log.add(CAT_MANUAL, tr("Party-Modus für {h} h", h=f"{hours:g}"), tr("gilt in den Räumen, die mitmachen"))
+        self._save()
+        self._changed()
+
     def _changed(self, rooms: bool = True) -> None:
         for update in list(self._listeners):
             update()
@@ -759,6 +783,10 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
             "mean_forecast": self.mean_forecast,
             "mean_combined": self.mean_combined,
             "heat_today_until": iso(self.heat_today_until),
+            "party_until": iso(self.party_active_until()),
+            "party_rooms": sorted(
+                r.entry.entry_id for r in self.rooms.values() if r.config.get("party_member")
+            ),
             "outdoor_temperature": self.outdoor_temp(),
             "frsi": self.frsi,
             "issues": self.insights.all_issues(),

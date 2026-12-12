@@ -198,6 +198,27 @@ async def ws_room_resume(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/room/party",
+        vol.Required("entry_id"): str,
+        vol.Optional("hours"): vol.All(vol.Coerce(float), vol.Range(0, 24)),
+    }
+)
+@websocket_api.async_response
+async def ws_room_party(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """#118: Party-Modus nur für diesen Raum – ``hours`` 0 beendet, ohne Angabe gilt die Raum-Einstellung."""
+    room = domain_data(hass)["rooms"].get(msg["entry_id"])
+    if room is None:
+        connection.send_error(msg["id"], "not_found", tr("Raum nicht gefunden"))
+        return
+    hours = msg.get("hours")
+    if hours is None:
+        hours = float(room.config.get("party_hours") or 4)
+    await room.async_party(hours)
+    connection.send_result(msg["id"], {"ok": True, "party_until": room.party_until.isoformat() if room.party_until else None})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/room/window_closed",
         vol.Required("entry_id"): str,
     }

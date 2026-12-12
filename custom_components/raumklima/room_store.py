@@ -24,6 +24,7 @@ class StoreMixin:
             "boost_until": iso(self.boost_until),
             "boost_open": self.boost_open,
             "boost_temperature": self.boost_temperature,
+            "party_until": iso(self.party_until),
             "window_logic": self.window_logic,
             "night_since": iso(self.night_since),
             "empty_since": iso(getattr(self, "_empty_since", None)),
@@ -57,6 +58,7 @@ class StoreMixin:
         self.boost_until = parse_dt(stored.get("boost_until"))
         self.boost_open = bool(stored.get("boost_open") or False)
         self.boost_temperature = stored.get("boost_temperature")
+        self.party_until = parse_dt(stored.get("party_until"))
         self.window_logic = bool(stored.get("window_logic", self.window_logic))
         # Nachtlüften überlebt einen Neustart – übernommen wird es nur, wenn das Fenster noch offen ist.
         self._restored_night = parse_dt(stored.get("night_since"))

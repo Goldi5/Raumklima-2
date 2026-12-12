@@ -196,6 +196,22 @@ export class RaumklimaCard extends HTMLElement {
     this._render();
   }
 
+  /** #118: Party des Raums starten/beenden – läuft die der Wohnung, wird diese beendet. */
+  async _party() {
+    const st = this._hass.states[this._config.entity];
+    const a = (st && st.attributes) || {};
+    if (!a.room) return;
+    try {
+      if (a.party_until && !a.party_room) {
+        await this._hass.connection.sendMessagePromise({ type: "raumklima/hub/action", action: "party", value: false, ...(a.home ? { home: a.home } : {}) });
+      } else {
+        await this._hass.connection.sendMessagePromise({ type: "raumklima/room/party", entry_id: a.room, ...(a.party_until ? { hours: 0 } : {}) });
+      }
+    } catch (e) {
+      console.error("raumklima party:", e);
+    }
+  }
+
   _tick() {
     const bl = this.shadowRoot && this.shadowRoot.querySelector("[data-boostleft]");
     if (bl && this._boostUntil) {
@@ -262,6 +278,22 @@ export class RaumklimaCard extends HTMLElement {
     return `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>`;
   }
 
+  /** #118: Party-Knopf – zeigen, wenn der Raum mitmacht oder die Karte `show: [party]` hat. */
+  _partyWanted(a, mon) {
+    if (mon || !a) return false;
+    const show = this._config.show;
+    return !!(a.party_until || a.party_member || (Array.isArray(show) && show.includes("party")));
+  }
+
+  _partyBtn(a, cls) {
+    const on = !!a.party_until;
+    const until = on ? rkClock(Date.parse(a.party_until)) : "";
+    const tip = on
+      ? (a.party_room ? t("Party-Modus beenden") : t("Party der Wohnung beenden"))
+      : t("Party-Modus starten ({t} °C)", { t: fmt(Number(a.party_temperature ?? 19), 1) });
+    return `<button class="${cls} party ${on ? "on" : ""}" data-party title="${esc(tip)}" aria-label="${esc(tip)}"><ha-icon icon="mdi:party-popper"></ha-icon>${on ? `<span>${t("bis {t}", { t: until })}</span>` : ""}</button>`;
+  }
+
   _renderMedium({ a, sib, mon, status, target, isOff, name, accent, winOpen }) {
     const cfgS = a.settings || {};
     const resume = this._resumePill(a, mon, isOff);
@@ -278,11 +310,17 @@ export class RaumklimaCard extends HTMLElement {
       : this._pending != null
         ? t("Ziel <b>{v} °C</b>", { v: fmt(target) })
         : planText(a, isOff, true);
-    const meta = [
-      a.humidity_sensor && !mon ? `<span><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</span>` : "",
-      a.valve_position != null ? `<span class="${a.hvac_action === "heating" ? "heat" : ""}"><ha-icon icon="mdi:valve"></ha-icon>${t("Ventil")} ${fmt(a.valve_position, 0)} %</span>` : "",
-      a.outdoor_temperature != null ? `<span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>${t("außen")} ${fmt(a.outdoor_temperature)}°</span>` : "",
-    ].join("");
+    // #118: `show:` wählt die Zeilen; ohne Angabe wie bisher Feuchte, Ventil und außen.
+    const show = Array.isArray(this._config.show) ? this._config.show : ["humidity", "valve", "outdoor"];
+    const items = {
+      humidity: a.humidity_sensor && !mon && a.current_humidity != null ? `<span><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</span>` : "",
+      dew_point: a.dew_point != null ? `<span title="${esc(t("Taupunkt"))}"><ha-icon icon="mdi:water-thermometer-outline"></ha-icon>${t("Taupunkt")} ${fmt(a.dew_point)}°</span>` : "",
+      valve: a.valve_position != null ? `<span class="${a.hvac_action === "heating" ? "heat" : ""}"><ha-icon icon="mdi:valve"></ha-icon>${t("Ventil")} ${fmt(a.valve_position, 0)} %</span>` : "",
+      outdoor: a.outdoor_temperature != null ? `<span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>${t("außen")} ${fmt(a.outdoor_temperature)}°</span>` : "",
+      outdoor_humidity: a.outdoor_humidity != null ? `<span><ha-icon icon="mdi:weather-rainy"></ha-icon>${t("außen")} ${fmt(a.outdoor_humidity, 0)} %</span>` : "",
+    };
+    const meta = show.map((k) => items[k] || "").join("");
+    const party = this._partyWanted(a, mon);
     const look = rkLook(this._config);
     const dark = look !== "classic" && rkDark(this._hass, this._config, cfgS);
     this._html = `<style>${STYLES}${rkLookStyles(look)}</style>
@@ -291,6 +329,7 @@ export class RaumklimaCard extends HTMLElement {
           <div class="mname" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           <div class="mflags">
             ${a.window_open !== undefined ? `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>` : ""}
+            ${party ? this._partyBtn(a, "mboost") : ""}
             ${!mon && sib.boost ? `<button class="mboost ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}"><ha-icon icon="mdi:fire"></ha-icon></button>` : ""}
           </div>
         </div>
@@ -450,6 +489,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="top">
           <div class="name" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           ${a.window_open !== undefined ? `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>` : ""}
+          ${this._partyWanted(a, mon) ? this._partyBtn(a, "boostbtn") : ""}
           ${!mon && sib.boost ? `<span class="boostwrap ${boostOn ? "on" : ""}">
             <button class="boostbtn ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}"><ha-icon icon="mdi:fire"></ha-icon>${a.boost_open ? `<span>∞</span>` : a.boost_until ? `<span>${t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : `<span>${t("Boost")} ${boostLabel}</span>`}</button>
             <button class="boostmore" data-boostopen title="${t("Dauer des Boosts")}" aria-label="${t("Dauer des Boosts")}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
@@ -528,12 +568,29 @@ export class RaumklimaCard extends HTMLElement {
     }));
     this.shadowRoot.querySelectorAll("[data-bs]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boost(b.dataset.bs, b.dataset.min); }));
     this.shadowRoot.querySelectorAll("[data-bsclose]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boostOpen = false; this._render(); }));
+    this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this._party();
+    }));
     this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => this._moreInfo(b.dataset.more)));
     this._tick();
   }
 }
 
 export class RaumklimaMediumCard extends RaumklimaCard {
+  // #118: zusätzliche Zeilen wählbar – angezeigt wird nur, was der Raum liefert
+  static getConfigForm() {
+    const base = RaumklimaCard.getConfigForm();
+    const opts = [
+      ["humidity", "Luftfeuchte"], ["dew_point", "Taupunkt"], ["valve", "Ventil"],
+      ["outdoor", "Außentemperatur"], ["outdoor_humidity", "Außenfeuchte"], ["party", "Party-Knopf"],
+    ];
+    return {
+      schema: [...base.schema, { name: "show", selector: { select: { multiple: true, mode: "list", options: opts.map(([value, label]) => ({ value, label: t(label) })) } } }],
+      computeLabel: (s) => (s.name === "show" ? t("Zusätzlich anzeigen") : base.computeLabel(s)),
+    };
+  }
+
   setConfig(config) {
     super.setConfig({ ...config, variant: "medium" });
   }

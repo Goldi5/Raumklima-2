@@ -252,7 +252,7 @@
         "description": "Choisissez les messages par destinataire."
       },
       "presence": {
-        "title": "Présence",
+        "title": "Personnes et présence",
         "data": {
           "residents": "Qui habite ici ?",
           "zone": "Zone du logement",
@@ -298,7 +298,7 @@
         "description": "Que voulez-vous modifier ? Tout est aussi disponible dans les paramètres du tableau de bord.",
         "menu_options": {
           "notifications": "Notifications – qui reçoit quoi",
-          "presence": "Présence & abaissement",
+          "presence": "Personnes et présence",
           "season": "Saison & seuil de chauffage"
         }
       },
@@ -530,6 +530,9 @@
       },
       "guests": {
         "name": "Invités"
+      },
+      "party": {
+        "name": "Fête"
       },
       "night": {
         "name": "Mode nuit"

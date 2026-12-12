@@ -167,6 +167,30 @@ class GuestsSwitch(HubEntity, SwitchEntity):
         self.hub.set_guests(False)
 
 
+class PartySwitch(HubEntity, SwitchEntity):
+    """Party-Modus der Wohnung (#118): Räume mit „bei Party mitmachen“ nehmen ihre Party-Temperatur."""
+
+    _attr_translation_key = "party"
+
+    def __init__(self, hub: RaumklimaHub) -> None:
+        super().__init__(hub, "party")
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.party_active_until() is not None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        until = self.hub.party_active_until()
+        return {"until": until.isoformat() if until else None}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self.hub.set_party(4)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self.hub.set_party(None)
+
+
 class HomeOfficeSwitch(HubEntity, SwitchEntity):
     """Homeoffice: im eingestellten Fenster gilt der Wunsch, der Zeitplan pausiert."""
 
@@ -261,7 +285,7 @@ def hub_entities(platform: str, hub: RaumklimaHub) -> list:
     if platform == "sensor":
         return [PresenceSensor(hub), SeasonSensor(hub), OutdoorMeanSensor(hub), HeatDemandSensor(hub), HealthSensor(hub)]
     if platform == "switch":
-        return [VacationSwitch(hub), GuestsSwitch(hub), HomeOfficeSwitch(hub), NightSwitch(hub)]
+        return [VacationSwitch(hub), GuestsSwitch(hub), PartySwitch(hub), HomeOfficeSwitch(hub), NightSwitch(hub)]
     if platform == "select":
         return [SeasonModeSelect(hub), NightLevelSelect(hub)]
     if platform == "button":

@@ -56,7 +56,7 @@ For the whole home you define **who lives here** (persons) and **which zone is t
 - **Vacation** ends automatically as soon as someone arrives.
 - If nobody is home, there are **no airing reminders** – instead the message “window open, nobody home”.
 
-**Calendar (optional):** under *General → Presence & setback → Calendar* choose a `calendar.*`. While an event is running whose title contains one of the words:
+**Calendar (optional):** under *General → People & presence → Calendar* choose a `calendar.*`. While an event is running whose title contains one of the words:
 
 | Event contains (default) | Effect |
 |---|---|

@@ -20,6 +20,8 @@ export const RK_NUM = {
   repeat_minutes: { unit: " min", step: 1, min: 1, max: 60, dec: 0 },
   boost_temperature: { unit: " K", step: 0.5, min: 0.5, max: 5, dec: 1 },
   boost_minutes: { unit: " min", step: 5, min: 5, max: 240, dec: 0 },
+  party_temperature: { unit: " °C", step: 0.5, min: 12, max: 26, dec: 1 },
+  party_hours: { unit: " h", step: 1, min: 1, max: 24, dec: 0 },
   override_minutes: { unit: " min", step: 15, min: 0, max: 480, dec: 0 },
   airing_min_minutes: { unit: " min", step: 1, min: 0, max: 30, dec: 0 },
   airing_activity_watts: { unit: " W", step: 1, min: 1, max: 500, dec: 0 },

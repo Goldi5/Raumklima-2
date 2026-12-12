@@ -54,7 +54,7 @@ Für die ganze Wohnung legst du fest, **wer hier wohnt** (Personen) und **welche
 - **Urlaub** endet automatisch, sobald jemand ankommt.
 - Ist niemand da, gibt es **keine Lüft-Erinnerungen** – stattdessen die Meldung „Fenster offen, niemand da“.
 
-**Kalender (optional):** Unter *Allgemein → Anwesenheit & Absenkung → Kalender* wählst du einen `calendar.*`. Läuft gerade ein Termin, dessen Titel eines der Wörter enthält, gilt:
+**Kalender (optional):** Unter *Allgemein → Personen & Anwesenheit → Kalender* wählst du einen `calendar.*`. Läuft gerade ein Termin, dessen Titel eines der Wörter enthält, gilt:
 
 | Termin enthält (Standard) | Wirkung |
 |---|---|

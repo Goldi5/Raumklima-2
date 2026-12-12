@@ -113,7 +113,7 @@ Filter by room and category at the top or search for a word. *Thermostat command
 Here **everything is visible and can be changed directly**:
 
 **General**
-- *Presence & setback:* tap residents, choose the zone, delay, “away longer”, preheating, vacation, guests, calendar. You see who is home and how far away the others are.
+- *People & presence:* tap residents, choose the zone, delay, “away longer”, preheating, vacation, guests, calendar. You see who is home and how far away the others are.
 - *Heating season & limit:* mode, heating limit, season period, cold snap, safety minimum, frost night, summer valve exercise, **Heat today**. Above it the current outdoor mean and the forecast.
 - *Who gets what:* tap the message types per recipient, send a **Test**, add or remove recipients (push or voice).
 - *Notifications – general:* airing hints from–to, only to people at home, storm and rain warning; folded: reminder interval, errors in the HA notification bell.
@@ -156,6 +156,12 @@ The card shows when a schedule is active (“Schedule · target 22.0 °C”).
 `button.<room>_wärmer_boost`) heats warmer for a fixed time – handy before a shower. How much warmer and for how
 long is set under *Schedule* (default 2 K / 30 min). The card shows the remaining time during a boost; pressing
 again ends it right away. The boost also applies when the room would otherwise be set back.
+
+**Party mode (beta):** Under *Schedule* you choose per room whether it takes part, which temperature applies
+(warmer or cooler than usual) and how long the party button on the room card lasts. The switch
+`switch.<home>_party` puts every room with the tick on its party temperature for 4 hours; the others carry on
+as usual. The party button on the room card starts party mode in that room only. On the medium card it shows
+with `show: [party]` or as soon as the room takes part. Vacation, open windows and frost protection take priority.
 
 **Preheating:** So the room is already warm when a window begins, Raumklima works out from the learned
 heat-up rate when it has to start and begins in time (10 minutes of buffer). The card then shows

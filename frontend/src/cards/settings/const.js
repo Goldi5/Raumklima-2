@@ -79,6 +79,7 @@ export const ROOM_APPLY_KEYS = [
   "airing_min_minutes", "long_airing_minutes", "long_airing_remind", "airing_occupied_only",
   "fast_poll", "trv_interval", "valve_control", "schedule_fallback",
   "boost_temperature", "boost_minutes", "override_minutes",
+  "party_member", "party_temperature", "party_hours",
 ];
 
 

@@ -2230,3 +2230,27 @@ async def test_eigener_homeoffice_schalter_ersetzt_das_allgemeine(hass: HomeAssi
     assert ctrl._rule_home_office(ctx) is None, "allgemeines Homeoffice darf das eigene Büro nicht einschalten"
     hass.states.async_set("input_boolean.buero_anna", "on")
     assert ctrl._rule_home_office(ctx) is not None
+
+
+async def test_party_modus_raum_und_wohnung(hass: HomeAssistant, setup, trv: FakeTrv) -> None:
+    """#118: Party im Raum (Knopf) und in der Wohnung (nur Räume, die mitmachen)."""
+    from custom_components.raumklima.const import CONF_PARTY_MEMBER, CONF_PARTY_TEMP
+    from custom_components.raumklima.shared import domain_data, get_hub
+
+    hub, room = setup
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    ctrl.config[CONF_PARTY_TEMP] = 18.0
+    await ctrl.async_party(2)
+    on, target, reason = ctrl.plan()
+    assert reason == "party" and target == 18.0
+    await ctrl.async_party(0)
+    assert ctrl.plan()[2] != "party"
+
+    h = get_hub(hass, None)
+    h.set_party(3)
+    assert ctrl.plan()[2] != "party"  # macht nicht mit
+    ctrl.config[CONF_PARTY_MEMBER] = True
+    on, target, reason = ctrl.plan()
+    assert reason == "party" and target == 18.0
+    h.set_party(None)
+    assert ctrl.plan()[2] != "party"

@@ -90,6 +90,9 @@
       },
       "guests": {
         "default": "mdi:account-group"
+      },
+      "party": {
+        "default": "mdi:party-popper"
       }
     },
     "button": {

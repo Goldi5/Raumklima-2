@@ -43,6 +43,8 @@ NUM: dict[str, NumField] = {
     "repeat_minutes": NumField(" min", 1, 1, 60, 0, None, None, None),
     "boost_temperature": NumField(" K", 0.5, 0.5, 5, 1, 'float', 0.5, 5),
     "boost_minutes": NumField(" min", 5, 5, 240, 0, 'int', 5, 240),
+    "party_temperature": NumField(" °C", 0.5, 12, 26, 1, 'float', 5, 30),
+    "party_hours": NumField(" h", 1, 1, 24, 0, 'int', 1, 24),
     "override_minutes": NumField(" min", 15, 0, 480, 0, 'float', 0, 480),
     "airing_min_minutes": NumField(" min", 1, 0, 30, 0, 'int', 0, 30),
     "airing_activity_watts": NumField(" W", 1, 1, 500, 0, 'float', 1, 2000),

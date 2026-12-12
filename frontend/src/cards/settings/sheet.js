@@ -25,10 +25,16 @@ export const SheetMethods = {
     // Kein window.open/link.click(): iPad-Safari und die HA-App verwerfen neue Tabs aus
     // einem Skript heraus. Stattdessen ein Dialog mit echtem <a href> und Kopierknopf.
     const rooms = this._rooms || [];
-    const thermostats = rooms.map((r) => {
-      const ent = (this._hass.entities || {})[r.id] || {};
+    // #126: die echten Thermostate (Haupt- und Zusatz-Thermostate), nicht das virtuelle
+    // Raumklima-Thermostat, das jeder Raum hat.
+    const model = (id) => {
+      const ent = (this._hass.entities || {})[id] || {};
       const dev = (this._hass.devices || {})[ent.device_id] || {};
       return [dev.manufacturer, dev.model].filter(Boolean).join(" ") || ent.platform || "";
+    };
+    const thermostats = rooms.flatMap((r) => {
+      const s = (r.attrs || {}).settings || {};
+      return [s.trv, ...(s.extra_trvs || [])].filter(Boolean).map(model);
     });
     const { url, body } = rkBugReportUrl({
       version: RK_VERSION,

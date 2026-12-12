@@ -252,7 +252,7 @@
         "description": "Wähle pro Empfänger die Nachrichten."
       },
       "presence": {
-        "title": "Anwesenheit",
+        "title": "Personen & Anwesenheit",
         "data": {
           "residents": "Wer wohnt hier?",
           "zone": "Zone der Wohnung",
@@ -298,7 +298,7 @@
         "description": "Was möchtest du einstellen? Alles davon geht auch direkt im Dashboard unter Einstellungen.",
         "menu_options": {
           "notifications": "Benachrichtigungen – wer bekommt was",
-          "presence": "Anwesenheit & Absenkung",
+          "presence": "Personen & Anwesenheit",
           "season": "Heizsaison & Heizgrenze"
         }
       },
@@ -530,6 +530,9 @@
       },
       "guests": {
         "name": "Gäste da"
+      },
+      "party": {
+        "name": "Party"
       },
       "night": {
         "name": "Nachtruhe"

@@ -229,6 +229,24 @@ export const ScheduleMethods = {
     }
     rows.push(fallbackRow);
     rows.push(...boostRows);
+    // #118: Party-Modus – Raum macht bei der Wohnungs-Party mit, eigene Temperatur und Dauer
+    const partyOn = this._roomOpt(r, "party_member") ?? s.party_member ?? false;
+    const partyTemp = this._roomOpt(r, "party_temperature") ?? s.party_temperature ?? 19;
+    const partyHours = this._roomOpt(r, "party_hours") ?? s.party_hours ?? 4;
+    rows.push(
+      this._row("Bei Party mitmachen",
+        editable ? this._optToggle(scope, "party_member", partyOn) : this._v(partyOn ? t("an") : t("aus")),
+        t("Schalter „Party“ der Wohnung an → dieser Raum nimmt die Party-Temperatur")
+      ),
+      this._row("Party-Temperatur",
+        editable ? this._num(scope, "party_temperature", partyTemp) : this._v(`${fmt(partyTemp, 1)} °C`),
+        t("gilt während der Party – darf wärmer oder kühler als sonst sein")
+      ),
+      this._row("Party nur in diesem Raum",
+        editable ? this._num(scope, "party_hours", partyHours) : this._v(`${partyHours} h`),
+        t("so lange gilt der Party-Knopf an der Raumkarte")
+      ),
+    );
     rows.push(this._more("sched-more", "Weitere Einstellungen", moreRows.join(""), r, ["schedule_by_plan", "schedule_entity", "schedule_from", "override_minutes", "boost_sources"]));
     return this._grp("heating", "Zeitplan", "mdi:calendar-clock", "eco", rows.join(""), "span");
   },

@@ -119,6 +119,10 @@ export const STYLES = `
     .mboost:not(.on):hover { color:var(--rk-heat); background:color-mix(in srgb, var(--rk-heat) 14%, transparent); }
   }
   .mboost ha-icon { --mdc-icon-size:18px; }
+  /* Party-Knopf (#118): violett statt rot, mit Endzeit wenn aktiv */
+  .mboost.party.on { width:auto; padding:0 10px; display:inline-flex; gap:4px; background:#8b5cf6; font-size:.78rem; font-weight:600; border-radius:16px; }
+  .boostbtn.party { padding:5px 12px; border-radius:999px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); color: var(--secondary-text-color); }
+  .boostbtn.party.on { background:#8b5cf6; color:#fff; }
   .mstatus { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; min-width:0; }
   .mstatus:empty { display:none; }
   .mstatus .chip { padding:4px 9px; font-size:.76rem; white-space:normal; }

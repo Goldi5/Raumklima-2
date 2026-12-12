@@ -273,6 +273,9 @@ CONF_SCHEDULE_FROM: Final = "schedule_from"  # Zeitplan eines anderen Raums übe
 CONF_SCHEDULES: Final = "schedules"  # Liste: {days: [0..6], start: "HH:MM", end: "HH:MM", temperature: °C}
 CONF_BOOST_TEMP: Final = "boost_temperature"  # Zusatz zur Wunschtemperatur in K
 CONF_BOOST_MINUTES: Final = "boost_minutes"  # Dauer eines Boosts in Minuten
+CONF_PARTY_MEMBER: Final = "party_member"  # Raum macht beim Party-Modus der Wohnung mit (#118)
+CONF_PARTY_TEMP: Final = "party_temperature"  # Temperatur im Party-Modus (°C, wärmer oder kühler)
+CONF_PARTY_HOURS: Final = "party_hours"  # Dauer des Party-Modus in Stunden
 SCHEDULE_MAX: Final = 30  # Zeitfenster je Raum (die Karte begrenzt nicht – Grenze nur gegen Unsinn)
 SCHEDULE_TEMP_MIN: Final = 5.0
 SCHEDULE_TEMP_MAX: Final = 30.0
@@ -487,6 +490,9 @@ DEFAULTS: Final = {
     CONF_SCHEDULES: [],
     CONF_BOOST_TEMP: 2.0,
     CONF_BOOST_MINUTES: 30,
+    CONF_PARTY_MEMBER: False,
+    CONF_PARTY_TEMP: 19.0,
+    CONF_PARTY_HOURS: 4,
     "room_type": "living",
     "quiet_start": "22:00",
     "quiet_end": "07:00",

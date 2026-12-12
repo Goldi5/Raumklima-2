@@ -249,7 +249,7 @@
         "description": "Choose the messages per recipient."
       },
       "presence": {
-        "title": "Presence",
+        "title": "People & presence",
         "data": {
           "residents": "Who lives here?",
           "zone": "Zone of the home",
@@ -295,7 +295,7 @@
         "description": "What do you want to change? Everything is also available in the dashboard settings.",
         "menu_options": {
           "notifications": "Notifications – who gets what",
-          "presence": "Presence & setback",
+          "presence": "People & presence",
           "season": "Heating season & limit"
         }
       },
@@ -501,6 +501,9 @@
       },
       "guests": {
         "name": "Guests"
+      },
+      "party": {
+        "name": "Party"
       },
       "night": {
         "name": "Night mode"

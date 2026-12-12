@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b13 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b14 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -377,7 +377,6 @@
     "Altbau saniert": "Old building, renovated",
     "Altbau unsaniert": "Old building, unrenovated",
     "Anwesenheit": "Presence",
-    "Anwesenheit & Absenkung": "Presence & setback",
     "Anzeigename (optional)": "Display name (optional)",
     "Aufheizen": "Heat-up",
     "Aufstehen": "Get up",
@@ -1078,7 +1077,6 @@
     "erledigt": "done",
     "optional": "optional",
     "die wichtigsten Schritte, damit Raumklima sinnvoll regeln kann": "the most important steps so Raumklima can control sensibly",
-    "Einstellungen → Anwesenheit & Absenkung": "Settings → Presence & setback",
     "Einstellungen → Wer bekommt was": "Settings → Who gets what",
     "Einstellungen → Benachrichtigungen allgemein": "Settings → Notifications",
     "Raum → Geräte": "Room → Devices",
@@ -1851,7 +1849,22 @@
     "bei Abwesenheit wird wie gewohnt abgesenkt": "lowered as usual when nobody is home",
     "(Melder meldet belegt)": "(sensor reports occupied)",
     "von Hand als geschlossen bestätigt (nach {m} min)": "confirmed closed by hand (after {m} min)",
-    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Window is closed – tap to resume heating right away"
+    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Window is closed – tap to resume heating right away",
+    "Party-Modus beenden": "End party mode",
+    "Party der Wohnung beenden": "End the home's party mode",
+    "Party-Modus starten ({t} °C)": "Start party mode ({t} °C)",
+    "Außentemperatur": "Outdoor temperature",
+    "Außenfeuchte": "Outdoor humidity",
+    "Party-Knopf": "Party button",
+    "Zusätzlich anzeigen": "Also show",
+    "Party · {v}°": "Party · {v}°",
+    "Party · Ziel <b>{v} °C</b>": "Party · target <b>{v} °C</b>",
+    "Bei Party mitmachen": "Take part in party mode",
+    "Schalter „Party“ der Wohnung an → dieser Raum nimmt die Party-Temperatur": "Home switch “Party” on → this room uses the party temperature",
+    "Party-Temperatur": "Party temperature",
+    "gilt während der Party – darf wärmer oder kühler als sonst sein": "applies during the party – may be warmer or cooler than usual",
+    "Party nur in diesem Raum": "Party in this room only",
+    "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts"
   };
 
   // src/i18n/fr.js
@@ -2231,7 +2244,6 @@
     "Altbau saniert": "Ancien bâtiment rénové",
     "Altbau unsaniert": "Ancien bâtiment non rénové",
     "Anwesenheit": "Présence",
-    "Anwesenheit & Absenkung": "Présence & abaissement",
     "Anzeigename (optional)": "Nom affiché (facultatif)",
     "Aufheizen": "Montée en température",
     "Aufstehen": "Lever",
@@ -2932,7 +2944,6 @@
     "erledigt": "fait",
     "optional": "optionnel",
     "die wichtigsten Schritte, damit Raumklima sinnvoll regeln kann": "les étapes essentielles pour que Raumklima régule utilement",
-    "Einstellungen → Anwesenheit & Absenkung": "Réglages → Présence et réduction",
     "Einstellungen → Wer bekommt was": "Réglages → Qui reçoit quoi",
     "Einstellungen → Benachrichtigungen allgemein": "Réglages → Notifications",
     "Raum → Geräte": "Pièce → Appareils",
@@ -3705,7 +3716,22 @@
     "bei Abwesenheit wird wie gewohnt abgesenkt": "abaissé comme d’habitude en absence",
     "(Melder meldet belegt)": "(le détecteur signale occupé)",
     "von Hand als geschlossen bestätigt (nach {m} min)": "confirmée fermée à la main (après {m} min)",
-    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Fenêtre fermée – touchez pour reprendre le chauffage"
+    "Fenster ist zu – antippen, dann heizt der Raum gleich weiter": "Fenêtre fermée – touchez pour reprendre le chauffage",
+    "Party-Modus beenden": "Terminer le mode fête",
+    "Party der Wohnung beenden": "Terminer le mode fête du logement",
+    "Party-Modus starten ({t} °C)": "Démarrer le mode fête ({t} °C)",
+    "Außentemperatur": "Température extérieure",
+    "Außenfeuchte": "Humidité extérieure",
+    "Party-Knopf": "Bouton fête",
+    "Zusätzlich anzeigen": "Afficher aussi",
+    "Party · {v}°": "Fête · {v}°",
+    "Party · Ziel <b>{v} °C</b>": "Fête · cible <b>{v} °C</b>",
+    "Bei Party mitmachen": "Participer au mode fête",
+    "Schalter „Party“ der Wohnung an → dieser Raum nimmt die Party-Temperatur": "Interrupteur « Fête » du logement activé → cette pièce prend la température fête",
+    "Party-Temperatur": "Température fête",
+    "gilt während der Party – darf wärmer oder kühler als sonst sein": "s’applique pendant la fête – peut être plus chaude ou plus fraîche que d’habitude",
+    "Party nur in diesem Raum": "Fête dans cette pièce seulement",
+    "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce"
   };
 
   // src/i18n.js
@@ -3749,7 +3775,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b13";
+  var RK_VERSION = "2.0.4b14";
 
   // src/styles.js
   var STYLES = `
@@ -3871,6 +3897,10 @@
     .mboost:not(.on):hover { color:var(--rk-heat); background:color-mix(in srgb, var(--rk-heat) 14%, transparent); }
   }
   .mboost ha-icon { --mdc-icon-size:18px; }
+  /* Party-Knopf (#118): violett statt rot, mit Endzeit wenn aktiv */
+  .mboost.party.on { width:auto; padding:0 10px; display:inline-flex; gap:4px; background:#8b5cf6; font-size:.78rem; font-weight:600; border-radius:16px; }
+  .boostbtn.party { padding:5px 12px; border-radius:999px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); color: var(--secondary-text-color); }
+  .boostbtn.party.on { background:#8b5cf6; color:#fff; }
   .mstatus { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; min-width:0; }
   .mstatus:empty { display:none; }
   .mstatus .chip { padding:4px 9px; font-size:.76rem; white-space:normal; }
@@ -4860,6 +4890,7 @@
       presence: "Anwesend",
       device_auto: "Automatik",
       boost: "Boost",
+      party: "Party",
       sleep: "Ruhezeit",
       away_short: "Abgesenkt",
       away_long: "Abgesenkt",
@@ -4886,6 +4917,7 @@
       if (r === "room_empty") return t("Leer · {v}°", { v: fmt(tgt) });
       if (r === "schedule") return t("Zeitplan · {v}°", { v: fmt(tgt) });
       if (r === "boost") return t("Boost · {v}°", { v: fmt(tgt) });
+      if (r === "party") return t("Party · {v}°", { v: fmt(tgt) });
       if (r === "schedule_preheat") return t("Vorheizen · {v}°", { v: fmt(tgt) });
       if (r === "presence_preheat") return t("Vorwärmen · {v}°", { v: fmt(tgt) });
       if (r === "home_office") return t("Homeoffice · {v}°", { v: fmt(tgt) });
@@ -4925,6 +4957,7 @@
     if (r === "room_empty" && a.effective_target != null) return t("Raum leer · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
     if (r === "schedule" && a.effective_target != null) return t("Zeitplan · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
     if (r === "boost" && a.effective_target != null) return t("Boost · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
+    if (r === "party" && a.effective_target != null) return t("Party · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
     if (r === "presence_preheat" && a.effective_target != null) return t("Vorwärmen – der Raum ist um diese Zeit meist belegt · <b>{v} °C</b>", { v: fmt(a.effective_target) });
     if (r === "schedule_preheat" && a.effective_target != null) return t("Vorheizen für Zeitplan · <b>{v} °C</b>", { v: fmt(a.effective_target) });
     if (r === "sleep" && a.effective_target != null) return t("Ruhezeit · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
@@ -5295,6 +5328,21 @@
       this._boostOpen = false;
       this._render();
     }
+    /** #118: Party des Raums starten/beenden – läuft die der Wohnung, wird diese beendet. */
+    async _party() {
+      const st = this._hass.states[this._config.entity];
+      const a = st && st.attributes || {};
+      if (!a.room) return;
+      try {
+        if (a.party_until && !a.party_room) {
+          await this._hass.connection.sendMessagePromise({ type: "raumklima/hub/action", action: "party", value: false, ...a.home ? { home: a.home } : {} });
+        } else {
+          await this._hass.connection.sendMessagePromise({ type: "raumklima/room/party", entry_id: a.room, ...a.party_until ? { hours: 0 } : {} });
+        }
+      } catch (e) {
+        console.error("raumklima party:", e);
+      }
+    }
     _tick() {
       const bl = this.shadowRoot && this.shadowRoot.querySelector("[data-boostleft]");
       if (bl && this._boostUntil) {
@@ -5361,6 +5409,18 @@
       if (!rkHandAdjusted(a, mon, isOff)) return "";
       return `<button class="pill" data-resume style="--c:var(--rk-eco)" title="${t("Der Wunsch weicht vom Grundwert aus den Einstellungen ab (z. B. am Thermostat gedreht).")}"><ha-icon icon="mdi:hand-back-left-outline"></ha-icon>${t("Handverstellt · zurück auf {t} °C", { t: fmt(Number(a.comfort_temperature), 1) })}</button>`;
     }
+    /** #118: Party-Knopf – zeigen, wenn der Raum mitmacht oder die Karte `show: [party]` hat. */
+    _partyWanted(a, mon) {
+      if (mon || !a) return false;
+      const show = this._config.show;
+      return !!(a.party_until || a.party_member || Array.isArray(show) && show.includes("party"));
+    }
+    _partyBtn(a, cls) {
+      const on = !!a.party_until;
+      const until = on ? rkClock(Date.parse(a.party_until)) : "";
+      const tip = on ? a.party_room ? t("Party-Modus beenden") : t("Party der Wohnung beenden") : t("Party-Modus starten ({t} °C)", { t: fmt(Number(a.party_temperature ?? 19), 1) });
+      return `<button class="${cls} party ${on ? "on" : ""}" data-party title="${esc(tip)}" aria-label="${esc(tip)}"><ha-icon icon="mdi:party-popper"></ha-icon>${on ? `<span>${t("bis {t}", { t: until })}</span>` : ""}</button>`;
+    }
     _renderMedium({ a, sib, mon, status, target, isOff, name, accent, winOpen }) {
       const cfgS = a.settings || {};
       const resume = this._resumePill(a, mon, isOff);
@@ -5369,11 +5429,16 @@
       const calOff = a.offset != null ? a.offset : a.offset_auto;
       const trvNote = !mon && a.trv_target != null && a.temperature != null && Math.abs(a.trv_target - a.temperature) >= 0.3 ? calOff != null && Math.abs(calOff) >= 0.1 ? t("Thermostat {v}° (Abgleich {o}°)", { v: fmt(a.trv_target), o: (calOff > 0 ? "+" : "") + fmt(calOff) }) : t("Thermostat {v}°", { v: fmt(a.trv_target) }) : "";
       const targetText = mon ? a.humidity_sensor ? `${fmt(a.current_humidity, 0)} %` : t("nur Messen") : this._pending != null ? t("Ziel <b>{v} °C</b>", { v: fmt(target) }) : planText(a, isOff, true);
-      const meta = [
-        a.humidity_sensor && !mon ? `<span><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</span>` : "",
-        a.valve_position != null ? `<span class="${a.hvac_action === "heating" ? "heat" : ""}"><ha-icon icon="mdi:valve"></ha-icon>${t("Ventil")} ${fmt(a.valve_position, 0)} %</span>` : "",
-        a.outdoor_temperature != null ? `<span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>${t("außen")} ${fmt(a.outdoor_temperature)}°</span>` : ""
-      ].join("");
+      const show = Array.isArray(this._config.show) ? this._config.show : ["humidity", "valve", "outdoor"];
+      const items = {
+        humidity: a.humidity_sensor && !mon && a.current_humidity != null ? `<span><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</span>` : "",
+        dew_point: a.dew_point != null ? `<span title="${esc(t("Taupunkt"))}"><ha-icon icon="mdi:water-thermometer-outline"></ha-icon>${t("Taupunkt")} ${fmt(a.dew_point)}°</span>` : "",
+        valve: a.valve_position != null ? `<span class="${a.hvac_action === "heating" ? "heat" : ""}"><ha-icon icon="mdi:valve"></ha-icon>${t("Ventil")} ${fmt(a.valve_position, 0)} %</span>` : "",
+        outdoor: a.outdoor_temperature != null ? `<span><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>${t("außen")} ${fmt(a.outdoor_temperature)}°</span>` : "",
+        outdoor_humidity: a.outdoor_humidity != null ? `<span><ha-icon icon="mdi:weather-rainy"></ha-icon>${t("außen")} ${fmt(a.outdoor_humidity, 0)} %</span>` : ""
+      };
+      const meta = show.map((k) => items[k] || "").join("");
+      const party = this._partyWanted(a, mon);
       const look = rkLook(this._config);
       const dark = look !== "classic" && rkDark(this._hass, this._config, cfgS);
       this._html = `<style>${STYLES}${rkLookStyles(look)}</style>
@@ -5382,6 +5447,7 @@
           <div class="mname" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           <div class="mflags">
             ${a.window_open !== void 0 ? `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>` : ""}
+            ${party ? this._partyBtn(a, "mboost") : ""}
             ${!mon && sib.boost ? `<button class="mboost ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}"><ha-icon icon="mdi:fire"></ha-icon></button>` : ""}
           </div>
         </div>
@@ -5508,6 +5574,7 @@
         <div class="top">
           <div class="name" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           ${a.window_open !== void 0 ? `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>` : ""}
+          ${this._partyWanted(a, mon) ? this._partyBtn(a, "boostbtn") : ""}
           ${!mon && sib.boost ? `<span class="boostwrap ${boostOn ? "on" : ""}">
             <button class="boostbtn ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}"><ha-icon icon="mdi:fire"></ha-icon>${a.boost_open ? `<span>∞</span>` : a.boost_until ? `<span>${t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : `<span>${t("Boost")} ${boostLabel}</span>`}</button>
             <button class="boostmore" data-boostopen title="${t("Dauer des Boosts")}" aria-label="${t("Dauer des Boosts")}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
@@ -5589,11 +5656,31 @@
         this._boostOpen = false;
         this._render();
       }));
+      this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._party();
+      }));
       this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => this._moreInfo(b.dataset.more)));
       this._tick();
     }
   };
   var RaumklimaMediumCard = class extends RaumklimaCard {
+    // #118: zusätzliche Zeilen wählbar – angezeigt wird nur, was der Raum liefert
+    static getConfigForm() {
+      const base = RaumklimaCard.getConfigForm();
+      const opts = [
+        ["humidity", "Luftfeuchte"],
+        ["dew_point", "Taupunkt"],
+        ["valve", "Ventil"],
+        ["outdoor", "Außentemperatur"],
+        ["outdoor_humidity", "Außenfeuchte"],
+        ["party", "Party-Knopf"]
+      ];
+      return {
+        schema: [...base.schema, { name: "show", selector: { select: { multiple: true, mode: "list", options: opts.map(([value, label]) => ({ value, label: t(label) })) } } }],
+        computeLabel: (s) => s.name === "show" ? t("Zusätzlich anzeigen") : base.computeLabel(s)
+      };
+    }
     setConfig(config) {
       super.setConfig({ ...config, variant: "medium" });
     }
@@ -7045,6 +7132,9 @@
     "Preis jetzt": ["Der Preis je kWh, mit dem Raumklima gerade rechnet – brutto, nach Umrechnung. Derselbe Wert gilt für Dashboard, Bericht und den Vergleich mit dem Klimagerät.", "The price per kWh Raumklima is using right now – gross, after conversion. The same value is used by the dashboard, the report and the air conditioner comparison.", "Le prix par kWh utilisé actuellement par Raumklima – TTC, après conversion. La même valeur sert au tableau de bord, au rapport et à la comparaison avec la climatisation."],
     "Strompreis": ["Nur bei Gas, Öl oder Fernwärme: der Strompreis je kWh brutto. Er wird für den Vergleich gebraucht, ob ein Klimagerät günstiger heizt als die Hauptheizung.", "Only for gas, oil or district heating: the electricity price per kWh, gross. It is needed to compare whether an air conditioner heats more cheaply than the main heating.", "Uniquement pour gaz, fioul ou chauffage urbain : le prix de l’électricité par kWh TTC. Il sert à comparer si une climatisation chauffe moins cher que le chauffage principal."],
     "Hysterese": ["Breite des Schaltbereichs in K. Unter Ziel minus die Hälfte öffnet Raumklima das Ventil ganz (Sollwert am Thermostat ganz hoch), über Ziel plus die Hälfte schließt es ganz. Größer = seltener Ventilbewegungen, aber mehr Temperaturschwankung.", "Width of the switching band in K. Below target minus half of it Raumklima opens the valve fully (setpoint all the way up), above target plus half it closes it fully. Larger = fewer valve movements but more temperature swing.", "Largeur de la plage en K. Sous la consigne moins la moitié, Raumklima ouvre la vanne entièrement (consigne au maximum), au-dessus de la consigne plus la moitié il la ferme. Plus grand = moins de mouvements mais plus de variation."],
+    "Bei Party mitmachen": ["Ist der Schalter „Party“ der Wohnung an (Home Assistant oder Party-Knopf an einer Raumkarte), heizt dieser Raum auf die Party-Temperatur. Räume ohne Haken laufen normal weiter. Urlaub, offenes Fenster und Frostschutz gehen vor.", "When the home's “Party” switch is on (Home Assistant or the party button on a room card), this room heats to the party temperature. Rooms without the tick carry on as usual. Vacation, open windows and frost protection take priority.", "Quand l’interrupteur « Fête » du logement est activé (Home Assistant ou bouton fête d’une carte), cette pièce chauffe à la température fête. Les pièces non cochées continuent normalement. Vacances, fenêtre ouverte et protection antigel restent prioritaires."],
+    "Party-Temperatur": ["Feste Temperatur während der Party. Bei vielen Gästen und offenen Türen eher kühler, im Partykeller eher wärmer.", "Fixed temperature during the party. Cooler with many guests and open doors, warmer in a party basement.", "Température fixe pendant la fête. Plus fraîche avec beaucoup d’invités et des portes ouvertes, plus chaude dans une cave de fête."],
+    "Party nur in diesem Raum": ["Der Party-Knopf an der Raumkarte startet die Party nur hier, für diese Dauer. Der Schalter der Wohnung läuft 4 Stunden.", "The party button on the room card starts party mode here only, for this long. The home switch runs for 4 hours.", "Le bouton fête de la carte démarre le mode fête uniquement ici, pour cette durée. L’interrupteur du logement dure 4 heures."],
     "Auch wenn niemand da ist": ["Dieses Zeitfenster gilt auch, wenn niemand zu Hause ist – „kurz weg“, „länger weg“ und Raum-Personen senken dann nicht ab (z. B. 19–23 Uhr 21 °C, damit es warm ist, wenn man heimkommt). Offenes Fenster, Frost- und Schimmelschutz bleiben vorrangig, und im Urlaub wird trotzdem abgesenkt.", "This window also applies when nobody is home – “away short”, “away long” and room persons don’t lower it (e.g. 7–11 pm at 21 °C so it’s warm when you get back). Open window, frost and mould protection still take priority, and vacation mode still lowers it.", "Cette plage s’applique aussi quand personne n’est là – « absent court », « absent long » et les personnes de la pièce ne l’abaissent pas (p. ex. 19–23 h à 21 °C pour que ce soit chaud au retour). Fenêtre ouverte, protection antigel et anti-moisissure restent prioritaires, et le mode vacances abaisse quand même."],
     "Zeitplan-Helfer": ["Ein Zeitplan-Helfer aus Home Assistant (Einstellungen → Geräte & Dienste → Helfer → Zeitplan) statt der eigenen Zeitfenster. Ist er „an“, gilt das Zeitfenster; steht im Datenfeld des Blocks „temperature: 21“, wird diese Temperatur genommen, sonst die Wunschtemperatur. Vorgeheizt wird auf den nächsten Start.", "A Home Assistant schedule helper (Settings → Devices & services → Helpers → Schedule) instead of the room’s own windows. While it is “on” the window applies; if the block’s data field holds “temperature: 21” that temperature is used, otherwise the wish temperature. Preheating aims at the next start.", "Un assistant de planification Home Assistant (Paramètres → Appareils et services → Entrées → Planification) à la place des plages propres. Tant qu’il est « activé », la plage s’applique ; si le champ de données du bloc contient « temperature: 21 », cette température est reprise, sinon la température souhaitée. Le préchauffage vise le prochain début."],
     "Plan-Umschalter": ["Ein Auswahl-Helfer (input_select), eine Auswahl-Entität oder ein Schalter, der zwischen Plänen umschaltet – z. B. „Arbeitszeit“, „frei“, „krank“. In jedem Raum legst du unter Zeitplan → Weitere Einstellungen fest, was in welchem Plan gilt: die eigenen Zeitfenster, ein Zeitplan-Helfer, ganztägig die Wunschtemperatur oder gar kein Zeitfenster. Ein Wechsel wirkt sofort.", "A dropdown helper (input_select), a select entity or a switch that switches between plans – e.g. “work”, “off”, “sick”. In each room, under Schedule → More settings, you choose what applies in which plan: the room’s own windows, a schedule helper, the wish temperature all day or no window at all. A change takes effect immediately.", "Une liste déroulante (input_select), une entité de sélection ou un interrupteur qui change de programme – p. ex. « travail », « libre », « malade ». Dans chaque pièce, sous Planning → Autres réglages, on choisit ce qui s’applique dans chaque programme : les plages propres, un assistant de planification, la température souhaitée toute la journée ou aucune plage. Le changement est immédiat."],
@@ -7089,6 +7179,8 @@
     repeat_minutes: { unit: " min", step: 1, min: 1, max: 60, dec: 0 },
     boost_temperature: { unit: " K", step: 0.5, min: 0.5, max: 5, dec: 1 },
     boost_minutes: { unit: " min", step: 5, min: 5, max: 240, dec: 0 },
+    party_temperature: { unit: " °C", step: 0.5, min: 12, max: 26, dec: 1 },
+    party_hours: { unit: " h", step: 1, min: 1, max: 24, dec: 0 },
     override_minutes: { unit: " min", step: 15, min: 0, max: 480, dec: 0 },
     airing_min_minutes: { unit: " min", step: 1, min: 0, max: 30, dec: 0 },
     airing_activity_watts: { unit: " W", step: 1, min: 1, max: 500, dec: 0 },
@@ -7295,7 +7387,10 @@
     "schedule_fallback",
     "boost_temperature",
     "boost_minutes",
-    "override_minutes"
+    "override_minutes",
+    "party_member",
+    "party_temperature",
+    "party_hours"
   ];
   var ROOM_SEARCH = [
     { terms: ["wunschtemperatur", "solltemperatur", "komfort", "temperatur"], tab: "control", label: "Regelung" },
@@ -8288,10 +8383,14 @@
     // ---------------------------------------------------------------- Speichern
     _openBugReport() {
       const rooms = this._rooms || [];
-      const thermostats = rooms.map((r) => {
-        const ent = (this._hass.entities || {})[r.id] || {};
+      const model = (id) => {
+        const ent = (this._hass.entities || {})[id] || {};
         const dev = (this._hass.devices || {})[ent.device_id] || {};
         return [dev.manufacturer, dev.model].filter(Boolean).join(" ") || ent.platform || "";
+      };
+      const thermostats = rooms.flatMap((r) => {
+        const s = (r.attrs || {}).settings || {};
+        return [s.trv, ...s.extra_trvs || []].filter(Boolean).map(model);
       });
       const { url, body } = rkBugReportUrl({
         version: RK_VERSION,
@@ -8938,6 +9037,26 @@
       }
       rows.push(fallbackRow);
       rows.push(...boostRows);
+      const partyOn = this._roomOpt(r, "party_member") ?? s.party_member ?? false;
+      const partyTemp = this._roomOpt(r, "party_temperature") ?? s.party_temperature ?? 19;
+      const partyHours = this._roomOpt(r, "party_hours") ?? s.party_hours ?? 4;
+      rows.push(
+        this._row(
+          "Bei Party mitmachen",
+          editable ? this._optToggle(scope, "party_member", partyOn) : this._v(partyOn ? t("an") : t("aus")),
+          t("Schalter „Party“ der Wohnung an → dieser Raum nimmt die Party-Temperatur")
+        ),
+        this._row(
+          "Party-Temperatur",
+          editable ? this._num(scope, "party_temperature", partyTemp) : this._v(`${fmt(partyTemp, 1)} °C`),
+          t("gilt während der Party – darf wärmer oder kühler als sonst sein")
+        ),
+        this._row(
+          "Party nur in diesem Raum",
+          editable ? this._num(scope, "party_hours", partyHours) : this._v(`${partyHours} h`),
+          t("so lange gilt der Party-Knopf an der Raumkarte")
+        )
+      );
       rows.push(this._more("sched-more", "Weitere Einstellungen", moreRows.join(""), r, ["schedule_by_plan", "schedule_entity", "schedule_from", "override_minutes", "boost_sources"]));
       return this._grp("heating", "Zeitplan", "mdi:calendar-clock", "eco", rows.join(""), "span");
     },

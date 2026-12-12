@@ -58,6 +58,9 @@ from .const import (
     CONF_OFF_TEMP,
     CONF_OFFSET_STEADY,
     CONF_OVERRIDE_MINUTES,
+    CONF_PARTY_HOURS,
+    CONF_PARTY_MEMBER,
+    CONF_PARTY_TEMP,
     CONF_PREHEAT_LEAD,
     CONF_PREHEAT_MODE,
     CONF_PREHEAT_NOT_BEFORE,
@@ -147,6 +150,7 @@ REASON_COOL = "cool"
 REASON_EMPTY = "room_empty"
 REASON_SCHEDULE = "schedule"
 REASON_BOOST = "boost"
+REASON_PARTY = "party"
 REASON_SCHEDULE_PREHEAT = "schedule_preheat"
 REASON_PRESENCE_PREHEAT = "presence_preheat"
 REASON_SLEEP = "sleep"
@@ -179,6 +183,7 @@ PLAN_RULES: tuple[str, ...] = (
     "_rule_season",
     "_rule_boost",
     "_rule_external_heat",
+    "_rule_party",
     "_rule_presence",
     "_rule_home_office",
     "_rule_away",
@@ -202,6 +207,7 @@ RULE_LABELS: dict[str, str] = {
     "_rule_season": N_("Heizsaison / Frostschutz"),
     "_rule_boost": N_("Boost"),
     "_rule_external_heat": N_("Fremdwärme (Kamin/Holzofen)"),
+    "_rule_party": N_("Party-Modus"),
     "_rule_presence": N_("Jemand im Raum (Präsenzmelder)"),
     "_rule_home_office": N_("Homeoffice"),
     "_rule_away": N_("Niemand zu Hause (Absenkung)"),
@@ -283,6 +289,9 @@ LIVE_OPTIONS = frozenset(
         CONF_HYSTERESIS_K,
         CONF_BOOST_TEMP,
         CONF_BOOST_MINUTES,
+        CONF_PARTY_MEMBER,
+        CONF_PARTY_TEMP,
+        CONF_PARTY_HOURS,
         CONF_OVERRIDE_MINUTES,
         CONF_AIRING_OCCUPIED_ONLY,
         CONF_FAST_POLL,
@@ -363,6 +372,7 @@ ROOM_TEMPLATE_KEYS = (
     CONF_LONG_AIRING, CONF_LONG_AIRING_REMIND, CONF_AIRING_MIN_MINUTES, CONF_AIRING_OCCUPIED_ONLY,
     CONF_FAST_POLL, CONF_TRV_INTERVAL, CONF_VALVE_CONTROL, CONF_SCHEDULE_FALLBACK,
     CONF_BOOST_TEMP, CONF_BOOST_MINUTES, CONF_OVERRIDE_MINUTES,
+    CONF_PARTY_MEMBER, CONF_PARTY_TEMP, CONF_PARTY_HOURS,
     CONF_SHADING_MODE, CONF_SHADING_POSITION, CONF_SHADING_MIN_TEMP,
     CONF_SHADING_OUTDOOR_MIN, CONF_SHADING_NIGHT, CONF_SHADING_MANUAL_MINUTES,
     CONF_FLOOR_HEATING, CONF_FLOOR_MAX_TEMP, CONF_FLOOR_MIN_TEMP, CONF_FLOOR_BAND,

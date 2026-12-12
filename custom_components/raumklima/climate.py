@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import RaumklimaConfigEntry
-from .const import CONF_ROOM_PERSONS
+from .const import CONF_PARTY_MEMBER, CONF_ROOM_PERSONS
 from .entity import RaumklimaEntity
 
 
@@ -129,6 +129,10 @@ class RaumklimaClimate(RaumklimaEntity, ClimateEntity):
             "off_source": c.off_source,
             "boost_until": c.boost_until.isoformat() if (c.boost_until and c.boost_active) else None,
             "boost_open": bool(c.boost_open and c.boost_active),
+            "party_until": party.isoformat() if (party := c.party_active_until(dt_util.utcnow())) else None,
+            "party_room": c.party_until is not None,
+            "party_member": bool(c.config.get(CONF_PARTY_MEMBER)),
+            "party_temperature": c.party_temperature,
             "window_open": c.window_open,
             "window_open_since": (
                 c.vent.window_open_since.isoformat()

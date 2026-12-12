@@ -218,6 +218,7 @@ export function planTag(a) {
     presence: "Anwesend",
     device_auto: "Automatik",
     boost: "Boost",
+    party: "Party",
     sleep: "Ruhezeit",
     away_short: "Abgesenkt",
     away_long: "Abgesenkt",
@@ -248,6 +249,7 @@ export function planText(a, off, compact = false) {
     if (r === "room_empty") return t("Leer · {v}°", { v: fmt(tgt) });
     if (r === "schedule") return t("Zeitplan · {v}°", { v: fmt(tgt) });
     if (r === "boost") return t("Boost · {v}°", { v: fmt(tgt) });
+    if (r === "party") return t("Party · {v}°", { v: fmt(tgt) });
     if (r === "schedule_preheat") return t("Vorheizen · {v}°", { v: fmt(tgt) });
     if (r === "presence_preheat") return t("Vorwärmen · {v}°", { v: fmt(tgt) });
     if (r === "home_office") return t("Homeoffice · {v}°", { v: fmt(tgt) });
@@ -288,6 +290,7 @@ export function planText(a, off, compact = false) {
   if (r === "room_empty" && a.effective_target != null) return t("Raum leer · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
   if (r === "schedule" && a.effective_target != null) return t("Zeitplan · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
   if (r === "boost" && a.effective_target != null) return t("Boost · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
+  if (r === "party" && a.effective_target != null) return t("Party · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });
   if (r === "presence_preheat" && a.effective_target != null) return t("Vorwärmen – der Raum ist um diese Zeit meist belegt · <b>{v} °C</b>", { v: fmt(a.effective_target) });
   if (r === "schedule_preheat" && a.effective_target != null) return t("Vorheizen für Zeitplan · <b>{v} °C</b>", { v: fmt(a.effective_target) });
   if (r === "sleep" && a.effective_target != null) return t("Ruhezeit · Ziel <b>{v} °C</b>", { v: fmt(a.effective_target) });

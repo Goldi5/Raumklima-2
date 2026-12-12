@@ -113,7 +113,7 @@ Filtrez par pièce et par catégorie en haut ou recherchez un mot. Les *commande
 Ici, **tout est visible et modifiable directement** :
 
 **Général**
-- *Présence et abaissement :* touchez les habitants, choisissez la zone, le délai, « absent plus longtemps », le préchauffage, les vacances, les invités, le calendrier. Vous voyez qui est à la maison et à quelle distance se trouvent les autres.
+- *Personnes et présence :* touchez les habitants, choisissez la zone, le délai, « absent plus longtemps », le préchauffage, les vacances, les invités, le calendrier. Vous voyez qui est à la maison et à quelle distance se trouvent les autres.
 - *Saison de chauffage et limite :* mode, limite de chauffage, période de la saison, coup de froid, minimum de sécurité, nuit de gel, exercice des vannes en été, **Chauffer aujourd’hui**. Au-dessus, la moyenne extérieure actuelle et la prévision.
 - *Qui reçoit quoi :* touchez les types de messages par destinataire, envoyez un **Test**, ajoutez ou supprimez des destinataires (push ou voix).
 - *Notifications – général :* conseils d’aération de–à, seulement aux personnes présentes, alerte tempête et pluie ; replié : intervalle de rappel, erreurs dans la cloche de notification de HA.
@@ -157,6 +157,13 @@ n’est là, l’abaissement l’emporte. La carte indique quand un planning s�
 `button.<room>_wärmer_boost`) chauffe plus fort pendant une durée fixe – pratique avant la douche. Le surplus et
 la durée se règlent sous *Planning* (2 K / 30 min par défaut). La carte affiche le temps restant pendant le
 boost ; un second appui l’arrête aussitôt. Le boost s’applique même quand la pièce serait abaissée.
+
+**Mode fête (bêta) :** Sous *Planning*, vous choisissez par pièce si elle participe, quelle température
+s’applique (plus chaude ou plus fraîche que d’habitude) et combien de temps dure le bouton fête de la carte.
+L’interrupteur `switch.<logement>_party` met toutes les pièces cochées à leur température fête pendant 4 heures ;
+les autres continuent normalement. Le bouton fête de la carte démarre le mode uniquement dans cette pièce. Sur
+la carte moyenne, il apparaît avec `show: [party]` ou dès que la pièce participe. Vacances, fenêtre ouverte et
+protection antigel restent prioritaires.
 
 **Préchauffage :** Pour que la pièce soit déjà chaude au début d’une plage, Raumklima déduit de la vitesse
 de chauffe apprise quand commencer et démarre à temps (10 minutes de marge). La carte affiche alors

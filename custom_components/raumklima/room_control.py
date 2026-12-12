@@ -240,6 +240,28 @@ class ControlMixin:
         self._notify()
         await self._apply()
 
+    async def async_party(self, hours: float | None = None) -> None:
+        """Party-Modus nur für diesen Raum (#118): ``hours`` > 0 startet, 0/None beendet."""
+        if not hours:
+            if self.party_until is None:
+                return
+            self.party_until = None
+            self.log(CAT_MANUAL, tr("Party-Modus beendet"), tr("in Home Assistant"))
+        else:
+            hours = max(1, min(24, float(hours)))
+            self.party_until = dt_util.utcnow() + timedelta(hours=hours)
+            self.log(
+                CAT_MANUAL,
+                tr("Party-Modus {t} für {h} h", t=fmt_temp(self.party_temperature), h=f"{hours:g}"),
+                tr("in Home Assistant"),
+            )
+            if not self.hvac_on:
+                self.hvac_on = True
+                self.off_source = None
+        self._save()
+        self._notify()
+        await self._apply()
+
     async def async_clear_boost(self) -> None:
         """Laufenden Boost vorzeitig beenden."""
         if self.boost_until is None and not self.boost_open:

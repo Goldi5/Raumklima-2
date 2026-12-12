@@ -1,3 +1,23 @@
+## 2.0.4b14 – 2026-12-12
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Party-Modus (#118):** Im Raum unter *Zeitplan* gibt es „Bei Party mitmachen“, eine Party-Temperatur
+  (wärmer oder kühler als sonst) und eine Dauer. Der neue Schalter „Party“ der Wohnung setzt alle Räume mit
+  Haken für 4 Stunden auf ihre Party-Temperatur, die übrigen laufen normal weiter. Der Party-Knopf an der
+  Raumkarte startet die Party nur in diesem Raum. Urlaub, offene Fenster und Frostschutz gehen vor.
+- **Mittlere Karte mit `show:` (#118):** Im Karteneditor wählst du, was zusätzlich angezeigt wird:
+  Luftfeuchte, Taupunkt, Ventil, Außentemperatur, Außenfeuchte und der Party-Knopf. Fehlt ein Sensor,
+  bleibt die Zeile weg. Ohne Auswahl bleibt alles wie bisher.
+
+### Behoben
+- **Ein Name für „Personen & Anwesenheit“ (#127):** Optionsmenü und Dialog hießen noch „Anwesenheit &
+  Absenkung“ bzw. „Anwesenheit“. Jetzt heißt der Bereich überall „Personen & Anwesenheit“
+  (EN „People & presence“, FR „Personnes et présence“).
+- **Fehlerbericht nennt die echten Thermostate (#126):** Statt „Raumklima Virtuelles Thermostat“ stehen
+  dort Hersteller und Modell der Haupt- und Zusatz-Thermostate.
+
 ## 2.0.4b13 – 2026-12-11
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
