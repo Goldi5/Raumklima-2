@@ -23,7 +23,6 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CAT_MANUAL,
     CONF_AC_COP,
     CONF_BUILDING,
     CONF_CALENDAR,
@@ -64,6 +63,7 @@ from .const import (
     HUB_UNIQUE_ID,
 )
 from .decision_log import (
+    CAT_MANUAL,
     CAT_SETTINGS,
     SECRET_KEYS,
     DecisionLog,
