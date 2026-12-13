@@ -15,6 +15,9 @@ Das TRV hat einen Befehl nicht bestätigt (Funk, VPN, leere Batterie). Raumklima
 **Thermostat ist ständig kurz „nicht verfügbar“ (z. B. tado lokal über HomeKit).**
 Aussetzer unter 3 Minuten überbrückt Raumklima: Karte, Status und Planung zeigen so lange den letzten gültigen Stand. Befehle gehen erst wieder raus, wenn das Gerät wirklich erreichbar ist, und werden dann sofort nachgeholt. Dauert der Ausfall länger, erscheint wie gewohnt „Thermostat nicht erreichbar“.
 
+**„Bitte Fenster schließen“ kommt, obwohl es noch feucht ist.**
+Die Lüftzeit richtet sich nach der Außentemperatur. Ist der Raum noch feucht und die Luft draußen trockener, darf das Fenster bis zu 30 Minuten offen bleiben, bevor Raumklima ans Schließen erinnert. Im Bad gilt die Luft erst unter 60 % als ausgetauscht. Kühlt der Raum zu stark aus, kommt die Warnung trotzdem sofort.
+
 **Die Karten sehen alt aus.**
 Seite neu laden. In der App: Einstellungen → Companion App → *Frontend-Cache zurücksetzen*.
 

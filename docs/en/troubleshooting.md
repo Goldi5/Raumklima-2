@@ -24,6 +24,9 @@ The report starts collecting when the integration is installed; meaningful value
 **A thermostat is briefly “unavailable” all the time (e.g. tado locally via HomeKit).**
 Raumklima bridges dropouts shorter than 3 minutes: cards, status and planning keep the last valid state. Commands go out again only once the device is really reachable, and are sent right away then. Longer outages show “Thermostat unreachable” as before.
 
+**“Please close the window” arrives while it is still humid.**
+The airing time follows the outdoor temperature. While the room is still humid and the air outside is drier, the window may stay open for up to 30 minutes before Raumklima reminds you to close it. In bathrooms the air only counts as exchanged below 60 %. If the room cools down too much, the warning still comes right away.
+
 **The cards look old.**
 Reload the page. In the app: Settings → Companion app → *Reset frontend cache*.
 

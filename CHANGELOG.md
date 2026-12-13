@@ -1,3 +1,14 @@
+## 2.0.4b17 – 2026-12-13
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Geändert
+- **Länger lüften, solange es noch feucht ist:** Bisher kam „bitte Fenster schließen“ nach der Lüftzeit für
+  die Außentemperatur, bei Kälte also nach 5 bis 15 Minuten, auch wenn die Luft noch feucht war. Jetzt darf
+  das Fenster bis zu 30 Minuten offen bleiben, solange der Raum feucht ist und draußen trockenere Luft wartet.
+  Im Bad gilt die Luft erst unter 60 % als ausgetauscht (vorher 70 %). Der Countdown auf der Karte rechnet
+  mit. Auskühlen meldet Raumklima weiter sofort.
+
 ## 2.0.4b16 – 2026-12-13
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

@@ -24,6 +24,9 @@ Le rapport commence à collecter les données dès l’installation de l’inté
 **Un thermostat est sans cesse brièvement « indisponible » (p. ex. tado en local via HomeKit).**
 Raumklima comble les coupures de moins de 3 minutes : cartes, état et planification gardent le dernier état valide. Les commandes ne repartent que lorsque l’appareil est vraiment joignable, puis aussitôt. Une coupure plus longue affiche « Thermostat injoignable » comme avant.
 
+**« Fermez la fenêtre » arrive alors que l’air est encore humide.**
+La durée d’aération dépend de la température extérieure. Tant que la pièce est encore humide et l’air extérieur plus sec, la fenêtre peut rester ouverte jusqu’à 30 minutes avant le rappel. Dans la salle de bains, l’air n’est considéré comme renouvelé qu’en dessous de 60 %. Si la pièce se refroidit trop, l’alerte arrive toujours aussitôt.
+
 **Les cartes semblent anciennes.**
 Rechargez la page. Dans l’application : Réglages → Application Companion → *Réinitialiser le cache de l’interface*.
 
