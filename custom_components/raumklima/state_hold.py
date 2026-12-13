@@ -24,7 +24,9 @@ class StateHold:
     def __init__(self) -> None:
         self._last: State | None = None
 
-    def get(self, hass: HomeAssistant, entity_id: str | None, seconds: float = HOLD_SECONDS) -> State | None:
+    def get(self, hass: HomeAssistant, entity_id: str | None, seconds: float | None = None) -> State | None:
+        if seconds is None:
+            seconds = HOLD_SECONDS
         if not entity_id:
             return None
         st = hass.states.get(entity_id)

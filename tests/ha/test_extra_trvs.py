@@ -68,12 +68,18 @@ async def test_target_compensation_per_radiator(hass: HomeAssistant, trv: FakeTr
     assert trv.setpoint > trv2.setpoint  # jedes Thermostat bekommt seinen eigenen Ausgleich
 
 
-async def test_extra_unavailable_is_reported_and_sync_combined(hass: HomeAssistant, trv: FakeTrv, trv2: FakeTrv, sensors) -> None:
+async def test_extra_unavailable_is_reported_and_sync_combined(hass: HomeAssistant, trv: FakeTrv, trv2: FakeTrv, sensors, monkeypatch) -> None:
+    from custom_components.raumklima import state_hold
+
     _hub, room = await _setup(hass, extra_trvs=[TRV2])
     c = room.runtime_data
     assert c.sync_state == "ok"
     hass.states.async_set(TRV2, "unavailable", {})
     await hass.async_block_till_done()
+    now = __import__("homeassistant.util.dt", fromlist=["utcnow"]).utcnow()
+    # kurzer Aussetzer: noch kein Problem, letzter Stand bleibt
+    assert f"extra_trv_down:{TRV2}" not in [i.code for i in c.health_issues(now)]
+    monkeypatch.setattr(state_hold, "HOLD_SECONDS", 0.0)  # Aussetzer dauert an
     issues = [i.code for i in c.health_issues(__import__("homeassistant.util.dt", fromlist=["utcnow"]).utcnow())]
     assert f"extra_trv_down:{TRV2}" in issues
     summary = c.settings_summary()["extra_trvs"][0]

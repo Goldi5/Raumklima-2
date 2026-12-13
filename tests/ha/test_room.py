@@ -1691,14 +1691,23 @@ async def test_meldeabstand_des_thermostats_wird_gemessen(
     assert 850 <= interval <= 950
 
 
-async def test_room_stays_available_when_trv_is_gone(hass: HomeAssistant, setup, trv: FakeTrv) -> None:
+async def test_room_stays_available_when_trv_is_gone(hass: HomeAssistant, setup, trv: FakeTrv, monkeypatch) -> None:
     """Fehlendes Thermostat ist ein Status, kein Ausfall: die Wohnung bleibt am Raum erkennbar."""
+    from custom_components.raumklima import state_hold
+
     from .conftest import TRV
 
     state = hass.states.get("climate.bad")
     assert state is not None and state.state != "unavailable"
 
     hass.states.async_set(TRV, "unavailable")
+    await hass.async_block_till_done()
+    # Kurzer Aussetzer (tado lokal): letzter Stand bleibt, kein „nicht erreichbar“
+    state = hass.states.get("climate.bad")
+    assert state.attributes["status"] != "trv_unavailable"
+
+    monkeypatch.setattr(state_hold, "HOLD_SECONDS", 0.0)  # Aussetzer dauert an
+    hass.states.async_set(TRV, "unavailable", {"x": 1})
     await hass.async_block_till_done()
 
     state = hass.states.get("climate.bad")
