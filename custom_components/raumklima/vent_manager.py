@@ -55,7 +55,9 @@ from .vent_const import (
 )
 from .vent_notify import VentNotifyMixin
 from .ventilation import (
+    BATHROOM_HUMID_TARGET,
     DEFAULT_ROOM_TYPE,
+    HUMID_AIRING_MAX_MINUTES,
     PM25_DONE,
     PM25_LIMIT,
     ROOM_TYPES,
@@ -455,10 +457,23 @@ class VentilationManager(VentNotifyMixin):
         return (dt_util.utcnow() - self.window_open_since).total_seconds() / 60
 
     @property
+    def humid_target(self) -> float | None:
+        """Bad: erst unter 60 % gilt die Luft als ausgetauscht (sonst Grenze minus Hysterese)."""
+        return BATHROOM_HUMID_TARGET if self.room_type == "bathroom" else None
+
+    @property
+    def close_after(self) -> float:
+        """Minuten bis „bitte schließen“ – solange es noch feucht ist und draußen trockener, länger."""
+        goal = self.humid_target if self.humid_target is not None else self.humidity_limit - HUMIDITY_HYSTERESIS
+        if self.humidity is not None and self.dries and self.humidity >= goal:
+            return float(max(self.duration, HUMID_AIRING_MAX_MINUTES))
+        return float(self.duration)
+
+    @property
     def remaining_seconds(self) -> int | None:
         if not self.window_open_since:
             return None
-        return max(0, int(self.duration * 60 - self.open_minutes * 60))
+        return max(0, int(self.close_after * 60 - self.open_minutes * 60))
 
     @property
     def mold_risk(self) -> bool:
@@ -567,6 +582,7 @@ class VentilationManager(VentNotifyMixin):
                 pm25_high_minutes=pm_high_minutes,
                 high_delay_minutes=HIGH_DELAY_MINUTES,
                 done_reported=self._done_for is not None and self._done_for == self.window_open_since,
+                humid_target=self.humid_target,
             )
         )
         changed = new != self.state

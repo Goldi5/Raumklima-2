@@ -225,3 +225,21 @@ def test_feinstaub_meldung_nennt_feinstaub_nicht_feuchte() -> None:
     assert "Feinstaub" in text and "46" in text
     assert "Luftfeuchte" not in text
     assert "Wohnzimmer" in tr(title, room="Wohnzimmer", pm="46", dur=10)
+
+
+def test_bad_noch_feucht_laenger_lueften() -> None:
+    """Bad nach dem Duschen: bei 62 % nach 16 min noch nicht „bitte schließen“."""
+    bad = dict(window_open=True, humidity_limit=75.0, humid_target=60.0, duration=15)
+    assert evaluate(base(open_minutes=16, humidity=62, **bad)) == VENT_AIRING
+    assert evaluate(base(open_minutes=31, humidity=62, **bad)) == VENT_PLEASE_CLOSE  # höchstens 30 min
+    assert evaluate(base(open_minutes=12, humidity=58, **bad)) == VENT_DONE  # unter 60 % → kannst schließen
+    assert evaluate(base(open_minutes=12, humidity=62, **bad)) == VENT_AIRING  # 62 % zählt im Bad noch als feucht
+    # draußen feuchter als drinnen: Lüften trocknet nicht, also nicht verlängern
+    assert evaluate(base(open_minutes=16, humidity=62, dries=False, **bad)) == VENT_PLEASE_CLOSE
+    # Auskühlen geht weiter vor
+    assert evaluate(base(open_minutes=16, humidity=62, room_temp=17.0, **bad)) == VENT_TOO_COLD
+
+
+def test_feuchter_wohnraum_bekommt_auch_mehr_zeit() -> None:
+    assert evaluate(base(window_open=True, open_minutes=6, humidity=67)) == VENT_AIRING
+    assert evaluate(base(window_open=True, open_minutes=6, humidity=60)) == VENT_PLEASE_CLOSE

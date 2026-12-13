@@ -149,6 +149,28 @@ class VentInput:
     # Für **diesen** Lüftvorgang wurde bereits „Luft ausgetauscht" gemeldet – dann nicht
     # nachträglich zum Schließen mahnen (der Manager setzt das je Fensteröffnung).
     done_reported: bool = False
+    # Ab dieser Feuchte ist die Luft beim Lüften noch nicht trocken genug (Bad: 60 %). None =
+    # Grenze minus Hysterese wie bisher.
+    humid_target: float | None = None
+
+
+# Ist der Raum beim Lüften noch feucht und trocknet die Außenluft, darf das Fenster länger offen
+# bleiben als die Empfehlung nach Außentemperatur – sonst kam im Bad nach dem Duschen „bitte
+# schließen“, obwohl die Feuchte noch hoch war. Auskühlen hat weiter Vorrang.
+HUMID_AIRING_MAX_MINUTES = 30
+BATHROOM_HUMID_TARGET = 60.0
+
+
+def humid_goal(v: VentInput) -> float:
+    """Unter dieser Feuchte gilt die Luft beim Lüften als ausgetauscht."""
+    return v.humid_target if v.humid_target is not None else v.humidity_limit - v.humidity_hysteresis
+
+
+def close_after_minutes(v: VentInput) -> float:
+    """Nach so vielen Minuten offen kommt „bitte schließen“ – länger, solange es noch feucht ist."""
+    if v.humidity is not None and v.dries and v.humidity >= humid_goal(v):
+        return float(max(v.duration, HUMID_AIRING_MAX_MINUTES))
+    return float(v.duration)
 
 
 def evaluate(v: VentInput) -> str:
@@ -162,7 +184,8 @@ def evaluate(v: VentInput) -> str:
         # Zeitgrenze nur, solange wir für diesen Lüftvorgang noch nicht „Luft ausgetauscht"
         # gemeldet haben: sonst kommt eine Minute nach „du kannst schließen" die Mahnung
         # „Fenster schließen" – und danach alle paar Minuten erneut.
-        if v.open_minutes >= v.duration and not v.done_reported:
+        # Solange es noch feucht ist (und draußen trockener), verschiebt sich die Grenze (Bad nach dem Duschen).
+        if v.open_minutes >= close_after_minutes(v) and not v.done_reported:
             return VENT_PLEASE_CLOSE
         # Fertig erst, wenn die Luft auch wirklich ausgetauscht ist: Mindestdauer nach
         # Außentemperatur (Empfehlung) UND Feuchte/CO₂ im grünen Bereich.
@@ -189,7 +212,7 @@ def air_exchanged(v: VentInput) -> bool:
     """Beim Lüften: sind alle vorhandenen Werte (Feuchte, CO₂) wieder gut?"""
     if v.humidity is None and v.co2 is None and v.pm25 is None:
         return False
-    if v.humidity is not None and v.humidity >= v.humidity_limit - v.humidity_hysteresis:
+    if v.humidity is not None and v.humidity >= humid_goal(v):
         return False
     if v.pm25 is not None and v.pm25 >= v.pm25_done:
         return False
