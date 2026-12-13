@@ -642,7 +642,7 @@ class HealthMixin:
 
     def _trv_down_confirmed(self) -> None:
         self._trv_down_cancel = None
-        if self._trv_down_since is None or self.trv_available():
+        if self._trv_down_since is None or self.trv_reachable():
             return
         self._unavail_events.append(self._trv_down_since)
         minutes = (dt_util.utcnow() - self._trv_down_since).total_seconds() / 60

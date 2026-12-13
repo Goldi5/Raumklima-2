@@ -1,3 +1,16 @@
+## 2.0.4b15 – 2026-12-13
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Kurze Aussetzer werden überbrückt:** Lokal angebundene tado-Thermostate (HomeKit) und andere Geräte
+  melden sich oft für Sekunden bis wenige Minuten als „nicht verfügbar“. Bis 3 Minuten zeigen Karte,
+  Status und Planung jetzt den letzten gültigen Stand, statt „Thermostat nicht erreichbar“ und leere Werte.
+  Das gilt auch für Zusatz-Thermostate. Befehle gehen erst raus, wenn das Gerät wirklich wieder da ist.
+- **„Übernimmt den Sollwert nicht“ mit genau 1 K Abstand (#128):** Nimmt ein Thermostat die Zurücknahme bei
+  warmem Raum nicht an (Homematic mit Wandthermostat in der Gruppe, eigenes CCU-Programm), stellt Raumklima
+  sie für diesen Raum 24 Stunden lang ab. Die Fehlermeldung verschwindet, im Protokoll steht der Grund.
+
 ## 2.0.4b14 – 2026-12-12
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

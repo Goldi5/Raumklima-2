@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b14 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b15 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -3775,7 +3775,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b14";
+  var RK_VERSION = "2.0.4b15";
 
   // src/styles.js
   var STYLES = `

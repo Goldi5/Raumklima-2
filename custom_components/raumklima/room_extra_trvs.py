@@ -58,6 +58,7 @@ from .logic import (
     values_match,
 )
 from .msg import dec, tr
+from .state_hold import StateHold
 from .sync import SyncJob, SyncManager
 
 if TYPE_CHECKING:
@@ -75,6 +76,7 @@ class ExtraTrv:
         self.c = controller
         self.hass = controller.hass
         self.entity_id = entity_id
+        self._hold = StateHold()  # kurze Aussetzer überbrücken
         self.cal_entity: str | None = None
         self.valve_sensor: str | None = None
         self._deviation_note: tuple[float, float] | None = None  # zuletzt gemeldete Fühler-Abweichung
@@ -84,7 +86,7 @@ class ExtraTrv:
         self.sync = SyncManager(
             schedule=controller._schedule,
             run_task=lambda coro: controller.hass.async_create_task(coro),
-            is_target_available=self.available,
+            is_target_available=self.reachable,
             verify_delay=float(controller.config[CONF_SYNC_VERIFY_DELAY]),
             max_retries=int(controller.config[CONF_SYNC_MAX_RETRIES]),
             slow_interval=SLOW_RETRY_INTERVAL,
@@ -122,7 +124,8 @@ class ExtraTrv:
 
     @property
     def state(self) -> State | None:
-        return self.hass.states.get(self.entity_id)
+        """Zustand – bei kurzem Aussetzer (< 3 min) der letzte gültige (lokale tado u. a.)."""
+        return self._hold.get(self.hass, self.entity_id)
 
     def attr(self, key: str, default: Any = None) -> Any:
         st = self.state
@@ -130,6 +133,11 @@ class ExtraTrv:
 
     def available(self) -> bool:
         st = self.state
+        return st is not None and is_valid(st.state)
+
+    def reachable(self) -> bool:
+        """Wirklich erreichbar – Voraussetzung zum Schreiben."""
+        st = self.hass.states.get(self.entity_id)
         return st is not None and is_valid(st.state)
 
     @property
@@ -280,7 +288,7 @@ class ExtraTrv:
             modes = [m for m in (self.attr("hvac_modes") or []) if m != "off"]
             hvac = "heat" if "heat" in modes else (modes[0] if modes else "heat")
             await self.sync.request(
-                "mode", f"HVAC '{hvac}'", lambda: self._call("set_hvac_mode", hvac_mode=hvac), lambda: self.available() and self.state.state != "off"
+                "mode", f"HVAC '{hvac}'", lambda: self._call("set_hvac_mode", hvac_mode=hvac), lambda: self.reachable() and self.state.state != "off"
             )
         else:
             self.sync.cancel("mode")
@@ -317,7 +325,7 @@ class ExtraTrv:
 
     async def calibrate(self, force: bool = False) -> None:
         """Offset nach der eigenen Temperatur (wie beim Haupt-Thermostat)."""
-        if self.c.cal_mode != CAL_OFFSET or not self.cal_entity or not self.c.ext_sensor_ok or not self.available():
+        if self.c.cal_mode != CAL_OFFSET or not self.cal_entity or not self.c.ext_sensor_ok or not self.reachable():
             return
         if self.c.paused and not force:
             return

@@ -21,6 +21,9 @@ The valve has been almost fully open for a long time and the room rarely reaches
 **No CSV / report is empty.**
 The report starts collecting when the integration is installed; meaningful values appear after a few days.
 
+**A thermostat is briefly “unavailable” all the time (e.g. tado locally via HomeKit).**
+Raumklima bridges dropouts shorter than 3 minutes: cards, status and planning keep the last valid state. Commands go out again only once the device is really reachable, and are sent right away then. Longer outages show “Thermostat unreachable” as before.
+
 **The cards look old.**
 Reload the page. In the app: Settings → Companion app → *Reset frontend cache*.
 

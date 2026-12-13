@@ -12,6 +12,9 @@ Raumklima ignoriert unmögliche Sprünge und ungenaue Ortungen und zählt jede P
 **„Thermostat reagiert nicht“.**
 Das TRV hat einen Befehl nicht bestätigt (Funk, VPN, leere Batterie). Raumklima versucht es weiter, mit wachsenden Pausen von 5 bis 30 Minuten. Bei Zigbee: `NWK_NO_ROUTE` im Zigbee2MQTT-Log heißt, dass kein Weg zum Gerät besteht – oft hat ein Router (Steckdose) keinen Strom. Zigbee-Verbindung und Batterie prüfen.
 
+**Thermostat ist ständig kurz „nicht verfügbar“ (z. B. tado lokal über HomeKit).**
+Aussetzer unter 3 Minuten überbrückt Raumklima: Karte, Status und Planung zeigen so lange den letzten gültigen Stand. Befehle gehen erst wieder raus, wenn das Gerät wirklich erreichbar ist, und werden dann sofort nachgeholt. Dauert der Ausfall länger, erscheint wie gewohnt „Thermostat nicht erreichbar“.
+
 **Die Karten sehen alt aus.**
 Seite neu laden. In der App: Einstellungen → Companion App → *Frontend-Cache zurücksetzen*.
 

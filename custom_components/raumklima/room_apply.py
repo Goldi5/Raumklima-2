@@ -353,7 +353,7 @@ class ApplyMixin:
             "hvac",
             "HVAC 'heat'",
             lambda: self._call_climate("set_hvac_mode", hvac_mode="heat"),
-            lambda: self.trv_available() and getattr(self._trv_state(), "state", "off") != "off",
+            lambda: self.trv_reachable() and getattr(self._trv_state(), "state", "off") != "off",
         )
 
     async def _send_on_mode(self, method: str) -> None:
@@ -379,7 +379,7 @@ class ApplyMixin:
                 lambda: self._call_climate("set_hvac_mode", hvac_mode=hvac),
                 # „auto“ zählt nicht als eingeschaltet, wenn das Gerät dann seinen eigenen Zeitplan
                 # fährt (Tado nach Ablauf der manuellen Einstellung) – sonst bliebe es dabei.
-                lambda: self.trv_available()
+                lambda: self.trv_reachable()
                 and getattr(self._trv_state(), "state", "off") != "off"
                 and not self._device_own_program(self._trv_state()),
             )
@@ -393,7 +393,7 @@ class ApplyMixin:
                 "hvac",
                 "HVAC 'heat'",
                 lambda: self._call_climate("set_hvac_mode", hvac_mode="heat"),
-                lambda: self.trv_available() and not self._device_own_program(self._trv_state()),
+                lambda: self.trv_reachable() and not self._device_own_program(self._trv_state()),
             )
 
     async def _send_setpoint(self, from_measurement: bool, reason: str | None = None) -> bool:

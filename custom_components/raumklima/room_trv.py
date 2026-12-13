@@ -81,6 +81,7 @@ from .msg import dec, tr
 from .planning import (
     AWAY_STAGES,
 )
+from .state_hold import StateHold
 from .sync import SyncJob
 
 _LOGGER = logging.getLogger(__name__)
@@ -114,7 +115,18 @@ class TrvMixin:
 
     # ================================================================ Zustände
     def _trv_state(self) -> State | None:
-        return self.hass.states.get(self.trv)
+        """Zustand des Thermostats – bei kurzem Aussetzer (< 3 min) der letzte gültige."""
+        hold = self.__dict__.get("_trv_hold")
+        if hold is None:
+            hold = self._trv_hold = StateHold()
+        return hold.get(self.hass, self.trv)
+
+    def trv_reachable(self) -> bool:
+        """Wirklich erreichbar (ohne Überbrückung) – Voraussetzung zum Schreiben."""
+        if not self.trv:
+            return False
+        state = self.hass.states.get(self.trv)
+        return state is not None and is_valid(state.state)
 
     def _trv_attr(self, attr: str, default: Any = None) -> Any:
         state = self._trv_state()
@@ -830,7 +842,7 @@ class TrvMixin:
             return
         if self.paused and not force:
             return  # Zugluft verfälscht den Fühler
-        if not self.ext_sensor_ok or not self.trv_available():
+        if not self.ext_sensor_ok or not self.trv_reachable():
             return  # ohne eigenen Raumfühler gibt es nichts abzugleichen
         cal_state = self.hass.states.get(self.cal_entity)
         if cal_state is None or cal_state.state == "unavailable":

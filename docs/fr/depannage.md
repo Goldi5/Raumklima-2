@@ -21,6 +21,9 @@ La vanne est presque entièrement ouverte depuis longtemps et la pièce atteint 
 **Pas de CSV / rapport vide.**
 Le rapport commence à collecter les données dès l’installation de l’intégration ; des valeurs significatives apparaissent après quelques jours.
 
+**Un thermostat est sans cesse brièvement « indisponible » (p. ex. tado en local via HomeKit).**
+Raumklima comble les coupures de moins de 3 minutes : cartes, état et planification gardent le dernier état valide. Les commandes ne repartent que lorsque l’appareil est vraiment joignable, puis aussitôt. Une coupure plus longue affiche « Thermostat injoignable » comme avant.
+
 **Les cartes semblent anciennes.**
 Rechargez la page. Dans l’application : Réglages → Application Companion → *Réinitialiser le cache de l’interface*.
 

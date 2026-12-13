@@ -279,7 +279,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self.sync = SyncManager(
             schedule=self._schedule,
             run_task=lambda coro: hass.async_create_task(coro),
-            is_target_available=self.trv_available,
+            is_target_available=self.trv_reachable,  # geschrieben wird nur bei echter Verbindung
             verify_delay=float(self.config[CONF_SYNC_VERIFY_DELAY]),
             max_retries=int(self.config[CONF_SYNC_MAX_RETRIES]),
             slow_interval=SLOW_RETRY_INTERVAL,
