@@ -141,6 +141,8 @@ _ROWS: list[tuple[str, str, str]] = [
     ('Vorheizen für das nächste Zeitfenster – {t}', 'Preheating for the next time window – {t}', 'Préchauffage pour la prochaine plage – {t}'),
     ('Boost – {t}', 'Boost – {t}', 'Boost – {t}'),
     ('Party-Modus – {t}', 'Party mode – {t}', 'Mode fête – {t}'),
+    ('Thermostat nimmt die Zurücknahme nicht an – für {h} h ausgesetzt', 'Thermostat does not accept the reduction – paused for {h} h', 'Le thermostat n’accepte pas la réduction – suspendue pendant {h} h'),
+    ('Das Gerät steht wieder auf {t}, vermutlich über Wandthermostat oder eigenes Programm', 'The device is back at {t}, probably via a wall thermostat or its own program', 'L’appareil est revenu à {t}, sans doute via un thermostat mural ou son propre programme'),
     ('Party-Modus', 'Party mode', 'Mode fête'),
     ('Party-Modus beendet', 'Party mode ended', 'Mode fête terminé'),
     ('Party-Modus {t} für {h} h', 'Party mode {t} for {h} h', 'Mode fête {t} pendant {h} h'),

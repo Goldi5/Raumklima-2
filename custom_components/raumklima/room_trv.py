@@ -102,6 +102,7 @@ SEND_BACKOFF = timedelta(minutes=15)
 # wird der Raum eingeschaltet, obwohl der Nutzer ihn ausgeschaltet hatte (Issue #37).
 # Die Frist skaliert mit dem Meldetakt, weil langsame Geräte erst beim nächsten Poll melden.
 OWN_WRITE_GRACE = 90.0  # s (Mindestwert)
+TRIM_REFUSED_HOURS = 24  # #128: so lange keine Zurücknahme, wenn das Gerät sie nicht annimmt
 # Ein Handeingriff gilt erst, wenn der Wert so lange unverändert am Gerät steht.
 # Tuya-Thermostate zählen zum Tageswechsel (00:05) ihre Sollwerte durch – drei Werte in
 # vier Sekunden; ohne diese Frist würde jeder davon als „Am Thermostat gedreht" übernommen.
@@ -592,10 +593,16 @@ class TrvMixin:
         """
         latch = getattr(self, "_overheat_latch", None)
         cur = self.current_temperature
+        now = dt_util.utcnow()
+        refused = getattr(self, "_trim_refused_until", None)
+        if refused is not None and now < refused:
+            return 0.0
         if latch is not None:
             if cur is None or not self.ext_sensor_ok or abs(latch - target) > 0.05 or cur <= target:
                 if commit:
                     self._overheat_latch = None
+                return 0.0
+            if commit and self._trim_refused(target):
                 return 0.0
             return OVERHEAT_TRIM_K
         if cur is None or not self.ext_sensor_ok or cur < target + OVERHEAT_TRIM_AT or not self._device_heating():
@@ -608,6 +615,36 @@ class TrvMixin:
                 tr("Das Gerät misst am Heizkörper weniger als der Raumfühler; bis der Raum wieder am Ziel ist"),
             )
         return OVERHEAT_TRIM_K
+
+    def _untrimmed_setpoint(self, target: float) -> float:
+        """Sollwert ohne Zurücknahme – so, wie er ohne Überhitzungs-Schutz am Gerät stünde."""
+        if self.cal_mode == CAL_TARGET:
+            return clamp(round_device(target + self._shift_for(target), self.trv_step), self.trv_min, self.trv_max)
+        return clamp(target, self.trv_min, self.trv_max)
+
+    def _trim_refused(self, target: float) -> bool:
+        """#128: Das Gerät stellt sich nach der Zurücknahme wieder auf den alten Wert.
+
+        Homematic-Thermostate in einer Gruppe mit Wandthermostat (oder mit CCU-Programm) übernehmen
+        den Wert vom Wandthermostat zurück. Dann hilft die Zurücknahme nicht, und die Gegenprobe
+        meldete dauerhaft „übernimmt den Sollwert nicht“ (immer genau 1 K). Für 24 h aussetzen.
+        """
+        written = self._last_written_setpoint()
+        actual = self.trv_target
+        if written is None or actual is None or self._own_write_recent():
+            return False
+        plain = self._untrimmed_setpoint(target)
+        if values_match(written, plain, 0.05) or not values_match(actual, plain, max(0.1, self.trv_step / 2)):
+            return False
+        self._overheat_latch = None
+        self._trim_refused_until = dt_util.utcnow() + timedelta(hours=TRIM_REFUSED_HOURS)
+        self._last_written_target = plain  # Gegenprobe: der Gerätewert ist jetzt der erwartete
+        self.log(
+            CAT_DEVICE,
+            tr("Thermostat nimmt die Zurücknahme nicht an – für {h} h ausgesetzt", h=TRIM_REFUSED_HOURS),
+            tr("Das Gerät steht wieder auf {t}, vermutlich über Wandthermostat oder eigenes Programm", t=fmt_temp(plain)),
+        )
+        return True
 
     @property
     def overheat_trim_active(self) -> bool:

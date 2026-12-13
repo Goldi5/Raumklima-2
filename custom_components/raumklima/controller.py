@@ -170,6 +170,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self.boost_until: datetime | None = None
         self.boost_open: bool = False  # Boost ohne Zeitlimit, bis „Beenden"
         self.party_until: datetime | None = None  # Party-Modus nur für diesen Raum (#118)
+        self._trim_refused_until: datetime | None = None  # #128: Gerät nimmt Zurücknahme nicht an
         self.boost_temperature: float | None = None
         self.window_logic: bool = True
         self.trv_on_preset: str | None = None
