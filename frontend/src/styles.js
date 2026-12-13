@@ -120,6 +120,19 @@ export const STYLES = `
   }
   .mboost ha-icon { --mdc-icon-size:18px; }
   /* Party-Knopf (#118): violett statt rot, mit Endzeit wenn aktiv */
+  /* Mehrere Thermostate (Raumkarte): einklappbar, Namen erst nach Antippen */
+  .devs { margin-top:10px; font-size:.82rem; }
+  .devtoggle { all:unset; cursor:pointer; display:flex; align-items:center; gap:6px; width:100%; color:var(--primary-text-color); font-weight:600; }
+  .devtoggle ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }
+  .devtoggle small { color:var(--secondary-text-color); font-weight:500; }
+  .devtoggle .chev { margin-left:auto; }
+  .devtoggle:focus-visible { outline:2px solid var(--primary-color); border-radius:6px; }
+  .devlist { display:flex; flex-direction:column; gap:4px; margin:6px 0 0 24px; }
+  .devrow { display:flex; flex-direction:column; min-width:0; }
+  .devrow span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .devrow small { color:var(--secondary-text-color); }
+  .devrow.off span { color:var(--secondary-text-color); text-decoration:line-through; }
+  .devrow.warn small { color:var(--warning-color, #f59e0b); }
   .mboost.party.on { width:auto; padding:0 10px; display:inline-flex; gap:4px; background:#8b5cf6; font-size:.78rem; font-weight:600; border-radius:16px; }
   .boostbtn.party { padding:5px 12px; border-radius:999px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); color: var(--secondary-text-color); }
   .boostbtn.party.on { background:#8b5cf6; color:#fff; }

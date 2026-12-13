@@ -1868,4 +1868,6 @@ export const EN = {
   "gilt während der Party – darf wärmer oder kühler als sonst sein": "applies during the party – may be warmer or cooler than usual",
   "Party nur in diesem Raum": "Party in this room only",
   "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts",
+  "Soll {v}°": "Set {v}°",
+  "Ventil {v} %": "Valve {v} %",
 };

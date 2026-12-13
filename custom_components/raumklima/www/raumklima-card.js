@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b15 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b16 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1864,7 +1864,9 @@
     "Party-Temperatur": "Party temperature",
     "gilt während der Party – darf wärmer oder kühler als sonst sein": "applies during the party – may be warmer or cooler than usual",
     "Party nur in diesem Raum": "Party in this room only",
-    "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts"
+    "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts",
+    "Soll {v}°": "Set {v}°",
+    "Ventil {v} %": "Valve {v} %"
   };
 
   // src/i18n/fr.js
@@ -3731,7 +3733,9 @@
     "Party-Temperatur": "Température fête",
     "gilt während der Party – darf wärmer oder kühler als sonst sein": "s’applique pendant la fête – peut être plus chaude ou plus fraîche que d’habitude",
     "Party nur in diesem Raum": "Fête dans cette pièce seulement",
-    "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce"
+    "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce",
+    "Soll {v}°": "Consigne {v}°",
+    "Ventil {v} %": "Vanne {v} %"
   };
 
   // src/i18n.js
@@ -3775,7 +3779,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b15";
+  var RK_VERSION = "2.0.4b16";
 
   // src/styles.js
   var STYLES = `
@@ -3898,6 +3902,19 @@
   }
   .mboost ha-icon { --mdc-icon-size:18px; }
   /* Party-Knopf (#118): violett statt rot, mit Endzeit wenn aktiv */
+  /* Mehrere Thermostate (Raumkarte): einklappbar, Namen erst nach Antippen */
+  .devs { margin-top:10px; font-size:.82rem; }
+  .devtoggle { all:unset; cursor:pointer; display:flex; align-items:center; gap:6px; width:100%; color:var(--primary-text-color); font-weight:600; }
+  .devtoggle ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }
+  .devtoggle small { color:var(--secondary-text-color); font-weight:500; }
+  .devtoggle .chev { margin-left:auto; }
+  .devtoggle:focus-visible { outline:2px solid var(--primary-color); border-radius:6px; }
+  .devlist { display:flex; flex-direction:column; gap:4px; margin:6px 0 0 24px; }
+  .devrow { display:flex; flex-direction:column; min-width:0; }
+  .devrow span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .devrow small { color:var(--secondary-text-color); }
+  .devrow.off span { color:var(--secondary-text-color); text-decoration:line-through; }
+  .devrow.warn small { color:var(--warning-color, #f59e0b); }
   .mboost.party.on { width:auto; padding:0 10px; display:inline-flex; gap:4px; background:#8b5cf6; font-size:.78rem; font-weight:600; border-radius:16px; }
   .boostbtn.party { padding:5px 12px; border-radius:999px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); color: var(--secondary-text-color); }
   .boostbtn.party.on { background:#8b5cf6; color:#fff; }
@@ -5549,14 +5566,36 @@
       const extras = a.settings && a.settings.extra_trvs || [];
       const shortName = (n) => String(n || "").split(" - ").pop();
       const mainValve = a.valve_own;
-      const devLine = extras.length ? `<div class="devs" title="${esc(t("Jedes Thermostat mit eigenem Sollwert und eigener Öffnung"))}">
-          <ha-icon icon="mdi:radiator"></ha-icon>
-          <span>${t("{n} Thermostate", { n: extras.length + 1 })}</span>
-          ${mainValve != null ? `<b>${t("Haupt")} ${fmt(mainValve, 0)} %</b>` : ""}
-          ${extras.map((x) => {
-        const valve = x.valve != null && x.available ? `${fmt(x.valve, 0)} %` : "";
-        return `<b class="${!x.available ? "off" : x.sync === "ok" ? "" : "warn"}" title="${esc(x.name)}${x.available && x.setpoint_expected != null ? ` · ${t("erwartet {v}°", { v: fmt(x.setpoint_expected) })}` : ""}">${esc(shortName(x.name))}${valve ? ` ${valve}` : ""}</b>`;
-      }).join("")}
+      const mainId = a.settings && a.settings.trv;
+      const mainSt = mainId ? this._hass.states[mainId] : null;
+      const devRows = () => [
+        {
+          name: mainSt && mainSt.attributes.friendly_name || mainId || t("Haupt"),
+          main: true,
+          setpoint: a.trv_target,
+          valve: mainValve,
+          available: true,
+          sync: a.sync
+        },
+        ...extras
+      ].map((x) => {
+        const cls = !x.available ? "off" : x.sync === "ok" || x.sync == null ? "" : "warn";
+        const bits = [
+          x.main ? t("Haupt") : "",
+          x.available && x.setpoint != null ? t("Soll {v}°", { v: fmt(x.setpoint) }) : "",
+          x.available && x.valve != null ? t("Ventil {v} %", { v: fmt(x.valve, 0) }) : "",
+          !x.available ? t("nicht erreichbar") : ""
+        ].filter(Boolean).join(" · ");
+        return `<div class="devrow ${cls}"><span>${esc(shortName(x.name))}</span><small>${bits}</small></div>`;
+      }).join("");
+      const devLine = extras.length ? `<div class="devs">
+          <button class="devtoggle" data-devs aria-expanded="${this._devsOpen ? "true" : "false"}" title="${esc(t("Jedes Thermostat mit eigenem Sollwert und eigener Öffnung"))}">
+            <ha-icon icon="mdi:radiator"></ha-icon>
+            <span>${t("{n} Thermostate", { n: extras.length + 1 })}</span>
+            ${mainValve != null ? `<small>${t("Haupt")} ${fmt(mainValve, 0)} %</small>` : ""}
+            <ha-icon class="chev" icon="${this._devsOpen ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>
+          </button>
+          ${this._devsOpen ? `<div class="devlist">${devRows()}</div>` : ""}
         </div>` : "";
       const syncCls = a.sync === "ok" ? "" : a.sync;
       const syncLabel = { ok: t("synchron"), pending: t("sendet …"), failed: t("keine Antwort") }[a.sync] || a.sync;
@@ -5654,6 +5693,11 @@
       this.shadowRoot.querySelectorAll("[data-bsclose]").forEach((b) => b.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._boostOpen = false;
+        this._render();
+      }));
+      this.shadowRoot.querySelectorAll("[data-devs]").forEach((b) => b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._devsOpen = !this._devsOpen;
         this._render();
       }));
       this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {

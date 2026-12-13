@@ -1868,4 +1868,6 @@ export const FR = {
   "gilt während der Party – darf wärmer oder kühler als sonst sein": "s’applique pendant la fête – peut être plus chaude ou plus fraîche que d’habitude",
   "Party nur in diesem Raum": "Fête dans cette pièce seulement",
   "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce",
+  "Soll {v}°": "Consigne {v}°",
+  "Ventil {v} %": "Vanne {v} %",
 };

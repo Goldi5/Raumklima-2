@@ -1,3 +1,12 @@
+## 2.0.4b16 – 2026-12-13
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Geändert
+- **Mehrere Thermostate in der Raumkarte:** Statt aller Gerätenamen hintereinander steht dort nur noch
+  „4 Thermostate“. Ein Tipp darauf klappt die Liste auf: je Thermostat eine Zeile mit Name, Sollwert,
+  Ventil und ob es erreichbar ist.
+
 ## 2.0.4b15 – 2026-12-13
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

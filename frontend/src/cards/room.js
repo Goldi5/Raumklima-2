@@ -456,15 +456,32 @@ export class RaumklimaCard extends HTMLElement {
     const extras = (a.settings && a.settings.extra_trvs) || [];
     const shortName = (n) => String(n || "").split(" - ").pop();
     const mainValve = a.valve_own;
+    // Namen erst nach Antippen – die langen Gerätenamen liefen sonst ineinander.
+    const mainId = a.settings && a.settings.trv;
+    const mainSt = mainId ? this._hass.states[mainId] : null;
+    const devRows = () => [
+      { name: (mainSt && mainSt.attributes.friendly_name) || mainId || t("Haupt"), main: true,
+        setpoint: a.trv_target, valve: mainValve, available: true, sync: a.sync },
+      ...extras,
+    ].map((x) => {
+      const cls = !x.available ? "off" : x.sync === "ok" || x.sync == null ? "" : "warn";
+      const bits = [
+        x.main ? t("Haupt") : "",
+        x.available && x.setpoint != null ? t("Soll {v}°", { v: fmt(x.setpoint) }) : "",
+        x.available && x.valve != null ? t("Ventil {v} %", { v: fmt(x.valve, 0) }) : "",
+        !x.available ? t("nicht erreichbar") : "",
+      ].filter(Boolean).join(" · ");
+      return `<div class="devrow ${cls}"><span>${esc(shortName(x.name))}</span><small>${bits}</small></div>`;
+    }).join("");
     const devLine = extras.length
-      ? `<div class="devs" title="${esc(t("Jedes Thermostat mit eigenem Sollwert und eigener Öffnung"))}">
-          <ha-icon icon="mdi:radiator"></ha-icon>
-          <span>${t("{n} Thermostate", { n: extras.length + 1 })}</span>
-          ${mainValve != null ? `<b>${t("Haupt")} ${fmt(mainValve, 0)} %</b>` : ""}
-          ${extras.map((x) => {
-            const valve = x.valve != null && x.available ? `${fmt(x.valve, 0)} %` : "";
-            return `<b class="${!x.available ? "off" : x.sync === "ok" ? "" : "warn"}" title="${esc(x.name)}${x.available && x.setpoint_expected != null ? ` · ${t("erwartet {v}°", { v: fmt(x.setpoint_expected) })}` : ""}">${esc(shortName(x.name))}${valve ? ` ${valve}` : ""}</b>`;
-          }).join("")}
+      ? `<div class="devs">
+          <button class="devtoggle" data-devs aria-expanded="${this._devsOpen ? "true" : "false"}" title="${esc(t("Jedes Thermostat mit eigenem Sollwert und eigener Öffnung"))}">
+            <ha-icon icon="mdi:radiator"></ha-icon>
+            <span>${t("{n} Thermostate", { n: extras.length + 1 })}</span>
+            ${mainValve != null ? `<small>${t("Haupt")} ${fmt(mainValve, 0)} %</small>` : ""}
+            <ha-icon class="chev" icon="${this._devsOpen ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>
+          </button>
+          ${this._devsOpen ? `<div class="devlist">${devRows()}</div>` : ""}
         </div>`
       : "";
     const syncCls = a.sync === "ok" ? "" : a.sync;
@@ -568,6 +585,11 @@ export class RaumklimaCard extends HTMLElement {
     }));
     this.shadowRoot.querySelectorAll("[data-bs]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boost(b.dataset.bs, b.dataset.min); }));
     this.shadowRoot.querySelectorAll("[data-bsclose]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boostOpen = false; this._render(); }));
+    this.shadowRoot.querySelectorAll("[data-devs]").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this._devsOpen = !this._devsOpen;
+      this._render();
+    }));
     this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {
       ev.stopPropagation();
       this._party();
