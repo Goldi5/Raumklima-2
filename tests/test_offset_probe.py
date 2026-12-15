@@ -34,9 +34,10 @@ def test_geraet_uebernimmt_offset_kein_alarm() -> None:
 
 def test_ikea_matter_wird_erkannt() -> None:
     s = _stub()
-    _step(s, 0.0, -1.0, 22.0, 20.0, 22.0)
-    _step(s, -1.0, -2.0, 22.0, 20.0, 22.1)
-    assert _step(s, -2.0, -3.0, 22.1, 20.0, 22.0)
+    # Gerät meldet neue Werte, aber ohne den Offset: Abstand bleibt bei ~2 K
+    _step(s, 0.0, -1.0, 22.0, 20.0, 22.1)
+    _step(s, -1.0, -2.0, 22.1, 20.0, 22.0)
+    assert _step(s, -2.0, -3.0, 22.0, 20.0, 22.1)
     assert len(s.logged) == 1
 
 
