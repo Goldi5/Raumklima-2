@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    DOMAIN,
     OFF_SOURCE_TRV,
     OVERHEAT_TRIM_AT,
     SETPOINT_MATCH_TOLERANCE,
@@ -67,6 +68,36 @@ def supply_pause(hass: HomeAssistant) -> dict[str, Any] | None:
         if state is not None and state.state == "on":
             return {"kind": kind, "entity": entity_id}
     return None
+
+
+def _hub_has_heat_pump(hub: Any) -> bool | None:
+    """True = Wärmepumpe eingestellt oder erkennbar, False = anderes Heizsystem, None = unbekannt."""
+    source = str(hub.opt("energy_source") or "auto")
+    if source == "heatpump":
+        return True
+    if source in ("gas", "oil", "district"):
+        return False
+    if hub.opt("energy_heat_elec_entity") or hub.opt("energy_ww_heat_entity"):
+        return True
+    return None
+
+
+def supply_pause_for(hass: HomeAssistant, hub: Any) -> dict[str, Any] | None:
+    """Wie ``supply_pause``, aber nur für die Wohnung, zu der die Wärmepumpe gehört.
+
+    Die Erkennung läuft über alle Sensoren der HA-Instanz. Mit mehreren Wohnungen (Remscheid und
+    Berlin in einer Instanz) meldete sonst auch Berlin „Wärmepumpe lädt Warmwasser“, obwohl dort
+    keine ist. Darum: bei mehreren Wohnungen nur, wenn diese eine Wärmepumpe hat.
+    """
+    if hub is None:
+        return supply_pause(hass)
+    mine = _hub_has_heat_pump(hub)
+    if mine is False:
+        return None
+    hubs = list((hass.data.get(DOMAIN) or {}).get("hubs", {}).values())
+    if len(hubs) > 1 and mine is not True:
+        return None
+    return supply_pause(hass)
 
 
 class StatusMixin:
@@ -177,7 +208,7 @@ class StatusMixin:
         """
         if self.status != STATUS_WAIT:
             return None
-        pause = supply_pause(self.hass)
+        pause = supply_pause_for(self.hass, self.hub)
         if pause:
             return pause
         trv_cur, trv_target = to_float(self._trv_attr("current_temperature")), to_float(self._trv_attr("temperature"))

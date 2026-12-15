@@ -1,3 +1,15 @@
+## 2.0.4b19 – 2026-12-15
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **„Wärmepumpe lädt Warmwasser“ in der falschen Wohnung:** Die Erkennung lief über alle Sensoren der
+  Home-Assistant-Instanz. Wer zwei Wohnungen in einer Instanz hat, bekam die Meldung deshalb auch dort, wo
+  gar keine Wärmepumpe steht. Bei mehreren Wohnungen zählt der Wärmepumpen-Status jetzt nur noch für eine
+  Wohnung, die als Energiequelle „Wärmepumpe“ eingestellt hat oder Wärmepumpen-Zähler für Heizen bzw.
+  Warmwasser eingetragen hat. Bei Gas, Öl und Fernwärme kommt die Meldung nie. Mit nur einer Wohnung
+  bleibt alles wie bisher.
+
 ## 2.0.4b18 – 2026-12-15
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
