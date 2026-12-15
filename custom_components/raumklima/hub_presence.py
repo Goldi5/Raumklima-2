@@ -679,8 +679,16 @@ class PresenceMixin(CalendarMixin):
         self._changed()
 
     def set_home_office(self, on: bool) -> None:
-        """Schalter „Homeoffice“: im eingestellten Fenster Wunsch statt Zeitplan."""
+        """Schalter „Homeoffice“: im eingestellten Fenster Wunsch statt Zeitplan.
+
+        Aus während eines Kalender-Termins (#130): gilt bis zum Ende dieses Termins.
+        """
         self.home_office = on
+        if on:
+            self.home_office_skip = False
+        elif self.calendar_mode == "home":
+            self.home_office_skip = True
+            self.log.add(CAT_PRESENCE, tr("Homeoffice aus"), tr("gilt bis zum Ende des Kalendertermins „{s}“", s=self.calendar_summary or ""))
         self._evaluate_presence()
         self._save()
         self._changed()

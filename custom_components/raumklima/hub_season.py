@@ -15,6 +15,7 @@ from .const import (
     CONF_HEATING_LIMIT,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMP,
     CONF_SEASON_END,
     CONF_SEASON_MODE,
@@ -85,6 +86,20 @@ class SeasonMixin:
         if weather.startswith("weather."):
             return to_float(state.attributes.get("temperature"))
         return to_float(state.state)
+
+    def outdoor_humidity(self) -> float | None:
+        """Außenfeuchte: eigener Fühler (D#122, z. B. Ecowitt), sonst Wetterdienst."""
+        own = str(self.opt(CONF_OUTDOOR_HUMIDITY) or "").strip()
+        if own:
+            own_state = self.hass.states.get(own)
+            own_value = to_float(own_state.state) if own_state is not None else None
+            if own_value is not None and 0 <= own_value <= 100:
+                return own_value
+        weather = self.weather
+        state = self.hass.states.get(weather) if weather else None
+        if state is None or not weather.startswith("weather."):
+            return None
+        return to_float(state.attributes.get("humidity"))
 
     @callback
     def _on_sample_tick(self, _now: datetime) -> None:

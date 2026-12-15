@@ -201,11 +201,18 @@ class HomeOfficeSwitch(HubEntity, SwitchEntity):
 
     @property
     def is_on(self) -> bool:
-        return self.hub.home_office or self.hub.home_office_entity_on()
+        # #130: auch an, wenn der Kalender Homeoffice meldet – nicht nur von Hand
+        return self.hub.home_office_on
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"active_now": self.hub.home_office_active}
+        hub = self.hub
+        source = (
+            "manual" if hub.home_office or hub.home_office_entity_on()
+            else "calendar" if hub.calendar_mode == "home" and not hub.home_office_skip
+            else None
+        )
+        return {"active_now": hub.home_office_active, "source": source}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         self.hub.set_home_office(True)

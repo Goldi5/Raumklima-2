@@ -116,8 +116,8 @@ REASON_MANUAL = "manual"
 MESSAGE_MOISTURE_DRY = (
     N_("💧 {room}: Feuchte steigt – lüften statt heizen"),
     N_(
-        "In {hours} h von {from} auf {to} %. Draußen ist die Luft trockener: einmal kräftig "
-        "stoßlüften bringt mehr als höher heizen."
+        "In {hours} h von {from} auf {to} %. Die kalte Außenluft enthält weniger Wasser, auch wenn "
+        "ihre relative Feuchte höher ist: einmal kräftig stoßlüften bringt mehr als höher heizen."
     ),
 )
 MESSAGE_MOISTURE_DAMP = (

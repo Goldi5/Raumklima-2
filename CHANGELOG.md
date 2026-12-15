@@ -1,3 +1,23 @@
+## 2.0.4b18 – 2026-12-15
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Eigener Außenfeuchte-Fühler (#122):** Unter *Allgemein → Heizung* kannst du neben der Außentemperatur
+  jetzt auch einen eigenen Feuchtefühler wählen, etwa eine Ecowitt-Station. Raumklima nutzt ihn für die
+  Frage, ob Lüften den Raum trocknet. Fällt er aus, gilt wieder der Wetterdienst. Die eigene
+  Außentemperatur gilt jetzt auch fürs Lüften, nicht nur für die Heizsaison.
+
+### Behoben
+- **Homeoffice-Schalter zeigt den Kalender (#130):** Der Schalter war nur an, wenn jemand Homeoffice von
+  Hand eingeschaltet hatte. Jetzt ist er auch an, wenn ein Kalendertermin Homeoffice meldet. Schaltest du
+  ihn während eines Termins aus, gilt das bis zum Ende dieses Termins.
+- **„Offset wirkt nicht“ als Fehlalarm (#122):** Die Prüfung verglich den Abstand zwischen Thermostat und
+  Raum über Stunden. Dabei verschiebt das Aufheizen des Heizkörpers den Abstand stärker als der Offset.
+  Jetzt wird jeder Schritt einzeln gemessen, direkt vor dem Senden und beim nächsten Messwert.
+- **Klarere Feuchte-Meldung:** „Draußen ist die Luft trockener“ wirkte bei 80 % Außenfeuchte falsch. Der
+  Text erklärt jetzt, dass kalte Außenluft weniger Wasser enthält, auch wenn ihre relative Feuchte höher ist.
+
 ## 2.0.4b17 – 2026-12-13
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

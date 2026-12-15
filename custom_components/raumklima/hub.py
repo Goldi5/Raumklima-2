@@ -180,6 +180,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self.vacation = False
         self.guests = False
         self.home_office = False  # Schalter „Homeoffice“: Wunsch statt Zeitplan im Fenster
+        self.home_office_skip = False  # #130: Kalender-Homeoffice für den laufenden Termin abgeschaltet
         self.last_present: datetime | None = None
         self.stage = STAGE_HOME
         self.persons: dict[str, dict[str, Any]] = {}
@@ -245,7 +246,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         dagegen wird bewusst gedrückt und gilt ohne Prüfung. Abschaltbar über
         ``home_office_check``.
         """
-        from_calendar = self.calendar_mode == "home"
+        from_calendar = self.calendar_mode == "home" and not self.home_office_skip
         manual = self.home_office or self.home_office_entity_on()
         if not (manual or from_calendar):
             return False
@@ -276,6 +277,15 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
 
     def home_office_entity_on(self) -> bool:
         return self.entity_on(CONF_HOME_OFFICE_ENTITY)
+
+    @property
+    def home_office_on(self) -> bool:
+        """#130: Für den Schalter – von Hand an oder über den Kalender (ohne Zeitfenster-Prüfung)."""
+        return (
+            self.home_office
+            or self.home_office_entity_on()
+            or (self.calendar_mode == "home" and not self.home_office_skip)
+        )
 
     def someone_present(self) -> bool:
         """Ist gerade jemand zu Hause? (Ortung, sonst Präsenzmelder)"""
@@ -352,6 +362,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self._storm_notified = stored.get("storm_notified") or None
         self.guests = bool(stored.get("guests", False))
         self.home_office = bool(stored.get("home_office", False))
+        self.home_office_skip = bool(stored.get("home_office_skip", False))
         self.last_present = parse_dt(stored.get("last_present"))
         self._cal_home_away_since = parse_dt(stored.get("cal_home_away_since"))
         self._cal_home_expired = bool(stored.get("cal_home_expired", False))
@@ -495,6 +506,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
             "vacation": self.vacation,
             "guests": self.guests,
             "home_office": self.home_office,
+            "home_office_skip": self.home_office_skip,
             "storm_notified": getattr(self, "_storm_notified", None),
             "last_present": iso(self.last_present),
             "cal_home_away_since": iso(getattr(self, "_cal_home_away_since", None)),

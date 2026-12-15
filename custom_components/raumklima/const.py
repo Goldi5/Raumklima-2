@@ -88,6 +88,7 @@ WALL_OPTIONS: Final = ["auto", "corner", "wall", "interior"]
 WALL_FRSI: Final = {"corner": 0.62, "wall": 0.70, "interior": 0.82}
 CONF_WEATHER: Final = "weather_entity"
 CONF_OUTDOOR_TEMP: Final = "outdoor_temp_entity"
+CONF_OUTDOOR_HUMIDITY: Final = "outdoor_humidity_entity"  # eigene Außenfeuchte (D#122, z. B. Ecowitt)
 CONF_NOTIFY_TARGETS: Final = "notify_targets"
 CONF_TTS_TARGETS: Final = "tts_targets"
 CONF_QUIET_START: Final = "quiet_start"
@@ -358,6 +359,7 @@ HUB_DEFAULTS: Final = {
     "repeat_minutes": 5,
     "weather_entity": None,
     "outdoor_temp_entity": None,
+    "outdoor_humidity_entity": None,
     "notify_on_failure": True,
     CONF_RESIDENTS: [],
     CONF_ZONE: None,

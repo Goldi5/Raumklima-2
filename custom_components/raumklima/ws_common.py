@@ -353,6 +353,7 @@ HUB_CHANGES = vol.Schema(
         vol.Optional(CONF_HOME_OFFICE_ENTITY): vol.Any(None, cv.entity_id),
         vol.Optional("weather_entity"): vol.Any(None, str),
         vol.Optional("outdoor_temp_entity"): vol.Any(None, str),
+        vol.Optional("outdoor_humidity_entity"): vol.Any(None, str),
         vol.Optional("notify_on_failure"): bool,
         vol.Optional(CONF_RESIDENTS): [str],
         vol.Optional(CONF_ZONE): vol.Any(None, str),
@@ -747,6 +748,7 @@ def _choices(hass: HomeAssistant) -> dict[str, Any]:
         "home_office": ents("input_boolean") + ents("switch"),
         "external_heat": _pick(hass, ("input_boolean", "switch", "binary_sensor")),
         "outdoor": _pick(hass, "sensor", lambda s: _dc(s) == "temperature"),
+        "outdoor_humidity": _pick(hass, "sensor", lambda s: _dc(s) == "humidity"),
         "tank": _pick(hass, "sensor", lambda s: _unit(s) in ("l", "liter", "liters", "%", "m3", "m^3")),
         "oil_market": _pick(
             hass, "sensor", lambda s: _unit(s, euro=True) in ("eur/l", "eur/liter", "ct/l", "ct/liter", "eur/m3", "eur/m^3")

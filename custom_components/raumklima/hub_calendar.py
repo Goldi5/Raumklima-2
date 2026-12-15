@@ -141,6 +141,8 @@ class CalendarMixin:
                 self.log.add(CAT_PRESENCE, tr("Kalender: „{s}“ – jemand bleibt zu Hause", s=summary), tr("Termin läuft; es wird nicht abgesenkt"))
             else:
                 self.log.add(CAT_PRESENCE, tr("Kalender: Termin vorbei"), tr("Anwesenheit wieder nach Ortung"))
+        if mode != CAL_HOME:
+            self.home_office_skip = False  # #130: Abschalten galt nur für den Termin, der jetzt vorbei ist
         self.calendar_mode = mode
         self.calendar_summary = summary
         self.calendar_source = source

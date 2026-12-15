@@ -65,6 +65,28 @@ async def test_calendar_vacation_and_homeoffice(hass: HomeAssistant, trv: FakeTr
     assert trv.setpoint == 22.0
 
 
+async def test_homeoffice_schalter_zeigt_kalender(hass: HomeAssistant, trv: FakeTrv, sensors) -> None:
+    """#130: Schalter ist an, wenn der Kalender Homeoffice meldet; aus gilt bis Terminende."""
+    hass.states.async_set("calendar.familie", "off", {"message": ""})
+    hub, _room = await _setup(hass, {"calendar_entity": "calendar.familie"})
+    h = hub.runtime_data
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    await hass.async_block_till_done()
+    assert h.calendar_mode == "home"
+    assert h.home_office_on is True
+    h.set_home_office(False)
+    assert h.home_office_skip is True
+    assert h.home_office_on is False
+    assert h.home_office_active is False
+    # Termin vorbei → nächster Termin gilt wieder
+    hass.states.async_set("calendar.familie", "off", {"message": ""})
+    await hass.async_block_till_done()
+    assert h.home_office_skip is False
+    hass.states.async_set("calendar.familie", "on", {"message": "Homeoffice"})
+    await hass.async_block_till_done()
+    assert h.home_office_on is True
+
+
 async def test_neustart_mit_homeoffice_senkt_raeume_nicht_kurz_ab(
     hass: HomeAssistant, trv: FakeTrv, sensors
 ) -> None:

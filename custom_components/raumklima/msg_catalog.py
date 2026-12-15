@@ -141,6 +141,8 @@ _ROWS: list[tuple[str, str, str]] = [
     ('Vorheizen für das nächste Zeitfenster – {t}', 'Preheating for the next time window – {t}', 'Préchauffage pour la prochaine plage – {t}'),
     ('Boost – {t}', 'Boost – {t}', 'Boost – {t}'),
     ('Party-Modus – {t}', 'Party mode – {t}', 'Mode fête – {t}'),
+    ('Homeoffice aus', 'Home office off', 'Télétravail désactivé'),
+    ('gilt bis zum Ende des Kalendertermins „{s}“', 'until the calendar event “{s}” ends', 'jusqu’à la fin de l’événement « {s} »'),
     ('Thermostat nimmt die Zurücknahme nicht an – für {h} h ausgesetzt', 'Thermostat does not accept the reduction – paused for {h} h', 'Le thermostat n’accepte pas la réduction – suspendue pendant {h} h'),
     ('Das Gerät steht wieder auf {t}, vermutlich über Wandthermostat oder eigenes Programm', 'The device is back at {t}, probably via a wall thermostat or its own program', 'L’appareil est revenu à {t}, sans doute via un thermostat mural ou son propre programme'),
     ('Party-Modus', 'Party mode', 'Mode fête'),
@@ -849,9 +851,9 @@ _ROWS: list[tuple[str, str, str]] = [
         "💧 {room} : humidité en hausse – aérez au lieu de chauffer",
     ),
     (
-        "In {hours} h von {from} auf {to} %. Draußen ist die Luft trockener: einmal kräftig stoßlüften bringt mehr als höher heizen.",
-        "From {from} to {to} % in {hours} h. The air outside is drier: one good burst of airing does more than heating more.",
-        "De {from} à {to} % en {hours} h. L'air extérieur est plus sec : une bonne aération apporte plus que chauffer davantage.",
+        "In {hours} h von {from} auf {to} %. Die kalte Außenluft enthält weniger Wasser, auch wenn ihre relative Feuchte höher ist: einmal kräftig stoßlüften bringt mehr als höher heizen.",
+        "From {from} to {to} % in {hours} h. The cold outside air holds less water, even if its relative humidity is higher: one good burst of airing does more than heating more.",
+        "De {from} à {to} % en {hours} h. L'air froid extérieur contient moins d'eau, même si son humidité relative est plus élevée : une bonne aération apporte plus que chauffer davantage.",
     ),
     (
         "🧺 {room}: Feuchtequelle im Raum",

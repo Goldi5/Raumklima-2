@@ -428,10 +428,22 @@ class VentilationManager(VentNotifyMixin):
 
     @property
     def outdoor_temp(self) -> float | None:
+        # Eigene Wetterstation hat Vorrang (wie bei der Heizsaison), sonst Wetterdienst
+        hub = self.c.hub
+        if hub is not None:
+            value = hub.outdoor_temp()
+            if value is not None:
+                return value
         return self._weather_attr("temperature")
 
     @property
     def outdoor_humidity(self) -> float | None:
+        # D#122: eigener Außenfeuchte-Fühler hat Vorrang vor dem Wetterdienst
+        hub = self.c.hub
+        if hub is not None:
+            value = hub.outdoor_humidity()
+            if value is not None:
+                return value
         return self._weather_attr("humidity")
 
     @property

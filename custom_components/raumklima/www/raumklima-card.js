@@ -1,4 +1,4 @@
-/* Raumklima 2.0.4b17 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
+/* Raumklima 2.0.4b18 – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */
 (() => {
   // src/i18n/en.js
   var EN = {
@@ -1866,7 +1866,9 @@
     "Party nur in diesem Raum": "Party in this room only",
     "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts",
     "Soll {v}°": "Set {v}°",
-    "Ventil {v} %": "Valve {v} %"
+    "Ventil {v} %": "Valve {v} %",
+    "Außenfeuchte von": "Outdoor humidity from",
+    "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "own outdoor humidity sensor – more accurate than the weather service for “airing dries”"
   };
 
   // src/i18n/fr.js
@@ -3735,7 +3737,9 @@
     "Party nur in diesem Raum": "Fête dans cette pièce seulement",
     "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce",
     "Soll {v}°": "Consigne {v}°",
-    "Ventil {v} %": "Vanne {v} %"
+    "Ventil {v} %": "Vanne {v} %",
+    "Außenfeuchte von": "Humidité extérieure de",
+    "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "capteur d’humidité extérieur – plus précis que le service météo pour « aérer assèche »"
   };
 
   // src/i18n.js
@@ -3779,7 +3783,7 @@
   }
 
   // src/version.js
-  var RK_VERSION = "2.0.4b17";
+  var RK_VERSION = "2.0.4b18";
 
   // src/styles.js
   var STYLES = `
@@ -7176,6 +7180,7 @@
     "Preis jetzt": ["Der Preis je kWh, mit dem Raumklima gerade rechnet – brutto, nach Umrechnung. Derselbe Wert gilt für Dashboard, Bericht und den Vergleich mit dem Klimagerät.", "The price per kWh Raumklima is using right now – gross, after conversion. The same value is used by the dashboard, the report and the air conditioner comparison.", "Le prix par kWh utilisé actuellement par Raumklima – TTC, après conversion. La même valeur sert au tableau de bord, au rapport et à la comparaison avec la climatisation."],
     "Strompreis": ["Nur bei Gas, Öl oder Fernwärme: der Strompreis je kWh brutto. Er wird für den Vergleich gebraucht, ob ein Klimagerät günstiger heizt als die Hauptheizung.", "Only for gas, oil or district heating: the electricity price per kWh, gross. It is needed to compare whether an air conditioner heats more cheaply than the main heating.", "Uniquement pour gaz, fioul ou chauffage urbain : le prix de l’électricité par kWh TTC. Il sert à comparer si une climatisation chauffe moins cher que le chauffage principal."],
     "Hysterese": ["Breite des Schaltbereichs in K. Unter Ziel minus die Hälfte öffnet Raumklima das Ventil ganz (Sollwert am Thermostat ganz hoch), über Ziel plus die Hälfte schließt es ganz. Größer = seltener Ventilbewegungen, aber mehr Temperaturschwankung.", "Width of the switching band in K. Below target minus half of it Raumklima opens the valve fully (setpoint all the way up), above target plus half it closes it fully. Larger = fewer valve movements but more temperature swing.", "Largeur de la plage en K. Sous la consigne moins la moitié, Raumklima ouvre la vanne entièrement (consigne au maximum), au-dessus de la consigne plus la moitié il la ferme. Plus grand = moins de mouvements mais plus de variation."],
+    "Außenfeuchte von": ["Eigener Feuchtefühler draußen, z. B. eine Wetterstation. Raumklima vergleicht damit, ob Lüften den Raum trocknet. Fällt der Fühler aus, gilt wieder der Wetterdienst.", "Your own outdoor humidity sensor, e.g. a weather station. Raumklima uses it to judge whether airing dries the room. If it fails, the weather service is used again.", "Votre propre capteur d’humidité extérieur, p. ex. une station météo. Raumklima l’utilise pour savoir si aérer assèche la pièce. S’il tombe en panne, le service météo reprend."],
     "Bei Party mitmachen": ["Ist der Schalter „Party“ der Wohnung an (Home Assistant oder Party-Knopf an einer Raumkarte), heizt dieser Raum auf die Party-Temperatur. Räume ohne Haken laufen normal weiter. Urlaub, offenes Fenster und Frostschutz gehen vor.", "When the home's “Party” switch is on (Home Assistant or the party button on a room card), this room heats to the party temperature. Rooms without the tick carry on as usual. Vacation, open windows and frost protection take priority.", "Quand l’interrupteur « Fête » du logement est activé (Home Assistant ou bouton fête d’une carte), cette pièce chauffe à la température fête. Les pièces non cochées continuent normalement. Vacances, fenêtre ouverte et protection antigel restent prioritaires."],
     "Party-Temperatur": ["Feste Temperatur während der Party. Bei vielen Gästen und offenen Türen eher kühler, im Partykeller eher wärmer.", "Fixed temperature during the party. Cooler with many guests and open doors, warmer in a party basement.", "Température fixe pendant la fête. Plus fraîche avec beaucoup d’invités et des portes ouvertes, plus chaude dans une cave de fête."],
     "Party nur in diesem Raum": ["Der Party-Knopf an der Raumkarte startet die Party nur hier, für diese Dauer. Der Schalter der Wohnung läuft 4 Stunden.", "The party button on the room card starts party mode here only, for this long. The home switch runs for 4 hours.", "Le bouton fête de la carte démarre le mode fête uniquement ici, pour cette durée. L’interrupteur du logement dure 4 heures."],
@@ -7825,11 +7830,12 @@
         this._more("seas-more", "Weitere Einstellungen", [
           this._row("Heizsaison", `<span class="v wide"><input class="inp short" type="date" data-md="season_start" value="${mdToInput(this._hubOpt("season_start"))}" ${this._admin ? "" : "disabled"}> ${t("bis")} <input class="inp short" type="date" data-md="season_end" value="${mdToInput(this._hubOpt("season_end"))}" ${this._admin ? "" : "disabled"}></span>`, "Kalender antippen – Tag und Monat zählen, das Jahr ist egal"),
           this._row("Außentemperatur von", this._select(H, "outdoor_temp_entity", ch.outdoor || [], this._hubOpt("outdoor_temp_entity"), "Wetterdienst"), "eigene Wetterstation statt Wetterdienst – die Vorhersage kommt weiterhin vom Wetterdienst"),
+          this._row("Außenfeuchte von", this._select(H, "outdoor_humidity_entity", ch.outdoor_humidity || [], this._hubOpt("outdoor_humidity_entity"), "Wetterdienst"), "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst"),
           this._row("Kälteeinbruch unter", this._num(H, "cold_snap_temp", this._hubOpt("cold_snap_temp")), "3 Tage darunter → heizt auch außerhalb der Saison"),
           this._row("Sicherung", this._num(H, "frost_floor", this._hubOpt("frost_floor")), "fällt ein Raum darunter, heizt er immer"),
           this._row("Frostnacht: weniger absenken", this._optToggle(H, "frost_night", !!this._hubOpt("frost_night")), "unter −5 °C laut Vorhersage nur halb so tief – der Raum ist schneller wieder warm"),
           this._row("Sommerpflege Ventile", this._optToggle(H, "valve_care", !!this._hubOpt("valve_care")), "mittwochs 11 Uhr kurz öffnen")
-        ].join(""), "hub", ["season_start", "season_end", "outdoor_temp_entity", "cold_snap_temp", "frost_floor", "frost_night", "valve_care"])
+        ].join(""), "hub", ["season_start", "season_end", "outdoor_temp_entity", "outdoor_humidity_entity", "cold_snap_temp", "frost_floor", "frost_night", "valve_care"])
       ].join("");
       return this._grp("heating", "Heizsaison & Heizgrenze", "mdi:radiator", "heat", seasRows);
     }

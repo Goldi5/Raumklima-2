@@ -1870,4 +1870,6 @@ export const FR = {
   "so lange gilt der Party-Knopf an der Raumkarte": "durée du bouton fête sur la carte de la pièce",
   "Soll {v}°": "Consigne {v}°",
   "Ventil {v} %": "Vanne {v} %",
+  "Außenfeuchte von": "Humidité extérieure de",
+  "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "capteur d’humidité extérieur – plus précis que le service météo pour « aérer assèche »",
 };

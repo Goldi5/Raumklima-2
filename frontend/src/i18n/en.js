@@ -1870,4 +1870,6 @@ export const EN = {
   "so lange gilt der Party-Knopf an der Raumkarte": "how long the party button on the room card lasts",
   "Soll {v}°": "Set {v}°",
   "Ventil {v} %": "Valve {v} %",
+  "Außenfeuchte von": "Outdoor humidity from",
+  "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "own outdoor humidity sensor – more accurate than the weather service for “airing dries”",
 };
