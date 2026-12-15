@@ -933,23 +933,31 @@ class TrvMixin:
 
         Manche Geräte (IKEA über Matter) melden ihre Temperatur ohne den eingestellten Offset. Dann
         sieht der Abgleich nie eine Wirkung und dreht bis an den Anschlag (Basti, Küche: −10 K).
-        Geprüft wird über eine Strecke von ``OFFSET_DEAD_K``: hat sich der Abstand Gerät − Raum
-        dabei nicht mindestens zu einem Drittel mitbewegt, wirkt der Offset nicht.
+        Gemessen wird je Schritt (D#122: Fehlalarm, wenn man den Abstand über Stunden vergleicht – dann
+        verschiebt das Aufheizen des Heizkörpers ihn stärker als der Offset): direkt vor dem Senden
+        und beim ersten neuen Messwert danach. Über eine Strecke von ``OFFSET_DEAD_K`` summiert: hat
+        sich der Abstand Gerät − Raum dabei nicht mindestens zu einem Drittel mitbewegt, wirkt der
+        Offset nicht.
         """
         trv, ext = self.trv_temperature, self._ext_value
         dead = bool(getattr(self, "_offset_dead", False))
-        if trv is None or ext is None or current is None:
+        probe = getattr(self, "_offset_probe", None)
+        if probe is None or trv is None or ext is None or current is None:
             return dead
-        gap = trv - ext
-        ref = getattr(self, "_offset_ref", None)
-        if ref is None:
-            self._offset_ref = {"offset": current, "gap": gap}
-            return False
-        moved = current - ref["offset"]
+        if not trv_reading_moved(probe["trv"], trv):
+            return dead  # noch kein neuer Messwert seit dem Senden
+        self._offset_probe = None
+        if not values_match(current, probe["new"], OFFSET_MATCH_TOLERANCE):
+            return dead  # Offset (noch) nicht übernommen – diesen Schritt nicht werten
+        acc = getattr(self, "_offset_ref", None) or {"moved": 0.0, "gap": 0.0}
+        acc["moved"] += probe["new"] - probe["old"]
+        acc["gap"] += (trv - ext) - probe["gap"]
+        self._offset_ref = acc
+        moved = acc["moved"]
         if abs(moved) < OFFSET_DEAD_K:
             return dead
-        if offset_has_effect(moved, gap - ref["gap"]):
-            self._offset_ref = {"offset": current, "gap": gap}
+        self._offset_ref = None
+        if offset_has_effect(moved, acc["gap"]):
             self._offset_dead = False
             return False
         if not dead:
@@ -999,6 +1007,14 @@ class TrvMixin:
         self._last_cal_value = new
         self._cal_trv_temp = self.trv_temperature
         entity = self.cal_entity
+        old = to_float((self.hass.states.get(entity) or State(entity, "unknown")).state)
+        trv, ext = self.trv_temperature, self._ext_value
+        # Für die Prüfung „wirkt der Offset?“: Abstand Gerät − Raum direkt vor diesem Schritt
+        self._offset_probe = (
+            {"old": old, "new": new, "gap": trv - ext, "trv": trv}
+            if old is not None and trv is not None and ext is not None and abs(new - old) > 1e-6
+            else None
+        )
         await self.sync.request(
             "offset",
             tr("Offset {t}", t=fmt_temp(new)),
