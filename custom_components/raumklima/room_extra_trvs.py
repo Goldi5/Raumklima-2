@@ -39,6 +39,7 @@ from .const import (
     SETPOINT_SHIFT_LIMIT,
     SLOW_RETRY_INTERVAL,
     VALVE_HEATING_MIN,
+    VALVE_MIN_STEP,
     VALVE_STALE_MINUTES,
 )
 from .decision_log import CAT_DEVICE, fmt_temp
@@ -79,6 +80,7 @@ class ExtraTrv:
         self._hold = StateHold()  # kurze Aussetzer überbrücken
         self.cal_entity: str | None = None
         self.valve_sensor: str | None = None
+        self.valve_actuator: str | None = None  # direkte Ventilöffnung am eigenen Gerät (#132)
         self._deviation_note: tuple[float, float] | None = None  # zuletzt gemeldete Fühler-Abweichung
         self._last_written: float | None = None  # zuletzt geschriebener Sollwert (#104)
         self._last_written_at: datetime | None = None
@@ -108,6 +110,9 @@ class ExtraTrv:
                 if cand.domain == "sensor" and ("position" in cand.entity_id or cand.translation_key == "position"):
                     self.valve_sensor = cand.entity_id
                     break
+        from .valve_finder import ValveFinder
+
+        self.valve_actuator = ValveFinder(self.hass, self.entity_id).find_own_actuator()
 
     @property
     def name(self) -> str:
@@ -261,8 +266,55 @@ class ExtraTrv:
             ),
         )
 
-    async def apply(self, want_on: bool, method: str, target: float) -> None:
+    @property
+    def valve_direct(self) -> bool:
+        """Direkte Ventilsteuerung auch an diesem Gerät (#132).
+
+        Nur wenn der Raum sie nutzt und das Gerät ein eigenes Stellglied hat. Ist es dasselbe wie
+        beim Haupt-Thermostat (dort als Ersatz gefunden), schreibt das Haupt-Thermostat schon.
+        """
+        return bool(
+            self.valve_actuator
+            and getattr(self.c, "valve_direct", False)
+            and self.valve_actuator != getattr(self.c, "valve_actuator", None)
+        )
+
+    async def send_valve(self, opening: float) -> None:
+        """Ventilöffnung schreiben – gleiche Regeln wie beim Haupt-Thermostat."""
+        if not self.valve_actuator:
+            return
+        value = round(float(opening), 1)
+        st = self.hass.states.get(self.valve_actuator)
+        current = to_float(st.state) if st is not None else None
+        if current is not None and value not in (0.0, 100.0) and abs(value - current) < VALVE_MIN_STEP:
+            return
+        actuator = self.valve_actuator
+        await self.sync.request(
+            "valve",
+            tr("Ventil {p} %", p=f"{value:.0f}"),
+            lambda: self.hass.services.async_call(
+                "number", "set_value", {ATTR_ENTITY_ID: actuator, "value": value}, blocking=True
+            ),
+            lambda: self._valve_matches(value),
+        )
+
+    def _valve_matches(self, value: float) -> bool:
+        st = self.hass.states.get(self.valve_actuator or "")
+        step = to_float(st.attributes.get("step")) if st is not None else None
+        return values_match(st.state if st is not None else None, value, max(1.0, step or 1.0))
+
+    async def apply(self, want_on: bool, method: str, target: float, opening: float | None = None) -> None:
         """Denselben Zustand wie das Haupt-Thermostat herstellen."""
+        if self.valve_direct:
+            # Wie beim Haupt-Thermostat: Aus heißt Ventil 0 %, an heißt Modus + Sollwert als obere
+            # Grenze und dazu die berechnete Öffnung.
+            if not want_on:
+                self.sync.cancel("setpoint")
+                self.sync.cancel("mode")
+                await self.send_valve(0.0)
+                return
+        else:
+            self.sync.cancel("valve")
         if not want_on:
             self.sync.cancel("setpoint")
             if method == OFF_PRESET and "off" in (self.attr("preset_modes") or []):
@@ -305,6 +357,8 @@ class ExtraTrv:
                 self.attr(ATTR_TEMPERATURE), setpoint, setpoint_tolerance(self.step, SETPOINT_MATCH_TOLERANCE)
             ),
         )
+        if self.valve_direct and opening is not None:
+            await self.send_valve(opening)
 
     def _steady(self, target: float, setpoint: float) -> float:
         """Beim Sollwert-Ausgleich nicht jedem Zehntel hinterherfunken.
@@ -430,6 +484,8 @@ class ExtraTrv:
                 else None
             ),
             "calibration_entity": self.cal_entity,
+            "valve_actuator": self.valve_actuator,
+            "valve_direct": self.valve_direct,
         }
 
     def stop(self) -> None:

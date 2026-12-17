@@ -8,6 +8,37 @@ from __future__ import annotations
 
 _ROWS: list[tuple[str, str, str]] = [
     (
+        "Vorher {a} g/m³ Wasser in der Luft ({ra} %), 30 min nach dem Schließen {b} g/m³ ({rb} %).",
+        "Before: {a} g/m³ of water in the air ({ra} %), 30 min after closing: {b} g/m³ ({rb} %).",
+        "Avant : {a} g/m³ d’eau dans l’air ({ra} %), 30 min après la fermeture : {b} g/m³ ({rb} %).",
+    ),
+    (
+        "Lüften hat {d} g/m³ Wasser aus der Luft geholt",
+        "Airing removed {d} g/m³ of water from the air",
+        "L’aération a retiré {d} g/m³ d’eau de l’air",
+    ),
+    (
+        "Die relative Feuchte ist trotzdem gleich oder höher, weil der Raum kühler ist – es ist aber weniger Wasser in der Luft.",
+        "The relative humidity is the same or higher because the room is cooler – but there is less water in the air.",
+        "L’humidité relative est égale ou plus élevée parce que la pièce est plus fraîche – mais il y a moins d’eau dans l’air.",
+    ),
+    ("Lüften hat nur kurz gewirkt", "Airing only helped briefly", "L’aération n’a aidé que brièvement"),
+    (
+        "Die Feuchte kam aus Wänden, Möbeln oder Wäsche schnell nach. Besser zwei- bis dreimal kurz lüften als einmal lang.",
+        "Moisture quickly came back from walls, furniture or laundry. Two or three short airings work better than one long one.",
+        "L’humidité est vite revenue des murs, des meubles ou du linge. Mieux vaut aérer deux ou trois fois brièvement qu’une seule fois longtemps.",
+    ),
+    (
+        "Lüften hat kaum Wasser aus der Luft geholt",
+        "Airing removed hardly any water from the air",
+        "L’aération n’a presque pas retiré d’eau de l’air",
+    ),
+    (
+        "Die Außenluft war fast so feucht wie die Raumluft.",
+        "The outdoor air was almost as humid as the indoor air.",
+        "L’air extérieur était presque aussi humide que l’air intérieur.",
+    ),
+    (
         "Als Präsenzmelder wurden Schalter/Helfer gewählt: {entities}. Prüfe, ob das wirklich Anwesenheit meldet – sonst besser einen Bewegungsmelder (binary_sensor) verwenden.",
         "Switches/helpers were selected as presence sensors: {entities}. Check that they really report presence – otherwise better use a motion sensor (binary_sensor).",
         "Des interrupteurs/entrées ont été choisis comme capteurs de présence : {entities}. Vérifiez qu’ils signalent bien une présence – sinon utilisez plutôt un détecteur de mouvement (binary_sensor).",

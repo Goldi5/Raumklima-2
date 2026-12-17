@@ -21,6 +21,7 @@ from .const import (
     OFF_PRESET,
     OFF_SETPOINT,
     OVERHEAT_TRIM_K,
+    VALVE_MIN_STEP,
 )
 from .decision_log import (
     CAT_DEVICE,
@@ -46,7 +47,6 @@ from .room_trv import HEAT_PRESETS
 _LOGGER = logging.getLogger(f"{__package__}.controller")  # gleicher Logger-Name wie bisher
 
 
-VALVE_MIN_STEP = 5.0  # % – kleinere Änderungen der Ventilöffnung werden nicht gefunkt
 
 
 class ApplyMixin:
@@ -212,6 +212,7 @@ class ApplyMixin:
                 await self._apply_extras(False, method, _target, boosting)
                 return
             if self.valve_direct:
+                opening = None
                 if not want_on:
                     await self._send_off(method)
                 else:
@@ -222,7 +223,7 @@ class ApplyMixin:
                     opening = shadow_opening(_target, self.current_temperature, heating=True, **self.valve_terms(_target))
                     if opening is not None:
                         await self._send_valve(opening)
-                await self._apply_extras(want_on, method, _target, boosting)
+                await self._apply_extras(want_on, method, _target, boosting, opening)
                 return
             main_on = self._source_on(self.all_sources[0], want_on, boosting)
 
@@ -437,7 +438,9 @@ class ApplyMixin:
         )
         return True
 
-    async def _apply_extras(self, want_on: bool, method: str, target: float, boosting: bool) -> None:
+    async def _apply_extras(
+        self, want_on: bool, method: str, target: float, boosting: bool, opening: float | None = None
+    ) -> None:
         """Weitere Heizquellen je Auswahl schalten (TRV oder Klimaanlage)."""
         # Überhitzungsschutz für alle Thermostate des Raums gleich: tado gleicht die Sollwerte der
         # Geräte eines tado-Raums selbst an – nimmt nur das Hauptgerät 1 K zurück, stellen sie sich
@@ -456,7 +459,7 @@ class ApplyMixin:
                 else:
                     extra = self._extra_for(src["entity"])
                     if extra is not None:
-                        await extra.apply(on, method, target + float(src["offset"]))
+                        await extra.apply(on, method, target + float(src["offset"]), opening)
             except Exception as err:  # noqa: BLE001 – eine Quelle darf die anderen nicht aufhalten
                 _LOGGER.warning("%s: Heizquelle %s: %s", self.name, src["entity"], err)
 

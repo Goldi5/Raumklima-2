@@ -114,7 +114,30 @@ def min_airing_minutes(duration: int) -> int:
     return max(AIRING_MIN_MINUTES, round(max(int(duration or 0), 1) * AIRING_MIN_FACTOR))
 
 
-def airing_dries(indoor_abs: float | None, outdoor_abs: float | None, margin: float = 1.0) -> bool:
+# Ab diesem Unterschied (g/m³) lohnt Lüften gegen Feuchte. Bei 1,0 kam bei milder, feuchter Luft
+# eine Aufforderung, nach der die Feuchte gleich wieder stand (#131).
+AIRING_DRY_MARGIN = 1.5
+# So lange nach dem Schließen wird geprüft, ob das Lüften gewirkt hat.
+AIRING_EFFECT_MINUTES = 30
+
+
+def airing_effect(before: float | None, at_close: float | None, after: float | None) -> str | None:
+    """Hat das Lüften Wasser aus der Luft geholt? (absolute Feuchte in g/m³, #131)
+
+    good  – 30 min nach dem Schließen mindestens 1 g/m³ weniger als vorher
+    short – beim Schließen deutlich weniger, aber danach fast wieder so feucht (Wände, Möbel, Dusche)
+    none  – kaum Unterschied
+    """
+    if before is None or after is None:
+        return None
+    if before - after >= 1.0:
+        return "good"
+    if at_close is not None and before - at_close >= 1.0:
+        return "short"
+    return "none"
+
+
+def airing_dries(indoor_abs: float | None, outdoor_abs: float | None, margin: float = AIRING_DRY_MARGIN) -> bool:
     """Trocknet Lüften den Raum? Ohne Außenwerte: ja (Winterfall)."""
     if indoor_abs is None or outdoor_abs is None:
         return True

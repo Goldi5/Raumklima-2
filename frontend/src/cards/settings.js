@@ -253,7 +253,47 @@ export class RaumklimaSettingsCard extends HTMLElement {
   // ---------------------------------------------------------------- Bausteine
   _st(id) { return id ? this._hass.states[id] : undefined; }
   _name(id) { const s = this._st(id); return (s && s.attributes.friendly_name) || id || "–"; }
+  // Welche Einstellung steckt in einer Zeile? (Stepper, Schalter, Segmente, Auswahl)
+  _rowKey(value) {
+    const m = /data-(?:opt|optbool|seg|sel)="(hub|room:[^"]+)" data-key="([a-z0-9_]+)"/.exec(String(value || ""));
+    return m ? { scope: m[1], key: m[2] } : null;
+  }
+  _scopeRoom(scope) {
+    const id = scope.slice(5);
+    return (this._rooms || []).find((r) => ((r.attrs && r.attrs.settings) || {}).entry_id === id) || null;
+  }
+  // Standardwert einer Einstellung (undefined = keiner bekannt, z. B. Entitäten)
+  _defaultOf(scope, key) {
+    const cfg = this._cfg || {};
+    const defs = scope === "hub" ? (cfg.hub && cfg.hub.defaults) : cfg.room_defaults;
+    if (defs && key in defs) return defs[key];
+    return RK_IMPLICIT[key];
+  }
+  _defaultText(key, d) {
+    if (typeof d === "boolean") return d ? t("an") : t("aus");
+    const f = RK_NUM[key];
+    if (typeof d === "number") return f ? `${fmt(d, f.dec)}${f.unit}` : fmt(d);
+    return d == null || d === "" ? "–" : String(d);
+  }
+  // Zurücksetzen-Knopf und Filter „nur geänderte“ (2.0.4b20)
+  _rowChange(value) {
+    const k = this._rowKey(value);
+    if (!k) return { hide: !!this._rowFilter, reset: "" };
+    const target = k.scope === "hub" ? "hub" : this._scopeRoom(k.scope);
+    const chg = target ? this._changed(target, [k.key]) : false;
+    if (this._rowFilter && (k.scope !== this._rowFilter || !chg)) return { hide: true, reset: "" };
+    const d = this._defaultOf(k.scope, k.key);
+    if (!chg || d === undefined || d === null || typeof d === "object" || !this._admin) return { hide: false, reset: "" };
+    const title = t("Auf Standard zurücksetzen ({v})", { v: this._defaultText(k.key, d) });
+    return {
+      hide: false,
+      reset: `<button class="qm rst" data-resetopt="${k.scope}" data-key="${k.key}" data-v="${esc(JSON.stringify(d))}" title="${esc(title)}" aria-label="${esc(title)}">↺</button>`,
+    };
+  }
   _row(label, value, sub, badge = "") {
+    const chg = this._rowChange(value);
+    if (chg.hide) return "";
+    badge = chg.reset + badge;
     const help = HELP[label];
     this._helpOpen = this._helpOpen || new Set();
     const open = help && this._helpOpen.has(label);
@@ -263,6 +303,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
   }
   _v(text, mute) { return `<span class="v ${mute ? "mute" : ""}">${t(String(text))}</span>`; }
   _grp(g, title, icon, tone, rows, cls = "", extra = "") {
+    if (this._rowFilter && !/class="row"/.test(rows)) return "";
     // Kurze Zeilen (nur Schalter/Segmente, gerade Anzahl) dürfen sich auf breiten Karten paaren.
     const rowCount = (rows.match(/class="row"/g) || []).length;
     const ctlCount = (rows.match(/class="tgl/g) || []).length + (rows.match(/class="segs"/g) || []).length;

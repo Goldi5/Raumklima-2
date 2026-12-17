@@ -137,6 +137,12 @@ class ValveFinder:
                 return hit
         return None
 
+    def find_own_actuator(self) -> str | None:
+        """Stellglied nur am eigenen Gerät – für weitere Thermostate im Raum (#132)."""
+        if self.trv_entry is None:
+            return None
+        return self._step_same_device_actuator()
+
     # ------------------------------------------------------------ Bausteine
     def usable(self, entry: er.RegistryEntry) -> bool:
         """Ein %-Sensor, dessen Bezeichnung nach Ventil klingt."""

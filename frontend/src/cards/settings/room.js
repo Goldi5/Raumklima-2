@@ -12,10 +12,27 @@ export const RoomMethods = {
   // Gruppen einer Raum-Unterseite zuordnen, ohne die gewachsenen Gruppen-Bausteine
   // doppelt zu pflegen. _filter() blendet anschließend alles außer der aktiven Seite aus.
   _roomSub(tab, html) {
+    if (this._rowFilter) return String(html || ""); // „nur geänderte“: alle Unterseiten zusammen
     return String(html || "").replace('<div class="grp ', `<div data-room="${tab}" class="grp `);
   },
 
+  // „Nur geänderte“ (2.0.4b20): zeigt alle vom Standard abweichenden Einstellungen des Raums auf
+  // einer Seite, jede mit Zurücksetzen-Knopf.
   _room(r) {
+    const id = ((r.attrs && r.attrs.settings) || {}).entry_id;
+    this._rowFilter = this._onlyChanged ? `room:${id}` : null;
+    try {
+      const html = this._roomBody(r);
+      if (this._rowFilter && !/class="row"/.test(html.split('<div class="groups">').slice(1).join(""))) {
+        return html.replace('<div class="groups">', `<div class="groups"><div class="hint span">${t("Alle Einstellungen dieses Raums stehen auf Standard.")}</div>`);
+      }
+      return html;
+    } finally {
+      this._rowFilter = null;
+    }
+  },
+
+  _roomBody(r) {
     const a = r.attrs, s = a.settings || {}, sib = r.sib;
     // Überwachungsraum: kein Thermostat, also nichts anzeigen, was einen Sollwert regelt.
     const mon = a.monitor === true;
@@ -66,7 +83,7 @@ export const RoomMethods = {
     const sub = (tab, html) => this._roomSub(tab, html);
     const tabBar = this._nav2 ? `<div class="tabs roomsub">${ROOM_TABS.map((x) => `<button class="tab ${x.id === (this._roomTab || ROOM_TAB_DEFAULT) ? "on" : ""}" data-roomtab="${x.id}"><ha-icon icon="${x.icon}"></ha-icon>${t(x.label)}</button>`).join("")}</div>` : "";
     const home = a.home_name || ((this._cfg && this._cfg.homes) || []).find((h) => h.entry_id === a.home)?.name || "";
-    const roomHead = `<div class="roomhead" style="--c:${r.color || "var(--rk-heat)"}"><span class="dot"></span><div><small>${t("Raum")}</small><b>${esc(r.name)}</b></div>${home ? `<span class="rhome">${esc(home)}</span>` : ""}</div>`;
+    const roomHead = `<div class="roomhead" style="--c:${r.color || "var(--rk-heat)"}"><span class="dot"></span><div><small>${t("Raum")}</small><b>${esc(r.name)}</b></div>${home ? `<span class="rhome">${esc(home)}</span>` : ""}${mon ? "" : `<button class="chip2 onlychg ${this._onlyChanged ? "on" : ""}" data-onlychg style="--c:var(--rk-warn)" aria-pressed="${!!this._onlyChanged}"><i></i>${t("Nur geänderte")}</button>`}</div>`;
     return `${roomHead}${tabBar}<div class="groups">
       ${sub("overview", rIssues.length ? this._grp("heating", "Gesundheit", "mdi:heart-pulse", rIssues.some((i) => i.severity === "alert") ? "cold" : "warn", rkIssueList(rIssues, false), "span") : "")}
       ${sub("overview", this._roomOverviewGroup(r))}

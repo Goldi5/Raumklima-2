@@ -238,6 +238,7 @@ CONF_FLOOR_LEAD_MIN: Final = "floor_lead_min"
 CONF_FLOOR_FLOW_MIN: Final = "floor_flow_min"
 # Ventilsteuerung: Stellglied (number) direkt fahren statt nur Sollwert am Thermostat.
 CONF_VALVE_CONTROL: Final = "valve_control"  # off / auto / on
+VALVE_MIN_STEP: Final = 5.0  # % – kleinere Änderungen der Ventilöffnung werden nicht gefunkt
 VALVE_CONTROL_MODES: Final = ("off", "auto", "on")
 CONF_LIGHTS: Final = "signal_lights"  # pro Raum: Lampen, die Lüft-Hinweise anzeigen
 CONF_LIGHT_SIGNALS: Final = "light_signals"  # welche Hinweise blinken

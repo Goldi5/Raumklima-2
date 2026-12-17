@@ -45,7 +45,9 @@ Zustand steht in `settings_summary().thermal`.
 einstellbarer Ventilöffnung (z. B. SONOFF TRVZB) kann Raumklima das
 `number`-Stellglied direkt fahren. Der Modus „Automatisch“ nutzt es, sobald es
 gefunden wurde; „Immer“ erzwingt die direkte Fahrt; „Aus“ bleibt beim Sollwert
-am Thermostat. Der Zustand steht in `settings_summary().valve`.
+am Thermostat. Der Zustand steht in `settings_summary().valve`. Hängen mehrere
+Thermostate mit eigenem Stellglied im Raum (zwei TRVZB), bekommt jedes dieselbe
+Öffnung (ab 2.0.4b20).
 
 **1.6 Klimaanlagen (umgesetzt):** Kühlen und Heizen haben getrennte Ziele. Die
 Klimaanlage bekommt eine Mindestlaufzeit und Mindestpause, damit sie nicht

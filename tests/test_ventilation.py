@@ -12,6 +12,7 @@ from rk.ventilation import (
     VentInput,
     absolute_humidity,
     airing_dries,
+    airing_effect,
     dew_point,
     done_text,
     evaluate,
@@ -52,6 +53,15 @@ def test_airing_dries() -> None:
     assert airing_dries(10.0, 5.0)
     assert not airing_dries(10.0, 9.5)  # Sommer, schwül
     assert airing_dries(10.0, None)
+    assert not airing_dries(10.4, 9.2), "#131: 1,2 g/m³ Unterschied lohnt nicht mehr"
+    assert airing_dries(10.4, 7.7)
+
+
+def test_airing_effect() -> None:
+    assert airing_effect(10.4, 8.0, 9.0) == "good"
+    assert airing_effect(10.4, 8.5, 10.1) == "short", "nach dem Schließen gleich wieder feucht"
+    assert airing_effect(10.4, 10.0, 10.2) == "none"
+    assert airing_effect(None, 8.0, 9.0) is None
 
 
 def test_please_open_needs_delay_and_dries() -> None:

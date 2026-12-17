@@ -311,6 +311,8 @@ export const SETTINGS_STYLES = `
   .roomhead b { display:block; font-size:1.18rem; line-height:1.15; color:var(--primary-text-color); }
   .roomhead .rhome { margin-left:auto; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:.78rem; color:var(--secondary-text-color); }
+  .roomhead .onlychg { flex:none; margin-left:auto; }
+  .roomhead .rhome + .onlychg { margin-left:0; }
   .searching .roomhead, .searching .roomsub, .searching .resetbar { display:none; }
   .issue[data-goto-room] { cursor:pointer; }
   .issue[data-goto-room]:focus-visible { outline:2px solid var(--rk-air); outline-offset:2px; }
@@ -397,6 +399,8 @@ export const SETTINGS_STYLES = `
   }
   .qm { all:unset; cursor:pointer; flex:none; width:18px; height:18px; border-radius:50%; display:inline-grid; place-items:center; font-size:.72rem; font-weight:700;
     color: var(--secondary-text-color); border:1.5px solid color-mix(in srgb, var(--secondary-text-color) 55%, transparent); }
+  .qm.rst { margin-left:4px; font-size:.8rem; color:var(--rk-warn); border-color:color-mix(in srgb, var(--rk-warn) 60%, transparent); }
+  .qm.rst:hover { color:#fff; background:var(--rk-warn); border-color:var(--rk-warn); }
   .qm:hover, .qm.on { color:#fff; background: var(--g, var(--rk-air)); border-color: var(--g, var(--rk-air)); }
   .qm:focus-visible { outline:2px solid var(--g, var(--rk-air)); outline-offset:2px; }
   .mailbox { margin:4px 0 10px; border-radius:14px; background: color-mix(in srgb, var(--g, var(--rk-air)) 7%, transparent); padding:4px 12px; }

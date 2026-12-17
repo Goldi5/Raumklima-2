@@ -72,6 +72,20 @@ export const BindNotifyMethods = {
       }
       await this._load();
     });
+    on("click", "[data-onlychg]", () => () => {
+      this._onlyChanged = !this._onlyChanged;
+      this._sig = null; this._render();
+    });
+    on("click", "[data-resetopt]", (el) => (ev) => {
+      ev.stopPropagation();
+      if (!this._admin) return;
+      let v;
+      try { v = JSON.parse(el.dataset.v); } catch (e) { return; }
+      const scope = el.dataset.resetopt;
+      const changes = { [el.dataset.key]: v };
+      if (scope === "hub") this._setHub(changes, 200);
+      else this._setRoom(scope.slice(5), changes, 200);
+    });
     on("click", "[data-help]", (el) => (ev) => {
       ev.stopPropagation();
       const k = el.dataset.help;

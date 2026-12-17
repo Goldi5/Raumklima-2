@@ -1872,4 +1872,7 @@ export const FR = {
   "Ventil {v} %": "Vanne {v} %",
   "Außenfeuchte von": "Humidité extérieure de",
   "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "capteur d’humidité extérieur – plus précis que le service météo pour « aérer assèche »",
+  "Nur geänderte": "Modifiés seulement",
+  "Auf Standard zurücksetzen ({v})": "Rétablir la valeur par défaut ({v})",
+  "Alle Einstellungen dieses Raums stehen auf Standard.": "Tous les réglages de cette pièce sont aux valeurs par défaut.",
 };

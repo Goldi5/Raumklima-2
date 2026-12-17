@@ -9,6 +9,7 @@ nach einem Update nie wieder eine alte Fassung im Cache hängt.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from homeassistant.core import HomeAssistant
 from .const import CARD_URL
 
 CARD_FILE = Path(__file__).parent / "www" / "raumklima-card.js"
-_CACHE: dict[str, str] = {"body": "", "hash": ""}
+_CACHE: dict[str, object] = {"body": "", "hash": "", "gz": b""}
 
 
 def card_source() -> str:
@@ -31,9 +32,21 @@ def card_source() -> str:
     key = f"{stat.st_mtime_ns}:{stat.st_size}"
     if _CACHE.get("key") != key:
         _CACHE["body"] = CARD_FILE.read_text(encoding="utf-8")
-        _CACHE["hash"] = hashlib.sha256(_CACHE["body"].encode("utf-8")).hexdigest()[:10]
+        raw = str(_CACHE["body"]).encode("utf-8")
+        _CACHE["hash"] = hashlib.sha256(raw).hexdigest()[:10]
+        # Gepackt ausliefern: ~0,9 MB → ~0,3 MB bei jedem Laden (no-store, also ohne Browser-Cache)
+        _CACHE["gz"] = gzip.compress(raw, compresslevel=6, mtime=0)
         _CACHE["key"] = key
-    return _CACHE["body"]
+    return str(_CACHE["body"])
+
+
+def accepts_gzip(header: str | None) -> bool:
+    """Darf die Antwort gzip-gepackt sein? (``Accept-Encoding``, ``gzip;q=0`` heißt nein)"""
+    for part in str(header or "").lower().split(","):
+        name, _, params = part.strip().partition(";")
+        if name.strip() in ("gzip", "*"):
+            return "q=0" not in params.replace(" ", "") or "q=0." in params.replace(" ", "")
+    return False
 
 
 class CardView(HomeAssistantView):
@@ -61,11 +74,17 @@ class CardView(HomeAssistantView):
                 "hash": _CACHE.get("hash", ""),
             },
         )
-        return web.Response(
-            text=body,
-            content_type="text/javascript",
-            headers={
-                "Cache-Control": "no-store, must-revalidate",
-                "ETag": f'"{_CACHE.get("hash", "0")}"',
-            },
-        )
+        headers = {
+            "Cache-Control": "no-store, must-revalidate",
+            "ETag": f'"{_CACHE.get("hash", "0")}"',
+            "Vary": "Accept-Encoding",
+        }
+        packed = _CACHE.get("gz")
+        if packed and accepts_gzip(request.headers.get("Accept-Encoding")):
+            return web.Response(
+                body=packed,
+                content_type="text/javascript",
+                charset="utf-8",
+                headers={**headers, "Content-Encoding": "gzip"},
+            )
+        return web.Response(text=body, content_type="text/javascript", headers=headers)

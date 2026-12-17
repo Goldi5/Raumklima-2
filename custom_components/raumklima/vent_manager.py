@@ -8,7 +8,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -55,6 +55,7 @@ from .vent_const import (
 )
 from .vent_notify import VentNotifyMixin
 from .ventilation import (
+    AIRING_EFFECT_MINUTES,
     BATHROOM_HUMID_TARGET,
     DEFAULT_ROOM_TYPE,
     HUMID_AIRING_MAX_MINUTES,
@@ -70,6 +71,7 @@ from .ventilation import (
     VentInput,
     absolute_humidity,
     airing_dries,
+    airing_effect,
     dew_point,
     evaluate,
     mold_risk,
@@ -124,6 +126,11 @@ class VentilationManager(VentNotifyMixin):
         self._night_morning_sent: datetime | None = None
         self._restored_since: datetime | None = None  # aus dem Speicher, einmalig zu übernehmen
         self._unsubs: list[Callable[[], None]] = []
+        # Lüft-Erfolg (#131): Feuchte beim Öffnen und Schließen, Prüfung 30 min danach
+        self._air_open: tuple[float | None, float | None] | None = None  # (g/m³, %)
+        self._air_close: tuple[float | None, float | None] | None = None
+        self._effect_unsub: Callable[[], None] | None = None
+        self.last_effect: dict[str, Any] | None = None
 
     def load(self, stored: dict[str, Any] | None) -> None:
         """Gespeicherte Reglerwerte übernehmen."""
@@ -361,6 +368,7 @@ class VentilationManager(VentNotifyMixin):
 
     def async_stop(self) -> None:
         self.live.end()
+        self._cancel_effect_check()
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
@@ -508,6 +516,8 @@ class VentilationManager(VentNotifyMixin):
                 # Grund aus den aktuellen Werten – auch wenn die Aufforderung vor einem Neustart kam
                 self._airing_reason = self._current_reason()
             self.temp_at_open = self.c.current_temperature
+            self._air_open = (self.abs_humidity, self.humidity)
+            self._cancel_effect_check()
             self._repeat_count.pop(VENT_PLEASE_CLOSE, None)
             self._repeat_count.pop(VENT_TOO_COLD, None)
             self._night_alarm_sent = False
@@ -519,6 +529,7 @@ class VentilationManager(VentNotifyMixin):
             minutes = self.open_minutes
             if minutes >= 1:
                 self.c.record_airing(self.window_open_since, minutes)
+                self._schedule_effect_check()
             self._long_notice_for = None
             self._late_notice_for = None
             self.window_open_since = None
@@ -696,6 +707,66 @@ class VentilationManager(VentNotifyMixin):
                 room=self.c,
             )
 
+    # ------------------------------------------------------------ Lüft-Erfolg (#131)
+    def _cancel_effect_check(self) -> None:
+        if self._effect_unsub is not None:
+            self._effect_unsub()
+            self._effect_unsub = None
+
+    def _schedule_effect_check(self) -> None:
+        """Beim Schließen die Feuchte merken und in 30 min nachsehen, was das Lüften gebracht hat."""
+        self._cancel_effect_check()
+        if self._air_open is None or self._air_open[0] is None:
+            return
+        self._air_close = (self.abs_humidity, self.humidity)
+        self._effect_unsub = async_call_later(self.hass, AIRING_EFFECT_MINUTES * 60, self._check_effect)
+
+    @callback
+    def _check_effect(self, _now: Any = None) -> None:
+        self._effect_unsub = None
+        before, rh_before = self._air_open or (None, None)
+        at_close = (self._air_close or (None, None))[0]
+        after, rh_after = self.abs_humidity, self.humidity
+        verdict = airing_effect(before, at_close, after)
+        self._air_open = self._air_close = None
+        if verdict is None or before is None or after is None:
+            return
+        self.last_effect = {
+            "verdict": verdict,
+            "before": round(before, 1),
+            "at_close": round(at_close, 1) if at_close is not None else None,
+            "after": round(after, 1),
+            "rh_before": round(rh_before) if rh_before is not None else None,
+            "rh_after": round(rh_after) if rh_after is not None else None,
+            "outdoor": round(self.outdoor_abs_humidity, 1) if self.outdoor_abs_humidity is not None else None,
+            "at": dt_util.utcnow().isoformat(),
+        }
+        values = tr(
+            "Vorher {a} g/m³ Wasser in der Luft ({ra} %), 30 min nach dem Schließen {b} g/m³ ({rb} %).",
+            a=dec(before), b=dec(after),
+            ra=f"{rh_before:.0f}" if rh_before is not None else "–",
+            rb=f"{rh_after:.0f}" if rh_after is not None else "–",
+        )
+        if verdict == "good":
+            msg = tr("Lüften hat {d} g/m³ Wasser aus der Luft geholt", d=dec(before - after))
+            why = values
+            if rh_before is not None and rh_after is not None and rh_after >= rh_before:
+                why += " " + tr(
+                    "Die relative Feuchte ist trotzdem gleich oder höher, weil der Raum kühler ist – "
+                    "es ist aber weniger Wasser in der Luft."
+                )
+        elif verdict == "short":
+            msg = tr("Lüften hat nur kurz gewirkt")
+            why = values + " " + tr(
+                "Die Feuchte kam aus Wänden, Möbeln oder Wäsche schnell nach. Besser zwei- bis dreimal "
+                "kurz lüften als einmal lang."
+            )
+        else:
+            msg = tr("Lüften hat kaum Wasser aus der Luft geholt")
+            why = values + " " + tr("Die Außenluft war fast so feucht wie die Raumluft.")
+        self.log_airing(msg, why)
+        self.c.notify_listeners()
+
     def log_airing(self, msg: str, why: str) -> None:
         """Ins Entscheidungsprotokoll schreiben (Kategorie Fenster)."""
         self.c.log("window", msg, why)
@@ -809,4 +880,5 @@ class VentilationManager(VentNotifyMixin):
             "humidity_high_since": self.humidity_high_since.isoformat() if self.humidity_high_since else None,
             "last_sent": {k: v.isoformat() for k, v in self._last_sent.items()},
             "humidity_sensor": self.c.config.get(CONF_HUMIDITY_SENSOR),
+            "airing_effect": self.last_effect,
         }

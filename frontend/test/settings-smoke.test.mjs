@@ -667,3 +667,23 @@ test("#90: Einrichtungsassistent hat oben ein ×", () => {
   });
   assert.match(html, /class="onbx" data-onbclose/);
 });
+
+test("Nur geänderte: zeigt abweichende Werte mit Zurücksetzen-Knopf (2.0.4b20)", () => {
+  const all = makeRoom((c) => {
+    const ro = c._cfg.rooms[0].options;
+    c._cfg.room_defaults = { window_open_delay: (ro.window_open_delay ?? 30) + 10, window_close_delay: ro.window_close_delay };
+    c._cfg.rooms[0].options.window_open_delay = ro.window_open_delay ?? 30;
+  }).shadowRoot.innerHTML;
+  assert.match(all, /data-onlychg/);
+  assert.match(all, /data-resetopt="room:[^"]+" data-key="window_open_delay"/);
+  assert.doesNotMatch(all, /data-resetopt="room:[^"]+" data-key="window_close_delay"/, "Standardwert: kein Knopf");
+  const only = makeRoom((c) => {
+    const ro = c._cfg.rooms[0].options;
+    c._cfg.room_defaults = { window_open_delay: (ro.window_open_delay ?? 30) + 10, window_close_delay: ro.window_close_delay };
+    c._cfg.rooms[0].options.window_open_delay = ro.window_open_delay ?? 30;
+    c._onlyChanged = true;
+  }).shadowRoot.innerHTML;
+  assert.match(only, /data-key="window_open_delay"/);
+  assert.doesNotMatch(only, /data-key="window_close_delay"/, "unveränderte Zeile ausgeblendet");
+  assert.ok((only.match(/class="row"/g) || []).length < (all.match(/class="row"/g) || []).length);
+});

@@ -1872,4 +1872,7 @@ export const EN = {
   "Ventil {v} %": "Valve {v} %",
   "Außenfeuchte von": "Outdoor humidity from",
   "eigener Feuchtefühler draußen – für „Lüften trocknet“ genauer als der Wetterdienst": "own outdoor humidity sensor – more accurate than the weather service for “airing dries”",
+  "Nur geänderte": "Changed only",
+  "Auf Standard zurücksetzen ({v})": "Reset to default ({v})",
+  "Alle Einstellungen dieses Raums stehen auf Standard.": "All settings of this room are at their defaults.",
 };

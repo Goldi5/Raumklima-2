@@ -1,3 +1,30 @@
+## 2.0.4b20 – 2026-12-17
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Hat das Lüften etwas gebracht? (#131):** 30 Minuten nach dem Schließen vergleicht Raumklima, wie viel
+  Wasser in der Luft ist (g/m³), mit dem Wert beim Öffnen und schreibt das Ergebnis ins Protokoll. Steigt
+  die relative Feuchte trotzdem, steht dabei, warum: Der Raum ist kühler, die Luft enthält aber weniger
+  Wasser. Kommt die Feuchte schnell zurück, etwa aus Wänden oder nach dem Duschen, rät der Eintrag zu
+  mehrmals kurz lüften.
+- **Nur geänderte Einstellungen:** Oben im Raum zeigt der Knopf „Nur geänderte“ alle Einstellungen, die vom
+  Standard abweichen, auf einer Seite. Neben jeder davon steht ↺. Ein Tippen setzt den Wert auf den
+  Standard zurück, der Tooltip nennt ihn.
+
+### Geändert
+- **Weniger Lüft-Aufforderungen bei milder, feuchter Luft (#131):** Gegen Feuchte rät Raumklima erst zum
+  Lüften, wenn draußen mindestens 1,5 g/m³ weniger Wasser in der Luft ist, bisher 1,0 g/m³. Bei kleinerem
+  Unterschied brachte das Lüften kaum etwas.
+- **Karte lädt schneller:** Die Kartendatei ist kleiner und wird gepackt ausgeliefert, etwa 0,3 MB statt
+  1,1 MB je Laden. Das merkt man vor allem auf dem Handy und auf Wand-Displays.
+
+### Behoben
+- **Ventilsteuerung bei zwei Thermostaten im Raum (#132):** Mit „Ventilsteuerung: Immer“ fuhr nur das
+  Haupt-Thermostat seine Ventilöffnung direkt. Weitere Thermostate bekamen nur den Sollwert. Jetzt bekommt
+  jedes Thermostat mit eigenem Stellglied (z. B. SONOFF TRVZB) dieselbe Öffnung. Soll der Raum nicht
+  heizen, schließen alle Ventile.
+
 ## 2.0.4b19 – 2026-12-15
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

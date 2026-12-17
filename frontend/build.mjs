@@ -31,6 +31,9 @@ const options = {
   format: "iife",
   target: ["es2022"],
   legalComments: "none",
+  // Kleiner laden (Handy, Wand-Displays): ~1 MB → ~0,5 MB. Namen bleiben für Fehlermeldungen.
+  minify: true,
+  keepNames: true,
   charset: "utf8",
   banner: {
     js: `/* Raumklima ${manifest.version} – gebaut aus frontend/src (npm run build). Nicht von Hand bearbeiten. */`,
