@@ -1,3 +1,15 @@
+## 2.0.4b22 – 2026-12-17
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **„Nur geänderte“ auch in den allgemeinen Einstellungen:** Oben auf der Seite zeigt der Knopf alle
+  allgemeinen Einstellungen, die vom Standard abweichen, aus allen Bereichen auf einer Seite. Mit ↺
+  daneben setzt du sie zurück. Der Schalter gilt für Räume und allgemeine Einstellungen zusammen.
+- **Nachricht, wenn ein Thermostat länger offline ist:** Ist ein Thermostat im Raum, auch ein weiteres,
+  länger als 2 Stunden nicht erreichbar, kommt eine Gesundheitsmeldung „Thermostat seit 3 h offline“ mit
+  dem Gerätenamen und dem Tipp, Batterien und Funkverbindung zu prüfen. Kürzere Aussetzer bleiben still.
+
 ## 2.0.4b21 – 2026-12-17
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

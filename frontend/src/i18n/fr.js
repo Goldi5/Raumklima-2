@@ -1881,4 +1881,5 @@ export const FR = {
   "Lüften hat kaum Wasser aus der Luft geholt": "L’aération n’a presque pas retiré d’eau de l’air",
   "noch keine Vorwoche": "pas encore de semaine précédente",
   "noch kein Vormonat": "pas encore de mois précédent",
+  "Alle allgemeinen Einstellungen stehen auf Standard.": "Tous les réglages généraux sont aux valeurs par défaut.",
 };

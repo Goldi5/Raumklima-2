@@ -75,12 +75,22 @@ export const GeneralMethods = {
     if (!this._cfg) return `<div class="hint">${t("Lade Einstellungen …")}</div>`;
     if (!this._cfg.hub) return `<div class="hint">${t("„Raumklima Allgemein“ wird gerade eingerichtet – bitte die Seite gleich neu laden.")}</div>`;
     const ctx = this._generalCtx();
-    if (this._nav2) {
-      const sec = SETTINGS_SECTIONS.find((x) => x.id === this._section) || SETTINGS_SECTIONS[0];
-      return `<div class="groups">${this._sectionBody(sec.id, ctx)}</div>`;
+    const sec = this._nav2 ? (SETTINGS_SECTIONS.find((x) => x.id === this._section) || SETTINGS_SECTIONS[0]) : null;
+    if (sec && sec.id === "rooms") return `<div class="groups">${this._sectionBody(sec.id, ctx)}</div>`;
+    // „Nur geänderte“ (2.0.4b22): alle abweichenden Einstellungen aller Bereiche auf einer Seite
+    const bar = `<div class="chgbar"><button class="chip2 onlychg ${this._onlyChanged ? "on" : ""}" data-onlychg style="--c:var(--rk-warn)" aria-pressed="${!!this._onlyChanged}"><i></i>${t("Nur geänderte")}</button></div>`;
+    if (this._onlyChanged) {
+      this._rowFilter = "hub";
+      try {
+        const all = SETTINGS_SECTIONS.filter((x) => x.id !== "rooms").map((x) => this._sectionBody(x.id, ctx)).join("");
+        return `${bar}<div class="groups">${/class="row"/.test(all) ? all : `<div class="hint span">${t("Alle allgemeinen Einstellungen stehen auf Standard.")}</div>`}</div>`;
+      } finally {
+        this._rowFilter = null;
+      }
     }
+    if (sec) return `${bar}<div class="groups">${this._sectionBody(sec.id, ctx)}</div>`;
     // Klassische Ansicht: gewohnte Reihenfolge, aber ohne die redundante Raumtabelle.
-    return `<div class="groups">${[
+    return `${bar}<div class="groups">${[
       this._groupHomeWelcome(ctx),
       this._groupHealth(ctx),
       this._groupPresence(ctx),

@@ -1881,4 +1881,5 @@ export const EN = {
   "Lüften hat kaum Wasser aus der Luft geholt": "Airing removed hardly any water from the air",
   "noch keine Vorwoche": "no previous week yet",
   "noch kein Vormonat": "no previous month yet",
+  "Alle allgemeinen Einstellungen stehen auf Standard.": "All general settings are at their defaults.",
 };

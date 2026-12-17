@@ -687,3 +687,17 @@ test("Nur geänderte: zeigt abweichende Werte mit Zurücksetzen-Knopf (2.0.4b20)
   assert.doesNotMatch(only, /data-key="window_close_delay"/, "unveränderte Zeile ausgeblendet");
   assert.ok((only.match(/class="row"/g) || []).length < (all.match(/class="row"/g) || []).length);
 });
+
+test("Nur geänderte: auch in den allgemeinen Einstellungen (2.0.4b22)", () => {
+  const prep = (c) => {
+    const ho = c._cfg.hub.options;
+    c._cfg.hub.defaults = { cold_snap_temp: (ho.cold_snap_temp ?? 0) + 2, frost_floor: ho.frost_floor };
+  };
+  for (const nav2 of [false, true]) {
+    const all = renderRoom(prep, true, nav2);
+    assert.match(all, /data-onlychg/);
+    const only = renderRoom((c) => { prep(c); c._onlyChanged = true; }, true, nav2);
+    assert.match(only, /data-resetopt="hub" data-key="cold_snap_temp"/);
+    assert.doesNotMatch(only, /data-key="frost_floor"/);
+  }
+});

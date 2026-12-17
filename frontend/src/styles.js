@@ -312,6 +312,8 @@ export const SETTINGS_STYLES = `
   .roomhead .rhome { margin-left:auto; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:.78rem; color:var(--secondary-text-color); }
   .roomhead .onlychg { flex:none; margin-left:auto; }
+  .chgbar { display:flex; justify-content:flex-end; margin:0 0 10px; }
+  .searching .chgbar { display:none; }
   .roomhead .rhome + .onlychg { margin-left:0; }
   .searching .roomhead, .searching .roomsub, .searching .resetbar { display:none; }
   .issue[data-goto-room] { cursor:pointer; }

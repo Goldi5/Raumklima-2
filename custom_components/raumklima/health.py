@@ -381,6 +381,25 @@ def check_radio(unavailable_events_24h: int, sync_failed: bool) -> Issue | None:
     return None
 
 
+TRV_OFFLINE_HOURS = 2.0  # so lange darf ein Thermostat fehlen, bevor eine Nachricht kommt
+
+
+def check_trv_offline(offline: dict[str, float]) -> Issue | None:
+    """Thermostat länger nicht erreichbar (Name → Stunden). Kurze Aussetzer fängt StateHold ab."""
+    long = {n: h for n, h in offline.items() if h >= TRV_OFFLINE_HOURS}
+    if not long:
+        return None
+    name, hours = max(long.items(), key=lambda x: x[1])
+    more = len(long) - 1
+    return Issue(
+        "trv_offline",
+        SEV_ALERT,
+        tr("Thermostat seit {h} h offline", h=f"{hours:.0f}"),
+        tr("{name} meldet sich nicht. Batterien prüfen, dann in Zigbee2MQTT, ZHA oder der Hersteller-App nachsehen, ob das Gerät noch verbunden ist.", name=name)
+        + (" " + tr("Dazu {n} weitere Thermostate im Raum.", n=more) if more else ""),
+    )
+
+
 def check_window(open_hours: float | None, unavailable_hours: float | None) -> Issue | None:
     if unavailable_hours is not None and unavailable_hours >= WINDOW_UNAVAILABLE_HOURS:
         return Issue("window_sensor", SEV_WARN, tr("Fensterkontakt meldet sich nicht"), tr("Seit {hours} h keine Rückmeldung – Batterie prüfen.", hours=f"{unavailable_hours:.0f}"))

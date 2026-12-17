@@ -18,6 +18,7 @@ from .health import (
     check_battery_forecast,
     check_offset_ineffective,
     check_radio_busy,
+    check_trv_offline,
     check_trv_reading_frozen,
     radio_per_day,
 )
@@ -93,6 +94,26 @@ class RadioMixin:
             out.append({"name": name, "entity_id": entity_id, "days_left": None if days is None else round(days)})
         return out
 
+    def trv_offline_hours(self) -> dict[str, float]:
+        """Wie lange ist welches Thermostat schon nicht erreichbar? (Name → Stunden, 2.0.4b22)"""
+        hass = getattr(self, "hass", None)
+        if hass is None or not hasattr(hass, "states"):
+            return {}
+        now = dt_util.utcnow()
+        out: dict[str, float] = {}
+        devices = [(getattr(self, "trv", ""), getattr(self, "name", ""))]
+        devices += [(x.entity_id, getattr(x, "name", x.entity_id)) for x in getattr(self, "extra_trvs", [])]
+        for entity_id, name in devices:
+            st = hass.states.get(entity_id) if entity_id else None
+            if st is None or st.state not in ("unavailable", "unknown"):
+                continue
+            changed = getattr(st, "last_changed", None)
+            if changed is None:
+                continue
+            label = st.attributes.get("friendly_name") or name or entity_id
+            out[str(label)] = (now - changed).total_seconds() / 3600
+        return out
+
     def radio_issues(self) -> list[Issue]:
         per_day = self.rf_per_day
         issues = [
@@ -100,6 +121,8 @@ class RadioMixin:
             for f in self.battery_forecast()
             if (i := check_battery_forecast(f["name"], f["days_left"], per_day)) is not None
         ]
+        if (off := check_trv_offline(self.trv_offline_hours())) is not None:
+            issues.insert(0, off)
         frozen_fn = getattr(self, "trv_reading_frozen", None)
         if (dead := check_offset_ineffective(bool(getattr(self, "offset_ineffective", False)))) is not None:
             issues.insert(0, dead)

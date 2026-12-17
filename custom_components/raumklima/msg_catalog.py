@@ -7,6 +7,13 @@ drei Sprachen gleich sein – ``tests/test_msg.py`` prüft das und meldet fehlen
 from __future__ import annotations
 
 _ROWS: list[tuple[str, str, str]] = [
+    ("Thermostat seit {h} h offline", "Thermostat offline for {h} h", "Thermostat hors ligne depuis {h} h"),
+    (
+        "{name} meldet sich nicht. Batterien prüfen, dann in Zigbee2MQTT, ZHA oder der Hersteller-App nachsehen, ob das Gerät noch verbunden ist.",
+        "{name} is not responding. Check the batteries, then look in Zigbee2MQTT, ZHA or the manufacturer app whether the device is still connected.",
+        "{name} ne répond pas. Vérifie les piles, puis regarde dans Zigbee2MQTT, ZHA ou l’app du fabricant si l’appareil est encore connecté.",
+    ),
+    ("Dazu {n} weitere Thermostate im Raum.", "Plus {n} more thermostats in the room.", "Plus {n} autres thermostats dans la pièce."),
     (
         "Vorher {a} g/m³ Wasser in der Luft ({ra} %), 30 min nach dem Schließen {b} g/m³ ({rb} %).",
         "Before: {a} g/m³ of water in the air ({ra} %), 30 min after closing: {b} g/m³ ({rb} %).",
