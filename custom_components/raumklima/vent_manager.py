@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -130,6 +130,7 @@ class VentilationManager(VentNotifyMixin):
         self._air_open: tuple[float | None, float | None] | None = None  # (g/m³, %)
         self._air_close: tuple[float | None, float | None] | None = None
         self._effect_unsub: Callable[[], None] | None = None
+        self._effect_at: datetime | None = None
         self.last_effect: dict[str, Any] | None = None
 
     def load(self, stored: dict[str, Any] | None) -> None:
@@ -719,6 +720,7 @@ class VentilationManager(VentNotifyMixin):
         if self._air_open is None or self._air_open[0] is None:
             return
         self._air_close = (self.abs_humidity, self.humidity)
+        self._effect_at = dt_util.utcnow() + timedelta(minutes=AIRING_EFFECT_MINUTES)
         self._effect_unsub = async_call_later(self.hass, AIRING_EFFECT_MINUTES * 60, self._check_effect)
 
     @callback
@@ -864,6 +866,8 @@ class VentilationManager(VentNotifyMixin):
             "mold_risk": self.mold_risk,
             "notifications": self.enabled,
             "airing_phase": self.phase,
+            "airing_effect": self.last_effect,
+            "airing_check_at": self._effect_at.isoformat() if self._effect_unsub and self._effect_at else None,
             "airing_learned": self.c.airing_count(dt_util.now()) if self.learn_airing else None,
             "snoozed_until": self.snooze_until.isoformat() if self.snooze_until else None,
             "muted_until": self.muted_until.isoformat() if self.muted_until else None,

@@ -1,3 +1,15 @@
+## 2.0.4b21 – 2026-12-17
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Lüft-Ergebnis auf der Raumkarte (#131):** Nach dem Schließen zeigt die große Raumkarte, wann gemessen
+  wird. 30 Minuten später steht dort, wie viel Wasser das Lüften aus der Luft geholt hat, in g/m³ und mit
+  der relativen Feuchte vorher und nachher. Die Anzeige bleibt 6 Stunden stehen.
+
+### Behoben
+- **Rechtschreibung im Wetter-Bericht (#129):** „noch kein Vormonat“ statt „noch keine Vormonat“.
+
 ## 2.0.4b20 – 2026-12-17
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

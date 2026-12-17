@@ -1,4 +1,4 @@
-import { rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
 
 // Boost-Fenster: Zeitstrahl und Auswahl (eigene Styles, damit die Karte unverändert bleibt)
 const BOOST_CSS = `
@@ -405,6 +405,9 @@ export class RaumklimaCard extends HTMLElement {
           <ha-icon icon="${vent.icon}"></ha-icon><span class="grow">${vent.label}${showBar ? ` · ${this._recMin} min` : ""}</span>${extra}
         </div>${showBar ? `<div class="bar" style="--vt:${toneVar(vent.tone)}"><i data-bar style="width:0%"></i></div>` : ""}`;
     }
+
+    // Lüft-Ergebnis (#131): 30 min nach dem Schließen, sichtbar bis 6 h danach
+    if (!banner && !winOpen) banner = rkAiringEffect(a);
 
     const stat = (icon, label, value, tone, entity) =>
       `<div class="stat" ${entity ? `data-more="${entity}" style="cursor:pointer"` : ""}><div class="l"><ha-icon icon="${icon}"></ha-icon>${label}</div>

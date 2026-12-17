@@ -511,3 +511,22 @@ export function rkLookStyles(look) {
   return look === "modern" ? MODERN_STYLES : look === "glass" ? GLASS_STYLES : "";
 }
 
+
+// Was hat das letzte Lüften gebracht? (#131) – Banner für die große Raumkarte, "" wenn nichts anliegt
+export function rkAiringEffect(a, now = Date.now()) {
+  const check = a && a.airing_check_at ? Date.parse(a.airing_check_at) : NaN;
+  if (check > now) {
+    return `<div class="banner aeff" style="--vt:var(--rk-off)"><ha-icon icon="mdi:timer-sand"></ha-icon><span class="grow">${t("Lüft-Ergebnis um {t}", { t: rkClock(check) })}</span></div>`;
+  }
+  const e = a && a.airing_effect;
+  if (!e || !e.at || now - Date.parse(e.at) > 6 * 3600 * 1000) return "";
+  const d = e.before - e.after;
+  const look = {
+    good: ["mdi:water-check", "var(--rk-ok)", t("Lüften hat {d} g/m³ Wasser aus der Luft geholt", { d: fmt(d, 1) })],
+    short: ["mdi:water-sync", "var(--rk-warn)", t("Lüften hat nur kurz gewirkt")],
+    none: ["mdi:water-off", "var(--rk-warn)", t("Lüften hat kaum Wasser aus der Luft geholt")],
+  }[e.verdict];
+  if (!look) return "";
+  const rh = e.rh_before != null && e.rh_after != null ? ` · ${fmt(e.rh_before, 0)} → ${fmt(e.rh_after, 0)} %` : "";
+  return `<div class="banner aeff" style="--vt:${look[1]}" title="${esc(t("30 min nach dem Schließen gemessen"))}"><ha-icon icon="${look[0]}"></ha-icon><span class="grow">${esc(look[2])}</span><span>${fmt(e.before, 1)} → ${fmt(e.after, 1)} g/m³${rh}</span></div>`;
+}

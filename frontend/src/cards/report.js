@@ -193,7 +193,7 @@ export class RaumklimaReportCard extends HTMLElement {
       this._tile("Heizstunden", "mdi:fire", "heat", fmt(T.heating_h, 0), " h", t("Ventil voll offen ≈ {v} h", { v: fmt(T.valve_h, 1) })),
       this._tile("Wetterbereinigt", "mdi:scale-balance", change == null ? "off" : change <= 0 ? "ok" : "cold",
         change == null ? "–" : `${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(change)}`, change == null ? "" : " %",
-        change == null ? (cur.hdd < 5 ? t("zu mild für einen Vergleich") : t("noch keine {vs}", { vs })) : t("je Heizgradtag ggü. {vs}", { vs }), change == null ? "" : change <= 0 ? "good" : "bad"),
+        change == null ? (cur.hdd < 5 ? t("zu mild für einen Vergleich") : (P === "week" ? t("noch keine Vorwoche") : t("noch kein Vormonat"))) : t("je Heizgradtag ggü. {vs}", { vs }), change == null ? "" : change <= 0 ? "good" : "bad"),
       this._tile("Abgesenkt", "mdi:home-export-outline", "eco", fmt(T.setback_h, 0), " h", T.setback_h ? t("im Schnitt −{v} °C", { v: fmt(T.setback_avg_k, 1) }) : t("alle waren da")),
       this._tile("Gespart", "mdi:piggy-bank-outline", "ok", T.saving_pct ? "≈ " + fmt(T.saving_pct, 1) : "0", " %", t("durch Absenkung (6 % je Grad)")),
       this._tile("Wohlfühlzeit", "mdi:emoticon-happy-outline", "ok", T.on_target_pct == null ? "–" : T.on_target_pct, T.on_target_pct == null ? "" : " %", t("Raum ±1 °C am Ziel")),
