@@ -65,7 +65,7 @@ export const GeneralMethods = {
       case "presence": return `${this._groupPresence(ctx)}${this._groupNight(ctx)}`;
       case "energy": return `${this._groupEnergy()}${this._groupWeather()}${this._groupHeating(ctx)}${this._groupReports(ctx)}`;
       case "notify": return `${this._groupRecipients(ctx)}${this._groupNotify(ctx)}`;
-      case "system": return `${this._groupHealth(ctx)}${this._groupLayout()}${this._groupAdvanced()}`;
+      case "system": return `${this._groupHealth(ctx)}${this._groupDevices()}${this._groupLayout()}${this._groupAdvanced()}`;
       default: return `${this._groupHomeWelcome(ctx)}${this._groupHomeApartment(ctx)}${this._groupLearn(ctx)}`;
     }
   },
@@ -93,6 +93,7 @@ export const GeneralMethods = {
     return `${bar}<div class="groups">${[
       this._groupHomeWelcome(ctx),
       this._groupHealth(ctx),
+      this._groupDevices(),
       this._groupPresence(ctx),
       this._groupHeating(ctx),
       this._groupRecipients(ctx),

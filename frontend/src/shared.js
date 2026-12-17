@@ -528,5 +528,10 @@ export function rkAiringEffect(a, now = Date.now()) {
   }[e.verdict];
   if (!look) return "";
   const rh = e.rh_before != null && e.rh_after != null ? ` · ${fmt(e.rh_before, 0)} → ${fmt(e.rh_after, 0)} %` : "";
-  return `<div class="banner aeff" style="--vt:${look[1]}" title="${esc(t("30 min nach dem Schließen gemessen"))}"><ha-icon icon="${look[0]}"></ha-icon><span class="grow">${esc(look[2])}</span><span>${fmt(e.before, 1)} → ${fmt(e.after, 1)} g/m³${rh}</span></div>`;
+  // Schnitt der letzten 30 Tage, ab drei Messungen (2.0.4b23)
+  const s = a.airing_stats;
+  const avg = s && s.n >= 3
+    ? `<small class="aavg">${esc(t("Hier im Schnitt {g} g/m³ in {m} min · {n}× in {d} Tagen", { g: fmt(s.gain, 1), m: fmt(s.minutes, 0), n: s.n, d: s.days }))}</small>`
+    : "";
+  return `<div class="banner aeff" style="--vt:${look[1]}" title="${esc(t("30 min nach dem Schließen gemessen"))}"><ha-icon icon="${look[0]}"></ha-icon><span class="grow">${esc(look[2])}${avg}</span><span>${fmt(e.before, 1)} → ${fmt(e.after, 1)} g/m³${rh}</span></div>`;
 }

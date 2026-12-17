@@ -1,4 +1,4 @@
-import { esc, RK_VERSION, rkIssueList, t, toneVar } from "../../../shared.js";
+import { esc, fmt, RK_VERSION, rkIssueList, t, toneVar } from "../../../shared.js";
 
 export const SystemSectionMethods = {
   _groupHealth(ctx) {
@@ -8,6 +8,45 @@ export const SystemSectionMethods = {
     const healthTone = issues.some((i) => i.severity === "alert") ? "cold" : bad ? "warn" : "ok";
     const healthExtra = `<span class="chip" style="--tone:${toneVar(healthTone)}">${bad ? t("{n} offen", { n: bad }) : "ok"}</span>`;
     return this._grp("health", "Gesundheit der Heizung", "mdi:heart-pulse", healthTone, rkIssueList(issues, true, this._config.strip_prefix) + `<div class="hint">${t("Prüft alle 10 Minuten: Batterien, Raum wird trotz offenem Ventil nicht warm, Fühler hängt, Funkaussetzer, Fensterkontakt still. Meldungen gehen an alle mit „🩺 Gesundheit“.")}</div>`, "span", healthExtra);
+  },
+
+  // Wartung (2.0.4b23): alle Thermostate aller Räume auf einen Blick
+  _groupDevices() {
+    const states = (this._hass && this._hass.states) || {};
+    const now = Date.now();
+    const lines = [];
+    let offline = 0, weak = 0;
+    for (const r of this._rooms || []) {
+      const s = (r.attrs && r.attrs.settings) || {};
+      if (!s.trv) continue;
+      const devs = [{ id: s.trv, sync: r.attrs.sync }, ...(s.extra_trvs || []).map((x) => ({ id: x.entity_id, sync: x.sync }))];
+      const bats = (s.battery_forecast || []).map((b) => ({ ...b, v: Number((states[b.entity_id] || {}).state) })).filter((b) => Number.isFinite(b.v));
+      const low = bats.length ? bats.reduce((a, b) => (b.v < a.v ? b : a)) : null;
+      devs.forEach((d, i) => {
+        const st = states[d.id];
+        const down = !st || ["unavailable", "unknown"].includes(st.state);
+        const hrs = down && st && st.last_changed ? (now - Date.parse(st.last_changed)) / 3600000 : null;
+        if (down) offline++;
+        const name = (st && st.attributes && st.attributes.friendly_name) || d.id;
+        const state = down
+          ? `<span class="chip" style="--tone:var(--rk-cold)">${hrs != null ? t("offline seit {h} h", { h: fmt(hrs, hrs < 10 ? 1 : 0) }) : t("offline")}</span>`
+          : d.sync === "failed" ? `<span class="chip" style="--tone:var(--rk-warn)">${t("reagiert nicht")}</span>`
+          : d.sync === "pending" ? `<span class="chip" style="--tone:var(--rk-off)">${t("wartet")}</span>`
+          : `<span class="chip" style="--tone:var(--rk-ok)">ok</span>`;
+        let bat = "–";
+        if (i === 0 && low) {
+          if (low.v <= 25) weak++;
+          const tone = low.v <= 15 ? "cold" : low.v <= 25 ? "warn" : "ok";
+          bat = `<span style="color:${toneVar(tone)}">${fmt(low.v, 0)} %</span>${low.days_left != null ? ` <small>· ${t("ca. {d} Tage", { d: low.days_left })}</small>` : ""}`;
+        }
+        lines.push(`<div class="devrow">${i === 0 ? `<button class="linkbtn" data-tab="${r.id}">${esc(r.name)}</button>` : "<span></span>"}<span class="dn" title="${esc(d.id)}">${esc(name)}</span>${state}<span class="db">${bat}</span></div>`);
+      });
+    }
+    if (!lines.length) return "";
+    const tone = offline ? "cold" : weak ? "warn" : "ok";
+    const extra = `<span class="chip" style="--tone:${toneVar(tone)}">${offline ? t("{n} offline", { n: offline }) : weak ? t("{n} Batterie schwach", { n: weak }) : "ok"}</span>`;
+    const head = `<div class="devrow head"><span>${t("Raum")}</span><span>${t("Thermostat")}</span><span>${t("Zustand")}</span><span>${t("Batterie")}</span></div>`;
+    return this._grp("devices", "Wartung: Thermostate", "mdi:wrench-outline", tone, `<div class="devtab">${head}${lines.join("")}</div>`, "span", extra);
   },
 
   _groupLayout() {

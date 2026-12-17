@@ -146,6 +146,33 @@ class Insights(EnergyInsightsMixin):
         day = self.data["home"].setdefault(today, {}) if home else self.data["rooms"].setdefault(entry_id, {}).setdefault(today, {})
         day[field] = day.get(field, 0) + 1
 
+    def add_airing_effect(self, entry_id: str, gain: float, minutes: float | None, verdict: str) -> None:
+        """Ergebnis eines Lüftens (#131) für die Statistik je Raum sammeln."""
+        day = self.data["rooms"].setdefault(entry_id, {}).setdefault(self._today(), {})
+        day["air_n"] = day.get("air_n", 0) + 1
+        day["air_gain"] = round(day.get("air_gain", 0.0) + float(gain), 2)
+        if minutes is not None:
+            day["air_min"] = round(day.get("air_min", 0.0) + float(minutes), 1)
+        if verdict == "good":
+            day["air_good"] = day.get("air_good", 0) + 1
+        self._save()
+
+    def airing_stats(self, entry_id: str, days: int = 30) -> dict[str, Any] | None:
+        """Was bringt Lüften in diesem Raum im Schnitt? (letzte 30 Tage)"""
+        cutoff = (dt_util.now().date() - timedelta(days=days)).isoformat()
+        n = good = 0
+        gain = mins = 0.0
+        for day, vals in (self.data["rooms"].get(entry_id) or {}).items():
+            if day < cutoff or not isinstance(vals, dict):
+                continue
+            n += int(vals.get("air_n", 0))
+            good += int(vals.get("air_good", 0))
+            gain += float(vals.get("air_gain", 0.0))
+            mins += float(vals.get("air_min", 0.0))
+        if n < 3:
+            return None
+        return {"n": n, "gain": round(gain / n, 1), "minutes": round(mins / n), "good_share": round(good / n, 2), "days": days}
+
     def count_airing(self, entry_id: str) -> None:
         """Ein Fenster wurde zum Lüften geöffnet (nicht Nachtlüften)."""
         day = self.data["rooms"].setdefault(entry_id, {}).setdefault(self._today(), {})

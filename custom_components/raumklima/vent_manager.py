@@ -530,7 +530,7 @@ class VentilationManager(VentNotifyMixin):
             minutes = self.open_minutes
             if minutes >= 1:
                 self.c.record_airing(self.window_open_since, minutes)
-                self._schedule_effect_check()
+                self._schedule_effect_check(minutes)
             self._long_notice_for = None
             self._late_notice_for = None
             self.window_open_since = None
@@ -714,12 +714,13 @@ class VentilationManager(VentNotifyMixin):
             self._effect_unsub()
             self._effect_unsub = None
 
-    def _schedule_effect_check(self) -> None:
+    def _schedule_effect_check(self, minutes: float | None = None) -> None:
         """Beim Schließen die Feuchte merken und in 30 min nachsehen, was das Lüften gebracht hat."""
         self._cancel_effect_check()
         if self._air_open is None or self._air_open[0] is None:
             return
         self._air_close = (self.abs_humidity, self.humidity)
+        self._air_minutes = minutes
         self._effect_at = dt_util.utcnow() + timedelta(minutes=AIRING_EFFECT_MINUTES)
         self._effect_unsub = async_call_later(self.hass, AIRING_EFFECT_MINUTES * 60, self._check_effect)
 
@@ -767,7 +768,26 @@ class VentilationManager(VentNotifyMixin):
             msg = tr("Lüften hat kaum Wasser aus der Luft geholt")
             why = values + " " + tr("Die Außenluft war fast so feucht wie die Raumluft.")
         self.log_airing(msg, why)
+        hub = getattr(self.c, "hub", None)
+        if hub is not None and getattr(hub, "insights", None) is not None:
+            hub.insights.add_airing_effect(self.c.entry.entry_id, before - after, getattr(self, "_air_minutes", None), verdict)
+            self._stats_at = None
         self.c.notify_listeners()
+
+    @property
+    def airing_stats(self) -> dict[str, Any] | None:
+        """Lüft-Statistik der letzten 30 Tage, alle 10 min neu gerechnet."""
+        now = dt_util.utcnow()
+        at = getattr(self, "_stats_at", None)
+        if at is None or now - at > timedelta(minutes=10):
+            hub = getattr(self.c, "hub", None)
+            ins = getattr(hub, "insights", None) if hub is not None else None
+            try:
+                self._stats = ins.airing_stats(self.c.entry.entry_id) if ins is not None else None
+            except Exception:  # noqa: BLE001 – Statistik ist nur Anzeige
+                self._stats = None
+            self._stats_at = now
+        return getattr(self, "_stats", None)
 
     def log_airing(self, msg: str, why: str) -> None:
         """Ins Entscheidungsprotokoll schreiben (Kategorie Fenster)."""
@@ -867,6 +887,7 @@ class VentilationManager(VentNotifyMixin):
             "notifications": self.enabled,
             "airing_phase": self.phase,
             "airing_effect": self.last_effect,
+            "airing_stats": self.airing_stats,
             "airing_check_at": self._effect_at.isoformat() if self._effect_unsub and self._effect_at else None,
             "airing_learned": self.c.airing_count(dt_util.now()) if self.learn_airing else None,
             "snoozed_until": self.snooze_until.isoformat() if self.snooze_until else None,

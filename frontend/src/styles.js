@@ -80,6 +80,7 @@ export const STYLES = `
   button.round:hover { background: color-mix(in srgb, var(--tone) 22%, transparent); }
   button.round:active { transform: scale(.92); }
   button.round[disabled] { opacity:.35; pointer-events:none; }
+  .banner .aavg { display:block; opacity:.75; font-size:.8em; margin-top:2px; }
   .banner { margin-top:16px; border-radius:18px; padding:12px 14px; display:flex; align-items:center; gap:10px;
     color: var(--vt); background: color-mix(in srgb, var(--vt) 13%, transparent); font-weight:600; font-size:.9rem; }
   .banner .grow { flex:1; }
@@ -312,6 +313,13 @@ export const SETTINGS_STYLES = `
   .roomhead .rhome { margin-left:auto; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:.78rem; color:var(--secondary-text-color); }
   .roomhead .onlychg { flex:none; margin-left:auto; }
+  .devtab { display:grid; gap:2px; font-size:.9rem; }
+  .devrow { display:grid; grid-template-columns:minmax(80px,1fr) minmax(120px,2fr) auto minmax(70px,auto); gap:8px; align-items:center; padding:6px 2px; border-bottom:1px solid var(--divider-color, rgba(127,127,127,.15)); }
+  .devrow.head { opacity:.6; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  .devrow .dn { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .devrow .db { text-align:right; white-space:nowrap; }
+  .linkbtn { all:unset; cursor:pointer; color:var(--primary-color); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:520px) { .devrow { grid-template-columns:1fr auto; } .devrow > :nth-child(1) { grid-column:1 / -1; } .devrow.head { display:none; } }
   .chgbar { display:flex; justify-content:flex-end; margin:0 0 10px; }
   .searching .chgbar { display:none; }
   .roomhead .rhome + .onlychg { margin-left:0; }

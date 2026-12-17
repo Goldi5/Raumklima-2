@@ -18,3 +18,9 @@ test("Wartet auf die Messung", () => {
   assert.match(rkAiringEffect({ airing_check_at: "2026-12-17T15:59:00Z" }, now), /Lüft-Ergebnis um/);
   assert.equal(rkAiringEffect({}, now), "");
 });
+
+test("Schnitt der letzten 30 Tage ab drei Messungen", () => {
+  const e = { verdict: "good", before: 10.4, after: 9.0, at: "2026-12-17T15:30:00Z" };
+  assert.match(rkAiringEffect({ airing_effect: e, airing_stats: { n: 5, gain: 1.2, minutes: 8, days: 30 } }, now), /im Schnitt 1,2 g\/m³ in 8 min · 5×/);
+  assert.doesNotMatch(rkAiringEffect({ airing_effect: e, airing_stats: null }, now), /im Schnitt/);
+});

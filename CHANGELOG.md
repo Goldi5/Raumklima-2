@@ -9,6 +9,13 @@
 - **Nachricht, wenn ein Thermostat länger offline ist:** Ist ein Thermostat im Raum, auch ein weiteres,
   länger als 2 Stunden nicht erreichbar, kommt eine Gesundheitsmeldung „Thermostat seit 3 h offline“ mit
   dem Gerätenamen und dem Tipp, Batterien und Funkverbindung zu prüfen. Kürzere Aussetzer bleiben still.
+- **Wartung: alle Thermostate auf einen Blick:** Unter *System* listet eine neue Übersicht jedes
+  Thermostat aller Räume mit Zustand (ok, wartet, reagiert nicht, offline seit …), der schwächsten
+  Batterie des Raums und der geschätzten Restlaufzeit. Ein Tippen auf den Raumnamen öffnet seine
+  Einstellungen.
+- **Lüft-Statistik je Raum (#131):** Raumklima sammelt die Lüft-Ergebnisse. Ab drei Messungen zeigt die
+  Raumkarte unter dem letzten Ergebnis den Schnitt der letzten 30 Tage, zum Beispiel „Hier im Schnitt
+  1,2 g/m³ in 8 min · 5× in 30 Tagen“. Die Werte bleiben über Neustarts erhalten.
 
 ## 2.0.4b21 – 2026-12-17
 

@@ -701,3 +701,9 @@ test("Nur geänderte: auch in den allgemeinen Einstellungen (2.0.4b22)", () => {
     assert.doesNotMatch(only, /data-key="frost_floor"/);
   }
 });
+
+test("Wartung: Thermostat-Übersicht im System-Bereich (2.0.4b23)", () => {
+  const html = renderRoom((c) => { c._section = "system"; }, true, true);
+  assert.match(html, /class="devtab"/);
+  assert.match(html, /class="devrow"/);
+});
