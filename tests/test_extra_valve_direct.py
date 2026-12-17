@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from types import SimpleNamespace
 
 from custom_components.raumklima.room_extra_trvs import ExtraTrv
@@ -47,16 +46,16 @@ def test_direkt_nur_mit_eigenem_stellglied() -> None:
     assert not _extra(True, "number.main_opening").valve_direct, "Haupt-Thermostat schreibt dieses schon"
 
 
-def test_aus_heisst_ventil_zu() -> None:
+async def test_aus_heisst_ventil_zu() -> None:
     x = _extra(True, "number.extra_opening")
-    asyncio.run(x.apply(False, "preset", 18.0))
+    await x.apply(False, "preset", 18.0)
     assert x.sync.requests == [("valve", "Ventil 0 %")]
     assert "setpoint" in x.sync.cancelled
 
 
-def test_kleine_aenderung_wird_nicht_gefunkt() -> None:
+async def test_kleine_aenderung_wird_nicht_gefunkt() -> None:
     x = _extra(True, "number.extra_opening", pos="40")
-    asyncio.run(x.send_valve(42.0))
+    await x.send_valve(42.0)
     assert x.sync.requests == [], "unter 5 % Unterschied: Batterie schonen"
-    asyncio.run(x.send_valve(60.0))
+    await x.send_valve(60.0)
     assert x.sync.requests == [("valve", "Ventil 60 %")]
