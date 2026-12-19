@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 
 from homeassistant.core import State, callback
@@ -13,6 +13,7 @@ from .const import (
     CONF_ROOM_TYPE,
     CONF_VIRT_COARSE,
     CONF_VIRTUAL_WINDOW,
+    CONF_WINDOW_BUTTON,
     CONF_WINDOW_CLOSE_DELAY,
     CONF_WINDOW_OPEN_DELAY,
     KIND_WINDOW_CLOSED,
@@ -44,6 +45,9 @@ from .planning import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+MANUAL_WINDOW_MAX = timedelta(hours=2)  # #133: vergessenes „offen“ läuft von selbst ab
 
 
 class WindowMixin:
@@ -141,7 +145,33 @@ class WindowMixin:
         return self.virtual_open_at is not None and not any_open(self._last_valid_windows, self.windows)
 
     def _windows_open(self) -> bool:
-        return any_open(self._last_valid_windows, self.windows) or self.virtual_open_at is not None
+        return (
+            any_open(self._last_valid_windows, self.windows)
+            or self.virtual_open_at is not None
+            or self.manual_open_at is not None
+        )
+
+    def set_manual_window(self, is_open: bool) -> bool:
+        """#133: Fenster von Hand als offen oder geschlossen melden (nur wenn der Knopf im Raum aktiv ist).
+
+        Ein vergessenes „offen“ läuft nach MANUAL_WINDOW_MAX von selbst ab."""
+        if not self.config.get(CONF_WINDOW_BUTTON):
+            return False
+        if is_open == (self.manual_open_at is not None):
+            return True
+        if self._manual_cancel:
+            self._manual_cancel()
+            self._manual_cancel = None
+        if is_open:
+            self.manual_open_at = dt_util.utcnow()
+            self.log(CAT_WINDOW, tr("Fenster von Hand als offen gemeldet"), tr("Heizung pausiert, bis es von Hand wieder als geschlossen gemeldet wird (höchstens {h} h)", h=int(MANUAL_WINDOW_MAX.total_seconds() // 3600)))
+            self._manual_cancel = self._schedule(MANUAL_WINDOW_MAX.total_seconds() + 5, lambda: self.set_manual_window(False))
+        else:
+            self.manual_open_at = None
+            self.log(CAT_WINDOW, tr("Fenster von Hand als geschlossen gemeldet"))
+        self._evaluate_windows()
+        self._notify()
+        return True
 
     def _check_virtual_window(self, now: datetime, value: float) -> None:
         if not self._started:

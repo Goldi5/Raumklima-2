@@ -196,6 +196,27 @@ export class RaumklimaCard extends HTMLElement {
     this._render();
   }
 
+  /** #133: Fenster-Knopf (pro Raum in den Einstellungen aktivierbar): Fenster von Hand als offen/zu melden. */
+  _winBtn(a, winOpen, cls) {
+    const contact = winOpen && !a.window_manual && !a.window_virtual;
+    const title = contact ? t("Der Kontakt meldet das Fenster offen")
+      : winOpen ? t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter")
+      : t("Fenster ist offen – antippen, dann pausiert die Heizung");
+    return `<button class="${cls} winbtn ${winOpen ? "open" : ""}" data-winset ${contact ? "disabled" : ""} title="${esc(title)}" aria-label="${esc(title)}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></button>`;
+  }
+
+  async _winSet() {
+    const st = this._hass.states[this._config.entity];
+    const a = (st && st.attributes) || {};
+    if (!a.room) return;
+    try {
+      if (a.window_virtual) await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: a.room });
+      else await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_set", entry_id: a.room, open: !a.window_manual });
+    } catch (e) {
+      console.error("raumklima window:", e);
+    }
+  }
+
   /** #118: Party des Raums starten/beenden – läuft die der Wohnung, wird diese beendet. */
   async _party() {
     const st = this._hass.states[this._config.entity];
@@ -328,7 +349,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="mtop">
           <div class="mname" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           <div class="mflags">
-            ${a.window_open !== undefined ? `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>` : ""}
+            ${a.window_open !== undefined ? (a.window_button ? this._winBtn(a, winOpen, "micon") : `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>`) : ""}
             ${party ? this._partyBtn(a, "mboost") : ""}
             ${!mon && sib.boost ? `<button class="mboost ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}"><ha-icon icon="mdi:fire"></ha-icon></button>` : ""}
           </div>
@@ -421,13 +442,17 @@ export class RaumklimaCard extends HTMLElement {
     const valveTone = a.hvac_action
       ? (a.hvac_action === "heating" ? "heat" : null)
       : (a.valve_position > 0 ? "heat" : null);
+    // Thermostat-Ansicht: Kacheln für Heizkörper, Soll, Ventil und Offset zeigen das gewählte Gerät
+    const _ex = (a.settings && a.settings.extra_trvs) || [];
+    const selX = this._devSel ? _ex.find((e) => e.entity_id === this._devSel) || null : null;
     const stats = [
       a.humidity_sensor ? stat("mdi:water-percent", t("Feuchte"), `${fmt(a.current_humidity, 0)} %`, humTone(a.current_humidity), cfgS.humidity_sensor || a.humidity_entity) : "",
       a.co2 != null ? stat("mdi:molecule-co2", "CO₂", `${fmt(a.co2, 0)}<small>ppm</small>`, a.co2 >= 1400 ? "cold" : a.co2 >= 1000 ? "warn" : "ok", cfgS.co2_sensor) : "",
       a.pm25 != null ? stat("mdi:molecule", t("Feinstaub"), `${fmt(a.pm25, 0)}<small>µg/m³</small>`, a.pm25 >= 50 ? "cold" : a.pm25 >= 35 ? "warn" : "ok", cfgS.pm25_sensor) : "",
       a.dew_point !== undefined && a.dew_point !== null ? stat("mdi:water-thermometer", t("Taupunkt"), `${fmt(a.dew_point)}°`, null, sib.dew_point) : "",
       // Keine gemeldete Öffnung (Livisi, RWE VRCC) → Kachel weglassen statt „–" anzeigen.
-      a.valve_position === null || a.valve_position === undefined
+      selX ? (selX.valve != null ? stat("mdi:valve", t("Ventil"), `${fmt(selX.valve, 0)} %`, selX.valve > 0 ? "heat" : null, null) : "")
+      : a.valve_position === null || a.valve_position === undefined
         ? (a.valve_estimate != null && !mon
           // Gerät meldet keine Stellung (z. B. Sonoff TRVZB): Schätzung zeigen, klar als solche (#83)
           ? stat("mdi:valve", t("Ventil ≈"), `${fmt(a.valve_estimate, 0)} %<small>${t("geschätzt")}</small>`, a.valve_estimate > 0 ? "heat" : null, null)
@@ -435,10 +460,14 @@ export class RaumklimaCard extends HTMLElement {
         : stat("mdi:valve", (a.valve_sources || 0) > 1 ? t("Ventil Ø") : t("Ventil"), `${fmt(a.valve_position, 0)} %`, valveTone, a.valve_sensor),
       a.outdoor_temperature !== undefined && a.outdoor_temperature !== null
         ? stat("mdi:weather-partly-cloudy", t("Außen"), `${fmt(a.outdoor_temperature)}°<small>${fmt(a.outdoor_humidity, 0)} %</small>`, null, cfgS.weather_entity) : "",
-      mon ? "" : stat("mdi:radiator", t("Heizkörper"), `${fmt(a.trv_temperature)}°`, null, cfgS.trv),
+      mon ? "" : selX
+        ? stat("mdi:radiator", t("Heizkörper"), `${fmt(selX.temperature)}°`, null, selX.entity_id)
+          + (selX.setpoint != null ? stat("mdi:target", t("Soll"), `${fmt(selX.setpoint)}°`, null, null) : "")
+        : stat("mdi:radiator", t("Heizkörper"), `${fmt(a.trv_temperature)}°`, null, cfgS.trv),
       // „Offset" gibt es nur, wenn das Gerät eine Offset-Entität hat. Sonst regelt
       // Raumklima über den Sollwert – dann zeigen wir die Abweichung Fühler↔Thermostat.
       (() => {
+        if (selX) return selX.offset != null && selX.offset !== 0 ? stat("mdi:tune-variant", t("Offset"), `${selX.offset > 0 ? "+" : ""}${fmt(selX.offset)}°`, null, null) : "";
         if (a.offset !== undefined && a.offset !== null) {
           return stat("mdi:tune-variant", t("Offset"), `${a.offset > 0 ? "+" : ""}${fmt(a.offset)}°`, null, sib.offset);
         }
@@ -464,7 +493,7 @@ export class RaumklimaCard extends HTMLElement {
     const mainSt = mainId ? this._hass.states[mainId] : null;
     const devRows = () => [
       { name: (mainSt && mainSt.attributes.friendly_name) || mainId || t("Haupt"), main: true,
-        setpoint: a.trv_target, valve: mainValve, available: true, sync: a.sync },
+        setpoint: a.trv_target, valve: mainValve, available: true, sync: a.sync, entity_id: "main" },
       ...extras,
     ].map((x) => {
       const cls = !x.available ? "off" : x.sync === "ok" || x.sync == null ? "" : "warn";
@@ -474,7 +503,8 @@ export class RaumklimaCard extends HTMLElement {
         x.available && x.valve != null ? t("Ventil {v} %", { v: fmt(x.valve, 0) }) : "",
         !x.available ? t("nicht erreichbar") : "",
       ].filter(Boolean).join(" · ");
-      return `<div class="devrow ${cls}"><span>${esc(shortName(x.name))}</span><small>${bits}</small></div>`;
+      const sel = x.main ? !selX : !!selX && selX.entity_id === x.entity_id;
+      return `<div class="devrow ${cls}${sel ? " sel" : ""}" data-devsel="${esc(x.entity_id)}" role="button" tabindex="0" aria-pressed="${sel}" title="${esc(t("Karte auf dieses Thermostat umstellen"))}"><span>${esc(shortName(x.name))}</span><small>${bits}</small></div>`;
     }).join("");
     const devLine = extras.length
       ? `<div class="devs">
@@ -508,7 +538,7 @@ export class RaumklimaCard extends HTMLElement {
       <ha-card class="rcard ${look === "classic" ? "" : look}${dark ? " dark" : ""}" style="--tone:${toneVar(status.tone)}; --accent:${accent || "transparent"}">
         <div class="top">
           <div class="name" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
-          ${a.window_open !== undefined ? `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>` : ""}
+          ${a.window_open !== undefined ? (a.window_button ? this._winBtn(a, winOpen, "wins") : `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>`) : ""}
           ${this._partyWanted(a, mon) ? this._partyBtn(a, "boostbtn") : ""}
           ${!mon && sib.boost ? `<span class="boostwrap ${boostOn ? "on" : ""}">
             <button class="boostbtn ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}"><ha-icon icon="mdi:fire"></ha-icon>${a.boost_open ? `<span>∞</span>` : a.boost_until ? `<span>${t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : `<span>${t("Boost")} ${boostLabel}</span>`}</button>
@@ -522,6 +552,7 @@ export class RaumklimaCard extends HTMLElement {
           ${a.battery && a.battery.low ? `<span class="chip" style="--tone:var(--rk-warn)" title="${esc(a.battery.name)}"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon>${t("Batterie {p} %", { p: a.battery.level })}</span>` : ""}
           ${a.notify_paused_until ? `<span class="chip" style="--tone:var(--rk-warn)" title="${t("Hinweise für diesen Raum pausiert")}"><ha-icon icon="mdi:bell-off-outline"></ha-icon>${t("Pause bis {time}", { time: new Date(a.notify_paused_until).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) })}</span>` : ""}
         </div>
+        ${selX ? `<div class="trvnote sel"><ha-icon icon="mdi:radiator"></ha-icon><span>${t("Zeigt Thermostat {n}", { n: esc(shortName(selX.name)) })}</span><button data-devsel="main">${t("zurück zum Raum")}</button></div>` : ""}
         ${trvNote ? `<div class="trvnote" title="${esc(trvNote)}"><ha-icon icon="mdi:thermometer-lines"></ha-icon><span>${trvNote}</span></div>` : ""}
         ${(() => {
           const o = rkOccupancy(a);
@@ -593,6 +624,17 @@ export class RaumklimaCard extends HTMLElement {
       this._devsOpen = !this._devsOpen;
       this._render();
     }));
+    this.shadowRoot.querySelectorAll("[data-devsel]").forEach((b) => {
+      const pick = (ev) => {
+        ev.stopPropagation();
+        const id = b.dataset.devsel;
+        this._devSel = id === "main" || this._devSel === id ? null : id;
+        this._render();
+      };
+      b.addEventListener("click", pick);
+      b.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } });
+    });
+    this.shadowRoot.querySelectorAll("[data-winset]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._winSet(); }));
     this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {
       ev.stopPropagation();
       this._party();

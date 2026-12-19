@@ -1893,4 +1893,12 @@ export const EN = {
   "ca. {d} Tage": "approx. {d} days",
   "{n} offline": "{n} offline",
   "{n} Batterie schwach": "{n} battery low",
+  "Karte auf dieses Thermostat umstellen": "Show this thermostat on the card",
+  "Zeigt Thermostat {n}": "Showing thermostat {n}",
+  "zurück zum Raum": "back to room",
+  "Soll": "Target",
+  "Fenster-Knopf in den Karten": "Window button on the cards",
+  "Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.": "Turns the window symbol on this room’s cards into a button. Use it to report “window open” by hand (heating pauses, and it ends by itself after 2 hours at most) and “closed” again. Meant for rooms where the thermostat does not detect an open window.",
+  "Der Kontakt meldet das Fenster offen": "The contact reports the window open",
+  "Fenster ist offen – antippen, dann pausiert die Heizung": "Window is open – tap to pause the heating",
 };

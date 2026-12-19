@@ -1,3 +1,24 @@
+## 2.0.4b23 – 2026-12-19
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Thermostat in der großen Karte wählen:** In der ausgeklappten Liste „2 Thermostate“ lässt sich jedes
+  Gerät antippen. Heizkörper-Temperatur, Soll, Ventil und Offset zeigen dann dieses Thermostat, oben
+  steht „Zeigt Thermostat …“ mit einem Knopf zurück zum Raum. Regler und Raum-Sollwert bleiben für den
+  ganzen Raum gleich, es ändert sich nur die Anzeige.
+- **Fenster-Knopf in den Karten (#133):** Neue Raumeinstellung „Fenster-Knopf in den Karten“ unter
+  *Fenster*, standardmäßig aus. Ist sie an, wird das Fenstersymbol in der kleinen, mittleren und großen
+  Karte zum Knopf. Ein Tipp meldet das Fenster von Hand als offen, die Heizung pausiert. Ein zweiter Tipp
+  meldet es wieder zu. Ein vergessenes „offen“ endet nach 2 Stunden von selbst. Meldet ein Kontakt das
+  Fenster offen, bleibt der Knopf gesperrt.
+
+### Behoben
+- **Veralteter Erwartungswert nach dem Neustart (#128):** Raumklima lädt beim Start den zuletzt
+  geschriebenen Sollwert. Stand das Gerät beim ersten Messwert schon auf dem Wert, den Raumklima jetzt
+  selbst berechnet, blieb die Warnung „übernimmt den Sollwert nicht“ trotzdem bis zum nächsten Schreiben
+  stehen. Jetzt verwirft Raumklima den alten Wert in diesem Fall sofort.
+
 ## 2.0.4b22 – 2026-12-17
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

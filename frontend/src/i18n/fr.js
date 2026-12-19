@@ -1893,4 +1893,12 @@ export const FR = {
   "ca. {d} Tage": "env. {d} jours",
   "{n} offline": "{n} hors ligne",
   "{n} Batterie schwach": "{n} pile faible",
+  "Karte auf dieses Thermostat umstellen": "Afficher ce thermostat sur la carte",
+  "Zeigt Thermostat {n}": "Affiche le thermostat {n}",
+  "zurück zum Raum": "retour à la pièce",
+  "Soll": "Consigne",
+  "Fenster-Knopf in den Karten": "Bouton fenêtre sur les cartes",
+  "Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.": "Transforme le symbole de fenêtre des cartes de cette pièce en bouton. Il sert à signaler à la main « fenêtre ouverte » (le chauffage se met en pause, et cela se termine seul après 2 heures au plus) puis « fermée ». Pour les pièces où le thermostat ne détecte pas une fenêtre ouverte.",
+  "Der Kontakt meldet das Fenster offen": "Le contact signale la fenêtre ouverte",
+  "Fenster ist offen – antippen, dann pausiert die Heizung": "Fenêtre ouverte – toucher pour mettre le chauffage en pause",
 };

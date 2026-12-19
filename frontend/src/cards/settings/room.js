@@ -272,6 +272,10 @@ export const RoomMethods = {
           nightMode === "auto" ? (["bedroom", "rarely_used"].includes(roomType) ? "Automatisch: ja, weil Schlafraum" : "Automatisch: nein, kein Schlafraum") : "abends geöffnet = Nachtlüften: keine Lüft-Hinweise, Heizung wartet", this._srcBadge(r, "night_airing")),
         mon ? "" : this._row("Offenes Fenster an Temperatursturz erkennen", editable ? this._segs(scope, "virtual_window", RK_NIGHT, virtMode) : this._v(RK_NIGHT[virtMode] || "–"),
           (a.window_virtual ? t("gerade: Fenster vermutlich offen · ") : "") + t(virtMode === "auto" ? (s.virtual_active ? "Automatisch: aktiv (kein Kontakt erreichbar)" : "Automatisch: aus, der Kontakt meldet zuverlässig") : "fällt es in 6 min um 1 °C, pausiert die Heizung bis es wieder wärmer wird"), this._srcBadge(r, "virtual_window")),
+        // #133: Fenster von Hand melden – Knopf nur in den Karten dieses Raums, wenn hier eingeschaltet
+        mon ? "" : this._row("Fenster-Knopf in den Karten",
+          editable ? this._optToggle(scope, "window_button", !!(this._roomOpt(r, "window_button") ?? s.window_button)) : this._v(s.window_button ? t("ja") : t("nein")),
+          t("Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.")),
         // Beta (#102): grobe Fühler (0,5/1-K-Stufen) – ein Rundungssprung ist kein offenes Fenster
         mon || virtMode === "off" ? "" : this._row("Grobe Fühler berücksichtigen (Beta)",
           editable ? this._optToggle(scope, "virtual_coarse", !!(this._roomOpt(r, "virtual_coarse") ?? s.virtual_coarse)) : this._v(s.virtual_coarse ? t("ja") : t("nein")),

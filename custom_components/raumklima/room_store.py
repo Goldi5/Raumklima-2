@@ -79,6 +79,7 @@ class StoreMixin:
             # Erwartungswert nehmen und sofort einen Fehlalarm erzeugen (#104).
             try:
                 self._last_written_target = float(stored["last_written_target"])
+                self._written_restored = True
             except (TypeError, ValueError):
                 self._last_written_target = None
         self.heatup.load(stored.get("heatup"))

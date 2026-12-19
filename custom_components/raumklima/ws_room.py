@@ -235,6 +235,23 @@ async def ws_room_window_closed(hass: HomeAssistant, connection: websocket_api.A
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/room/window_set",
+        vol.Required("entry_id"): str,
+        vol.Required("open"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_room_window_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """#133: Fenster von Hand als offen/geschlossen melden (nur mit aktivem Fenster-Knopf)."""
+    room = domain_data(hass)["rooms"].get(msg["entry_id"])
+    if room is None:
+        connection.send_error(msg["id"], "not_found", tr("Raum nicht gefunden"))
+        return
+    connection.send_result(msg["id"], {"ok": room.set_manual_window(msg["open"])})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/room/create",
         vol.Required("name"): str,
         vol.Required("temperature_sensor"): str,

@@ -233,6 +233,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._temp_hist: deque[tuple[datetime, float]] = deque(maxlen=40)
         self.mold_guard = MoldGuard()
         self.virtual_open_at: datetime | None = None
+        self.manual_open_at: datetime | None = None  # #133: Fenster von Hand als offen gemeldet
+        self._manual_cancel = None
         self._raw_virtual = False
         self._trv_down_since: datetime | None = None
         # Beobachtete Funkpausen (Sekunden) – daraus lernt der Raum seine eigene Ausfallgrenze.
@@ -247,6 +249,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._setpoint_history: list[dict[str, Any]] = []
         # Zuletzt geschriebener Sollwert – Referenz der Gegenprobe, überlebt einen Neustart (#104).
         self._last_written_target: float | None = None
+        self._written_restored = False  # #128: Wert stammt aus dem Speicher, noch ungeprüft
         self.throttled_until: datetime | None = None
         self._trv_down_cancel: Callable[[], None] | None = None
         self.heatup = HeatupTracker()
@@ -415,7 +418,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._unsubs.clear()
         # Alle eigenen Timer abbrechen – sonst speichert z. B. die Bestätigung eines Handeingriffs
         # nach dem Neuladen noch den alten Zustand und überschreibt den des neuen Raums.
-        for attr in ("_window_timer", "_trv_down_cancel", "_virtual_cancel", "_manual_timer", "_valve_care_cancel", "_expiry_cancel", "_plan_wake_cancel"):
+        for attr in ("_window_timer", "_trv_down_cancel", "_virtual_cancel", "_manual_cancel", "_manual_timer", "_valve_care_cancel", "_expiry_cancel", "_plan_wake_cancel"):
             cancel = getattr(self, attr, None)
             if cancel:
                 cancel()

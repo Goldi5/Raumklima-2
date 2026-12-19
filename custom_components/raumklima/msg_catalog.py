@@ -7,6 +7,9 @@ drei Sprachen gleich sein – ``tests/test_msg.py`` prüft das und meldet fehlen
 from __future__ import annotations
 
 _ROWS: list[tuple[str, str, str]] = [
+    ("Fenster von Hand als offen gemeldet", "Window reported open by hand", "Fenêtre signalée ouverte à la main"),
+    ("Heizung pausiert, bis es von Hand wieder als geschlossen gemeldet wird (höchstens {h} h)", "Heating paused until it is reported closed by hand (at most {h} h)", "Chauffage en pause jusqu’à ce que la fenêtre soit signalée fermée à la main (au plus {h} h)"),
+    ("Fenster von Hand als geschlossen gemeldet", "Window reported closed by hand", "Fenêtre signalée fermée à la main"),
     ("Thermostat seit {h} h offline", "Thermostat offline for {h} h", "Thermostat hors ligne depuis {h} h"),
     (
         "{name} meldet sich nicht. Batterien prüfen, dann in Zigbee2MQTT, ZHA oder der Hersteller-App nachsehen, ob das Gerät noch verbunden ist.",

@@ -199,6 +199,8 @@ class TrvMixin:
         """
         if not self.trv:
             return None
+        if self._written_restored:
+            self._drop_stale_restored()
         last = self._last_written_setpoint()
         if last is not None:
             return last
@@ -222,6 +224,27 @@ class TrvMixin:
                 round_device(target + self._shift_for(target), self.trv_step), self.trv_min, self.trv_max
             )
         return clamp(target, self.trv_min, self.trv_max)
+
+    def _drop_stale_restored(self) -> None:
+        """#128: Nach dem Neustart geladenen „zuletzt geschriebenen“ Wert prüfen.
+
+        Steht das Gerät beim ersten Messwert schon auf dem Wert, den Raumklima jetzt selbst
+        berechnet, ist der gespeicherte Wert veraltet (z. B. noch vor einer Sollwert-Änderung).
+        Dann zählt der aktuelle Erwartungswert, sonst bliebe die Warnung bis zum nächsten Schreiben.
+        """
+        actual = self.trv_target
+        if actual is None or self._own_write_recent():
+            return
+        self._written_restored = False
+        saved = self._last_written_target
+        if saved is None:
+            return
+        tol = max(0.1, (self._step_of(self.trv) or self.trv_step or 0.5) / 2)
+        self._last_written_target = None
+        live = self.trv_expected_target
+        if live is not None and values_match(actual, live, tol) and not values_match(saved, actual, tol):
+            return  # veralteter Wert verworfen
+        self._last_written_target = saved
 
     def _mark_own_write(self) -> None:
         """Zeitpunkt des letzten eigenen Schreibbefehls merken (Issue #37)."""
