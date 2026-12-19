@@ -1903,4 +1903,5 @@ export const EN = {
   "Fenster ist offen – antippen, dann pausiert die Heizung": "Window is open – tap to pause the heating",
   "Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt": "The contact reports open – tap if it is faulty or empty: the room then counts as closed until the contact changes",
   "Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen": "Contact is ignored until it changes next – tap to report the window open",
+  "Kontakt wirklich als defekt melden? Der Raum gilt dann als geschlossen und heizt weiter, bis der Kontakt das nächste Mal von selbst wechselt.": "Report the contact as faulty? The room then counts as closed and keeps heating until the contact changes by itself.",
 };

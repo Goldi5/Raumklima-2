@@ -210,6 +210,10 @@ export class RaumklimaCard extends HTMLElement {
     const st = this._hass.states[this._config.entity];
     const a = (st && st.attributes) || {};
     if (!a.room) return;
+    // Kontakt meldet offen und wird übergangen: nicht aus Versehen auslösen
+    if (a.window_open && !a.window_manual && !a.window_virtual
+      && typeof window.confirm === "function"
+      && !window.confirm(t("Kontakt wirklich als defekt melden? Der Raum gilt dann als geschlossen und heizt weiter, bis der Kontakt das nächste Mal von selbst wechselt."))) return;
     try {
       if (a.window_virtual) await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: a.room });
       else await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_set", entry_id: a.room, open: !a.window_manual });

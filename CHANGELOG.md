@@ -13,7 +13,8 @@
   meldet es wieder zu. Ein vergessenes „offen“ endet nach 2 Stunden von selbst.
 - **Defekten Kontakt überbrücken:** Hängt ein Tür- oder Fensterkontakt auf „offen“ (Batterie leer, Sensor
   ausgefallen), meldet dieser Knopf „Kontakt defekt“. Der Raum gilt dann als geschlossen und heizt
-  weiter, bis der Kontakt das nächste Mal von selbst seinen Zustand wechselt. Im Protokoll steht, wann
+  weiter, bis der Kontakt das nächste Mal von selbst seinen Zustand wechselt. Vorher kommt eine
+  Rückfrage, damit man nicht aus Versehen darauf tippt. Im Protokoll steht, wann
   du ihn überbrückt hast und wann er wieder meldet.
 
 ### Behoben
