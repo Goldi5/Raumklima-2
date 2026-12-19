@@ -225,6 +225,7 @@ class RaumklimaClimate(RaumklimaEntity, ClimateEntity):
             "window_virtual": c.window_virtual,
             "window_manual": c.manual_open_at is not None,
             "window_contact_ignored": c.contact_ignored,
+            "window_contact_open": c.contact_open,
             "window_button": bool(c.config.get("window_button")),
             "heating_mode": hub.decision if hub else None,
         }

@@ -151,6 +151,11 @@ class WindowMixin:
             or self.manual_open_at is not None
         )
 
+    @property
+    def contact_open(self) -> bool:
+        """Meldet mindestens ein Fensterkontakt „offen“ (unabhängig von der Überbrückung)?"""
+        return any_open(self._last_valid_windows, self.windows)
+
     def _apply_window_now(self) -> None:
         """Von Hand gemeldet: ohne „Pause nach“/„Weiter nach“ sofort umsetzen (der Tipp ist gewollt)."""
         if self._window_timer:
@@ -161,34 +166,34 @@ class WindowMixin:
     def set_manual_window(self, is_open: bool) -> bool:
         """#133: Fenster von Hand als offen oder geschlossen melden (nur wenn der Knopf im Raum aktiv ist).
 
+        „Geschlossen“ beendet auch ein von Hand gemeldetes „offen“ und überbrückt einen Kontakt, der auf
+        „offen“ hängt (Batterie leer, Sensor defekt), bis er das nächste Mal von selbst wechselt.
         Ein vergessenes „offen“ läuft nach MANUAL_WINDOW_MAX von selbst ab."""
         if not self.config.get(CONF_WINDOW_BUTTON):
             return False
-        if not is_open and self.manual_open_at is None and any_open(self._last_valid_windows, self.windows):
-            # Kontakt hängt auf „offen“ (Batterie leer, Sensor defekt): als geschlossen behandeln,
-            # bis er das nächste Mal von selbst wechselt.
-            if not self.contact_ignored:
-                self.contact_ignored = True
-                self.log(CAT_WINDOW, tr("Kontakt von Hand als defekt gemeldet"), tr("Der Raum gilt als geschlossen, bis der Kontakt das nächste Mal wechselt"))
-                self._evaluate_windows()
-                self._apply_window_now()
-                self._notify()
-            return True
-        if is_open == (self.manual_open_at is not None):
-            return True
+        changed = False
         if self._manual_cancel:
             self._manual_cancel()
             self._manual_cancel = None
         if is_open:
-            self.manual_open_at = dt_util.utcnow()
-            self.log(CAT_WINDOW, tr("Fenster von Hand als offen gemeldet"), tr("Heizung pausiert, bis es von Hand wieder als geschlossen gemeldet wird (höchstens {h} h)", h=int(MANUAL_WINDOW_MAX.total_seconds() // 3600)))
+            if self.manual_open_at is None:
+                self.manual_open_at = dt_util.utcnow()
+                changed = True
+                self.log(CAT_WINDOW, tr("Fenster von Hand als offen gemeldet"), tr("Heizung pausiert, bis es von Hand wieder als geschlossen gemeldet wird (höchstens {h} h)", h=int(MANUAL_WINDOW_MAX.total_seconds() // 3600)))
             self._manual_cancel = self._schedule(MANUAL_WINDOW_MAX.total_seconds() + 5, lambda: self.set_manual_window(False))
         else:
-            self.manual_open_at = None
-            self.log(CAT_WINDOW, tr("Fenster von Hand als geschlossen gemeldet"))
-        self._evaluate_windows()
-        self._apply_window_now()
-        self._notify()
+            if self.manual_open_at is not None:
+                self.manual_open_at = None
+                changed = True
+                self.log(CAT_WINDOW, tr("Fenster von Hand als geschlossen gemeldet"))
+            if any_open(self._last_valid_windows, self.windows) and not self.contact_ignored:
+                self.contact_ignored = True
+                changed = True
+                self.log(CAT_WINDOW, tr("Kontakt von Hand als defekt gemeldet"), tr("Der Raum gilt als geschlossen, bis der Kontakt das nächste Mal wechselt"))
+        if changed:
+            self._evaluate_windows()
+            self._apply_window_now()
+            self._notify()
         return True
 
     def _check_virtual_window(self, now: datetime, value: float) -> None:

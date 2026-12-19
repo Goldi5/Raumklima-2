@@ -1,3 +1,13 @@
+## 2.0.4b25 – 2026-12-20
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Fenster-Knopf bei offenem Kontakt (#133):** Meldete der Kontakt „offen“, passierte nach dem Tipp
+  und der Rückfrage nichts, weil Raumklima das Fenster nur zusätzlich als offen meldete. Jetzt überbrückt
+  der Tipp den Kontakt wirklich: Das Fenster zählt als geschlossen, die Heizung läuft weiter, bis der
+  Kontakt das nächste Mal von selbst wechselt. Ein zuvor von Hand gemeldetes „offen“ endet dabei mit.
+
 ## 2.0.4b24 – 2026-12-19
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

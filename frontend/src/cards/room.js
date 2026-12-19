@@ -198,7 +198,7 @@ export class RaumklimaCard extends HTMLElement {
 
   /** #133: Fenster-Knopf (pro Raum in den Einstellungen aktivierbar): Fenster von Hand als offen/zu melden. */
   _winBtn(a, winOpen, cls) {
-    const contact = winOpen && !a.window_manual && !a.window_virtual;
+    const contact = !!a.window_contact_open && !a.window_contact_ignored && !a.window_virtual;
     const title = contact ? t("Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt")
       : a.window_contact_ignored ? t("Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen")
       : winOpen ? t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter")
@@ -211,12 +211,13 @@ export class RaumklimaCard extends HTMLElement {
     const a = (st && st.attributes) || {};
     if (!a.room) return;
     // Kontakt meldet offen und wird übergangen: nicht aus Versehen auslösen
-    if (a.window_open && !a.window_manual && !a.window_virtual
+    const contactOpen = !!a.window_contact_open && !a.window_contact_ignored && !a.window_virtual;
+    if (contactOpen
       && typeof window.confirm === "function"
       && !window.confirm(t("Kontakt wirklich als defekt melden? Der Raum gilt dann als geschlossen und heizt weiter, bis der Kontakt das nächste Mal von selbst wechselt."))) return;
     try {
       if (a.window_virtual) await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: a.room });
-      else await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_set", entry_id: a.room, open: !a.window_manual });
+      else await this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_set", entry_id: a.room, open: contactOpen ? false : a.window_contact_ignored ? true : !a.window_manual });
     } catch (e) {
       console.error("raumklima window:", e);
     }
