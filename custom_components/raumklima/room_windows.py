@@ -146,7 +146,7 @@ class WindowMixin:
 
     def _windows_open(self) -> bool:
         return (
-            any_open(self._last_valid_windows, self.windows)
+            (any_open(self._last_valid_windows, self.windows) and not self.contact_ignored)
             or self.virtual_open_at is not None
             or self.manual_open_at is not None
         )
@@ -157,6 +157,15 @@ class WindowMixin:
         Ein vergessenes „offen“ läuft nach MANUAL_WINDOW_MAX von selbst ab."""
         if not self.config.get(CONF_WINDOW_BUTTON):
             return False
+        if not is_open and self.manual_open_at is None and any_open(self._last_valid_windows, self.windows):
+            # Kontakt hängt auf „offen“ (Batterie leer, Sensor defekt): als geschlossen behandeln,
+            # bis er das nächste Mal von selbst wechselt.
+            if not self.contact_ignored:
+                self.contact_ignored = True
+                self.log(CAT_WINDOW, tr("Kontakt von Hand als defekt gemeldet"), tr("Der Raum gilt als geschlossen, bis der Kontakt das nächste Mal wechselt"))
+                self._evaluate_windows()
+                self._notify()
+            return True
         if is_open == (self.manual_open_at is not None):
             return True
         if self._manual_cancel:
@@ -236,7 +245,11 @@ class WindowMixin:
             self._window_unavail_since.setdefault(entity_id, dt_util.utcnow())
             return  # Verbindungsabbruch: letzten echten Zustand behalten
         self._window_unavail_since.pop(entity_id, None)
+        was = self._last_valid_windows.get(entity_id)
         self._last_valid_windows[entity_id] = window_open_state(entity_id, new)
+        if self.contact_ignored and was is not None and was != self._last_valid_windows[entity_id]:
+            self.contact_ignored = False  # Kontakt meldet wieder echte Wechsel
+            self.log(CAT_WINDOW, tr("Kontakt meldet wieder"), tr("Von Hand gesetzte Sperre aufgehoben"))
         self._evaluate_windows()
 
     def _evaluate_windows(self) -> None:

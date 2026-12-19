@@ -10,8 +10,11 @@
 - **Fenster-Knopf in den Karten (#133):** Neue Raumeinstellung „Fenster-Knopf in den Karten“ unter
   *Fenster*, standardmäßig aus. Ist sie an, wird das Fenstersymbol in der kleinen, mittleren und großen
   Karte zum Knopf. Ein Tipp meldet das Fenster von Hand als offen, die Heizung pausiert. Ein zweiter Tipp
-  meldet es wieder zu. Ein vergessenes „offen“ endet nach 2 Stunden von selbst. Meldet ein Kontakt das
-  Fenster offen, bleibt der Knopf gesperrt.
+  meldet es wieder zu. Ein vergessenes „offen“ endet nach 2 Stunden von selbst.
+- **Defekten Kontakt überbrücken:** Hängt ein Tür- oder Fensterkontakt auf „offen“ (Batterie leer, Sensor
+  ausgefallen), meldet dieser Knopf „Kontakt defekt“. Der Raum gilt dann als geschlossen und heizt
+  weiter, bis der Kontakt das nächste Mal von selbst seinen Zustand wechselt. Im Protokoll steht, wann
+  du ihn überbrückt hast und wann er wieder meldet.
 
 ### Behoben
 - **Veralteter Erwartungswert nach dem Neustart (#128):** Raumklima lädt beim Start den zuletzt

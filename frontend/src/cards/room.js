@@ -199,10 +199,11 @@ export class RaumklimaCard extends HTMLElement {
   /** #133: Fenster-Knopf (pro Raum in den Einstellungen aktivierbar): Fenster von Hand als offen/zu melden. */
   _winBtn(a, winOpen, cls) {
     const contact = winOpen && !a.window_manual && !a.window_virtual;
-    const title = contact ? t("Der Kontakt meldet das Fenster offen")
+    const title = contact ? t("Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt")
+      : a.window_contact_ignored ? t("Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen")
       : winOpen ? t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter")
       : t("Fenster ist offen – antippen, dann pausiert die Heizung");
-    return `<button class="${cls} winbtn ${winOpen ? "open" : ""}" data-winset ${contact ? "disabled" : ""} title="${esc(title)}" aria-label="${esc(title)}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></button>`;
+    return `<button class="${cls} winbtn ${winOpen ? "open" : ""}" data-winset title="${esc(title)}" aria-label="${esc(title)}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></button>`;
   }
 
   async _winSet() {

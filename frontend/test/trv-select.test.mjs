@@ -84,7 +84,8 @@ test("Fenster-Knopf nur, wenn im Raum eingeschaltet (#133)", () => {
   assert.match(renderWin({ window_button: true }), /data-winset/);
 });
 
-test("Meldet der Kontakt offen, ist der Knopf gesperrt", () => {
-  assert.match(renderWin({ window_button: true, window_open: true }), /data-winset disabled/);
-  assert.doesNotMatch(renderWin({ window_button: true, window_open: true, window_manual: true }), /data-winset disabled/);
+test("Meldet der Kontakt offen, bietet der Knopf „Kontakt defekt“ an", () => {
+  assert.match(renderWin({ window_button: true, window_open: true }), /defekt oder leer/);
+  assert.doesNotMatch(renderWin({ window_button: true, window_open: true, window_manual: true }), /defekt oder leer/);
+  assert.match(renderWin({ window_button: true, window_contact_ignored: true }), /Kontakt wird ignoriert/);
 });

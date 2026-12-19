@@ -235,6 +235,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self.virtual_open_at: datetime | None = None
         self.manual_open_at: datetime | None = None  # #133: Fenster von Hand als offen gemeldet
         self._manual_cancel = None
+        self.contact_ignored = False  # #133: Kontakt defekt/leer gemeldet, gilt bis zu seinem nächsten Wechsel
         self._raw_virtual = False
         self._trv_down_since: datetime | None = None
         # Beobachtete Funkpausen (Sekunden) – daraus lernt der Raum seine eigene Ausfallgrenze.

@@ -1901,4 +1901,6 @@ export const FR = {
   "Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.": "Transforme le symbole de fenêtre des cartes de cette pièce en bouton. Il sert à signaler à la main « fenêtre ouverte » (le chauffage se met en pause, et cela se termine seul après 2 heures au plus) puis « fermée ». Pour les pièces où le thermostat ne détecte pas une fenêtre ouverte.",
   "Der Kontakt meldet das Fenster offen": "Le contact signale la fenêtre ouverte",
   "Fenster ist offen – antippen, dann pausiert die Heizung": "Fenêtre ouverte – toucher pour mettre le chauffage en pause",
+  "Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt": "Le contact signale ouvert – toucher s’il est défectueux ou vide : la pièce est alors considérée fermée jusqu’au changement du contact",
+  "Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen": "Contact ignoré jusqu’à son prochain changement – toucher pour signaler la fenêtre ouverte",
 };

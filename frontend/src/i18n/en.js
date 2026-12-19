@@ -1901,4 +1901,6 @@ export const EN = {
   "Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.": "Turns the window symbol on this room’s cards into a button. Use it to report “window open” by hand (heating pauses, and it ends by itself after 2 hours at most) and “closed” again. Meant for rooms where the thermostat does not detect an open window.",
   "Der Kontakt meldet das Fenster offen": "The contact reports the window open",
   "Fenster ist offen – antippen, dann pausiert die Heizung": "Window is open – tap to pause the heating",
+  "Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt": "The contact reports open – tap if it is faulty or empty: the room then counts as closed until the contact changes",
+  "Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen": "Contact is ignored until it changes next – tap to report the window open",
 };
