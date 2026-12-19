@@ -1,4 +1,4 @@
-import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkEnhanceSelects, rkPaint, rkPointerHeld, rkPretty, rkTrackPointer, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkEnhanceSelects, rkPaint, rkPointerHeld, rkPretty, rkTrackPointer, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkStableAttrs, RK_VOLATILE_MS, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../shared.js";
 import { HELP } from "../help.js";
 import { RK_NUM } from "../fields.js";
 import { getLang } from "../i18n.js";
@@ -63,10 +63,13 @@ export class RaumklimaSettingsCard extends HTMLElement {
       this._loadLayout();
     }
     const hubIds = rkHub(hass, this._homeId());
+    // Messwerte ändern sich ständig und würden die ganze Seite neu zeichnen (Scroll springt, Eingaben stören).
+    // Sie lösen nur noch alle 5 Minuten ein Neuzeichnen aus, alles andere sofort.
+    const volatile = Math.floor(Date.now() / RK_VOLATILE_MS);
     const sig = JSON.stringify([
-      this._rooms.map((r) => [r.attrs, Object.values(r.sib).map((id) => hass.states[id] && hass.states[id].state)]),
+      this._rooms.map((r) => [rkStableAttrs(r.attrs), Object.values(r.sib).map((id) => hass.states[id] && hass.states[id].state)]),
       Object.values(hubIds).map((id) => hass.states[id] && [hass.states[id].state, hass.states[id].attributes]),
-      this._tab, this._cfgVer, this._toast,
+      this._tab, this._cfgVer, this._toast, volatile,
     ]);
     if (sig === this._sig) return;
     this._sig = sig;

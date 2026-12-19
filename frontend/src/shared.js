@@ -347,6 +347,23 @@ export function rkClock(ms) {
   const time = rkTime(d, { hour: "2-digit", minute: "2-digit" });
   return Date.now() - ms > 20 * 3600 * 1000 ? `${d.toLocaleDateString(loc(), { weekday: "short" })} ${time}` : time;
 }
+// Schnell wechselnde Messwerte und Zähler: ohne sie bleibt die Einstellungsseite ruhig stehen.
+export const RK_VOLATILE_MS = 5 * 60 * 1000;
+const RK_VOLATILE_KEYS = new Set([
+  "current_temperature", "current_humidity", "trv_temperature", "valve_position", "valve_estimate", "valve_own", "offset_auto",
+  "dew_point", "abs_humidity", "outdoor_temperature", "outdoor_humidity", "outdoor_abs_humidity", "rf_sent", "rf_retries",
+  "airing_remaining_s", "co2", "pm25", "mold_rh", "hvac_action", "window_open_since", "empty_since", "airing_check_at",
+  "airing_phase", "airing_effect", "airing_stats", "usage", "wish", "mold_risk_hours", "dehumidifier_runtime_min", "dehumidifier_energy",
+]);
+export function rkStableAttrs(attrs) {
+  const out = {};
+  for (const k in attrs || {}) if (!RK_VOLATILE_KEYS.has(k)) out[k] = attrs[k];
+  if (out.settings) {
+    const { battery_forecast, rf_per_day, heatup, thermal, airing, airing_top, extra_trvs, ...rest } = out.settings;
+    out.settings = { ...rest, extra_trvs: (extra_trvs || []).map((e) => ({ ...e, temperature: undefined, valve: undefined })) };
+  }
+  return out;
+}
 // Karte neu zeichnen, ohne dass die Seite nach oben springt: Höhe halten, Scrollposition merken.
 export function rkPaint(host, html) {
   const root = host.shadowRoot;

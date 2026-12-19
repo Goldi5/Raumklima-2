@@ -151,6 +151,13 @@ class WindowMixin:
             or self.manual_open_at is not None
         )
 
+    def _apply_window_now(self) -> None:
+        """Von Hand gemeldet: ohne „Pause nach“/„Weiter nach“ sofort umsetzen (der Tipp ist gewollt)."""
+        if self._window_timer:
+            self._window_timer()
+            self._window_timer = None
+        self._window_timer_done()
+
     def set_manual_window(self, is_open: bool) -> bool:
         """#133: Fenster von Hand als offen oder geschlossen melden (nur wenn der Knopf im Raum aktiv ist).
 
@@ -164,6 +171,7 @@ class WindowMixin:
                 self.contact_ignored = True
                 self.log(CAT_WINDOW, tr("Kontakt von Hand als defekt gemeldet"), tr("Der Raum gilt als geschlossen, bis der Kontakt das nächste Mal wechselt"))
                 self._evaluate_windows()
+                self._apply_window_now()
                 self._notify()
             return True
         if is_open == (self.manual_open_at is not None):
@@ -179,6 +187,7 @@ class WindowMixin:
             self.manual_open_at = None
             self.log(CAT_WINDOW, tr("Fenster von Hand als geschlossen gemeldet"))
         self._evaluate_windows()
+        self._apply_window_now()
         self._notify()
         return True
 

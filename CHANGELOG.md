@@ -1,3 +1,15 @@
+## 2.0.4b24 – 2026-12-19
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Fenster-Knopf ohne Wartezeit (#133):** Ein Tipp auf den Knopf pausiert die Heizung oder setzt sie fort,
+  ohne die Zeiten „Pause nach“ und „Weiter nach“ abzuwarten. Das gilt auch für „Kontakt defekt“.
+- **Einstellungsseite zeichnet seltener neu:** Bisher löste jede Änderung eines Messwerts ein Neuzeichnen
+  aus, und die Seite sprang beim Lesen. Temperaturen, Feuchte, Ventilstellung und ähnliche Zähler
+  aktualisieren die Seite jetzt höchstens alle 5 Minuten. Änderungen an Einstellungen und Zuständen zeigt
+  sie weiterhin sofort.
+
 ## 2.0.4b23 – 2026-12-19
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
