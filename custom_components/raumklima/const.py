@@ -70,6 +70,7 @@ CONF_OFFSET_STEADY: Final = "offset_steady"
 # Beta (#102): Fenster-Erkennung bei groben Fühlern (0,5/1-K-Stufen) erst ab zwei Messungen
 CONF_VIRT_COARSE: Final = "virtual_coarse"
 CONF_WINDOW_BUTTON: Final = "window_button"
+CONF_HIDE_TRV_SENSOR: Final = "hide_trv_sensor"
 OFF_TEMP_DEFAULT: Final = 16.0
 # Wie der Sollwert ans Thermostat geht: über den Sollwert selbst oder über eine
 # Zahl-Entität (Tuya TRV602Z: preset "comfort" + comfort_temperature).
@@ -488,6 +489,7 @@ DEFAULTS: Final = {
     CONF_OFFSET_STEADY: False,
     CONF_VIRT_COARSE: False,
     CONF_WINDOW_BUTTON: False,
+    CONF_HIDE_TRV_SENSOR: False,
     CONF_SYNC_VERIFY_DELAY: 20,
     CONF_SYNC_MAX_RETRIES: 5,
     CONF_FOLLOW_TRV: True,

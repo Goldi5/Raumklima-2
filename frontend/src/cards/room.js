@@ -327,7 +327,7 @@ export class RaumklimaCard extends HTMLElement {
     const boostMin = boostMinutes(a);
     const boostOn = !!(a.boost_until || a.boost_open);
     const calOff = a.offset != null ? a.offset : a.offset_auto;
-    const trvNote = !mon && a.trv_target != null && a.temperature != null && Math.abs(a.trv_target - a.temperature) >= 0.3
+    const trvNote = !mon && !a.hide_trv_sensor && a.trv_target != null && a.temperature != null && Math.abs(a.trv_target - a.temperature) >= 0.3
       ? (calOff != null && Math.abs(calOff) >= 0.1
         ? t("Thermostat {v}° (Abgleich {o}°)", { v: fmt(a.trv_target), o: (calOff > 0 ? "+" : "") + fmt(calOff) })
         : t("Thermostat {v}°", { v: fmt(a.trv_target) }))
@@ -466,7 +466,7 @@ export class RaumklimaCard extends HTMLElement {
         : stat("mdi:valve", (a.valve_sources || 0) > 1 ? t("Ventil Ø") : t("Ventil"), `${fmt(a.valve_position, 0)} %`, valveTone, a.valve_sensor),
       a.outdoor_temperature !== undefined && a.outdoor_temperature !== null
         ? stat("mdi:weather-partly-cloudy", t("Außen"), `${fmt(a.outdoor_temperature)}°<small>${fmt(a.outdoor_humidity, 0)} %</small>`, null, cfgS.weather_entity) : "",
-      mon ? "" : selX
+      mon || (a.hide_trv_sensor && !selX) ? "" : selX
         ? stat("mdi:radiator", t("Heizkörper"), `${fmt(selX.temperature)}°`, null, selX.entity_id)
           + (selX.setpoint != null ? stat("mdi:target", t("Soll"), `${fmt(selX.setpoint)}°`, null, null) : "")
         : stat("mdi:radiator", t("Heizkörper"), `${fmt(a.trv_temperature)}°`, null, cfgS.trv),
@@ -478,6 +478,7 @@ export class RaumklimaCard extends HTMLElement {
           return stat("mdi:tune-variant", t("Offset"), `${a.offset > 0 ? "+" : ""}${fmt(a.offset)}°`, null, sib.offset);
         }
         // Gelernte Abweichung (wird dauerhaft auf den Sollwert gerechnet) hat Vorrang.
+        if (a.hide_trv_sensor) return "";
         if (a.calibration_mode === "target" && a.offset_auto != null && Math.abs(a.offset_auto) >= 0.1) {
           return stat("mdi:tune-variant", t("Abgleich"), `${a.offset_auto > 0 ? "+" : ""}${fmt(a.offset_auto)}°`, Math.abs(a.offset_auto) >= 1 ? "warn" : null, null);
         }
@@ -530,7 +531,7 @@ export class RaumklimaCard extends HTMLElement {
 
     // Status-Hinweis: Gerätesollwert weicht ab – mit dem angewendeten Abgleich.
     const calOff = a.offset != null ? a.offset : a.offset_auto;
-    const trvNote = !mon && a.trv_target != null && a.temperature != null && Math.abs(a.trv_target - a.temperature) >= 0.3
+    const trvNote = !mon && !a.hide_trv_sensor && a.trv_target != null && a.temperature != null && Math.abs(a.trv_target - a.temperature) >= 0.3
       ? (calOff != null && Math.abs(calOff) >= 0.1
         ? t("Thermostat {v}° (Abgleich {o}°)", { v: fmt(a.trv_target), o: (calOff > 0 ? "+" : "") + fmt(calOff) })
         : t("Thermostat {v}°", { v: fmt(a.trv_target) }))

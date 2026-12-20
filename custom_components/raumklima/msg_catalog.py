@@ -7,6 +7,8 @@ drei Sprachen gleich sein – ``tests/test_msg.py`` prüft das und meldet fehlen
 from __future__ import annotations
 
 _ROWS: list[tuple[str, str, str]] = [
+    ("{room}: Fenster seit 1 Stunde als offen gemeldet", "{room}: window reported open for 1 hour", "{room} : fenêtre signalée ouverte depuis 1 heure"),
+    ("Die Heizung pausiert noch. Nach spätestens {h} Stunden endet das von selbst.", "Heating is still paused. It ends by itself after {h} hours at most.", "Le chauffage est encore en pause. Cela se termine seul après {h} heures au plus."),
     ("Kontakt von Hand als defekt gemeldet", "Contact reported faulty by hand", "Contact signalé défectueux à la main"),
     ("Der Raum gilt als geschlossen, bis der Kontakt das nächste Mal wechselt", "The room counts as closed until the contact changes next", "La pièce est considérée fermée jusqu’au prochain changement du contact"),
     ("Kontakt meldet wieder", "Contact reports again", "Le contact signale à nouveau"),

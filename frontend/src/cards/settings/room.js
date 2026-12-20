@@ -276,6 +276,10 @@ export const RoomMethods = {
         mon ? "" : this._row("Fenster-Knopf in den Karten",
           editable ? this._optToggle(scope, "window_button", !!(this._roomOpt(r, "window_button") ?? s.window_button)) : this._v(s.window_button ? t("ja") : t("nein")),
           t("Zeigt in den Karten dieses Raums das Fenstersymbol als Knopf. Damit meldest du von Hand „Fenster offen“ (die Heizung pausiert, nach höchstens 2 Stunden endet es von selbst) und wieder „zu“. Gedacht für Räume, in denen das Thermostat ein offenes Fenster nicht erkennt.")),
+        // #135: Thermostat-Temperatur in den Karten ausblenden (nur Anzeige)
+        mon || !a.temperature_sensor ? "" : this._row("Thermostat-Fühler ausblenden",
+          editable ? this._optToggle(scope, "hide_trv_sensor", !!(this._roomOpt(r, "hide_trv_sensor") ?? s.hide_trv_sensor)) : this._v(s.hide_trv_sensor ? t("ja") : t("nein")),
+          t("Blendet die Temperatur des Thermostats in den Karten aus: die Kachel „Heizkörper“, den Abgleich und den Hinweis „Thermostat …°“. Gedacht für Räume mit eigenem Raumfühler, wenn dir der Wert des Thermostats nur Verwirrung bringt. Das ist nur die Anzeige: Die Regelung und der Abgleich arbeiten unverändert.")),
         // Beta (#102): grobe Fühler (0,5/1-K-Stufen) – ein Rundungssprung ist kein offenes Fenster
         mon || virtMode === "off" ? "" : this._row("Grobe Fühler berücksichtigen (Beta)",
           editable ? this._optToggle(scope, "virtual_coarse", !!(this._roomOpt(r, "virtual_coarse") ?? s.virtual_coarse)) : this._v(s.virtual_coarse ? t("ja") : t("nein")),

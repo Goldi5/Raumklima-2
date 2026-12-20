@@ -16,6 +16,7 @@ from .const import (
     CONF_WINDOW_BUTTON,
     CONF_WINDOW_CLOSE_DELAY,
     CONF_WINDOW_OPEN_DELAY,
+    KIND_WINDOW_AWAY,
     KIND_WINDOW_CLOSED,
 )
 from .decision_log import (
@@ -47,6 +48,7 @@ from .planning import (
 _LOGGER = logging.getLogger(__name__)
 
 
+MANUAL_WINDOW_ALARM = timedelta(hours=1)  # #133: Erinnerung, wenn „offen“ von Hand so lange steht
 MANUAL_WINDOW_MAX = timedelta(hours=2)  # #133: vergessenes „offen“ läuft von selbst ab
 
 
@@ -175,10 +177,14 @@ class WindowMixin:
         if self._manual_cancel:
             self._manual_cancel()
             self._manual_cancel = None
+        if not is_open and self._manual_alarm_cancel:
+            self._manual_alarm_cancel()
+            self._manual_alarm_cancel = None
         if is_open:
             if self.manual_open_at is None:
                 self.manual_open_at = dt_util.utcnow()
                 changed = True
+                self._manual_alarm_cancel = self._schedule(MANUAL_WINDOW_ALARM.total_seconds(), self._manual_window_alarm)
                 self.log(CAT_WINDOW, tr("Fenster von Hand als offen gemeldet"), tr("Heizung pausiert, bis es von Hand wieder als geschlossen gemeldet wird (höchstens {h} h)", h=int(MANUAL_WINDOW_MAX.total_seconds() // 3600)))
             self._manual_cancel = self._schedule(MANUAL_WINDOW_MAX.total_seconds() + 5, lambda: self.set_manual_window(False))
         else:
@@ -195,6 +201,21 @@ class WindowMixin:
             self._apply_window_now()
             self._notify()
         return True
+
+    def _manual_window_alarm(self) -> None:
+        """#133: „Fenster offen“ steht seit einer Stunde von Hand: an das Schließen erinnern."""
+        self._manual_alarm_cancel = None
+        hub = self.hub
+        if self.manual_open_at is None or hub is None:
+            return
+        hub.notify(
+            KIND_WINDOW_AWAY,
+            tr("{room}: Fenster seit 1 Stunde als offen gemeldet", room=self.name),
+            tr("Die Heizung pausiert noch. Nach spätestens {h} Stunden endet das von selbst.", h=int(MANUAL_WINDOW_MAX.total_seconds() // 3600)),
+            data={"tag": f"{self.entry.entry_id}_manual_window", "group": "raumklima"},
+            speak=False,
+            room=self,
+        )
 
     def _check_virtual_window(self, now: datetime, value: float) -> None:
         if not self._started:

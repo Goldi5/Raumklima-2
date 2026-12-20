@@ -52,8 +52,10 @@ export const STYLES = `
   .wins { display:flex; gap:4px; color:var(--secondary-text-color); }
   .wins ha-icon { --mdc-icon-size:20px; }
   .wins .open { color: var(--rk-air); }
-  button.winbtn { all:unset; cursor:pointer; display:inline-flex; align-items:center; border-radius:10px; padding:4px; color:var(--secondary-text-color); }
-  button.winbtn.open { color:var(--rk-air); }
+  button.winbtn { all:unset; cursor:pointer; display:inline-grid; place-items:center; width:32px; height:32px; box-sizing:border-box; border-radius:50%; color:var(--rk-air); background:color-mix(in srgb, var(--rk-air) 16%, transparent); }
+  button.winbtn ha-icon { --mdc-icon-size:18px; }
+  button.winbtn.open { color:#fff; background:var(--rk-air); }
+  @media (hover:hover) { button.winbtn:not(.open):hover { background:color-mix(in srgb, var(--rk-air) 28%, transparent); } }
   button.winbtn[disabled] { cursor:default; opacity:.7; }
   button.winbtn:focus-visible { outline:2px solid var(--primary-color); }
   .since { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:.85rem; font-weight:600; color:var(--rk-air); font-variant-numeric:tabular-nums; }

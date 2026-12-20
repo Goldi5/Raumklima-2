@@ -235,6 +235,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self.virtual_open_at: datetime | None = None
         self.manual_open_at: datetime | None = None  # #133: Fenster von Hand als offen gemeldet
         self._manual_cancel = None
+        self._manual_alarm_cancel = None
         self.contact_ignored = False  # #133: Kontakt defekt/leer gemeldet, gilt bis zu seinem nächsten Wechsel
         self._raw_virtual = False
         self._trv_down_since: datetime | None = None
@@ -419,7 +420,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._unsubs.clear()
         # Alle eigenen Timer abbrechen – sonst speichert z. B. die Bestätigung eines Handeingriffs
         # nach dem Neuladen noch den alten Zustand und überschreibt den des neuen Raums.
-        for attr in ("_window_timer", "_trv_down_cancel", "_virtual_cancel", "_manual_cancel", "_manual_timer", "_valve_care_cancel", "_expiry_cancel", "_plan_wake_cancel"):
+        for attr in ("_window_timer", "_trv_down_cancel", "_virtual_cancel", "_manual_cancel", "_manual_alarm_cancel", "_manual_timer", "_valve_care_cancel", "_expiry_cancel", "_plan_wake_cancel"):
             cancel = getattr(self, attr, None)
             if cancel:
                 cancel()

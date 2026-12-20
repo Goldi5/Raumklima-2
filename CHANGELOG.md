@@ -1,3 +1,12 @@
+## 2.0.4b28 – 2026-12-20
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- Der Fenster-Knopf (#133) ist jetzt ein farbiger Knopf: blau getönt bei geschlossenem Fenster, voll blau bei „offen“. Man erkennt ihn in den Karten sofort als Knopf.
+- Steht „Fenster offen“ von Hand seit einer Stunde, kommt eine Erinnerung an die Empfänger der Fenster-Meldungen. Nach spätestens zwei Stunden endet die Pause weiterhin von selbst.
+- Neue Raumoption „Thermostat-Fühler ausblenden“ (#135, nur bei Räumen mit eigenem Raumfühler). Sie blendet die Kachel „Heizkörper“, den Abgleich und den Hinweis „Thermostat …°“ in den Karten aus. Es ändert nur die Anzeige, die Regelung bleibt wie sie war.
+
 ## 2.0.4b27 – 2026-12-20
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
