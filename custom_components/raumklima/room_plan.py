@@ -378,6 +378,9 @@ class PlanMixin:
             return None
         if self.boost_open or ctx.now < self.boost_until:
             boost = self.boost_temperature if self.boost_temperature is not None else self.target_temp
+            # #134: Verlangt die Anwesenheit gerade mehr, gilt der höhere Wert (der Boost ist ein Mindestwert)
+            if self.presence_heat_active and not ctx.hub.vacation:
+                boost = max(boost, self.presence_target)
             return True, min(boost, self.trv_max), REASON_BOOST
         if not self._peeking:
             self.boost_until = None

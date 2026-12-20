@@ -464,3 +464,21 @@ async def test_handverstellung_waehrend_anwesenheit_gilt(hass: HomeAssistant, tr
     await c.async_set_target(19.5)
     await _later(hass, freezer, 1)
     assert c.plan()[1:] == (19.5, "manual")
+
+
+async def test_boost_schlaegt_hoehere_anwesenheit_nicht(hass: HomeAssistant, trv: FakeTrv, sensors, freezer) -> None:
+    """#134: Boost und Anwesenheit zugleich: es gilt die höhere Temperatur."""
+    _radar(hass, False)
+    _hub, room = await _setup(hass, room_type="office", presence_sensors=[RADAR], presence_target=23.0)
+    c = room.runtime_data
+    await c.async_set_target(18.5)
+    _radar(hass, True)
+    await hass.async_block_till_done()
+    await _later(hass, freezer, 6)
+    assert c.plan()[1:] == (23.0, "presence")
+
+    c.boost_temperature = 21.0
+    c.boost_until = dt_util.utcnow() + timedelta(minutes=30)
+    assert c.plan()[1] == 23.0, "Anwesenheit verlangt mehr als der Boost: 23 °C gelten"
+    c.boost_temperature = 25.0
+    assert c.plan()[1:] == (25.0, "boost"), "höherer Boost bleibt"

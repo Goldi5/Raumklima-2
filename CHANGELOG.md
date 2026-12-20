@@ -1,3 +1,12 @@
+## 2.0.4b26 – 2026-12-20
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Boost und Anwesenheit zugleich (#134):** Der Boost nahm seine Temperatur vom Start und ignorierte danach eine
+  höhere Anwesenheits-Temperatur. Verlangt die Anwesenheit mehr, gilt jetzt der höhere Wert. Ein höherer Boost
+  bleibt wie bisher maßgeblich.
+
 ## 2.0.4b25 – 2026-12-20
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
