@@ -1904,4 +1904,5 @@ export const FR = {
   "Der Kontakt meldet offen – antippen, wenn er defekt oder leer ist: der Raum gilt dann als geschlossen, bis der Kontakt wechselt": "Le contact signale ouvert – toucher s’il est défectueux ou vide : la pièce est alors considérée fermée jusqu’au changement du contact",
   "Kontakt wird ignoriert bis zu seinem nächsten Wechsel – antippen meldet das Fenster offen": "Contact ignoré jusqu’à son prochain changement – toucher pour signaler la fenêtre ouverte",
   "Kontakt wirklich als defekt melden? Der Raum gilt dann als geschlossen und heizt weiter, bis der Kontakt das nächste Mal von selbst wechselt.": "Signaler le contact comme défectueux ? La pièce est alors considérée fermée et continue de chauffer jusqu’à ce que le contact change de lui-même.",
+  "Ohne eigenen Temperaturfühler misst das Thermostat die Raumtemperatur. Zeigt es zu viel an (Wärmestau unter dem Tisch, Heizkörper in der Nähe), gleichst du das hier aus, zum Beispiel mit −2 K.": "Sans capteur de température propre, le thermostat mesure la température de la pièce. S’il indique trop (chaleur accumulée sous le bureau, radiateur proche), compense ici, par exemple avec −2 K.",
 };

@@ -117,7 +117,10 @@ class ReadingsMixin:
             state = self.hass.states.get(self.temp_sensor)
             value = to_float(state.state) if state is not None else None
             return None if value is None else round(value + self.sensor_offset, 2)
-        return self.trv_temperature
+        # #135: Ohne eigenen Fühler zählt das Thermostat als Raumfühler. Zeigt es wegen Wärmestau zu viel an,
+        # gleicht die „Korrektur Raumfühler“ das aus (z. B. −2 K).
+        trv = self.trv_temperature
+        return None if trv is None else round(trv + self.sensor_offset, 2)
 
     @property
     def sensor_offset(self) -> float:

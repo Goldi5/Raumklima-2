@@ -1,3 +1,14 @@
+## 2.0.4b27 – 2026-12-20
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Korrektur auch für den Thermostat-Fühler (#135):** Hat ein Raum keinen eigenen Temperaturfühler, misst das
+  Thermostat die Raumtemperatur. Zeigt es durch Wärmestau zu viel an, heizte der Raum zu früh nicht mehr
+  oder die Anwesenheit brachte nichts. Die Einstellung „Korrektur Raumfühler“ gilt jetzt auch dann, zum
+  Beispiel −2 K, und steht auch in Räumen ohne eigenen Fühler zur Verfügung. Wer den Thermostat-Fühler gar nicht
+  nutzen will, trägt einen eigenen Raumfühler ein.
+
 ## 2.0.4b26 – 2026-12-20
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
