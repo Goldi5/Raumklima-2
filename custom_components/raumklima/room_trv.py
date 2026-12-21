@@ -618,6 +618,16 @@ class TrvMixin:
             valve = to_float(self._trv_attr("valve_position"))
         return valve is not None and valve >= VALVE_HEATING_MIN
 
+    def _device_satisfied(self, target: float) -> bool:
+        """Misst das Thermostat selbst schon klar mehr als den Sollwert, den es bekäme?
+
+        IKEA (Matter) meldet dauernd „heizt“, auch bei 17 °C Sollwert und 20,9 °C am eigenen Fühler.
+        Dann regelt das Gerät von sich aus zu, ein Zurücknehmen des Sollwerts bringt nichts und kostet
+        nur Funkbefehle. Geräte, die am Heizkörper zu kalt messen (tado), bleiben unter der Schwelle.
+        """
+        own = self.trv_temperature
+        return own is not None and own >= self._untrimmed_setpoint(target) + OVERHEAT_TRIM_K
+
     def _overheat_trim(self, target: float, commit: bool = True) -> float:
         """Sollwert zurücknehmen, wenn das Gerät heizt, obwohl der Raum schon warm ist.
 
@@ -641,6 +651,8 @@ class TrvMixin:
                 return 0.0
             return OVERHEAT_TRIM_K
         if cur is None or not self.ext_sensor_ok or cur < target + OVERHEAT_TRIM_AT or not self._device_heating():
+            return 0.0
+        if self._device_satisfied(target):
             return 0.0
         if commit:
             self._overheat_latch = target

@@ -1,3 +1,10 @@
+## 2.0.4b29 – 2026-12-21
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- IKEA-Thermostate melden über Matter fast dauernd „heizt“, auch wenn der Raum längst warm ist. Der Überhitzungsschutz hat das geglaubt, den Sollwert unnötig um 1 K gesenkt und dafür Funkbefehle geschickt. Misst das Thermostat selbst mindestens 1 K mehr als seinen Sollwert, lässt Raumklima ihn jetzt stehen. Misst ein Gerät am Heizkörper zu kalt und heizt deshalb weiter (etwa tado), greift der Schutz wie bisher.
+
 ## 2.0.4b28 – 2026-12-20
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
