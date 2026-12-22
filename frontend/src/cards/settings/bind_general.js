@@ -174,7 +174,7 @@ export const BindGeneralMethods = {
     if (search) search.addEventListener("input", () => {
       this._search = search.value;
       const body = this.shadowRoot.getElementById("rkbody");
-      if (body) { body.innerHTML = this._bodyHtml(); this._filter(); }
+      if (body) { body.innerHTML = this._bodyHtml(); this._rkTree = null; this._filter(); }
       else this._filter();
     });
     on("click", "[data-tgl]", (el) => () => this._hass.callService("switch", "toggle", { entity_id: el.dataset.tgl }));

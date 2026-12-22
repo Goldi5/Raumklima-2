@@ -231,6 +231,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._setpoint_ref: dict[str, float] = {}
         # Fenster ohne Kontakt (Temperatursturz)
         self._temp_hist: deque[tuple[datetime, float]] = deque(maxlen=40)
+        # #136: Messwerte bis zu diesem Zeitpunkt zählen nicht mehr als Temperatursturz
+        self._virtual_ignore_until: datetime | None = None
         self.mold_guard = MoldGuard()
         self.virtual_open_at: datetime | None = None
         self.manual_open_at: datetime | None = None  # #133: Fenster von Hand als offen gemeldet

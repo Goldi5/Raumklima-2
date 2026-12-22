@@ -2,7 +2,7 @@ import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK
 
 export class RaumklimaOverviewCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html); }
+  set _html(html) { rkPaint(this, html, true); }
   static getConfigForm() {
     return {
       schema: [
@@ -265,6 +265,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
         return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div><div class="rooms">${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
+    if (this._rkKept) return;
     this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) =>
       b.addEventListener("click", (ev) => {
         // #124: geschätztes Fenster (ohne Kontakt) als geschlossen bestätigen

@@ -38,7 +38,7 @@ export function rkHandAdjusted(a, mon, isOff) {
 
 export class RaumklimaCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html); }
+  set _html(html) { rkPaint(this, html, true); }
   static getConfigForm() {
     return {
       schema: [
@@ -355,7 +355,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="mtop">
           <div class="mname" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           <div class="mflags">
-            ${a.window_open !== undefined ? (a.window_button ? this._winBtn(a, winOpen, "micon") : `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>`) : ""}
+            ${a.window_open !== undefined ? (a.window_button || a.window_virtual ? this._winBtn(a, winOpen, "micon") : `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>`) : ""}
             ${party ? this._partyBtn(a, "mboost") : ""}
             ${!mon && sib.boost ? `<button class="mboost ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}"><ha-icon icon="mdi:fire"></ha-icon></button>` : ""}
           </div>
@@ -380,7 +380,7 @@ export class RaumklimaCard extends HTMLElement {
         ${resume ? `<div class="mactions">${resume}</div>` : ""}
         ${meta ? `<div class="mmeta">${meta}</div>` : ""}
       </ha-card>`;
-    this._bind(isOff);
+    this._bind();
   }
 
   _renderInner() {
@@ -545,7 +545,7 @@ export class RaumklimaCard extends HTMLElement {
       <ha-card class="rcard ${look === "classic" ? "" : look}${dark ? " dark" : ""}" style="--tone:${toneVar(status.tone)}; --accent:${accent || "transparent"}">
         <div class="top">
           <div class="name" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
-          ${a.window_open !== undefined ? (a.window_button ? this._winBtn(a, winOpen, "wins") : `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>`) : ""}
+          ${a.window_open !== undefined ? (a.window_button || a.window_virtual ? this._winBtn(a, winOpen, "wins") : `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>`) : ""}
           ${this._partyWanted(a, mon) ? this._partyBtn(a, "boostbtn") : ""}
           ${!mon && sib.boost ? `<span class="boostwrap ${boostOn ? "on" : ""}">
             <button class="boostbtn ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}"><ha-icon icon="mdi:fire"></ha-icon>${a.boost_open ? `<span>∞</span>` : a.boost_until ? `<span>${t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : `<span>${t("Boost")} ${boostLabel}</span>`}</button>
@@ -596,13 +596,17 @@ export class RaumklimaCard extends HTMLElement {
         </div>
       </ha-card>`;
 
-    this._bind(isOff);
+    this._bind();
   }
 
-  _bind(isOff) {
+  _bind() {
+    if (this._rkKept) { this._tick(); return; } // nur Werte getauscht: die Knöpfe sind noch dieselben
     this.shadowRoot.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => this._step(parseFloat(b.dataset.step))));
     const p = this.shadowRoot.querySelector("[data-power]");
-    if (p) p.addEventListener("click", () => this._call("climate", isOff ? "turn_on" : "turn_off", { entity_id: this._config.entity }));
+    if (p) p.addEventListener("click", () => {
+      const st = this._hass.states[this._config.entity];
+      this._call("climate", st && st.state === "off" ? "turn_on" : "turn_off", { entity_id: this._config.entity });
+    });
     this.shadowRoot.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => this._call("switch", "toggle", { entity_id: b.dataset.toggle })));
     const resume = this.shadowRoot.querySelector("[data-resume]");
     if (resume) resume.addEventListener("click", (ev) => { ev.stopPropagation(); this._resume(); });

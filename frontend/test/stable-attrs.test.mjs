@@ -12,3 +12,12 @@ test("Messwerte ändern die Signatur nicht, Einstellungen schon", () => {
   const c = { ...a, settings: { ...a.settings, comfort_temperature: 22 } };
   assert.notEqual(JSON.stringify(rkStableAttrs(a)), JSON.stringify(rkStableAttrs(c)));
 });
+
+test("Zahlen und Zeitstempel ändern die Signatur nicht, Zustände schon", async () => {
+  const { rkStableState } = await import("../src/shared.js");
+  assert.equal(rkStableState({ state: "19.6" }), rkStableState({ state: "19.7" }));
+  assert.equal(rkStableState({ state: "2026-12-22T10:00:00+00:00" }), rkStableState({ state: "2026-12-22T11:00:00+00:00" }));
+  assert.notEqual(rkStableState({ state: "on" }), rkStableState({ state: "off" }));
+  assert.notEqual(rkStableState({ state: "unavailable" }), rkStableState({ state: "19.7" }));
+  assert.equal(rkStableState(undefined), null);
+});

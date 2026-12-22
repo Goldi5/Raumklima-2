@@ -1,3 +1,12 @@
+## 2.0.4b30 – 2026-12-22
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- Die Oberfläche baut sich bei neuen Messwerten nicht mehr komplett neu auf. Raumkarten, Übersicht, Verlauf, Lernen, Protokoll und Einstellungen tauschen nur noch die geänderten Werte aus. Vorher wurde bei jedem Messwert die ganze Karte ersetzt, die Einstellungsseite zusätzlich jede Minute.
+- Ein vermutet offenes Fenster (Raum ohne Kontakt) lässt sich jetzt auch in der mittleren und großen Raumkarte per Tipp auf das Fenstersymbol schließen (#136). Der Fenster-Knopf muss dafür nicht eingeschaltet sein.
+- Nach diesem Tipp heizt der Raum sofort weiter, und derselbe Temperatursturz meldet das Fenster nicht gleich wieder als offen (#136).
+
 ## 2.0.4b29 – 2026-12-21
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

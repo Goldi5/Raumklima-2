@@ -15,7 +15,8 @@ export function rkSoloToggle(hidden, allIds, id, additive) {
 
 export class RaumklimaHistoryCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html); }
+  // Kommt nur ein neuer Zustand (keine neuen Verlaufsdaten), genügt das Austauschen der Werte
+  set _html(html) { rkPaint(this, html, !!this._quiet); }
   static getConfigForm() {
     return {
       schema: [
@@ -171,6 +172,7 @@ export class RaumklimaHistoryCard extends HTMLElement {
   }
 
   _bind() {
+    if (this._rkKept) return;
     this.shadowRoot.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { this._hours = parseInt(b.dataset.h, 10); this._data = null; this._draw(); this._load(); }));
     const all = () => [...this.shadowRoot.querySelectorAll("[data-room]")].map((x) => x.dataset.room);
     this.shadowRoot.querySelectorAll("[data-room]").forEach((b) => {
@@ -197,6 +199,7 @@ export class RaumklimaHistoryCard extends HTMLElement {
     if (!this._hass || !this._rooms) return;
     if (liveOnly && this._lastDraw && Date.now() - this._lastDraw < 30000) return; // Live-Updates drosseln
     this._lastDraw = Date.now();
+    this._quiet = !!liveOnly;
     if (this._config.mode === "timeline") return this._drawTimeline();
     return this._drawLines();
   }
@@ -245,6 +248,7 @@ export class RaumklimaHistoryCard extends HTMLElement {
       : `<div class="empty">${this._error ? t("Verlauf nicht verfügbar: {e}", { e: this._error }) : t("Keine Daten im Zeitraum")}</div>`;
     this._html = this._shell(`<div class="legend">${legend}</div><div class="chart" style="--h:${H}px">${body}</div>`);
     this._bind();
+    if (this._rkKept) return;
     const chart = this.shadowRoot.querySelector(".chart");
     const svg = chart.querySelector("svg");
     if (!svg) return;

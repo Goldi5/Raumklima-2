@@ -212,6 +212,8 @@ export const LearnMethods = {
   },
 
   _paintDec(box, list) {
+    if (box._rkList === list) return; // steht schon da
+    box._rkList = list;
     box.innerHTML = list.length
       ? list.map((e) => this._decRow(e)).join("")
       : `<div class="hint">${t("Keine Entscheidungen in diesem Zeitraum.")}</div>`;

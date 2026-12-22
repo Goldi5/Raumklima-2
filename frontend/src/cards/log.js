@@ -60,7 +60,7 @@ export function rkLogRoomToggle(sel, allIds, id, additive) {
 
 export class RaumklimaLogCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html); }
+  set _html(html) { rkPaint(this, html, true); }
   static getConfigForm() {
     return { schema: [{ name: "title", selector: { text: {} } }, { name: "strip_prefix", selector: { text: {} } }, { name: "entity", selector: { entity: { domain: "climate", integration: "raumklima" } } }] };
   }
@@ -222,6 +222,7 @@ export class RaumklimaLogCard extends HTMLElement {
         ${empty}${html}
         ${this._entries.length && !this._end ? `<div class="more"><button class="btn" data-more><ha-icon icon="mdi:history"></ha-icon>${t("Ältere laden")}</button></div>` : ""}
       </ha-card>`;
+    if (this._rkKept) return;
     const $ = (s) => this.shadowRoot.querySelectorAll(s);
     // Tipp: nur diesen Raum zeigen (nochmal: alle). „Alle Räume“ hebt auf.
     // Lang drücken / Strg / Umschalt: dazu oder weg (#97)

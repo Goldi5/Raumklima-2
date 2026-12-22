@@ -1,4 +1,4 @@
-import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkEnhanceSelects, rkPaint, rkPointerHeld, rkPretty, rkTrackPointer, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkStableAttrs, RK_VOLATILE_MS, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkEnhanceSelects, rkPaint, rkPointerHeld, rkPretty, rkTrackPointer, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkStableAttrs, rkStableState, RK_VOLATILE_MS, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../shared.js";
 import { HELP } from "../help.js";
 import { RK_NUM } from "../fields.js";
 import { getLang } from "../i18n.js";
@@ -48,7 +48,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
   getGridOptions() { return { columns: "full", rows: "auto" }; }
   connectedCallback() {
     this.style.display = "block";
-    this._poll = setInterval(() => this._load(), 60000);
+    this._poll = setInterval(() => this._load(true), 60000);
   }
   disconnectedCallback() { clearInterval(this._poll); }
 
@@ -67,8 +67,8 @@ export class RaumklimaSettingsCard extends HTMLElement {
     // Sie lösen nur noch alle 5 Minuten ein Neuzeichnen aus, alles andere sofort.
     const volatile = Math.floor(Date.now() / RK_VOLATILE_MS);
     const sig = JSON.stringify([
-      this._rooms.map((r) => [rkStableAttrs(r.attrs), Object.values(r.sib).map((id) => hass.states[id] && hass.states[id].state)]),
-      Object.values(hubIds).map((id) => hass.states[id] && [hass.states[id].state, hass.states[id].attributes]),
+      this._rooms.map((r) => [rkStableAttrs(r.attrs), Object.values(r.sib).map((id) => rkStableState(hass.states[id]))]),
+      Object.values(hubIds).map((id) => hass.states[id] && [rkStableState(hass.states[id]), hass.states[id].attributes]),
       this._tab, this._cfgVer, this._toast, volatile,
     ]);
     if (sig === this._sig) return;
@@ -76,9 +76,14 @@ export class RaumklimaSettingsCard extends HTMLElement {
     // Punkt 3 von außen: Ein Neuzeichnen während des Tippens verschluckt den Tipp.
     // Solange der Dialog offen ist, bleibt das DOM stehen; Statuszeile wird direkt gesetzt.
     if (this._sheet) return;
-    if (rkPointerHeld(this, () => this._render())) return;
-    if (rkScrolling()) { rkLater(this, () => this._render()); return; }
-    this._render();
+    if (rkPointerHeld(this, () => this._renderQuiet())) return;
+    if (rkScrolling()) { rkLater(this, () => this._renderQuiet()); return; }
+    this._renderQuiet();
+  }
+  // Neue Daten ohne Zutun des Nutzers: nur die Unterschiede eintragen, Seite steht still
+  _renderQuiet() {
+    this._quiet = true;
+    try { this._render(); } finally { this._quiet = false; }
   }
   _renderSoon() {
     // Während jemand tippt oder ein Auswahlfeld offen hat: warten, danach nachholen
@@ -101,7 +106,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
       || (this._cfg && this._cfg.hub && this._cfg.hub.entry_id) || null;
   }
   _homeMsg() { const h = this._home || this._config.home; return h ? { home: h } : {}; }
-  async _load() {
+  async _load(quiet = false) {
     if (!this._hass) return;
     try {
       this._cfg = await this._hass.callWS({ type: "raumklima/config", ...this._homeMsg() });
@@ -112,7 +117,8 @@ export class RaumklimaSettingsCard extends HTMLElement {
     }
     this._cfgVer = (this._cfgVer || 0) + 1;
     this._sig = null;
-    this._render();
+    if (quiet) this._renderQuiet();
+    else this._render();
     // Fehlende Dashboards einmal je Sitzung nachziehen (z. B. Wohnung vor 0.24 angelegt)
     if (this._admin && !this._dashRepaired && this._cfg) {
       this._dashRepaired = true;
@@ -446,7 +452,8 @@ export class RaumklimaSettingsCard extends HTMLElement {
         ${this._sheetHtml()}
         ${this._toast ? `<div class="toast">${esc(this._toast)}</div>` : ""}
         ${this._timePop()}
-      </ha-card>`, { admin: this._admin }));
+      </ha-card>`, { admin: this._admin }), !!this._quiet);
+    if (this._rkKept) return; // nur Werte getauscht: Aufklapper, Auswahl und Suche stehen noch
     this._bind();
     this._restorePicks();
     this._reopenTime();

@@ -355,6 +355,10 @@ const RK_VOLATILE_KEYS = new Set([
   "airing_remaining_s", "co2", "pm25", "mold_rh", "hvac_action", "window_open_since", "empty_since", "airing_check_at",
   "airing_phase", "airing_effect", "airing_stats", "usage", "wish", "mold_risk_hours", "dehumidifier_runtime_min", "dehumidifier_energy",
 ]);
+// Zustand für die Signatur: Zahlen und Zeitstempel sind Messwerte, Texte wie „on“ oder „heating“ nicht.
+export function rkStableState(st) {
+  return st ? (isNaN(parseFloat(st.state)) ? st.state : "#") : null;
+}
 export function rkStableAttrs(attrs) {
   const out = {};
   for (const k in attrs || {}) if (!RK_VOLATILE_KEYS.has(k)) out[k] = attrs[k];
@@ -364,9 +368,89 @@ export function rkStableAttrs(attrs) {
   }
   return out;
 }
-// Karte neu zeichnen, ohne dass die Seite nach oben springt: Höhe halten, Scrollposition merken.
-export function rkPaint(host, html) {
+// ---------------------------------------------------------------- Sanftes Aktualisieren
+// Ein neuer Messwert soll nur die eine Zahl ändern, nicht die ganze Karte neu aufbauen (Flackern, Icons laden neu).
+// Dafür wird das neue HTML mit dem zuletzt gezeichneten verglichen und nur der Unterschied übertragen. Erlaubt sind
+// Text, Aussehen und reine Anzeige-Elemente. Ändert sich etwas Bedienbares (data-…, Knöpfe, Felder), wird voll
+// gezeichnet, damit alle Klick-Handler sicher passen.
+const RK_SOFT_ATTRS = new Set([
+  "style", "class", "title", "aria-label", "icon", "d", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "points", "transform",
+  "width", "height", "viewBox", "fill", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-width", "opacity", "offset",
+]);
+const RK_ACTIVE_TAGS = new Set(["BUTTON", "INPUT", "SELECT", "TEXTAREA", "DETAILS", "SUMMARY", "A", "LABEL"]);
+function rkPassive(node) {
+  if (node.nodeType !== 1) return true;
+  if (RK_ACTIVE_TAGS.has(node.tagName)) return false;
+  for (const a of node.attributes) if (a.name.startsWith("data-") || a.name === "id") return false;
+  return [...node.childNodes].every(rkPassive);
+}
+// Sammelt die nötigen Änderungen in ``ops``; false = nur voll zeichnen ist sicher.
+function rkDiff(old, next, live, ops) {
+  if (old.isEqualNode(next)) return true;
+  if (!live || old.nodeName !== next.nodeName || live.nodeName !== old.nodeName) return false;
+  if (old.nodeType !== 1) {
+    ops.push(() => { live.nodeValue = next.nodeValue; });
+    return true;
+  }
+  for (const name of new Set([...old.getAttributeNames(), ...next.getAttributeNames()])) {
+    const v = next.getAttribute(name);
+    if (old.getAttribute(name) === v) continue;
+    if (!RK_SOFT_ATTRS.has(name)) return false;
+    // Von der Karte selbst nachträglich ein-/ausgeblendet oder markiert: nicht überschreiben
+    if (name === "class" && live.getAttribute("class") !== old.getAttribute("class")) return false;
+    if (name === "style" && live.style.display !== old.style.display) return false;
+    ops.push(() => (v === null ? live.removeAttribute(name) : live.setAttribute(name, v)));
+  }
+  return rkDiffChildren(old, next, live, ops);
+}
+function rkDiffChildren(old, next, live, ops) {
+  const a = [...old.childNodes], b = [...next.childNodes], l = [...live.childNodes];
+  if (a.length === b.length && a.every((n, i) => n.isEqualNode(b[i]))) return true;
+  // Nur Text darin (z. B. laufende Uhrzeit, die der Sekundentakt selbst überschreibt)
+  if ([...a, ...b, ...l].every((n) => n.nodeType === 3)) {
+    ops.push(() => { live.textContent = next.textContent; });
+    return true;
+  }
+  if (l.length !== a.length) return false; // Inhalt wurde anderswo verändert
+  if (a.length === b.length) return a.every((n, i) => rkDiff(n, b[i], l[i], ops));
+  // Etwas kam dazu oder fiel weg: gleichen Anfang und gleiches Ende stehen lassen
+  let s = 0, e = 0;
+  const min = Math.min(a.length, b.length);
+  while (s < min && a[s].isEqualNode(b[s])) s++;
+  while (e < min - s && a[a.length - 1 - e].isEqualNode(b[b.length - 1 - e])) e++;
+  const gone = a.slice(s, a.length - e), added = b.slice(s, b.length - e);
+  if (![...gone, ...added].every(rkPassive)) return false;
+  const before = l[a.length - e] || null;
+  ops.push(() => {
+    l.slice(s, a.length - e).forEach((n) => n.remove());
+    added.forEach((n) => live.insertBefore(document.importNode(n, true), before));
+  });
+  return true;
+}
+function rkParse(html) {
+  const tpl = typeof document !== "undefined" && document.createElement ? document.createElement("template") : null;
+  if (!tpl || !tpl.content) return null;
+  tpl.innerHTML = html;
+  return tpl.content;
+}
+
+// Karte zeichnen, ohne dass die Seite nach oben springt: Höhe halten, Scrollposition merken.
+// Mit ``soft`` werden nur Unterschiede übertragen. Rückgabe (und host._rkKept): true = die Elemente und
+// ihre Klick-Handler stehen noch, nicht neu binden.
+export function rkPaint(host, html, soft = false) {
   const root = host.shadowRoot;
+  const tree = rkParse(html);
+  const prev = host._rkTree;
+  host._rkTree = tree;
+  host._rkKept = false;
+  if (soft && tree && prev && root.firstChild) {
+    const ops = [];
+    if (rkDiffChildren(prev, tree, root, ops)) {
+      ops.forEach((op) => op());
+      host._rkKept = true;
+      return true;
+    }
+  }
   const h = host.offsetHeight;
   const y = window.scrollY;
   const scrollers = [];
@@ -404,6 +488,7 @@ export function rkPaint(host, html) {
   for (const [el, top] of scrollers) if (el.scrollTop !== top) el.scrollTop = top;
   clearTimeout(host._rkHold);
   host._rkHold = setTimeout(() => { host.style.minHeight = ""; }, 600);
+  return false;
 }
 // Scrollt jemand gerade? Dann nicht neu zeichnen – sonst kämpft das Neuzeichnen gegen das Scrollen.
 let rkLastScroll = 0;

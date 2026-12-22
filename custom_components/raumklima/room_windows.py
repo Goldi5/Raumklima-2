@@ -234,7 +234,10 @@ class WindowMixin:
             return
         hub = self.hub
         outdoor = hub.outdoor_temp() if hub is not None else None
-        drop = detect_temp_drop(list(self._temp_hist), now, outdoor, bool(self.config.get(CONF_VIRT_COARSE)))
+        # #136: Hat jemand „Fenster ist zu“ getippt, darf derselbe Temperatursturz nicht gleich wieder auslösen
+        ignore = self._virtual_ignore_until
+        points = [(t, v) for t, v in self._temp_hist if ignore is None or t > ignore]
+        drop = detect_temp_drop(points, now, outdoor, bool(self.config.get(CONF_VIRT_COARSE)))
         if drop is None:
             return
         self.virtual_open_at = now
@@ -272,7 +275,11 @@ class WindowMixin:
         """#124: Geschätztes Fenster per Tipp als geschlossen bestätigen (nie bei echtem Kontakt)."""
         if self.virtual_open_at is None or any_open(self._last_valid_windows, self.windows):
             return False
+        self._virtual_ignore_until = dt_util.utcnow()
         self._close_virtual("confirmed")
+        if not self._windows_open():
+            self._apply_window_now()  # der Tipp ist gewollt: nicht noch „Weiter nach“ abwarten
+        self._notify()
         return True
 
     def _on_window(self, entity_id: str, new: State | None) -> None:

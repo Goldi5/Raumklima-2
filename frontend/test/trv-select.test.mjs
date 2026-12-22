@@ -92,3 +92,24 @@ test("Meldet der Kontakt offen, bietet der Knopf „Kontakt defekt“ an", () =>
   assert.match(renderWin({ window_button: true, window_open: true, window_manual: true, window_contact_open: true }), /defekt oder leer/);
   assert.match(renderWin({ window_button: true, window_contact_open: true, window_contact_ignored: true }), /Kontakt wird ignoriert/);
 });
+
+test("#136: Geschätztes Fenster lässt sich auch ohne aktivierten Fenster-Knopf schließen", () => {
+  const draw = (attrs, Card = RaumklimaCard, variant) => {
+    const base = fixture.states["climate.bad"];
+    const hass = {
+      language: "de", locale: { language: "de", number_format: "language" }, user: { is_admin: true },
+      states: { ...fixture.states, "climate.bad": { ...base, attributes: { ...base.attributes, window_button: false, ...attrs } } },
+      entities: fixture.entities, devices: {}, areas: {}, floors: {}, callWS: async () => ({}), callService: async () => {},
+    };
+    setLang(hass);
+    const card = new Card();
+    card.setConfig({ entity: "climate.bad", ...(variant ? { variant } : {}) });
+    card._hass = hass;
+    card._render();
+    return card.shadowRoot.innerHTML;
+  };
+  for (const variant of [undefined, "medium"]) {
+    assert.match(draw({ window_open: true, window_virtual: true }, RaumklimaCard, variant), /data-winset/);
+    assert.doesNotMatch(draw({ window_open: false, window_virtual: false }, RaumklimaCard, variant), /data-winset/);
+  }
+});

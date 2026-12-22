@@ -85,3 +85,44 @@ def test_reset_nimmt_raumtyp_aus_den_daten() -> None:
 
     assert CONF_ROOM_TYPE not in out or out[CONF_ROOM_TYPE] in (None, "bedroom")
     assert out[CONF_SETBACK_SHORT] == setback_defaults("bedroom")[0]
+
+
+async def test_bestaetigt_geschlossen_loest_nicht_gleich_wieder_aus(hass: HomeAssistant, trv: FakeTrv, sensors) -> None:
+    """#136: Nach „Fenster ist zu“ heizt der Raum sofort, derselbe Temperatursturz zählt nicht noch einmal."""
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    from homeassistant.util import dt as dt_util
+
+    hub = hub_entry()
+    hub.add_to_hass(hass)
+    room = _room_without_contact()
+    room.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(hub.entry_id)
+    await hass.async_block_till_done()
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    now = dt_util.utcnow()
+    with patch.object(type(ctrl.hub), "outdoor_temp", return_value=2.0):
+        ctrl._temp_hist.clear()
+        ctrl._temp_hist.extend([(now - timedelta(minutes=3), 21.0), (now, 19.5)])
+        ctrl._check_virtual_window(now, 19.5)
+        assert ctrl.window_virtual
+        ctrl._window_timer_done()
+        assert ctrl.window_paused
+
+        assert ctrl.confirm_window_closed()
+        assert not ctrl.window_open
+        assert not ctrl.window_paused  # ohne „Weiter nach“ abzuwarten
+
+        # nächster Messwert kurz danach: der alte Sturz zählt nicht mehr
+        later = dt_util.utcnow() + timedelta(minutes=1)
+        ctrl._temp_hist.append((later, 19.4))
+        ctrl._check_virtual_window(later, 19.4)
+        assert ctrl.virtual_open_at is None
+
+        # ein neuer Sturz wird wieder erkannt
+        again = later + timedelta(minutes=3)
+        ctrl._temp_hist.append((again, 18.0))
+        ctrl._check_virtual_window(again, 18.0)
+        assert ctrl.virtual_open_at is not None
+    ctrl._close_virtual("max")
