@@ -8,7 +8,7 @@ import { RK_VERSION, setLang, t } from "./shared.js";
 import { RaumklimaCard, RaumklimaMediumCard } from "./cards/room.js";
 import { RaumklimaOverviewCard } from "./cards/overview.js";
 import { RaumklimaHistoryCard } from "./cards/history.js";
-import { RaumklimaSettingsCard } from "./cards/settings.js";
+import { RaumklimaSettingsNeuCard } from "./cards/settings_neu.js";
 import { RaumklimaReportCard } from "./cards/report.js";
 import { RaumklimaLogCard } from "./cards/log.js";
 import { RaumklimaEnergyCard } from "./cards/energy.js";
@@ -39,7 +39,7 @@ if (!window.customCards.find((c) => c.type === "raumklima-card")) {
     { type: "raumklima-demo-card", name: t("Raumklima – Demo"), description: t("Simulierte Räume ohne Hardware"), preview: true },
   );
 }
-if (!customElements.get("raumklima-settings-card")) customElements.define("raumklima-settings-card", RaumklimaSettingsCard);
+if (!customElements.get("raumklima-settings-card")) customElements.define("raumklima-settings-card", RaumklimaSettingsNeuCard);
 if (!customElements.get("raumklima-history-card")) customElements.define("raumklima-history-card", RaumklimaHistoryCard);
 if (!customElements.get("raumklima-log-card")) customElements.define("raumklima-log-card", RaumklimaLogCard);
 if (!customElements.get("raumklima-report-card")) customElements.define("raumklima-report-card", RaumklimaReportCard);

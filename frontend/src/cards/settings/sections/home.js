@@ -16,6 +16,10 @@ export const HomeSectionMethods = {
       this._row("Bauart", this._segs(H, "building_type", RK_BUILDING, this._hubOpt("building_type"))),
       `<div class="hint">${t("Der Schimmelschutz rechnet bei längerer Abwesenheit mit der kältesten Wandstelle (Temperaturfaktor {f} nach DIN 4108-2). Ist die Raumluft feucht, wird weniger abgesenkt – warme Luft nimmt mehr Feuchte auf und die Wand bleibt unter 80 % Feuchte.", { f: frsi })}</div>`,
       this._row("Wetterquelle", this._select(H, "weather_entity", ch.weather || [], this._hubOpt("weather_entity"), "– wählen –"), st.outdoor_temperature != null ? t("Draußen gerade {v} °C", { v: fmt(st.outdoor_temperature) }) : ""),
+      // Beta: neue Einstellungsseite – gilt für die Wohnung auf allen Geräten, Ausschalten stellt die bisherige wieder her
+      this._row(t("Neue Einstellungsseite (Beta)"),
+        `<div class="segs">${[[false, t("aus")], [true, t("an")]].map(([v, l]) => `<button class="${!!(this._layout || {}).beta_settings === v ? "on" : ""}" data-lsettings="${v}" ${this._admin && this._layout ? "" : "disabled"}>${l}</button>`).join("")}</div>`,
+        t("Räume und Themen als Liste, Temperaturen auf einer Skala, Zeitplan als Woche. Deine Werte bleiben gleich, nur die Bedienung ändert sich. Gilt für diese Wohnung auf allen Geräten.")),
       this._more("home-more", "Dashboard, Standort, weitere Wohnung", [
       (() => {
         const dh = homes.find((h) => h.entry_id === this._cfg.hub.entry_id) || {};

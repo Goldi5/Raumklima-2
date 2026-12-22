@@ -78,7 +78,9 @@ export const BindHubMethods = {
       this._setHub({ residents: list });
     });
     on("click", "[data-home]", (el) => () => {
-      this._home = el.dataset.home; this._tab = "general"; this._local = {}; this._sig = null; this._load();
+      this._home = el.dataset.home; this._tab = "general"; this._local = {}; this._sig = null;
+      this._layout = null; // gehört zur anderen Wohnung – sonst überschreibt Speichern deren Darstellung
+      this._load(); this._loadLayout();
     });
     on("change", "[data-hubnum]", (el) => () => {
       const v = el.value.trim() === "" ? null : Math.max(0, Math.min(20000, parseFloat(el.value.replace(",", "."))));

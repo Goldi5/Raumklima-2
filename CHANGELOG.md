@@ -1,3 +1,15 @@
+## 2.0.4b32 – 2026-12-22
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- Neue Einstellungsseite zum Ausprobieren. Räume und Themen stehen in einer Liste, am PC bleibt sie links stehen. Die Temperaturen eines Raums liegen auf einer gemeinsamen Skala, der Zeitplan ist eine Woche zum Antippen, und seltene Funktionen stecken im Menü oben rechts.
+- Die bisherige Ansicht bleibt der Standard. Admins schalten oben in den Einstellungen mit „Neue Ansicht (Beta)“ um, oder unter Wohnungen → Wohnung → „Neue Einstellungsseite (Beta)“. Zurück geht es über das Menü oben rechts → „Bisherige Ansicht“. Der Schalter gilt für die gewählte Wohnung auf allen Geräten, deine Werte ändern sich dabei nicht.
+
+### Behoben
+- Bei mehreren Wohnungen hat die Einstellungsseite nach dem Umschalten der Wohnung die Darstellung der vorherigen behalten. Wer dann Reihenfolge, Größe oder Farbe gespeichert hat, überschrieb damit die Darstellung der anderen Wohnung.
+- Drei Symbole fehlten, zum Beispiel bei „Wiederherstellen“.
+
 ## 2.0.4b31 – 2026-12-22
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

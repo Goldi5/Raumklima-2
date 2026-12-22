@@ -10,8 +10,10 @@ export const LayoutMethods = {
   // ---------------------------------------------------------------- Darstellung (A3)
   _loadLayout() {
     const home = this._homeId();
+    const run = (this._layoutRun = (this._layoutRun || 0) + 1);
     rkLayout(this._hass, home)
       .then((L) => {
+        if (run !== this._layoutRun) return; // inzwischen andere Wohnung gewählt
         if (JSON.stringify(L) === JSON.stringify(this._layout || {})) return;
         this._layout = L;
         this._sig = null;

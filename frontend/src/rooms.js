@@ -6,7 +6,7 @@ import { esc, escRe } from "./util.js";
 export const RK_COLORS = ["#ff7a45", "#4f9dff", "#2ec4a6", "#a78bfa", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
 
 // ---------------------------------------------------------------- Darstellung je Wohnung (A3)
-const RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false };
+const RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false, beta_settings: false };
 const RK_LAYOUT_CACHE = new Map();
 // Bereits geladene Darstellung (synchron lesbar) – für die Raumfarben in rkRooms (#125).
 const RK_LAYOUT_READY = new Map();
