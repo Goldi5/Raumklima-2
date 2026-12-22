@@ -1248,6 +1248,9 @@ async def test_health_meldet_automatik_modus(hass: HomeAssistant, setup, trv: Fa
     before = {i.code for i in ctrl.health_issues(dt_util.utcnow())}
     assert "trv_mode" not in before
 
+    # Gerät nimmt keine Befehle an und bleibt auf Auto. Sonst stellt Raumklima es sofort zurück auf
+    # „heat“ – seit neueren HA-Versionen schon während der Zustandsmeldung, also vor der Prüfung.
+    trv.connected = False
     trv.state = "auto"
     trv.push()
     codes = {i.code for i in ctrl.health_issues(dt_util.utcnow())}

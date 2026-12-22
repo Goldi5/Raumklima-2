@@ -19,13 +19,41 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: "3.13"
+          python-version: "3.14"
       - name: Testumgebung ohne feste HA-Version
+        # „pytest-homeassistant“ kommt aus dem HA-Projekt selbst und erscheint mit jeder HA-Version.
+        # Das alte „pytest-homeassistant-custom-component“ ist seit November 2026 eingestellt (Ende bei
+        # HA 2026.10.4). validate.yml nutzt es weiter für die gepinnte ältere HA-Version, deshalb wird
+        # der Paketname in den Tests nur hier im Lauf umgeschrieben. Nie beide zusammen installieren.
         run: |
           python -m pip install --upgrade pip
           grep -v "pytest-homeassistant-custom-component" requirements_test.txt > /tmp/req.txt
-          pip install -r /tmp/req.txt
-          pip install --upgrade pytest-homeassistant-custom-component
-          pip list | grep -E "homeassistant|pytest-homeassistant" || true
+          pip install --upgrade -r /tmp/req.txt pytest-homeassistant pytest-timeout
+          # Zweiter Durchgang mit der Versionsliste von HA: pip holt sonst neuere Bibliotheken, als HA
+          # selbst benutzt (z. B. habluetooth 10 statt 7), und alle Tests scheitern schon beim Start.
+          HA_LISTE=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
+          pip install -r /tmp/req.txt pytest-homeassistant pytest-timeout -c "$HA_LISTE"
+          grep -rl "pytest_homeassistant_custom_component" tests --include="*.py" \
+            | xargs -r sed -i "s/pytest_homeassistant_custom_component/pytest_homeassistant/g"
+      - name: Ist das wirklich die neueste HA-Version?
+        # pip nimmt still eine ältere HA-Version, wenn z. B. Python zu alt ist – der Lauf wäre dann grün,
+        # ohne Neues zu testen. Der Import stellt sicher, dass tests/ha nicht übersprungen wird.
+        run: |
+          python - <<'PY'
+          from importlib.metadata import version
+          import json
+          import sys
+          from urllib.request import urlopen
+
+          import pytest_homeassistant  # noqa: F401
+
+          installiert = version("homeassistant")
+          with urlopen("https://pypi.org/pypi/homeassistant/json", timeout=30) as antwort:
+              neueste = json.load(antwort)["info"]["version"]  # stabil, keine Beta
+          print(f"Installiert: HA {installiert}, neueste stabile: HA {neueste}, Python {sys.version.split()[0]}")
+          if installiert.split(".")[:2] != neueste.split(".")[:2]:
+              sys.exit(f"::error::Getestet würde HA {installiert}, aktuell ist {neueste} – Python-Version oder Testpaket veraltet")
+          PY
       - name: Tests
-        run: pytest tests -q -p no:logging
+        # no:respx: von pytest-homeassistant verlangt (HA muss httpx vor respx einrichten)
+        run: pytest tests -q -p no:logging -p no:respx
