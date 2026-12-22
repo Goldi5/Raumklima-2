@@ -21,11 +21,16 @@ export const BindMethods = {
     this._delegating = true;
     for (const type of ["click", "change", "input", "keydown"]) {
       this.shadowRoot.addEventListener(type, (ev) => {
+        // Erst alle Treffer sammeln, dann ausführen: ein Handler zeichnet oft neu, und was danach
+        // an derselben Stelle steht, war nicht gemeint.
+        const hits = [];
         for (let node = ev.target; node && node !== this.shadowRoot; node = node.parentNode) {
           if (node.nodeType !== 1) continue;
-          for (const h of this._handlers || []) {
-            if (h.type === type && node.matches(h.sel)) h.make(node)(ev);
-          }
+          const run = (this._handlers || []).filter((h) => h.type === type && node.matches(h.sel)).map((h) => h.make(node));
+          if (run.length) hits.push(run);
+        }
+        for (const run of hits) {
+          run.forEach((fn) => fn(ev));
           if (ev.cancelBubble) break;
         }
       });

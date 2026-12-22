@@ -368,64 +368,97 @@ export function rkStableAttrs(attrs) {
   }
   return out;
 }
-// ---------------------------------------------------------------- Sanftes Aktualisieren
-// Ein neuer Messwert soll nur die eine Zahl ändern, nicht die ganze Karte neu aufbauen (Flackern, Icons laden neu).
-// Dafür wird das neue HTML mit dem zuletzt gezeichneten verglichen und nur der Unterschied übertragen. Erlaubt sind
-// Text, Aussehen und reine Anzeige-Elemente. Ändert sich etwas Bedienbares (data-…, Knöpfe, Felder), wird voll
-// gezeichnet, damit alle Klick-Handler sicher passen.
-const RK_SOFT_ATTRS = new Set([
-  "style", "class", "title", "aria-label", "icon", "d", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "points", "transform",
-  "width", "height", "viewBox", "fill", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-width", "opacity", "offset",
-]);
-const RK_ACTIVE_TAGS = new Set(["BUTTON", "INPUT", "SELECT", "TEXTAREA", "DETAILS", "SUMMARY", "A", "LABEL"]);
-function rkPassive(node) {
-  if (node.nodeType !== 1) return true;
-  if (RK_ACTIVE_TAGS.has(node.tagName)) return false;
-  for (const a of node.attributes) if (a.name.startsWith("data-") || a.name === "id") return false;
-  return [...node.childNodes].every(rkPassive);
+// ---------------------------------------------------------------- Zeichnen ohne Neuaufbau
+// Das neue HTML wird mit dem vorhandenen Inhalt verglichen, geändert wird nur, was wirklich anders ist. Ein neuer
+// Messwert tauscht eine Zahl, ein Schalter nur diesen Schalter; der Rest bleibt stehen (kein Flackern, Aufklapper,
+// Fokus und Scrollstand bleiben). Klicks deshalb immer über rkBind() oder einen Verteiler an der Wurzel anbinden.
+//
+// data-rkown: Inhalt füllt die Karte selbst nach dem Zeichnen (Entscheidungsliste, Kurven-Tooltip) – nicht anfassen.
+// Werte dieser data-Felder wechseln am selben Knopf; alle anderen gehören zu seiner Identität.
+const RK_VALUE_DATA = new Set(["data-val", "data-v", "data-cur", "data-open"]);
+const RK_KEEP_ATTR = /^(class|style|title|icon|id|hidden|disabled|role|tabindex|aria-.*|data-.*)$/;
+const rkOwnDetails = (d) => d.hasAttribute("data-more") || d.hasAttribute("data-schedcollapse") || d.hasAttribute("data-mailbox");
+// Gleiche Kennung = dasselbe Element. Sonst wird ersetzt statt umgebaut, damit ein Knopf nie zu einem anderen wird.
+function rkIdent(n) {
+  if (n.nodeType !== 1) return n.nodeName;
+  const data = n.getAttributeNames().filter((a) => a.startsWith("data-")).sort()
+    .map((a) => (RK_VALUE_DATA.has(a) ? a : `${a}=${n.getAttribute(a)}`));
+  const cls = (n.getAttribute("class") || "").trim().split(/\s+/)[0];
+  return [n.nodeName, n.id || "", n.getAttribute("type") || "", cls, ...data].join("|");
 }
-// Sammelt die nötigen Änderungen in ``ops``; false = nur voll zeichnen ist sicher.
-function rkDiff(old, next, live, ops) {
-  if (old.isEqualNode(next)) return true;
-  if (!live || old.nodeName !== next.nodeName || live.nodeName !== old.nodeName) return false;
-  if (old.nodeType !== 1) {
-    ops.push(() => { live.nodeValue = next.nodeValue; });
-    return true;
+function rkMorphNode(live, next, quiet) {
+  if (live.isEqualNode(next)) return;
+  if (live.nodeType !== 1) {
+    if (live.nodeValue !== next.nodeValue) live.nodeValue = next.nodeValue;
+    return;
   }
-  for (const name of new Set([...old.getAttributeNames(), ...next.getAttributeNames()])) {
+  if (next.hasAttribute("data-rkown")) return;
+  if (live._rkOptions) {
+    if (quiet) return; // Auswahlliste ist gerade gefiltert
+    delete live._rkOptions;
+  }
+  const custom = live.nodeName.includes("-");
+  const keepOpen = live.nodeName === "DETAILS" && !rkOwnDetails(next);
+  for (const name of live.getAttributeNames()) {
+    if (next.hasAttribute(name) || (name === "open" && keepOpen)) continue;
+    if (custom && !RK_KEEP_ATTR.test(name)) continue; // hat das Bauteil von Home Assistant selbst gesetzt
+    live.removeAttribute(name);
+    if (name === "checked") live.checked = false;
+    if (name === "selected") live.selected = false;
+  }
+  for (const name of next.getAttributeNames()) {
     const v = next.getAttribute(name);
-    if (old.getAttribute(name) === v) continue;
-    if (!RK_SOFT_ATTRS.has(name)) return false;
-    // Von der Karte selbst nachträglich ein-/ausgeblendet oder markiert: nicht überschreiben
-    if (name === "class" && live.getAttribute("class") !== old.getAttribute("class")) return false;
-    if (name === "style" && live.style.display !== old.style.display) return false;
-    ops.push(() => (v === null ? live.removeAttribute(name) : live.setAttribute(name, v)));
+    if (live.getAttribute(name) === v || (name === "open" && keepOpen)) continue;
+    live.setAttribute(name, v);
+    if (name === "value" && live.nodeName === "INPUT") live.value = v;
+    if (name === "checked") live.checked = true;
+    if (name === "selected") live.selected = true;
   }
-  return rkDiffChildren(old, next, live, ops);
+  rkMorphChildren(live, next, quiet);
 }
-function rkDiffChildren(old, next, live, ops) {
-  const a = [...old.childNodes], b = [...next.childNodes], l = [...live.childNodes];
-  if (a.length === b.length && a.every((n, i) => n.isEqualNode(b[i]))) return true;
-  // Nur Text darin (z. B. laufende Uhrzeit, die der Sekundentakt selbst überschreibt)
-  if ([...a, ...b, ...l].every((n) => n.nodeType === 3)) {
-    ops.push(() => { live.textContent = next.textContent; });
-    return true;
-  }
-  if (l.length !== a.length) return false; // Inhalt wurde anderswo verändert
-  if (a.length === b.length) return a.every((n, i) => rkDiff(n, b[i], l[i], ops));
-  // Etwas kam dazu oder fiel weg: gleichen Anfang und gleiches Ende stehen lassen
+function rkMorphChildren(live, next, quiet) {
+  let a = [...live.childNodes], b = [...next.childNodes];
+  // gleicher Anfang und gleiches Ende bleiben unberührt (z. B. 300 Protokollzeilen unter einer neuen)
   let s = 0, e = 0;
   const min = Math.min(a.length, b.length);
   while (s < min && a[s].isEqualNode(b[s])) s++;
   while (e < min - s && a[a.length - 1 - e].isEqualNode(b[b.length - 1 - e])) e++;
-  const gone = a.slice(s, a.length - e), added = b.slice(s, b.length - e);
-  if (![...gone, ...added].every(rkPassive)) return false;
-  const before = l[a.length - e] || null;
-  ops.push(() => {
-    l.slice(s, a.length - e).forEach((n) => n.remove());
-    added.forEach((n) => live.insertBefore(document.importNode(n, true), before));
+  const end = e ? a[a.length - e] : null;
+  a = a.slice(s, a.length - e);
+  b = b.slice(s, b.length - e);
+  if (!a.length && !b.length) return;
+  const pool = new Map();
+  for (const n of a) {
+    const k = rkIdent(n);
+    if (pool.has(k)) pool.get(k).push(n); else pool.set(k, [n]);
+  }
+  const pairs = b.map((n) => [n, (pool.get(rkIdent(n)) || []).shift() || null]);
+  for (const rest of pool.values()) rest.forEach((n) => n.remove());
+  let at = s ? live.childNodes[s] || null : live.firstChild;
+  for (const [n, old] of pairs) {
+    if (!old) { live.insertBefore(document.importNode(n, true), at || end); continue; }
+    if (old === at) at = at.nextSibling;
+    else live.insertBefore(old, at || end);
+    rkMorphNode(old, n, quiet);
+  }
+}
+// Felder nach einer Eingabe wieder auf den gespeicherten Stand setzen – wie bei einem frischen Aufbau.
+// Halb ausgefüllte (data-draft, #92) und das gerade benutzte Feld bleiben.
+function rkResetFields(root) {
+  const active = root.activeElement;
+  root.querySelectorAll("input,select,textarea").forEach((el) => {
+    if (el === active || el.type === "file" || el.closest("[data-rkown]") || (el.hasAttribute("data-draft") && el.value)) return;
+    if (el.nodeName === "SELECT") {
+      const i = [...el.options].findIndex((o) => o.hasAttribute("selected"));
+      const want = i < 0 ? (el.options.length ? 0 : -1) : i;
+      if (el.selectedIndex !== want) el.selectedIndex = want;
+    } else if (el.type === "checkbox" || el.type === "radio") {
+      if (el.checked !== el.hasAttribute("checked")) el.checked = el.hasAttribute("checked");
+    } else {
+      const want = el.nodeName === "TEXTAREA" ? el.textContent : el.getAttribute("value") || "";
+      if (el.value !== want) el.value = want;
+    }
   });
-  return true;
 }
 function rkParse(html) {
   const tpl = typeof document !== "undefined" && document.createElement ? document.createElement("template") : null;
@@ -433,24 +466,41 @@ function rkParse(html) {
   tpl.innerHTML = html;
   return tpl.content;
 }
-
-// Karte zeichnen, ohne dass die Seite nach oben springt: Höhe halten, Scrollposition merken.
-// Mit ``soft`` werden nur Unterschiede übertragen. Rückgabe (und host._rkKept): true = die Elemente und
-// ihre Klick-Handler stehen noch, nicht neu binden.
-export function rkPaint(host, html, soft = false) {
-  const root = host.shadowRoot;
+/** Inhalt eines Elements auf neues HTML bringen, ohne Gleiches anzufassen. */
+export function rkMorph(el, html, quiet = false) {
   const tree = rkParse(html);
-  const prev = host._rkTree;
-  host._rkTree = tree;
-  host._rkKept = false;
-  if (soft && tree && prev && root.firstChild) {
-    const ops = [];
-    if (rkDiffChildren(prev, tree, root, ops)) {
-      ops.forEach((op) => op());
-      host._rkKept = true;
-      return true;
+  if (!tree) { el.innerHTML = html; return; }
+  rkMorphChildren(el, tree, quiet);
+}
+/** Ereignis anbinden. Nach jedem Zeichnen neu aufrufen: ersetzt die alte Bindung, löst nie doppelt aus. */
+export function rkBind(host, el, type, fn) {
+  const all = el._rkOn || (el._rkOn = {});
+  if (!all[type]) {
+    all[type] = { gen: null, fns: [] };
+    el.addEventListener(type, (ev) => {
+      const h = all[type];
+      if (h.gen === host._rkGen) [...h.fns].forEach((f) => f(ev));
+    });
+  }
+  if (all[type].gen !== host._rkGen) all[type] = { gen: host._rkGen, fns: [] };
+  all[type].fns.push(fn);
+}
+
+// Karte zeichnen, ohne dass die Seite springt. ``quiet``: neue Daten ohne Zutun des Nutzers, Eingaben nicht anfassen.
+export function rkPaint(host, html, quiet = false) {
+  const root = host.shadowRoot;
+  host._rkGen = (host._rkGen || 0) + 1;
+  if (root.firstChild && root.firstChild.nodeType) {
+    const tree = rkParse(html);
+    if (tree) {
+      const y = window.scrollY;
+      rkMorphChildren(root, tree, quiet);
+      if (!quiet) rkResetFields(root);
+      if (window.scrollY !== y) window.scrollTo(0, y);
+      return;
     }
   }
+  // erstes Zeichnen (oder Umgebung ohne <template>)
   const h = host.offsetHeight;
   const y = window.scrollY;
   const scrollers = [];
@@ -488,7 +538,6 @@ export function rkPaint(host, html, soft = false) {
   for (const [el, top] of scrollers) if (el.scrollTop !== top) el.scrollTop = top;
   clearTimeout(host._rkHold);
   host._rkHold = setTimeout(() => { host.style.minHeight = ""; }, 600);
-  return false;
 }
 // Scrollt jemand gerade? Dann nicht neu zeichnen – sonst kämpft das Neuzeichnen gegen das Scrollen.
 let rkLastScroll = 0;

@@ -1,4 +1,4 @@
-import { DASH_STYLES, STYLES, esc, fmt, loc, rkHomeId, rkPaint, setLang, t, toneVar } from "../shared.js";
+import { DASH_STYLES, STYLES, esc, fmt, loc, rkHomeId, rkBind, rkPaint, setLang, t, toneVar } from "../shared.js";
 
 const SOURCES = {
   auto: "automatisch",
@@ -133,6 +133,7 @@ const ENERGY_STYLES = `
 `;
 
 export class RaumklimaEnergyCard extends HTMLElement {
+
   set _html(html) { rkPaint(this, html); }
 
   static getConfigForm() {
@@ -684,27 +685,27 @@ export class RaumklimaEnergyCard extends HTMLElement {
         </div>
         ${body}
       </ha-card>`;
-    this.shadowRoot.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => {
+    this.shadowRoot.querySelectorAll("[data-days]").forEach((b) => rkBind(this, b, "click", () => {
       this._days = Number(b.dataset.days);
       this._sel = null;
       this._load();
     }));
-    this.shadowRoot.querySelectorAll("[data-help]").forEach((b) => b.addEventListener("click", (ev) => {
+    this.shadowRoot.querySelectorAll("[data-help]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       this._help = this._help || new Set();
       const k = b.dataset.help;
       if (this._help.has(k)) this._help.delete(k); else this._help.add(k);
       this._render();
     }));
-    this.shadowRoot.querySelectorAll("[data-day]").forEach((g) => g.addEventListener("click", () => {
+    this.shadowRoot.querySelectorAll("[data-day]").forEach((g) => rkBind(this, g, "click", () => {
       const i = Number(g.getAttribute("data-day"));
       this._sel = this._sel === i ? null : i;
       this._render();
     }));
     // Aufgeklappt bleibt aufgeklappt – die Karte zeichnet bei jedem HA-Update neu.
     const raw = this.shadowRoot.querySelector("details.eraw");
-    if (raw) raw.addEventListener("toggle", () => { this._rawOpen = raw.open; });
-    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () =>
+    if (raw) rkBind(this, raw, "toggle", () => { this._rawOpen = raw.open; });
+    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => rkBind(this, b, "click", () =>
       this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
   }
 }

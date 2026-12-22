@@ -1,5 +1,5 @@
 import { RK_VERSION } from "../version.js";
-import { HISTORY_STYLES, ISSUE_STYLES, REPORT_STYLES, ROOM_COLORS, SETTINGS_STYLES, STYLES, esc, fmt, loc, rkIssueList, rkHomeId, rkLayout, rkPretty, rkRooms, rkRoomsOrdered, rkScrolling, rkTime, setLang, t, toneVar, rkPaint } from "../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, REPORT_STYLES, ROOM_COLORS, SETTINGS_STYLES, STYLES, esc, fmt, loc, rkIssueList, rkHomeId, rkLayout, rkPretty, rkRooms, rkRoomsOrdered, rkScrolling, rkTime, setLang, t, toneVar, rkBind, rkPaint } from "../shared.js";
 
 
 export class RaumklimaReportCard extends HTMLElement {
@@ -114,10 +114,10 @@ export class RaumklimaReportCard extends HTMLElement {
         ${body}
         ${this._pdfSection()}
       </ha-card>`;
-    this.shadowRoot.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => { this._period = b.dataset.p; this._render(); }));
-    this.shadowRoot.querySelectorAll("[data-csv]").forEach((b) => b.addEventListener("click", () => this._csv()));
-    this.shadowRoot.querySelectorAll("[data-mkpdf]").forEach((b) => b.addEventListener("click", () => this._makePdf(b.dataset.mkpdf)));
-    this.shadowRoot.querySelectorAll("[data-pdf]").forEach((b) => b.addEventListener("click", () => this._download(b.dataset.pdf, b.dataset.file)));
+    this.shadowRoot.querySelectorAll("[data-p]").forEach((b) => rkBind(this, b, "click", () => { this._period = b.dataset.p; this._render(); }));
+    this.shadowRoot.querySelectorAll("[data-csv]").forEach((b) => rkBind(this, b, "click", () => this._csv()));
+    this.shadowRoot.querySelectorAll("[data-mkpdf]").forEach((b) => rkBind(this, b, "click", () => this._makePdf(b.dataset.mkpdf)));
+    this.shadowRoot.querySelectorAll("[data-pdf]").forEach((b) => rkBind(this, b, "click", () => this._download(b.dataset.pdf, b.dataset.file)));
   }
 
   _pdfSection() {

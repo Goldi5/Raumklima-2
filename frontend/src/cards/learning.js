@@ -1,7 +1,8 @@
-import { DASH_STYLES, STYLES, esc, fmt, rkChanged, rkHomeId, rkLayout, rkPaint, rkRooms, rkRoomsOrdered, setLang, t, toneVar } from "../shared.js";
+import { DASH_STYLES, STYLES, esc, fmt, rkChanged, rkHomeId, rkLayout, rkBind, rkPaint, rkRooms, rkRoomsOrdered, setLang, t, toneVar } from "../shared.js";
 
 export class RaumklimaLearningCard extends HTMLElement {
-  set _html(html) { rkPaint(this, html, true); }
+
+  set _html(html) { rkPaint(this, html); }
 
   static getConfigForm() {
     return {
@@ -148,8 +149,7 @@ export class RaumklimaLearningCard extends HTMLElement {
         ${body}
         <div class="dnote">${t("Lernen ist lesend: Raumklima zeigt hier nur, was es aus den letzten Wochen gelernt hat.")}</div>
       </ha-card>`;
-    if (this._rkKept) return;
-    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () =>
+    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => rkBind(this, b, "click", () =>
       this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
   }
 }

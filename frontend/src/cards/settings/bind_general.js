@@ -1,6 +1,6 @@
 // Einstellungen-Karte – Ereignisse: Navigation, Räume kopieren/zurücksetzen, Werte und Schalter.
 // Teil von _bind() (siehe bind.js); Methoden der Klasse RaumklimaSettingsCard.
-import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkBind, rkMorph, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
 import { HELP } from "../../help.js";
 import { RK_NUM } from "../../fields.js";
 import { getLang } from "../../i18n.js";
@@ -27,7 +27,7 @@ export const BindGeneralMethods = {
       this._sig = null;
       this._render();
     });
-    on("click", "[data-nav2]", () => {
+    on("click", "[data-nav2]", () => () => {
       this._onboardLeave();
       this._nav2 = !this._nav2;
       this._group = null;
@@ -171,10 +171,10 @@ export const BindGeneralMethods = {
       this._render();
     });
     const search = this.shadowRoot.querySelector("#rks");
-    if (search) search.addEventListener("input", () => {
+    if (search) rkBind(this, search, "input", () => {
       this._search = search.value;
       const body = this.shadowRoot.getElementById("rkbody");
-      if (body) { body.innerHTML = this._bodyHtml(); this._rkTree = null; this._filter(); }
+      if (body) { rkMorph(body, this._bodyHtml()); this._filter(); }
       else this._filter();
     });
     on("click", "[data-tgl]", (el) => () => this._hass.callService("switch", "toggle", { entity_id: el.dataset.tgl }));

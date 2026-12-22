@@ -1,6 +1,6 @@
 // Einstellungen-Karte – Ereignisse: Auswahlen, Layout, Zeiten, Zentrale, Dashboards, Einrichtung.
 // Teil von _bind() (siehe bind.js); Methoden der Klasse RaumklimaSettingsCard.
-import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkBind, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
 import { HELP } from "../../help.js";
 import { RK_NUM } from "../../fields.js";
 import { getLang } from "../../i18n.js";
@@ -21,18 +21,18 @@ export const BindHubMethods = {
     const tpop = this.shadowRoot.querySelector("[data-tpick]");
     if (tpop) {
       let tid = 0;
-      ["[data-twh]", "[data-twmn]"].forEach((sel) => tpop.querySelector(sel).addEventListener("scroll", () => {
+      ["[data-twh]", "[data-twmn]"].forEach((sel) => rkBind(this, tpop.querySelector(sel), "scroll", () => {
         clearTimeout(tid);
         tid = setTimeout(() => this._timeSync(tpop), 90);
       }));
       // Antippen einer Zahl im Rad: dorthin drehen (sonst ginge nur Wischen)
-      tpop.querySelectorAll("[data-th], [data-tm]").forEach((b) => b.addEventListener("click", () => {
+      tpop.querySelectorAll("[data-th], [data-tm]").forEach((b) => rkBind(this, b, "click", () => {
         const wheel = b.parentElement;
         const i = Number(b.dataset.th ?? b.dataset.tm);
         if (wheel.scrollTo) wheel.scrollTo({ top: i * 40, behavior: "smooth" }); else wheel.scrollTop = i * 40;
       }));
-      tpop.querySelector("[data-tclose]").addEventListener("click", () => { tpop.hidden = true; if (this._tp) this._tp.open = false; });
-      tpop.querySelector("[data-tok]").addEventListener("click", () => {
+      rkBind(this, tpop.querySelector("[data-tclose]"), "click", () => { tpop.hidden = true; if (this._tp) this._tp.open = false; });
+      rkBind(this, tpop.querySelector("[data-tok]"), "click", () => {
         const v = rkTimeValue(tpop.querySelector("[data-tin]").value);
         if (!v) { this._flash(t("Bitte Uhrzeit als HH:MM eingeben")); return; }
         const key = this._tp && this._tp.key;
@@ -42,7 +42,7 @@ export const BindHubMethods = {
         if (/^(sched|air):/.test(key)) this._setWinTime(key, v);
         else this._setHub({ [key]: v + ":00" }, 200);
       });
-      tpop.querySelector("[data-tin]").addEventListener("input", (ev) => {
+      rkBind(this, tpop.querySelector("[data-tin]"), "input", (ev) => {
         if (this._tp) this._tp.text = ev.target.value;
         const v = rkTimeValue(ev.target.value);
         if (!v) return;

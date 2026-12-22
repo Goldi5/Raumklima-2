@@ -145,6 +145,7 @@ export const OnboardingMethods = {
     if (!root || !this._onboard) return;
     root.querySelectorAll("[data-onb]").forEach((el) => {
       const key = el.dataset.onb;
+      if (el._rkOptions && !el.value) return; // Suchfeld ohne Treffer: bisherige Auswahl behalten
       if (el.type === "checkbox") this._onboard.data[key] = !!el.checked;
       else if (el.dataset.onbtype === "toggle") this._onboard.data[key] = el.classList.contains("on");
       else if (el.multiple) this._onboard.data[key] = Array.from(el.selectedOptions || []).map((o) => o.value).filter(Boolean);

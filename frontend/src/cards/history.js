@@ -1,4 +1,4 @@
-import { HISTORY_STYLES, SEG, STYLES, esc, fmt, loc, rkHomeId, rkLayout, rkRooms, rkRoomsOrdered, rkTime, setLang, t, toneVar, rkPaint } from "../shared.js";
+import { HISTORY_STYLES, SEG, STYLES, esc, fmt, loc, rkHomeId, rkLayout, rkRooms, rkRoomsOrdered, rkTime, setLang, t, toneVar, rkBind, rkPaint } from "../shared.js";
 
 
 /** Raumauswahl im Verlauf (#97): Tipp zeigt nur diesen Raum (nochmal: alle), ``additive`` schaltet um. */
@@ -15,8 +15,7 @@ export function rkSoloToggle(hidden, allIds, id, additive) {
 
 export class RaumklimaHistoryCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  // Kommt nur ein neuer Zustand (keine neuen Verlaufsdaten), genügt das Austauschen der Werte
-  set _html(html) { rkPaint(this, html, !!this._quiet); }
+  set _html(html) { rkPaint(this, html); }
   static getConfigForm() {
     return {
       schema: [
@@ -172,19 +171,18 @@ export class RaumklimaHistoryCard extends HTMLElement {
   }
 
   _bind() {
-    if (this._rkKept) return;
-    this.shadowRoot.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { this._hours = parseInt(b.dataset.h, 10); this._data = null; this._draw(); this._load(); }));
+    this.shadowRoot.querySelectorAll("[data-h]").forEach((b) => rkBind(this, b, "click", () => { this._hours = parseInt(b.dataset.h, 10); this._draw(); this._load(); }));
     const all = () => [...this.shadowRoot.querySelectorAll("[data-room]")].map((x) => x.dataset.room);
     this.shadowRoot.querySelectorAll("[data-room]").forEach((b) => {
       // Tipp: nur diesen Raum zeigen (nochmal: alle). Lang drücken / Strg / Umschalt: dazu oder weg (#97)
       let timer = null;
       let long = false;
-      b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; }, 500); });
+      rkBind(this, b, "pointerdown", () => { long = false; timer = setTimeout(() => { long = true; }, 500); });
       const clear = () => { clearTimeout(timer); timer = null; };
-      b.addEventListener("pointerup", clear);
-      b.addEventListener("pointerleave", clear);
-      b.addEventListener("contextmenu", (ev) => ev.preventDefault());
-      b.addEventListener("click", (ev) => {
+      rkBind(this, b, "pointerup", clear);
+      rkBind(this, b, "pointerleave", clear);
+      rkBind(this, b, "contextmenu", (ev) => ev.preventDefault());
+      rkBind(this, b, "click", (ev) => {
         const additive = long || ev.ctrlKey || ev.metaKey || ev.shiftKey;
         long = false;
         this._hidden = rkSoloToggle(this._hidden, all(), b.dataset.room, additive);
@@ -192,14 +190,13 @@ export class RaumklimaHistoryCard extends HTMLElement {
       });
     });
     const allBtn = this.shadowRoot.querySelector("[data-allrooms]");
-    if (allBtn) allBtn.addEventListener("click", () => { this._hidden = new Set(); this._draw(); });
+    if (allBtn) rkBind(this, allBtn, "click", () => { this._hidden = new Set(); this._draw(); });
   }
 
   _draw(liveOnly) {
     if (!this._hass || !this._rooms) return;
     if (liveOnly && this._lastDraw && Date.now() - this._lastDraw < 30000) return; // Live-Updates drosseln
     this._lastDraw = Date.now();
-    this._quiet = !!liveOnly;
     if (this._config.mode === "timeline") return this._drawTimeline();
     return this._drawLines();
   }
@@ -244,17 +241,16 @@ export class RaumklimaHistoryCard extends HTMLElement {
     }).join("");
     const bandSvg = `<rect class="band" x="${padL}" width="${W - padL - padR}" y="${y(band[1])}" height="${y(band[0]) - y(band[1])}" rx="6"/><text class="bandlab" x="${W - padR - 6}" y="${y(band[1]) + 13}" text-anchor="end">${t("Wohlfühlbereich")}</text>`;
     const body = series.length
-      ? `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs}</defs>${bandSvg}<g class="grid">${grid}</g>${xl}${paths}<line class="hover-line" x1="0" x2="0" y1="${padT}" y2="${H - padB}" style="display:none"/></svg><div class="tip" style="display:none"></div>`
+      ? `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs}</defs>${bandSvg}<g class="grid">${grid}</g>${xl}${paths}<line class="hover-line" data-rkown x1="0" x2="0" y1="${padT}" y2="${H - padB}" style="display:none"/></svg><div class="tip" data-rkown style="display:none"></div>`
       : `<div class="empty">${this._error ? t("Verlauf nicht verfügbar: {e}", { e: this._error }) : t("Keine Daten im Zeitraum")}</div>`;
     this._html = this._shell(`<div class="legend">${legend}</div><div class="chart" style="--h:${H}px">${body}</div>`);
     this._bind();
-    if (this._rkKept) return;
     const chart = this.shadowRoot.querySelector(".chart");
     const svg = chart.querySelector("svg");
     if (!svg) return;
     const hl = svg.querySelector(".hover-line"), tip = chart.querySelector(".tip");
     const near = (pts, ts) => { let best = null; for (const p of pts) if (!best || Math.abs(p[0] - ts) < Math.abs(best[0] - ts)) best = p; return best; };
-    chart.addEventListener("mousemove", (ev) => {
+    rkBind(this, chart, "mousemove", (ev) => {
       const rect = svg.getBoundingClientRect();
       const px = ((ev.clientX - rect.left) / rect.width) * W;
       if (px < padL || px > W - padR) { hl.style.display = "none"; tip.style.display = "none"; return; }
@@ -266,7 +262,7 @@ export class RaumklimaHistoryCard extends HTMLElement {
       const left = ev.clientX - chart.getBoundingClientRect().left;
       tip.style.left = `${left > chart.clientWidth / 2 ? left - tip.offsetWidth - 14 : left + 14}px`;
     });
-    chart.addEventListener("mouseleave", () => { hl.style.display = "none"; tip.style.display = "none"; });
+    rkBind(this, chart, "mouseleave", () => { hl.style.display = "none"; tip.style.display = "none"; });
   }
 
   _drawTimeline() {

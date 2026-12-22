@@ -1,4 +1,4 @@
-import { HISTORY_STYLES, REPORT_STYLES, SETTINGS_STYLES, STYLES, esc, escRe, loc, rkHomeId, rkLayout, rkRooms, rkRoomsOrdered, rkTime, setLang, t, tmap, toneVar, rkPaint } from "../shared.js";
+import { HISTORY_STYLES, REPORT_STYLES, SETTINGS_STYLES, STYLES, esc, escRe, loc, rkHomeId, rkLayout, rkRooms, rkRoomsOrdered, rkTime, setLang, t, tmap, toneVar, rkBind, rkPaint } from "../shared.js";
 
 const RK_LOG_CATS = tmap({
   presence: ["Anwesenheit", "mdi:home-account", "eco"],
@@ -60,7 +60,7 @@ export function rkLogRoomToggle(sel, allIds, id, additive) {
 
 export class RaumklimaLogCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html, true); }
+  set _html(html) { rkPaint(this, html); }
   static getConfigForm() {
     return { schema: [{ name: "title", selector: { text: {} } }, { name: "strip_prefix", selector: { text: {} } }, { name: "entity", selector: { entity: { domain: "climate", integration: "raumklima" } } }] };
   }
@@ -193,7 +193,7 @@ export class RaumklimaLogCard extends HTMLElement {
       const meta = RK_LOG_CATS[e.cat] || [e.cat, "mdi:information-outline", "off"];
       const room = this._roomOf(e);
       const roomName = room ? room.name : e.room ? this._strip(e.room) : null;
-      html += `<div class="ev ${e.lvl === "warn" ? "warn" : ""} ${this._fresh && this._fresh.has && this._fresh.has(e.id) ? "new" : ""}" style="--c:${toneVar(meta[2])}">
+      html += `<div class="ev ${e.lvl === "warn" ? "warn" : ""} ${this._fresh && this._fresh.has && this._fresh.has(e.id) ? "new" : ""}" data-k="${esc(String(e.id))}" style="--c:${toneVar(meta[2])}">
         <div class="tm">${rkTime(d, { hour: "2-digit", minute: "2-digit" })}</div>
         <div class="ic" title="${meta[0]}"><ha-icon icon="${meta[1]}"></ha-icon></div>
         <div class="bd"><div class="ms">${roomName ? `<span class="rm" style="--rc:${room ? room.color : "var(--rk-off)"}">${esc(roomName)}</span>` : ""}${esc(this._strip(e.msg))}${e.n > 1 ? ` <span class="rep" title="${t("zuletzt {t}", { t: rkTime(new Date(e.t_last || e.t)) })}">×${e.n} · ${t("bis {t}", { t: rkTime(new Date(e.t_last || e.t), { hour: "2-digit", minute: "2-digit" }) })}</span>` : ""}</div>
@@ -222,7 +222,6 @@ export class RaumklimaLogCard extends HTMLElement {
         ${empty}${html}
         ${this._entries.length && !this._end ? `<div class="more"><button class="btn" data-more><ha-icon icon="mdi:history"></ha-icon>${t("Ältere laden")}</button></div>` : ""}
       </ha-card>`;
-    if (this._rkKept) return;
     const $ = (s) => this.shadowRoot.querySelectorAll(s);
     // Tipp: nur diesen Raum zeigen (nochmal: alle). „Alle Räume“ hebt auf.
     // Lang drücken / Strg / Umschalt: dazu oder weg (#97)
@@ -230,12 +229,12 @@ export class RaumklimaLogCard extends HTMLElement {
     $("[data-room]").forEach((b) => {
       let timer = null;
       let long = false;
-      b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; }, 500); });
+      rkBind(this, b, "pointerdown", () => { long = false; timer = setTimeout(() => { long = true; }, 500); });
       const clear = () => { clearTimeout(timer); timer = null; };
-      b.addEventListener("pointerup", clear);
-      b.addEventListener("pointerleave", clear);
-      b.addEventListener("contextmenu", (ev) => ev.preventDefault());
-      b.addEventListener("click", (ev) => {
+      rkBind(this, b, "pointerup", clear);
+      rkBind(this, b, "pointerleave", clear);
+      rkBind(this, b, "contextmenu", (ev) => ev.preventDefault());
+      rkBind(this, b, "click", (ev) => {
         const id = b.dataset.room;
         const additive = long || ev.ctrlKey || ev.metaKey || ev.shiftKey;
         long = false;
@@ -243,11 +242,11 @@ export class RaumklimaLogCard extends HTMLElement {
         this._save(); this._render(); this._load();
       });
     });
-    $("[data-cat]").forEach((b) => b.addEventListener("click", () => { const c = b.dataset.cat; this._cats.has(c) ? this._cats.delete(c) : this._cats.add(c); this._save(); this._render(); this._load(); }));
-    $("[data-more]").forEach((b) => b.addEventListener("click", () => this._load(true)));
-    $("[data-showall]").forEach((b) => b.addEventListener("click", () => { this._cats = new Set(Object.keys(RK_LOG_CATS)); this._roomSel = new Set(); this._hiddenNew = 0; this._save(); this._load(); }));
+    $("[data-cat]").forEach((b) => rkBind(this, b, "click", () => { const c = b.dataset.cat; this._cats.has(c) ? this._cats.delete(c) : this._cats.add(c); this._save(); this._render(); this._load(); }));
+    $("[data-more]").forEach((b) => rkBind(this, b, "click", () => this._load(true)));
+    $("[data-showall]").forEach((b) => rkBind(this, b, "click", () => { this._cats = new Set(Object.keys(RK_LOG_CATS)); this._roomSel = new Set(); this._hiddenNew = 0; this._save(); this._load(); }));
     const s = this.shadowRoot.querySelector(".srch");
-    s.addEventListener("input", () => { this._q = s.value; clearTimeout(this._qt); this._qt = setTimeout(() => this._render(), 250); });
+    rkBind(this, s, "input", () => { this._q = s.value; clearTimeout(this._qt); this._qt = setTimeout(() => this._render(), 250); });
     if (focus) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   }
 }

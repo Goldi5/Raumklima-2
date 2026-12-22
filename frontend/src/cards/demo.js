@@ -1,4 +1,4 @@
-import { DASH_STYLES, STYLES, esc, fmt, rkPaint, setLang, t, toneVar } from "../shared.js";
+import { DASH_STYLES, STYLES, esc, fmt, rkBind, rkPaint, setLang, t, toneVar } from "../shared.js";
 
 const STATUS = {
   heating: { label: "Heizt", icon: "mdi:fire", tone: "heat" },
@@ -14,6 +14,7 @@ const SAMPLE = [
 ];
 
 export class RaumklimaDemoCard extends HTMLElement {
+
   set _html(html) { rkPaint(this, html); }
   static getConfigForm() {
     return { schema: [{ name: "title", selector: { text: {} } }] };
@@ -78,10 +79,10 @@ export class RaumklimaDemoCard extends HTMLElement {
         <div class="dlrow">${rooms}</div>
         <div class="dnote">${t("Alles hier ist simuliert – ohne Home-Assistant-Entitäten und ohne persönliche Daten.")}</div>
       </ha-card>`;
-    this.shadowRoot.querySelectorAll("[data-demo-step]").forEach((b) => b.addEventListener("click", () => {
+    this.shadowRoot.querySelectorAll("[data-demo-step]").forEach((b) => rkBind(this, b, "click", () => {
       const [id, delta] = b.dataset.demoStep.split("|");
       this._step(id, Number(delta));
     }));
-    this.shadowRoot.querySelectorAll("[data-demo-window]").forEach((b) => b.addEventListener("click", () => this._window(b.dataset.demoWindow)));
+    this.shadowRoot.querySelectorAll("[data-demo-window]").forEach((b) => rkBind(this, b, "click", () => this._window(b.dataset.demoWindow)));
   }
 }

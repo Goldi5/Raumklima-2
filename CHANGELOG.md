@@ -1,3 +1,12 @@
+## 2.0.4b31 – 2026-12-22
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- Auch beim Umstellen baut sich die Oberfläche nicht mehr neu auf. Ein Schalter ändert nur noch diesen Schalter, „Gespeichert“ blendet sich nur ein und aus, Verlauf, Bericht und Energie tauschen nur Kurven und Zahlen. Aufgeklappte Abschnitte, Scrollstand und halb ausgefüllte Felder bleiben dabei stehen. Größere Teile wechseln nur noch, wenn du einen anderen Bereich oder Raum öffnest.
+- Beim Wechsel zwischen 6 h, 24 h und 7 Tagen bleibt die alte Kurve stehen, bis die neuen Daten da sind.
+- Im Einrichtungsassistenten ging eine Auswahl verloren, wenn das Suchfeld darüber keinen Treffer hatte.
+
 ## 2.0.4b30 – 2026-12-22
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

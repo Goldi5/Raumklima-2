@@ -1,8 +1,8 @@
-import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK_VERSION, rkLayout, rkLayoutApply, rkLayoutColor, rkOnLayoutChanged, PRESENCE, SEASON, STATUS, statusFor, STYLES, VENT, esc, escRe, fmt, humTone, rkClock, rkDuration, rkHomeId, rkHomes, rkHub, rkOpenSince, planTag, rkVersionMismatch, setLang, t, toneVar, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK_VERSION, rkLayout, rkLayoutApply, rkLayoutColor, rkOnLayoutChanged, PRESENCE, SEASON, STATUS, statusFor, STYLES, VENT, esc, escRe, fmt, humTone, rkClock, rkDuration, rkHomeId, rkHomes, rkHub, rkOpenSince, planTag, rkVersionMismatch, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
 
 export class RaumklimaOverviewCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html, true); }
+  set _html(html) { rkPaint(this, html); }
   static getConfigForm() {
     return {
       schema: [
@@ -265,17 +265,16 @@ export class RaumklimaOverviewCard extends HTMLElement {
         return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div><div class="rooms">${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
-    if (this._rkKept) return;
     this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) =>
-      b.addEventListener("click", (ev) => {
+      rkBind(this, b, "click", (ev) => {
         // #124: geschätztes Fenster (ohne Kontakt) als geschlossen bestätigen
         ev.stopPropagation();
         this._hass.connection.sendMessagePromise({ type: "raumklima/room/window_closed", entry_id: b.dataset.winclose })
           .catch((e) => console.error("raumklima window_closed:", e));
       }));
     this.shadowRoot.querySelectorAll("[data-more]").forEach((b) =>
-      b.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
-    this.shadowRoot.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
+      rkBind(this, b, "click", () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: b.dataset.more }, bubbles: true, composed: true }))));
+    this.shadowRoot.querySelectorAll("[data-nav]").forEach((el) => rkBind(this, el, "click", () => {
       history.pushState(null, "", el.dataset.nav);
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
     }));

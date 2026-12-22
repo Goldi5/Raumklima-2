@@ -1,4 +1,4 @@
-import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
 
 // Boost-Fenster: Zeitstrahl und Auswahl (eigene Styles, damit die Karte unverändert bleibt)
 const BOOST_CSS = `
@@ -38,7 +38,7 @@ export function rkHandAdjusted(a, mon, isOff) {
 
 export class RaumklimaCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
-  set _html(html) { rkPaint(this, html, true); }
+  set _html(html) { rkPaint(this, html); }
   static getConfigForm() {
     return {
       schema: [
@@ -600,17 +600,16 @@ export class RaumklimaCard extends HTMLElement {
   }
 
   _bind() {
-    if (this._rkKept) { this._tick(); return; } // nur Werte getauscht: die Knöpfe sind noch dieselben
-    this.shadowRoot.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => this._step(parseFloat(b.dataset.step))));
+    this.shadowRoot.querySelectorAll("[data-step]").forEach((b) => rkBind(this, b, "click", () => this._step(parseFloat(b.dataset.step))));
     const p = this.shadowRoot.querySelector("[data-power]");
-    if (p) p.addEventListener("click", () => {
+    if (p) rkBind(this, p, "click", () => {
       const st = this._hass.states[this._config.entity];
       this._call("climate", st && st.state === "off" ? "turn_on" : "turn_off", { entity_id: this._config.entity });
     });
-    this.shadowRoot.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => this._call("switch", "toggle", { entity_id: b.dataset.toggle })));
+    this.shadowRoot.querySelectorAll("[data-toggle]").forEach((b) => rkBind(this, b, "click", () => this._call("switch", "toggle", { entity_id: b.dataset.toggle })));
     const resume = this.shadowRoot.querySelector("[data-resume]");
-    if (resume) resume.addEventListener("click", (ev) => { ev.stopPropagation(); this._resume(); });
-    this.shadowRoot.querySelectorAll("[data-boostmain]").forEach((b) => b.addEventListener("click", (ev) => {
+    if (resume) rkBind(this, resume, "click", (ev) => { ev.stopPropagation(); this._resume(); });
+    this.shadowRoot.querySelectorAll("[data-boostmain]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       const st = this._hass.states[this._config.entity];
       const attrs = st && st.attributes;
@@ -620,7 +619,7 @@ export class RaumklimaCard extends HTMLElement {
         this._boost("minutes");
       }
     }));
-    this.shadowRoot.querySelectorAll("[data-boostopen]").forEach((b) => b.addEventListener("click", (ev) => {
+    this.shadowRoot.querySelectorAll("[data-boostopen]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       this._boostOpen = !this._boostOpen;
       this._render();
@@ -628,9 +627,9 @@ export class RaumklimaCard extends HTMLElement {
       const sheet = this._boostOpen && this.shadowRoot.querySelector(".bsheet");
       if (sheet && sheet.scrollIntoView) sheet.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }));
-    this.shadowRoot.querySelectorAll("[data-bs]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boost(b.dataset.bs, b.dataset.min); }));
-    this.shadowRoot.querySelectorAll("[data-bsclose]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._boostOpen = false; this._render(); }));
-    this.shadowRoot.querySelectorAll("[data-devs]").forEach((b) => b.addEventListener("click", (ev) => {
+    this.shadowRoot.querySelectorAll("[data-bs]").forEach((b) => rkBind(this, b, "click", (ev) => { ev.stopPropagation(); this._boost(b.dataset.bs, b.dataset.min); }));
+    this.shadowRoot.querySelectorAll("[data-bsclose]").forEach((b) => rkBind(this, b, "click", (ev) => { ev.stopPropagation(); this._boostOpen = false; this._render(); }));
+    this.shadowRoot.querySelectorAll("[data-devs]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       this._devsOpen = !this._devsOpen;
       this._render();
@@ -642,15 +641,15 @@ export class RaumklimaCard extends HTMLElement {
         this._devSel = id === "main" || this._devSel === id ? null : id;
         this._render();
       };
-      b.addEventListener("click", pick);
-      b.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } });
+      rkBind(this, b, "click", pick);
+      rkBind(this, b, "keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } });
     });
-    this.shadowRoot.querySelectorAll("[data-winset]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); this._winSet(); }));
-    this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => b.addEventListener("click", (ev) => {
+    this.shadowRoot.querySelectorAll("[data-winset]").forEach((b) => rkBind(this, b, "click", (ev) => { ev.stopPropagation(); this._winSet(); }));
+    this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       this._party();
     }));
-    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => this._moreInfo(b.dataset.more)));
+    this.shadowRoot.querySelectorAll("[data-more]").forEach((b) => rkBind(this, b, "click", () => this._moreInfo(b.dataset.more)));
     this._tick();
   }
 }

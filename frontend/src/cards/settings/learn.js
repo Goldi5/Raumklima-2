@@ -187,8 +187,8 @@ export const LearnMethods = {
     return `<div class="dbar"><span class="dlab">${t("Zeitraum")}</span><div class="chips">${rangeChips}</div></div>
       ${roomChips}
       <div class="dbar"><span class="dlab">${t("Bereich")}</span><div class="chips">${catChips}</div></div>
-      <div class="dkpis" data-dkpi></div>
-      <div class="decs" data-decs="${esc(entryId || "")}"><div class="hint">${t("Lade …")}</div></div>
+      <div class="dkpis" data-dkpi data-rkown></div>
+      <div class="decs" data-decs="${esc(entryId || "")}" data-rkown><div class="hint">${t("Lade …")}</div></div>
       <div class="hint">${t("Antippen einer Zeile zeigt die vollständige Begründung.")}</div>`;
   },
 

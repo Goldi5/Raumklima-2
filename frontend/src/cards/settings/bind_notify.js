@@ -1,6 +1,6 @@
 // Einstellungen-Karte – Ereignisse: Mail, Melder, Lampen, Hinweisarten, Sicherung, Teilen.
 // Teil von _bind() (siehe bind.js); Methoden der Klasse RaumklimaSettingsCard.
-import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
+import { HISTORY_STYLES, ISSUE_STYLES, PRESENCE, RK_BUILDING, RK_VERSION, RK_CAL, RK_DEFAULT_PUSH, RK_HOMESENS, RK_KINDS, RK_LIGHT_SIGNALS, RK_MAIL_PROVIDERS, RK_MODES, RK_MOLD, RK_NIGHT, RK_PREHEAT, RK_QUIET, RK_SCHED_FALLBACK, RK_OFF, RK_PKIND, RK_WALL, RK_ROOM_TYPES, RK_SYNC, SEASON, SETTINGS_STYLES, STYLES, esc, fmt, loc, planText, rkBusy, rkHomeId, rkHub, rkIssueList, rkLater, rkLayout, rkLayoutApply, rkLayoutChanged, rkLayoutRemember, rkBugReportUrl, rkManualUrl, rkNeedsDashboard, rkBind, rkPaint, rkPretty, rkRooms, rkRoomsOrdered, rkSchedSortKey, rkScrolling, rkTimeValue, rkWindowOpen, schedDayName, schedDaysLabel, setLang, t, toneVar } from "../../shared.js";
 import { HELP } from "../../help.js";
 import { RK_NUM } from "../../fields.js";
 import { getLang } from "../../i18n.js";
@@ -10,7 +10,7 @@ export const BindNotifyMethods = {
   _bindNotify(k) {
     const { on, $, ws, apply, sp, roomList, mailSettings, roomLights, roomPres } = k;
     const mailbox = this.shadowRoot.querySelector("[data-mailbox]");
-    if (mailbox) mailbox.addEventListener("toggle", () => { this._mailOpen = mailbox.open; });
+    if (mailbox) rkBind(this, mailbox, "toggle", () => { this._mailOpen = mailbox.open; });
     on("input", "[data-mail]", (el) => () => { this._mailForm = { ...(this._mailForm || {}), [el.dataset.mail]: el.value }; });
     on("click", "[data-mailprov]", (el) => () => {
       const p = RK_MAIL_PROVIDERS[el.dataset.mailprov];
@@ -206,14 +206,14 @@ export const BindNotifyMethods = {
     on("click", "[data-backup]", (el) => () => { this._trace("click", { what: "sichern" }); this._backupExport(); });
     const restoreInput = this.shadowRoot.getElementById("rkrestore");
     on("click", "[data-restore]", (el) => () => restoreInput?.click());
-    if (restoreInput) restoreInput.addEventListener("change", async () => {
+    if (restoreInput) rkBind(this, restoreInput, "change", async () => {
       const file = restoreInput.files && restoreInput.files[0];
       if (file) await this._backupImport(file);
       restoreInput.value = "";
     });
     on("click", "[data-bug]", (el) => () => { this._trace("click", { what: "bug" }); this._openBugReport(); });
     $("[data-sheet-close]").forEach((el) =>
-      el.addEventListener("click", (ev) => {
+      rkBind(this, el, "click", (ev) => {
         if (ev.target !== el || el.classList.contains("sheet")) return; // Klick im Dialog nicht schließen
         this._closeSheet();
       }),
