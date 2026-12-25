@@ -366,6 +366,7 @@ export const RoomMethods = {
             const rd = rkSensorReading(this._st(a.temperature_sensor)?.state, this._roomOpt(r, "sensor_offset") ?? s.sensor_offset ?? 0);
             return rd ? t("misst gerade {raw} °C → mit Korrektur {cor} °C", { raw: fmt(rd.raw, 1), cor: fmt(rd.corrected, 1) }) : "";
           })(), t("Zeigt der Fühler zu wenig oder zu viel an, hier ausgleichen: zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K. Raumklima rechnet überall mit dem korrigierten Wert.")].filter(Boolean).join(" · ")) : "",
+        a.temperature_sensor ? this._zoneRows(r, id, editable) : "",
         this._row("Feuchtefühler", this._v(a.humidity_entity ? esc(this._name(a.humidity_entity)) : "keiner", !a.humidity_entity)),
         this._row("CO₂-Sensor", this._v(s.co2_sensor ? esc(this._name(s.co2_sensor)) : "keiner", !s.co2_sensor), s.co2_sensor ? t("Grenze unter Lüften & Feuchte") : ""),
         this._row("Feinstaubfühler", this._v(s.pm25_sensor ? esc(this._name(s.pm25_sensor)) : "keiner", !s.pm25_sensor), s.pm25_sensor ? "PM2,5 – ab 35 µg/m³: „Bitte lüften“" : ""),
@@ -465,6 +466,42 @@ export const RoomMethods = {
     const room = (this._rooms || []).find((x) => (x.attrs.settings || {}).entry_id === id);
     const cur = (room && (this._roomOpt(room, "heat_sources") ?? (room.attrs.settings || {}).heat_sources)) || [];
     return cur.map((x) => ({ ...x }));
+  },
+
+  // #137: weitere Raumfühler – jeder kann einem Thermostat zugeordnet werden, das dann nach ihm regelt
+  _zoneList(id) {
+    const room = (this._rooms || []).find((x) => (x.attrs.settings || {}).entry_id === id);
+    const cur = (room && (this._roomOpt(room, "room_sensors") ?? (room.attrs.settings || {}).room_sensors)) || [];
+    return cur.map((x) => ({ entity: x.entity, trv: x.trv || "" }));
+  },
+
+  _zoneRows(r, id, editable) {
+    const a = r.attrs, s = a.settings || {};
+    const list = this._zoneList(id);
+    if (!editable && !list.length) return "";
+    const live = Object.fromEntries((s.room_sensors || []).map((x) => [x.entity, x.value]));
+    const trvs = a.monitor ? [] : [
+      { id: s.trv, name: `${this._name(s.trv)} (${t("Haupt")})` },
+      ...(s.extra_trvs || []).map((x) => ({ id: x.entity_id, name: x.name })),
+    ].filter((x) => x.id);
+    const rows = list.map((z, i) => {
+      const value = live[z.entity];
+      const now = value == null ? t("liefert gerade keine Werte") : t("misst gerade {v} °C", { v: fmt(value, 1) });
+      const pick = trvs.length
+        ? `<select class="sel" data-zonetrv="${id}|${i}" aria-label="${t("regelt dieses Thermostat")}" ${editable ? "" : "disabled"}><option value="">${t("– nur im Mittelwert –")}</option>${trvs.map((x) => `<option value="${esc(x.id)}"${x.id === z.trv ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`
+        : "";
+      return this._row(esc(this._name(z.entity)),
+        `<div class="chips">${pick}${editable ? `<button class="mini x" data-zonedel="${id}|${i}" title="${t("entfernen")}">✕</button>` : ""}</div>`, now);
+    });
+    const warn = list.some((z) => z.trv) && a.calibration_mode === "none"
+      ? t("Kalibrierart „keine“: Der zugeordnete Fühler wirkt erst mit Offset, Sollwert-Ausgleich oder Hysterese.") : "";
+    const used = new Set([a.temperature_sensor, ...list.map((z) => z.entity)]);
+    const avail = ((this._cfg && this._cfg.choices && this._cfg.choices.outdoor) || []).filter((x) => !used.has(x.id));
+    const add = editable && avail.length && list.length < 6
+      ? `<div class="row"><div class="l"><span class="lbl"></span></div><div class="addrow"><select class="sel" id="addZone-${id}">${avail.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button class="btn" data-zoneadd="${id}" style="--c:var(--rk-eco)"><ha-icon icon="mdi:plus"></ha-icon>${t("Fühler hinzufügen")}</button></div></div>` : "";
+    return this._row("Weitere Raumfühler (Beta)", this._v(list.length ? String(list.length) : t("keine"), !list.length),
+      [t("Für große oder offen verbundene Räume. Ordnest du einen Fühler einem Thermostat zu, regelt es nach ihm, die anderen Fühler zählen schwach mit. Angezeigt wird der Mittelwert. Der Fühler oben bleibt der Hauptfühler für Fenster-Erkennung, Lernen und Schimmelschutz."), warn].filter(Boolean).join(" "))
+      + rows.join("") + add;
   },
 
   _sourceGroup(r, id, editable) {

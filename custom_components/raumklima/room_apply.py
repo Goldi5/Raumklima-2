@@ -43,6 +43,7 @@ from .room_const import (
 )
 from .room_extra_trvs import AcSource, ExtraTrv
 from .room_trv import HEAT_PRESETS
+from .room_zones import ctl
 
 _LOGGER = logging.getLogger(f"{__package__}.controller")  # gleicher Logger-Name wie bisher
 
@@ -220,7 +221,7 @@ class ApplyMixin:
                     # Sollwert weiter normal setzen: Das Thermostat bleibt so die obere Grenze, und
                     # sein Sollwert steht nicht auf einem alten (Abschalt-)Wert, bei dem es zumacht.
                     await self._send_setpoint(from_measurement, reason)
-                    opening = shadow_opening(_target, self.current_temperature, heating=True, **self.valve_terms(_target))
+                    opening = shadow_opening(_target, ctl(self, self.current_temperature), heating=True, **self.valve_terms(_target))
                     if opening is not None:
                         await self._send_valve(opening)
                 await self._apply_extras(want_on, method, _target, boosting, opening)
@@ -232,8 +233,8 @@ class ApplyMixin:
                 await self._apply_extras(want_on, method, _target, boosting)
                 return
             await self._send_on_mode(method)
-            if not await self._send_setpoint(from_measurement, reason):
-                return
+            if not await self._send_setpoint(from_measurement, reason) and not self.zones:
+                return  # mit eigenen Fühlern (#137) regeln die weiteren Thermostate für sich weiter
             await self._apply_extras(want_on, method, _target, boosting)
 
     async def _apply_cooling(self, target: float) -> None:
@@ -445,6 +446,9 @@ class ApplyMixin:
         # Überhitzungsschutz für alle Thermostate des Raums gleich: tado gleicht die Sollwerte der
         # Geräte eines tado-Raums selbst an – nimmt nur das Hauptgerät 1 K zurück, stellen sie sich
         # gegenseitig um, und Raumklima hielt das für einen Handgriff (Basti, 3.12.).
+        # Ein Thermostat mit eigenem Raumfühler (#137) regelt für sich: Der warme Teil des Raums darf
+        # den kühlen nicht bremsen.
+        plain = target
         if self.overheat_trim_active and not boosting:
             target = max(self.trv_min, target - OVERHEAT_TRIM_K)
         for src in self.source_cfg:
@@ -459,7 +463,12 @@ class ApplyMixin:
                 else:
                     extra = self._extra_for(src["entity"])
                     if extra is not None:
-                        await extra.apply(on, method, target + float(src["offset"]), opening)
+                        zone = extra.zone
+                        if zone is not None:
+                            own = None if opening is None else shadow_opening(plain, zone, heating=True, **self.valve_terms(plain))
+                            await extra.apply(on, method, plain + float(src["offset"]), own)
+                        else:
+                            await extra.apply(on, method, target + float(src["offset"]), opening)
             except Exception as err:  # noqa: BLE001 – eine Quelle darf die anderen nicht aufhalten
                 _LOGGER.warning("%s: Heizquelle %s: %s", self.name, src["entity"], err)
 

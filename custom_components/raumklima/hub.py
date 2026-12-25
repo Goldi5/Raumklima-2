@@ -125,6 +125,7 @@ OPTION_LABELS: dict[str, str] = {
     "valve_sensor": "Ventilsensor",
     "temperature_sensor": "Temperaturfühler",
     "humidity_sensor": "Feuchtefühler",
+    "room_sensors": "Weitere Raumfühler",
     "co2_sensor": "CO₂-Fühler",
     "trv": "Thermostat",
     "extra_trvs": "Zusatz-Thermostate",
@@ -744,7 +745,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         for ctrl in self.rooms.values():
             if ctrl.monitor:
                 continue
-            cur = ctrl.current_temperature
+            cur = ctrl.room_temperature
             target = ctrl.effective_target
             on = bool(ctrl.hvac_on and not ctrl.paused and not ctrl.window_open and ctrl.peek_plan()[0])
             deficit = max(0.0, target - cur) if cur is not None else 0.0

@@ -56,6 +56,7 @@ from .logic import (
     to_float,
 )
 from .msg import dec, tr
+from .room_zones import ctl
 from .stats import RoomSample
 from .valve_finder import ValveFinder
 
@@ -137,7 +138,7 @@ class HealthMixin:
         on, target, _reason = self.peek_plan()
         if not on or not self.hvac_on or self.paused:
             return 0.0
-        return shadow_opening(target, self.current_temperature, heating=True, **self.valve_terms(target))
+        return shadow_opening(target, ctl(self, self.current_temperature), heating=True, **self.valve_terms(target))
 
     def valve_terms(self, target: float | None) -> dict[str, float]:
         """Grundlast und Nachlauf aus dem gelernten Ventilmodell (#28)."""
@@ -176,7 +177,7 @@ class HealthMixin:
         ents = er.async_get(self.hass)
         devs = dr.async_get(self.hass)
         found: dict[str, str] = {}
-        for entity_id in [self.trv, *getattr(self, "_extra_ids", []), self.temp_sensor, self.humidity_sensor, *self.windows]:
+        for entity_id in [self.trv, *getattr(self, "_extra_ids", []), self.temp_sensor, *(z["entity"] for z in getattr(self, "zones", [])), self.humidity_sensor, *self.windows]:
             entry = ents.async_get(entity_id) if entity_id else None
             if entry is None or entry.device_id is None:
                 continue
@@ -328,7 +329,7 @@ class HealthMixin:
         try:
             on, target, _reason = self.peek_plan()
             heating = bool(on and self.hvac_on and not self.paused)
-            value = shadow_opening(target, self.current_temperature, heating=heating, **self.valve_terms(target))
+            value = shadow_opening(target, ctl(self, self.current_temperature), heating=heating, **self.valve_terms(target))
         except Exception:  # noqa: BLE001 – Anzeige darf nie stören
             return None
         return None if value is None else round(value)
@@ -341,7 +342,7 @@ class HealthMixin:
         on, target, reason = self.peek_plan()
         heating = bool(on and self.hvac_on and not self.paused)
         terms = self.valve_terms(target)
-        calc = shadow_opening(target, self.current_temperature, heating=heating, **terms)
+        calc = shadow_opening(target, ctl(self, self.current_temperature), heating=heating, **terms)
         device = self.valve_position
         return {
             "calc_pct": calc,
@@ -476,6 +477,7 @@ class HealthMixin:
         self._battery_flagged = {i.code.split(":", 1)[1] for i in battery}
         issues += battery
         issues += self.radio_issues()
+        issues += self.zone_issues()
         if self.monitor:
             # Überwachungsraum: nur Fühler, Batterien und Fenster – nichts am Thermostat
             issues += [
@@ -669,6 +671,8 @@ class HealthMixin:
             "window_paused": self.window_paused,
             "last_valid_windows": self._last_valid_windows,
             "external_temperature": self._ext_value,
+            "room_sensors": self.zones_summary(),
+            "control_temperature": ctl(self, self._ext_value),
             "external_time": self._ext_time.isoformat() if self._ext_time else None,
             "humidity": self.current_humidity,
             "humidity_source": self.humidity_source,

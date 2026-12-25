@@ -85,7 +85,7 @@ def room_status(ctrl: Any) -> dict[str, Any]:
     airing, minutes = _needs_airing(ctrl)
     status = {
         "room": ctrl.name,
-        "current_temperature_c": None if ctrl.current_temperature is None else round(ctrl.current_temperature, 1),
+        "current_temperature_c": None if ctrl.room_temperature is None else round(ctrl.room_temperature, 1),
         "target_temperature_c": round(target if on else ctrl.target_temp, 1),
         "wish_temperature_c": round(ctrl.target_temp, 1),
         "heating_now": ctrl.status == STATUS_HEATING,
@@ -126,8 +126,8 @@ if llm is not None:
                     {
                         "room": ctrl.name,
                         "current_temperature_c": None
-                        if ctrl.current_temperature is None
-                        else round(ctrl.current_temperature, 1),
+                        if ctrl.room_temperature is None
+                        else round(ctrl.room_temperature, 1),
                         "target_temperature_c": round(target if on else ctrl.target_temp, 1),
                         "heating_now": ctrl.status == STATUS_HEATING,
                     }

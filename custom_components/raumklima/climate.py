@@ -84,11 +84,11 @@ class RaumklimaClimate(RaumklimaEntity, ClimateEntity):
 
     @property
     def native_current_temperature(self) -> float | None:
-        return self.controller.current_temperature
+        return self.controller.room_temperature
 
     @property
     def current_temperature(self) -> float | None:
-        return self.controller.current_temperature
+        return self.controller.room_temperature
 
     @property
     def current_humidity(self) -> float | None:

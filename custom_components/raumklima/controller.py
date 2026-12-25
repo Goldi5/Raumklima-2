@@ -113,6 +113,7 @@ from .room_status import StatusMixin
 from .room_store import StoreMixin
 from .room_trv import TrvMixin
 from .room_windows import WindowMixin
+from .room_zones import ZonesMixin, ctl
 from .series import RoomSeries
 from .shared import domain_data, get_hub
 from .sync import SyncManager
@@ -124,7 +125,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 
-class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixin, StoreMixin, RadioMixin, PlanMixin, MoldMixin, ApplyMixin, SettingsMixin, ShadingMixin, FloorMixin, WindowMixin, TrvMixin, HealthMixin, PresenceMixin):
+class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixin, StoreMixin, RadioMixin, PlanMixin, MoldMixin, ApplyMixin, SettingsMixin, ShadingMixin, FloorMixin, WindowMixin, TrvMixin, HealthMixin, PresenceMixin, ZonesMixin):
     """Steuert genau einen Raum."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -281,6 +282,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self.ac_sources = [AcSource(self, s) for s in self.source_cfg if s["type"] == "ac"]
         self._extra_by_id = {x.entity_id: x for x in self.extra_trvs}
         self._ac_by_id = {x.entity_id: x for x in self.ac_sources}
+        self._init_zones()
         self._rf: dict[str, Any] = {"day": "", "sent": 0, "retries": 0, "hist": {}}
         self._battery_hist: dict[str, dict[str, float]] = {}  # Batterie-Entität → {Datum: %}
         self.sync = SyncManager(
@@ -336,6 +338,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         self._batteries = self._find_batteries()
 
         tracked = [self.trv, self.temp_sensor, *self.windows, *self.covers, *(e for x in self.extra_trvs for e in x.tracked()), *(e for x in self.ac_sources for e in x.tracked())]
+        tracked += [z["entity"] for z in self.zones]
         if self.humidity_sensor:
             tracked.append(self.humidity_sensor)
         if self.co2_sensor:
@@ -399,6 +402,8 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         elif self._window_raw and self.night_applies():
             self.night_since = dt_util.utcnow()
         self._ingest_sensor(self.hass.states.get(self.temp_sensor))
+        for zone in self.zones:
+            self.note_zone(zone["entity"])
         await self.vent.async_start()
         self.dehumidifier.update()
         self.track_presence()
@@ -602,7 +607,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
             # Fühler ausgefallen oder hängend: der gemerkte Wert ist alt. Gegen ihn nachzuführen
             # würde den Abgleich mit jeder Heizminute weiter aufblähen (Bad: 1,3 → 3,3 K).
             return
-        ext = self._ext_value
+        ext = ctl(self, self._ext_value)
         trv = self.trv_temperature
         if ext is None or trv is None:
             return
@@ -717,6 +722,9 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         elif entity_id == self.temp_sensor:
             if self._ingest_sensor(new):
                 self.hass.async_create_task(self.async_calibrate())
+        elif any(z["entity"] == entity_id for z in self.zones):
+            self.note_zone(entity_id)
+            self.hass.async_create_task(self.async_calibrate())
         elif entity_id == self.trv:
             self._trv_reports.append(dt_util.utcnow())
             self._on_trv(old, new)

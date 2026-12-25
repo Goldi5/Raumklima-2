@@ -131,7 +131,7 @@ class PlanMixin:
         """
         if self.monitor or self.hvac_auto:
             return on, target, reason
-        cur = self.current_temperature
+        cur = self.coldest_temperature
         limit = self.frost_temp
         active = bool(getattr(self, "_room_frost_active", False))
         if cur is None or active and cur >= limit + 0.5:
@@ -305,7 +305,7 @@ class PlanMixin:
             self._frost_active = False
             return None
         floor = hub.frost_floor
-        cur = self.current_temperature
+        cur = self.coldest_temperature
         if self._frost_active and (cur is None or cur >= floor + 1):
             if not self._peeking:
                 self._frost_active = False

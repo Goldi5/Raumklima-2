@@ -167,6 +167,23 @@ export const BindScheduleMethods = {
       w.temperature = Math.min(30, Math.max(5, v));
       this._pushSched(id);
     });
+    on("change", "[data-zonetrv]", (el) => () => {
+      const [id, idx] = el.dataset.zonetrv.split("|");
+      const list = this._zoneList(id);
+      if (!list[+idx]) return;
+      list[+idx].trv = el.value;
+      this._setRoom(id, { room_sensors: list }, 200);
+    });
+    on("click", "[data-zonedel]", (el) => () => {
+      const [id, idx] = el.dataset.zonedel.split("|");
+      this._setRoom(id, { room_sensors: this._zoneList(id).filter((_, i) => i !== +idx) }, 200);
+    });
+    on("click", "[data-zoneadd]", (el) => () => {
+      const id = el.dataset.zoneadd;
+      const entity = this._addPick(el);
+      if (!entity) { this._flash(t("Bitte zuerst einen Fühler auswählen")); return; }
+      this._setRoom(id, { room_sensors: [...this._zoneList(id), { entity, trv: "" }] }, 200);
+    });
     on("change", "[data-srcfield]", (el) => () => {
       const [id, idx, field] = el.dataset.srcfield.split("|");
       const list = this._srcList(id);

@@ -19,8 +19,10 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CAL_HYSTERESIS,
     CAL_OFFSET,
     CAL_TARGET,
+    CONF_HYSTERESIS_K,
     CONF_ON_PRESET,
     CONF_SYNC_MAX_RETRIES,
     CONF_SYNC_VERIFY_DELAY,
@@ -59,6 +61,7 @@ from .logic import (
     values_match,
 )
 from .msg import dec, tr
+from .room_zones import ctl
 from .state_hold import StateHold
 from .sync import SyncJob, SyncManager
 
@@ -85,6 +88,7 @@ class ExtraTrv:
         self._last_written: float | None = None  # zuletzt geschriebener Sollwert (#104)
         self._last_written_at: datetime | None = None
         self._last_target: float | None = None  # Ziel, zu dem _last_written gehört
+        self._hyst_open: bool | None = None  # Hysterese nach dem eigenen Raumfühler (#137)
         self.sync = SyncManager(
             schedule=controller._schedule,
             run_task=lambda coro: controller.hass.async_create_task(coro),
@@ -218,19 +222,51 @@ class ExtraTrv:
         """Schrittweite dieses Geräts (Moes BRT-100: 1,0 K, Tuya: 0,5 K)."""
         return device_step(self.attr("target_temp_step"))
 
+    # ------------------------------------------------------------ Raumfühler (#137)
+    @property
+    def zone(self) -> float | None:
+        """Wert des zugeordneten Raumfühlers (die übrigen schwach eingerechnet) – ``None``: keiner da."""
+        zone_value = getattr(self.c, "zone_value", None)
+        return None if zone_value is None else zone_value(self.entity_id)
+
+    @property
+    def room_ok(self) -> bool:
+        return self.zone is not None or bool(self.c.ext_sensor_ok)
+
+    @property
+    def room_value(self) -> float | None:
+        zone = self.zone
+        return ctl(self.c, self.c._ext_value) if zone is None else zone
+
+    def _hysteresis_setpoint(self, target: float, zone: float) -> float:
+        """Zweipunkt-Regelung wie am Haupt-Thermostat, aber nach dem eigenen Fühler."""
+        band = max(0.1, float(self.c.config.get(CONF_HYSTERESIS_K) or 0.5))
+        if zone <= target - band / 2:
+            self._hyst_open = True
+        elif zone >= target + band / 2:
+            self._hyst_open = False
+        elif self._hyst_open is None:
+            self._hyst_open = zone < target
+        return self.tmax if self._hyst_open else self.tmin
+
     def setpoint_for(self, target: float) -> float:
         """Sollwert für dieses Thermostat (Sollwert-Ausgleich nach seiner eigenen Temperatur)."""
-        if self.c.cal_mode == CAL_TARGET and self.c.ext_sensor_ok:
+        zone = self.zone
+        if zone is not None and self.c.cal_mode == CAL_HYSTERESIS:
+            return self._hysteresis_setpoint(target, zone)
+        # Ohne Offset-Entität käme der zugeordnete Fühler bei „Offset“ nie am Gerät an: dann über den Sollwert.
+        own_shift = zone is not None and self.c.cal_mode == CAL_OFFSET and not self.cal_entity
+        if (self.c.cal_mode == CAL_TARGET and self.room_ok) or own_shift:
             raw = calc_target_setpoint(
                 target,
-                self.c._ext_value,
+                self.room_value,
                 self.temperature,
                 low=self.tmin,
                 high=self.tmax,
                 step=self.step,
             )
             # Was unter dem Ziel liegt, ist ein Abschlag – der bremst nur, solange der Raum zu kalt ist.
-            shift = compensated_shift(raw - target, target, self.c.current_temperature)
+            shift = compensated_shift(raw - target, target, zone if zone is not None else ctl(self.c, self.c.current_temperature))
             value = clamp(round_device(target + shift, self.step), self.tmin, self.tmax)
             self._note_deviation(value)
             return value
@@ -243,7 +279,7 @@ class ExtraTrv:
         Fühler des Geräts die Ursache ist (Issue #38: „immer nur von einem die Rede").
         """
         own = self.temperature
-        ext = self.c._ext_value
+        ext = self.room_value
         if own is None or ext is None:
             return
         delta = own - ext
@@ -379,7 +415,7 @@ class ExtraTrv:
 
     async def calibrate(self, force: bool = False) -> None:
         """Offset nach der eigenen Temperatur (wie beim Haupt-Thermostat)."""
-        if self.c.cal_mode != CAL_OFFSET or not self.cal_entity or not self.c.ext_sensor_ok or not self.reachable():
+        if self.c.cal_mode != CAL_OFFSET or not self.cal_entity or not self.room_ok or not self.reachable():
             return
         if self.c.paused and not force:
             return
@@ -390,7 +426,7 @@ class ExtraTrv:
             await self._send_offset(0.0)
             return
         new = calc_offset(
-            self.c._ext_value,
+            self.room_value,
             self.temperature,
             to_float(cal.state),
             threshold=0.0 if force else float(self.c.config.get("offset_threshold", 0.3)),
@@ -410,7 +446,7 @@ class ExtraTrv:
             tr("Offset {t}", t=fmt_temp(new)),
             lambda: self.hass.services.async_call("number", "set_value", {ATTR_ENTITY_ID: entity, "value": new}, blocking=True),
             lambda: values_match((self.hass.states.get(entity) or State(entity, "unknown")).state, new, OFFSET_MATCH_TOLERANCE),
-            why=tr("Raumfühler {room}, Thermostat misst {trv}", room=fmt_temp(self.c._ext_value), trv=fmt_temp(self.temperature)),
+            why=tr("Raumfühler {room}, Thermostat misst {trv}", room=fmt_temp(self.room_value), trv=fmt_temp(self.temperature)),
         )
 
     @callback
@@ -475,6 +511,7 @@ class ExtraTrv:
             "valve": self.valve,
             "sync": self.sync.state,
             "offset": self.offset,
+            "room_value": self.zone,  # eigener Raumfühler (#137)
             # Was am Gerät stehen müsste – pro Gerät eigener Abgleich und Offset.
             # Wie beim Haupt-Thermostat zählt der zuletzt geschriebene Wert (#104): der
             # Erwartungswert driftet mit jedem Messwert, das Gerät zieht nur im Meldetakt nach.

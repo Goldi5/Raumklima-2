@@ -171,6 +171,7 @@ from .const import (
     CONF_ROOM_ECO_AFTER,
     CONF_ROOM_ECO_DROP,
     CONF_ROOM_PERSONS,
+    CONF_ROOM_SENSORS,
     CONF_ROOM_TYPE,
     CONF_SCHEDULE_BY_PLAN,
     CONF_SCHEDULE_ENTITY,
@@ -515,6 +516,10 @@ ROOM_CHANGES = vol.Schema(
                 )
             ],
             vol.Length(max=10),
+        ),
+        vol.Optional(CONF_ROOM_SENSORS): vol.All(
+            [vol.Schema({vol.Required("entity"): vol.Match(r"^sensor\."), vol.Optional("trv"): vol.Any("", vol.Match(r"^climate\."))})],
+            vol.Length(max=6),
         ),
         vol.Optional(CONF_BOOST_SOURCES): vol.In(BOOST_SOURCE_MODES),
         vol.Optional(CONF_PREHEAT_NOT_BEFORE): vol.Match(r"^\d{1,2}:\d{2}$"),

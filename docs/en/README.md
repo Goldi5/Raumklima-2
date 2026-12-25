@@ -1,6 +1,6 @@
 # Raumklima – Documentation
 
-**Current version: 2.0.4b32** – see [CHANGELOG](../../CHANGELOG.md) · planned: [ROADMAP](../../ROADMAP.md) · 🇩🇪 [Deutsche Dokumentation](../de/README.md) · 🇫🇷 [Français](../fr/README.md)
+**Current version: 2.0.4b33** – see [CHANGELOG](../../CHANGELOG.md) · planned: [ROADMAP](../../ROADMAP.md) · 🇩🇪 [Deutsche Dokumentation](../de/README.md) · 🇫🇷 [Français](../fr/README.md)
 
 **Raumklima** turns every radiator thermostat (TRV) into a smart room thermostat: it controls by a real room sensor, pauses when a window opens, coaches you while airing, lowers the temperature when nobody is home – and doesn't heat at all in summer.
 
@@ -39,7 +39,7 @@ Raumklima is a **joint effort**: ideas, real-life testing (cold feet included) a
 
 ## At a glance
 
-- **Control by the room sensor** instead of the sensor at the radiator – automatic offset or setpoint compensation, emergency mode if the sensor fails.
+- **Control by the room sensor** instead of the sensor at the radiator – automatic offset or setpoint compensation, emergency mode if the sensor fails. New in 2.0.4b33 as a **beta**: several temperature sensors in one room, each can be assigned to a thermostat (Room → Devices & sensors).
 - **Window logic:** paused after 10 s open, resumed after 10 s closed – the setting is kept. Open windows are also detected **without a contact** from a sudden temperature drop.
 - **Reliable over flaky radio and VPN links:** every command is verified and repeated.
 - **Particulate matter (PM2.5):** optional sensor per room – from 35 µg/m³ Raumklima suggests airing, below 15 µg/m³ the air counts as exchanged.

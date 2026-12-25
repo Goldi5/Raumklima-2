@@ -1,4 +1,5 @@
 import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkSensorReading } from "../util.js";
 
 // Boost-Fenster: Zeitstrahl und Auswahl (eigene Styles, damit die Karte unverändert bleibt)
 const BOOST_CSS = `
@@ -524,6 +525,13 @@ export class RaumklimaCard extends HTMLElement {
           ${this._devsOpen ? `<div class="devlist">${devRows()}</div>` : ""}
         </div>`
       : "";
+    // #137: mehrere Raumfühler – oben steht der Mittelwert, hier jeder einzelne
+    const zones = (a.settings && a.settings.room_sensors) || [];
+    const sensorName = (id) => { const st = this._hass.states[id]; return (st && st.attributes.friendly_name) || id; };
+    const zoneLine = zones.length
+      ? `<div class="zones" title="${esc(t("Oben steht der Mittelwert aller Raumfühler"))}">${[{ entity: a.temperature_sensor, value: (rkSensorReading((this._hass.states[a.temperature_sensor] || {}).state, a.settings.sensor_offset) || {}).corrected }, ...zones]
+        .map((z) => `<span data-more="${esc(z.entity)}">${esc(shortName(sensorName(z.entity)))} <b>${z.value == null ? "–" : `${fmt(z.value)}°`}</b></span>`).join("")}</div>`
+      : "";
     const syncCls = a.sync === "ok" ? "" : a.sync;
     const syncLabel = { ok: t("synchron"), pending: t("sendet …"), failed: t("keine Antwort") }[a.sync] || a.sync;
     const notif = sib.notifications ? this._hass.states[sib.notifications] : null;
@@ -587,7 +595,7 @@ export class RaumklimaCard extends HTMLElement {
         ${banner}
         ${mon || isOff ? "" : this._schedLine(a)}
         <div class="stats">${stats}</div>
-        ${devLine}
+        ${zoneLine}${devLine}
         <div class="actions">
           ${this._resumePill(a, mon, isOff)}
           ${wlogic ? `<button class="pill ${wlogic.state === "on" ? "on" : ""}" data-toggle="${sib.window_logic}"><ha-icon icon="mdi:window-shutter-auto"></ha-icon>${t("Fensterlogik")}</button>` : ""}

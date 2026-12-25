@@ -81,6 +81,7 @@ from .msg import dec, tr
 from .planning import (
     AWAY_STAGES,
 )
+from .room_zones import ctl
 from .state_hold import StateHold
 from .sync import SyncJob
 
@@ -162,7 +163,7 @@ class TrvMixin:
         """
         if not self.ext_sensor_ok:
             return 0.0
-        return compensated_shift(self.shift, target, self.current_temperature)
+        return compensated_shift(self.shift, target, ctl(self, self.current_temperature))
 
     @property
     def trv_step(self) -> float:
@@ -583,7 +584,7 @@ class TrvMixin:
         das Ziel ändert.
         """
         latch = getattr(self, "_prestop_latch", None)
-        cur = self.current_temperature
+        cur = ctl(self, self.current_temperature)
         if latch is not None:
             amount, latched_for = latch
             if cur is None or abs(latched_for - target) > 0.05 or cur >= target or cur < target - amount - 0.3:
@@ -637,7 +638,7 @@ class TrvMixin:
         (Hysterese: kein Hin und Her, sobald das Gerät aufhört zu heizen).
         """
         latch = getattr(self, "_overheat_latch", None)
-        cur = self.current_temperature
+        cur = ctl(self, self.current_temperature)
         now = dt_util.utcnow()
         refused = getattr(self, "_trim_refused_until", None)
         if refused is not None and now < refused:
@@ -834,7 +835,7 @@ class TrvMixin:
         Dazwischen bleibt der letzte Zustand – so bewegt sich das Ventil nur zweimal je Zyklus.
         """
         band = max(0.1, float(self.config.get(CONF_HYSTERESIS_K) or 0.5))
-        cur = self.current_temperature
+        cur = ctl(self, self.current_temperature)
         state = getattr(self, "_hyst_open", None)
         if cur is not None:
             if cur <= target - band / 2:
@@ -924,7 +925,7 @@ class TrvMixin:
             )
         else:
             new = calc_offset(
-                self._ext_value,
+                ctl(self, self._ext_value),
                 self.trv_temperature,
                 to_float(cal_state.state),
                 threshold=0.0 if force else float(self.config[CONF_OFFSET_THRESHOLD]),
@@ -939,7 +940,7 @@ class TrvMixin:
             self.name,
             cal_state.state,
             new,
-            self._ext_value,
+            ctl(self, self._ext_value),
             self.trv_temperature,
         )
         await self._send_offset(new)
@@ -958,7 +959,7 @@ class TrvMixin:
             self._offset_action = action
             self._offset_action_since = now
             self._offset_hist.clear()  # neuer Zustand: alte Werte gehören zum anderen Takt
-        ext, trv = self._ext_value, self.trv_temperature
+        ext, trv = ctl(self, self._ext_value), self.trv_temperature
         if ext is None or trv is None:
             return
         self._offset_hist.append((now, float(ext) - (float(trv) - (current_offset or 0.0))))
@@ -974,7 +975,7 @@ class TrvMixin:
         sich der Abstand Gerät − Raum dabei nicht mindestens zu einem Drittel mitbewegt, wirkt der
         Offset nicht.
         """
-        trv, ext = self.trv_temperature, self._ext_value
+        trv, ext = self.trv_temperature, ctl(self, self._ext_value)
         dead = bool(getattr(self, "_offset_dead", False))
         probe = getattr(self, "_offset_probe", None)
         if probe is None or trv is None or ext is None or current is None:
@@ -1016,7 +1017,7 @@ class TrvMixin:
         """Merken, seit wann das Thermostat denselben Wert meldet und wie weit der Raumfühler lief."""
         now = dt_util.utcnow()
         value = self.trv_temperature
-        ext = self._ext_value
+        ext = ctl(self, self._ext_value)
         seen = getattr(self, "_trv_reading", None)
         if value is None:
             return
@@ -1043,7 +1044,7 @@ class TrvMixin:
         self._cal_trv_temp = self.trv_temperature
         entity = self.cal_entity
         old = to_float((self.hass.states.get(entity) or State(entity, "unknown")).state)
-        trv, ext = self.trv_temperature, self._ext_value
+        trv, ext = self.trv_temperature, ctl(self, self._ext_value)
         # Für die Prüfung „wirkt der Offset?“: Abstand Gerät − Raum direkt vor diesem Schritt
         self._offset_probe = (
             {"old": old, "new": new, "gap": trv - ext, "trv": trv}
@@ -1064,7 +1065,7 @@ class TrvMixin:
                 new,
                 OFFSET_MATCH_TOLERANCE,
             ),
-            why=tr("Raumfühler {room}, Thermostat misst {trv}", room=fmt_temp(self._ext_value), trv=fmt_temp(self.trv_temperature)),
+            why=tr("Raumfühler {room}, Thermostat misst {trv}", room=fmt_temp(ctl(self, self._ext_value)), trv=fmt_temp(self.trv_temperature)),
         )
 
     # ================================================================ Meldungen

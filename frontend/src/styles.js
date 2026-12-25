@@ -128,6 +128,7 @@ export const STYLES = `
   .mboost ha-icon { --mdc-icon-size:18px; }
   /* Party-Knopf (#118): violett statt rot, mit Endzeit wenn aktiv */
   /* Mehrere Thermostate (Raumkarte): einklappbar, Namen erst nach Antippen */
+  .zones { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:10px; font-size:.82rem; color:var(--secondary-text-color); } .zones span { cursor:pointer; } .zones b { color:var(--primary-text-color); font-weight:600; }
   .devs { margin-top:10px; font-size:.82rem; }
   .devtoggle { all:unset; cursor:pointer; display:flex; align-items:center; gap:6px; width:100%; color:var(--primary-text-color); font-weight:600; }
   .devtoggle ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }

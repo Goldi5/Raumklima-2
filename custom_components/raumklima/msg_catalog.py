@@ -614,6 +614,12 @@ _ROWS: list[tuple[str, str, str]] = [
         "Another thermostat in the room is not reporting – check battery or radio. The other radiators keep heating.",
         "Un autre thermostat de la pièce ne répond pas – vérifier la pile ou la radio. Les autres radiateurs continuent de chauffer.",
     ),
+    ("Weiterer Raumfühler {name} liefert keine Werte", "Additional room sensor {name} is not reporting", "Le capteur de pièce supplémentaire {name} ne transmet rien"),
+    (
+        "Batterie oder Funk prüfen. Bis er wieder misst, gilt der Hauptfühler des Raums.",
+        "Check battery or radio. Until it reports again, the room's main sensor applies.",
+        "Vérifier la pile ou la radio. En attendant, le capteur principal de la pièce s'applique.",
+    ),
     ("{name} reagiert nicht", "{name} not responding", "{name} ne répond pas"),
     ("Befehle an dieses Thermostat werden nicht bestätigt – es wird weiter versucht.", "Commands to this thermostat are not confirmed – retrying.", "Les commandes vers ce thermostat ne sont pas confirmées – nouvel essai en cours."),
     ("Thermostat springt immer wieder auf „{p}“ – 30 min Pause", "Thermostat keeps jumping to “{p}” – 30 min pause", "Le thermostat repasse sans cesse sur « {p} » – pause de 30 min"),

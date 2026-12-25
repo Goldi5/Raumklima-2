@@ -96,7 +96,7 @@ class OffsetSensor(RaumklimaEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {
-            "room_temperature": self.controller.current_temperature,
+            "room_temperature": self.controller.room_temperature,
             "trv_temperature": self.controller.trv_temperature,
         }
 

@@ -1,3 +1,18 @@
+## 2.0.4b33 – 2026-12-25
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- Ein Raum kann jetzt mehrere Temperaturfühler haben (#137). Das hilft in großen oder offen verbundenen Räumen, in denen ein Teil überhitzt, während ein anderer noch aufheizt. Einstellen lässt es sich unter Raum → Geräte & Sensoren → „Weitere Raumfühler (Beta)“.
+- Ordnest du einen Fühler einem Thermostat zu, regelt es nach ihm. Die anderen Fühler zählen zu 20 % mit und verschieben den Wert um höchstens 0,5 K. Fühler ohne Zuordnung zählen nur schwach und im Mittelwert mit.
+- Die Raumkarte zeigt den Mittelwert und darunter jeden Fühler einzeln.
+- Fällt ein Fühler aus oder hängt er, richtet sich sein Thermostat wieder nach dem Hauptfühler. Nach 30 Minuten kommt ein Hinweis.
+- Fenster-Erkennung, Aufheiz-Lernen und Schimmelschutz werten weiter nur den Hauptfühler aus. Der Frostschutz richtet sich nach der kältesten Stelle.
+- Ohne weitere Fühler regelt Raumklima wie bisher.
+
+### Behoben
+- In der neuen Einstellungsseite waren lange Bereiche am PC in zwei enge Spalten gequetscht.
+
 ## 2.0.4b32 – 2026-12-22
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

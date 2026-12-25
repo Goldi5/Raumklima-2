@@ -34,6 +34,7 @@ CONF_NAME: Final = "name"
 CONF_TRV: Final = "trv"
 CONF_TEMP_SENSOR: Final = "temperature_sensor"
 CONF_HUMIDITY_SENSOR: Final = "humidity_sensor"
+CONF_ROOM_SENSORS: Final = "room_sensors"  # weitere Raumfühler (#137): {entity, trv: zugeordnetes Thermostat oder ""}
 CONF_DEHUMIDIFIER: Final = "dehumidifier_entity"  # switch/fan/humidifier – Raum-Option
 CONF_DEHUMIDIFIER_ON: Final = "dehumidifier_on"  # eigene Einschaltschwelle; leer = Feuchtegrenze
 CONF_DEHUMIDIFIER_OFF: Final = "dehumidifier_off"  # eigene Ausschaltschwelle; leer = 5 % darunter
@@ -540,6 +541,7 @@ DEFAULTS: Final = {
     CONF_OVERRIDE_MINUTES: 120,
     CONF_PRESENCE_TARGET: 0.0,
     CONF_HEAT_SOURCES: [],
+    CONF_ROOM_SENSORS: [],
     CONF_BOOST_SOURCES: "selected",
     CONF_PRESENCE_DELAY: 5.0,
     CONF_PRESENCE_RELEASE: 5.0,

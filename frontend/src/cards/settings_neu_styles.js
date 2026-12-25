@@ -66,6 +66,7 @@ export const NEU_STYLES = `
   .nx .add { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 16px; border:1px solid var(--ln); border-radius:12px; background:transparent; font-weight:500; cursor:pointer; color:inherit; } .nx .row:has(> div > .add) .l { display:none; } .nx .row:has(> div > .add) { grid-template-columns:minmax(0,1fr); } .nx .row:has(> div > .add) > div:not(.l) { justify-self:start; }
   .nx #rkbody .btn { min-height:44px; border-radius:12px; } .nx .rail { padding:0; margin:4px 0 20px; min-height:0; border-radius:0; background:transparent; } .nx details.more > summary { min-height:48px; display:flex; align-items:center; gap:8px; font-size:16px; font-weight:500; color:var(--primary-text-color); cursor:pointer; } .nx details.more { border-top:1px solid var(--ln); margin:0; }
   .nx .helpbox { font-size:14px; }
+  .nx .grp .rws { display:block !important; columns:auto !important; }
   .nnarrow { display:none; }
   @container (max-width: 759px) {
     .nwide { display:none; } .nnarrow { display:inline; } .nx .ntabs:not(.rail) { display:none; }
