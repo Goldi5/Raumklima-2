@@ -2,7 +2,7 @@
 
 🇬🇧 [English documentation](../en/README.md) · 🇫🇷 [Documentation en français](../fr/README.md)
 
-**Aktuelle Version: 2.0.4b33** – Änderungen siehe [CHANGELOG](../../CHANGELOG.md) · Geplant: [ROADMAP](../../ROADMAP.md)
+**Aktuelle Version: 2.0.4b34** – Änderungen siehe [CHANGELOG](../../CHANGELOG.md) · Geplant: [ROADMAP](../../ROADMAP.md)
 
 **Raumklima** macht aus jedem Heizkörperthermostat (TRV) ein intelligentes Raumthermostat: geregelt wird nach einem echten Raumfühler, bei offenem Fenster pausiert, beim Lüften beraten, bei Abwesenheit abgesenkt – und im Sommer gar nicht erst geheizt.
 
@@ -27,7 +27,7 @@
 
 ## Auf einen Blick
 
-- **Regeln nach dem Raumfühler** statt nach dem Sensor direkt am Heizkörper – automatischer Offset oder Sollwert-Ausgleich. Seit 2.0.4b33 als **Beta**: mehrere Temperaturfühler in einem Raum, jeder kann einem Thermostat zugeordnet werden (Raum → Geräte & Sensoren).
+- **Regeln nach dem Raumfühler** statt nach dem Sensor direkt am Heizkörper – automatischer Offset oder Sollwert-Ausgleich. Seit 2.0.4b33 als **Beta**: mehrere Temperaturfühler in einem Raum, jeder mit eigener Korrektur und einem Thermostat zuordenbar (Raum → Geräte & Sensoren).
 - **Fensterlogik:** nach 10 s offen Pause, nach 10 s zu weiter – die Einstellung bleibt erhalten.
 - **Absicherung gegen Funk- und VPN-Aussetzer:** jeder Befehl wird geprüft und wiederholt.
 - **Feinstaub (PM2,5):** optionaler Fühler je Raum – ab 35 µg/m³ schlägt Raumklima Lüften vor, unter 15 µg/m³ gilt die Luft als ausgetauscht.

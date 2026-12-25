@@ -78,6 +78,7 @@ from .const import (
     CONF_ROOM_ECO_AFTER,
     CONF_ROOM_ECO_DROP,
     CONF_ROOM_PERSONS,
+    CONF_ROOM_SENSORS,
     CONF_ROOM_TYPE,
     CONF_SCHEDULE_BY_PLAN,
     CONF_SCHEDULE_ENTITY,
@@ -400,8 +401,8 @@ def _reset_value(key: str) -> Any:
 
 
 # Bleiben beim Zurücksetzen stehen (#102): Raumtyp und Kalibrierart gehören zur Einrichtung
-# (welcher Raum, welches Gerät), nicht zu den Feineinstellungen.
-RESET_KEEP = frozenset({CONF_ROOM_TYPE, CONF_CALIBRATION_MODE, CONF_CALIBRATION_ENTITY})
+# (welcher Raum, welches Gerät), nicht zu den Feineinstellungen. Weitere Raumfühler (#137) ebenso.
+RESET_KEEP = frozenset({CONF_ROOM_TYPE, CONF_CALIBRATION_MODE, CONF_CALIBRATION_ENTITY, CONF_ROOM_SENSORS})
 
 
 def reset_room_options(options: dict[str, Any], data: dict[str, Any] | None = None) -> dict[str, Any]:

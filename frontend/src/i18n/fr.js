@@ -1964,4 +1964,6 @@ export const FR = {
   "Oben steht der Mittelwert aller Raumfühler": "La valeur ci-dessus est la moyenne de tous les capteurs",
   "Kalibrierart „keine“: Der zugeordnete Fühler wirkt erst mit Offset, Sollwert-Ausgleich oder Hysterese.": "Mode de calibration « aucun » : le capteur attribué n’agit qu’avec décalage, compensation de consigne ou hystérésis.",
   "Für große oder offen verbundene Räume. Ordnest du einen Fühler einem Thermostat zu, regelt es nach ihm, die anderen Fühler zählen schwach mit. Angezeigt wird der Mittelwert. Der Fühler oben bleibt der Hauptfühler für Fenster-Erkennung, Lernen und Schimmelschutz.": "Pour les grandes pièces ou les pièces ouvertes entre elles. Un thermostat suit le capteur que tu lui attribues, les autres comptent faiblement. La moyenne est affichée. Le capteur ci-dessus reste le capteur principal pour la détection de fenêtre, l’apprentissage et la protection contre les moisissures.",
+  "Zeigt ein Fühler zu wenig oder zu viel an, hier ausgleichen: zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K. Raumklima rechnet überall mit dem korrigierten Wert.": "Si un capteur affiche trop peu ou trop, corrige-le ici : s’il indique 21,5 °C alors qu’il fait 22,2 °C, saisis +0,7 K. Raumklima utilise partout la valeur corrigée.",
+  "{raw} °C → {cor} °C": "{raw} °C → {cor} °C",
 };

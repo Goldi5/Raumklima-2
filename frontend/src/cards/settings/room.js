@@ -359,14 +359,14 @@ export const RoomMethods = {
         mon ? "" : this._row("Thermostat", this._v(esc(this._name(s.trv))), [((s.extra_trvs || []).length ? "Haupt-Thermostat" : ""), s.valve_reported === false ? t("meldet keine Ventilöffnung") : ""].filter(Boolean).join(" · ")),
         !mon && (s.extra_trvs || []).length ? this._row("Weitere Thermostate", `<div class="chips">${s.extra_trvs.map((x) => `<span class="chip2" style="--c:${!x.available ? "var(--rk-cold)" : x.sync === "ok" ? "var(--rk-ok)" : "var(--rk-warn)"}" title="${esc(x.entity_id)}${x.setpoint_expected != null ? ` · ${t("erwartet {v}°", { v: fmt(x.setpoint_expected) })}` : ""}"><i></i>${esc(x.name)} · ${x.available ? `${fmt(x.temperature)}° → ${fmt(x.setpoint)}°${x.valve != null ? ` · ${fmt(x.valve, 0)} %` : ""}` : t("nicht erreichbar")}</span>`).join("")}</div>`, "bekommen dieselben Befehle, jedes mit eigener Prüfung und eigenem Korrekturwert – Offset für einen einzelnen Heizkörper unter „Heizquellen“ setzen") : "",
         this._row("Temperaturfühler", this._v(esc(this._name(a.temperature_sensor)))),
-        (a.temperature_sensor || !mon) ? this._row("Korrektur Raumfühler",
+        a.temperature_sensor ? this._zoneRows(r, id, editable) : "",
+        a.temperature_sensor && this._zoneList(id).length ? this._zoneOffsets(r, id, editable) : (a.temperature_sensor || !mon) ? this._row("Korrektur Raumfühler",
           editable ? this._num(scope, "sensor_offset", this._roomOpt(r, "sensor_offset") ?? s.sensor_offset ?? 0) : this._v(`${fmt(this._roomOpt(r, "sensor_offset") ?? s.sensor_offset ?? 0, 1)} K`),
           [!a.temperature_sensor ? t("Ohne eigenen Temperaturfühler misst das Thermostat die Raumtemperatur. Zeigt es zu viel an (Wärmestau unter dem Tisch, Heizkörper in der Nähe), gleichst du das hier aus, zum Beispiel mit −2 K.") : "", (() => {
             if (!a.temperature_sensor) return "";
             const rd = rkSensorReading(this._st(a.temperature_sensor)?.state, this._roomOpt(r, "sensor_offset") ?? s.sensor_offset ?? 0);
             return rd ? t("misst gerade {raw} °C → mit Korrektur {cor} °C", { raw: fmt(rd.raw, 1), cor: fmt(rd.corrected, 1) }) : "";
           })(), t("Zeigt der Fühler zu wenig oder zu viel an, hier ausgleichen: zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K. Raumklima rechnet überall mit dem korrigierten Wert.")].filter(Boolean).join(" · ")) : "",
-        a.temperature_sensor ? this._zoneRows(r, id, editable) : "",
         this._row("Feuchtefühler", this._v(a.humidity_entity ? esc(this._name(a.humidity_entity)) : "keiner", !a.humidity_entity)),
         this._row("CO₂-Sensor", this._v(s.co2_sensor ? esc(this._name(s.co2_sensor)) : "keiner", !s.co2_sensor), s.co2_sensor ? t("Grenze unter Lüften & Feuchte") : ""),
         this._row("Feinstaubfühler", this._v(s.pm25_sensor ? esc(this._name(s.pm25_sensor)) : "keiner", !s.pm25_sensor), s.pm25_sensor ? "PM2,5 – ab 35 µg/m³: „Bitte lüften“" : ""),
@@ -472,14 +472,30 @@ export const RoomMethods = {
   _zoneList(id) {
     const room = (this._rooms || []).find((x) => (x.attrs.settings || {}).entry_id === id);
     const cur = (room && (this._roomOpt(room, "room_sensors") ?? (room.attrs.settings || {}).room_sensors)) || [];
-    return cur.map((x) => ({ entity: x.entity, trv: x.trv || "" }));
+    return cur.map((x) => ({ entity: x.entity, trv: x.trv || "", offset: Number(x.offset) || 0 }));
+  },
+
+  // Korrektur je Fühler: einmal Überschrift und Hinweis, darunter kompakt eine Zeile pro Fühler (Hauptfühler zuerst)
+  _zoneOffsets(r, id, editable) {
+    const a = r.attrs, s = a.settings || {};
+    const main = Number(this._roomOpt(r, "sensor_offset") ?? s.sensor_offset ?? 0) || 0;
+    const line = (entity, offset, control, extra) => {
+      const rd = rkSensorReading(this._st(entity)?.state, offset);
+      return this._row(`${esc(this._name(entity))}${extra}`, editable ? control : this._v(`${fmt(offset, 1)} K`),
+        rd ? t("{raw} °C → {cor} °C", { raw: fmt(rd.raw, 1), cor: fmt(rd.corrected, 1) }) : t("liefert gerade keine Werte"));
+    };
+    const f = RK_NUM.sensor_offset;
+    const rows = this._zoneList(id).map((z, i) => line(z.entity, z.offset,
+      `<div class="stepper"><button data-zonestep="${id}|${i}|${-f.step}" aria-label="${t("weniger")}">−</button><span class="v">${fmt(z.offset, 1)} K</span><button data-zonestep="${id}|${i}|${f.step}" aria-label="${t("mehr")}">+</button></div>`, ""));
+    return this._row("Korrektur Raumfühler", "", t("Zeigt ein Fühler zu wenig oder zu viel an, hier ausgleichen: zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K. Raumklima rechnet überall mit dem korrigierten Wert."))
+      + line(a.temperature_sensor, main, this._num(`room:${id}`, "sensor_offset", main), ` (${t("Haupt")})`) + rows.join("");
   },
 
   _zoneRows(r, id, editable) {
     const a = r.attrs, s = a.settings || {};
     const list = this._zoneList(id);
     if (!editable && !list.length) return "";
-    const live = Object.fromEntries((s.room_sensors || []).map((x) => [x.entity, x.value]));
+    const live = Object.fromEntries((s.room_sensors || []).map((x) => [x.entity, x.value == null ? null : x.value - (x.offset || 0)]));
     const trvs = a.monitor ? [] : [
       { id: s.trv, name: `${this._name(s.trv)} (${t("Haupt")})` },
       ...(s.extra_trvs || []).map((x) => ({ id: x.entity_id, name: x.name })),

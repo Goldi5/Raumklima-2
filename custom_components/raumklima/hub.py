@@ -142,6 +142,9 @@ def _change_text(key: str, old: Any, new: Any) -> str:
         if not new:
             return f"{tr(OPTION_LABELS.get(key, key))}: {tr('entfernt')}"
         return f"{tr(OPTION_LABELS.get(key, key))}: {tr('gesetzt') if not old else tr('geändert')}"
+    if key == "room_sensors":  # Liste mit Zuordnung und Korrektur: im Protokoll nur die Fühler mit Korrektur (#137)
+        items = ", ".join(f"{z.get('entity')} ({float(z.get('offset') or 0):+.1f} K)" for z in new or [])
+        return f"{tr(OPTION_LABELS[key])}: {items or tr('entfernt')}"
     return f"{tr(OPTION_LABELS.get(key, key))}: {_short(old)} → {_short(new)}"
 
 

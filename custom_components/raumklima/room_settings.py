@@ -61,6 +61,7 @@ from .const import (
     CONF_ROOM_ECO_AFTER,
     CONF_ROOM_ECO_DROP,
     CONF_ROOM_PERSONS,
+    CONF_ROOM_SENSORS,
     CONF_ROOM_TYPE,
     CONF_SCHEDULE_BY_PLAN,
     CONF_SCHEDULE_ENTITY,
@@ -305,7 +306,10 @@ class SettingsMixin:
 
         False, wenn eine Änderung einen Neustart braucht (z. B. Raumtyp mit eigenen Standardwerten).
         """
-        if not self._started or not set(changes) <= LIVE_OPTIONS:
+        live = set(changes) - LIVE_OPTIONS
+        if live == {CONF_ROOM_SENSORS} and self.zones_live(changes[CONF_ROOM_SENSORS]):
+            live = set()  # nur Zuordnung oder Korrektur eines weiteren Fühlers (#137)
+        if not self._started or live:
             return False
         changed = {k: v for k, v in changes.items() if self.config.get(k) != v}
         if not changed:
@@ -346,6 +350,8 @@ class SettingsMixin:
             # Korrektur sofort wirksam: den gemerkten Messwert neu mit Korrektur einlesen (#98)
             self._ext_value = None
             self._ingest_sensor(self.hass.states.get(self.temp_sensor) if self.temp_sensor else None)
+        if CONF_ROOM_SENSORS in changed:
+            self.update_zones()
         if self.virtual_open_at is not None and not self.virtual_enabled():
             self._close_virtual("off")
         if changed.keys() & {

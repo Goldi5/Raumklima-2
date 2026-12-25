@@ -518,7 +518,7 @@ ROOM_CHANGES = vol.Schema(
             vol.Length(max=10),
         ),
         vol.Optional(CONF_ROOM_SENSORS): vol.All(
-            [vol.Schema({vol.Required("entity"): vol.Match(r"^sensor\."), vol.Optional("trv"): vol.Any("", vol.Match(r"^climate\."))})],
+            [vol.Schema({vol.Required("entity"): vol.Match(r"^sensor\."), vol.Optional("trv"): vol.Any("", vol.Match(r"^climate\.")), vol.Optional("offset"): num_schema("sensor_offset")})],
             vol.Length(max=6),
         ),
         vol.Optional(CONF_BOOST_SOURCES): vol.In(BOOST_SOURCE_MODES),

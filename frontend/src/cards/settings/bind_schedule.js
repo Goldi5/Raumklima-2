@@ -178,6 +178,15 @@ export const BindScheduleMethods = {
       const [id, idx] = el.dataset.zonedel.split("|");
       this._setRoom(id, { room_sensors: this._zoneList(id).filter((_, i) => i !== +idx) }, 200);
     });
+    on("click", "[data-zonestep]", (el) => () => {
+      const [id, idx, delta] = el.dataset.zonestep.split("|");
+      const list = this._zoneList(id);
+      const item = list[+idx];
+      if (!item) return;
+      const f = RK_NUM.sensor_offset;
+      item.offset = Math.max(f.min, Math.min(f.max, Math.round((item.offset + Number(delta)) * 10) / 10));
+      this._setRoom(id, { room_sensors: list }, 700);
+    });
     on("click", "[data-zoneadd]", (el) => () => {
       const id = el.dataset.zoneadd;
       const entity = this._addPick(el);

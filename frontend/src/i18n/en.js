@@ -1964,4 +1964,6 @@ export const EN = {
   "Oben steht der Mittelwert aller Raumfühler": "The value above is the average of all room sensors",
   "Kalibrierart „keine“: Der zugeordnete Fühler wirkt erst mit Offset, Sollwert-Ausgleich oder Hysterese.": "Calibration mode “none”: the assigned sensor only takes effect with offset, setpoint compensation or hysteresis.",
   "Für große oder offen verbundene Räume. Ordnest du einen Fühler einem Thermostat zu, regelt es nach ihm, die anderen Fühler zählen schwach mit. Angezeigt wird der Mittelwert. Der Fühler oben bleibt der Hauptfühler für Fenster-Erkennung, Lernen und Schimmelschutz.": "For large or openly connected rooms. If you assign a sensor to a thermostat, it follows that sensor and the others count only slightly. The average is displayed. The sensor above stays the main sensor for window detection, learning and mold protection.",
+  "Zeigt ein Fühler zu wenig oder zu viel an, hier ausgleichen: zeigt er 21,5 °C, sind es aber 22,2 °C, dann +0,7 K. Raumklima rechnet überall mit dem korrigierten Wert.": "If a sensor reads too low or too high, correct it here: if it shows 21.5 °C but it is really 22.2 °C, enter +0.7 K. Raumklima uses the corrected value everywhere.",
+  "{raw} °C → {cor} °C": "{raw} °C → {cor} °C",
 };

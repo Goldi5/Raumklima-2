@@ -1,3 +1,15 @@
+## 2.0.4b34 – 2026-12-25
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- Jeder weitere Raumfühler hat jetzt eine eigene Korrektur (#137). Bisher ließ sich nur der Hauptfühler korrigieren. Der korrigierte Wert zählt beim Regeln, im Mittelwert und auf der Raumkarte.
+- Unter Raum → Geräte & Sensoren stehen alle Korrekturen zusammen: einmal der Hinweis, darunter eine Zeile je Fühler, der Hauptfühler zuerst.
+- Neue Zuordnungen und Korrekturen gelten sofort. Der Raum lädt dafür nicht mehr neu.
+
+### Behoben
+- „Auf Standard zurücksetzen“ hat in b33 auch die weiteren Raumfühler entfernt. Jetzt bleiben sie eingetragen.
+
 ## 2.0.4b33 – 2026-12-25
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
