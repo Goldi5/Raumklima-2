@@ -101,7 +101,7 @@ Vous préférez ajouter les cartes Raumklima à votre tableau de bord existant ?
 
 ## Les 10 premières minutes
 
-Après l’installation, prenez un moment pour ces points. Vous trouverez tout dans le tableau de bord sous **Réglages → Allgemein**.
+Après l’installation, prenez un moment pour ces points. Vous trouverez tout dans le tableau de bord sous **Réglages**, dans *Pour tout le logement*.
 
 :::check
 - **Sélectionnez les habitants** – qui habite ici ?
@@ -173,7 +173,7 @@ Avec l’application Home Assistant, vous voyez aussi le compte à rebours sur l
 
 Comment l’activer :
 
-1. Tableau de bord → **Réglages → Allgemein → Qui reçoit quoi**.
+1. Tableau de bord → **Réglages → Notifications → Qui reçoit quoi**.
 2. Touchez **📱 Compte à rebours d’aération sur l’écran verrouillé** pour votre téléphone.
 3. La prochaine fois que vous aérez une pièce, confirmez la notification d’écran verrouillé sur l’iPhone.
 
@@ -287,7 +287,7 @@ Raumklima le remarque via vos téléphones dès que plus personne n’est à la 
 | Quelqu’un est en route vers la maison | préchauffage à temps (dès 10 km) |
 | Quelqu’un rentre | retour à la température souhaitée |
 
-L’abaissement ne dépasse jamais le planning en cours. Lorsqu’une personne affectée à une pièce approche, cette pièce est également préchauffée. Une plage `00:00–00:00` compte comme la journée entière. Au lieu de ses propres plages, une pièce peut suivre un **assistant de planification** Home Assistant (*Pièce → Planning → Autres réglages*) : « activé » signifie plage active, `temperature: 21` dans le champ de données d’un bloc fixe la température. Sous *Concerne les personnes*, on peut aussi choisir des interrupteurs comme un interrupteur invité. Pour alterner entre programmes (travail, libre, malade), choisir un **sélecteur de programme** sous *Général → Présence et abaissement* et définir par pièce ce qui s’applique dans chaque programme. Pour moins de mouvements de vanne, choisir **Hystérésis (ouvert/fermé)** sous *Thermostat et sonde → Calibrage* : la vanne s’ouvre ou se ferme alors entièrement.
+L’abaissement ne dépasse jamais le planning en cours. Lorsqu’une personne affectée à une pièce approche, cette pièce est également préchauffée. Une plage `00:00–00:00` compte comme la journée entière. Au lieu de ses propres plages, une pièce peut suivre un **assistant de planification** Home Assistant (*Pièce → Planning → Autres réglages*) : « activé » signifie plage active, `temperature: 21` dans le champ de données d’un bloc fixe la température. Sous *Concerne les personnes*, on peut aussi choisir des interrupteurs comme un interrupteur invité. Pour alterner entre programmes (travail, libre, malade), choisir un **sélecteur de programme** sous *Personnes et présence* et définir par pièce ce qui s’applique dans chaque programme. Pour moins de mouvements de vanne, choisir **Hystérésis (ouvert/fermé)** sous *Thermostat et sonde → Calibrage* : la vanne s’ouvre ou se ferme alors entièrement.
 
 Si vous rentrez plus tôt et qu’il fait trop frais : montez simplement la température – l’abaissement est alors suspendu pendant 3 heures.
 
@@ -321,15 +321,15 @@ Chaque semaine, chaque mois et à la fin de la saison de chauffage, un **rapport
 
 La page 1 est le résumé **« En un coup d’œil »** en phrases complètes avec les trois meilleurs conseils ; l’e-mail reprend ce résumé dans son texte, le rapport complet est joint en PDF. La page énergie montre coûts et prévision, chauffage et eau chaude, barres journalières, **coût par pièce**, rendement de la PAC, prix payé et part du PV et de la batterie.
 
-Si vous saisissez vos **frais de chauffage par an** sous *Réglages → Général → Rapports → Autres réglages*, le rapport convertit approximativement les économies en **euros**.
+Si vous saisissez vos **frais de chauffage par an** sous *Réglages → Chauffage et énergie → Rapports → Autres réglages*, le rapport convertit approximativement les économies en **euros**.
 
 - **Téléchargement :** tout en bas de l’onglet **Rapport** sous *Rapports PDF* – touchez **Télécharger**. Les boutons *Semaine*, *Mois* et *Saison de chauffage* vous donnent immédiatement un rapport jusqu’à aujourd’hui.
 - **Sur votre téléphone :** le message push contient un bouton **Ouvrir le PDF**.
-- **Par e-mail :** *Réglages → Général → Rapports → PDF par e-mail* → touchez **Configurer l’e-mail** juste en dessous, choisissez votre fournisseur (par ex. Gmail), saisissez l’utilisateur, le mot de passe et les destinataires, testez-les avec **Vérifier la connexion**, puis touchez **Enregistrer et envoyer un e-mail de test**. Gmail, iCloud et Outlook nécessitent un mot de passe d’application.
+- **Par e-mail :** *Réglages → Chauffage et énergie → Rapports → PDF par e-mail* → touchez **Configurer l’e-mail** juste en dessous, choisissez votre fournisseur (par ex. Gmail), saisissez l’utilisateur, le mot de passe et les destinataires, testez-les avec **Vérifier la connexion**, puis touchez **Enregistrer et envoyer un e-mail de test**. Gmail, iCloud et Outlook nécessitent un mot de passe d’application.
 
 ### Énergie et tarifs
 
-Sous *Réglages → Général → Énergie et tarifs*, quatre étapes guident la configuration – chacune avec un **guide** dépliable, chaque ligne avec un **?**. Raumklima ne fait que calculer : il ne pilote ni la pompe à chaleur ni la chaudière.
+Sous *Réglages → Chauffage et énergie → Énergie et tarifs*, quatre étapes guident la configuration – chacune avec un **guide** dépliable, chaque ligne avec un **?**. Raumklima ne fait que calculer : il ne pilote ni la pompe à chaleur ni la chaudière.
 
 1. **Comment chauffez-vous ?** Pompe à chaleur, gaz, fioul, chauffage urbain ou électrique direct. Seuls les champs utiles s’affichent.
 2. **Que mesure-t-on ?** Toujours des compteurs totaux croissants. Pour une PAC, l’électricité *et* – si disponible – la chaleur produite : le **rendement est alors mesuré**. L’**eau chaude** peut avoir son propre compteur et compte dans les coûts, affichée à part. Avec **consommation de la maison** et **soutirage réseau**, Raumklima calcule chaque heure la part venant du PV et de la batterie – gratuite. Si ton compteur mesure chauffage *et* eau chaude ensemble (p. ex. un gestionnaire d’énergie comme Heartbeat qui mesure la PAC chaque heure), règle **« Le compteur mesure : chauffage + eau chaude »** – le compteur d’eau chaude ne fait alors que répartir. Avec un prix dynamique, toujours prendre le compteur le plus fin. Le calcul commence au premier relevé du compteur – un compteur neuf ne compte pas d’abonnement pour des mois sans données.
@@ -340,7 +340,7 @@ L’onglet *Énergie* montre en haut les chiffres clés – coûts (chiffre annu
 
 ### Fioul et réservoir
 
-Sous *Réglages → Général → Chauffage & énergie*, choisissez **Fioul** comme source. Un compteur de fioul en litres est converti via son contenu énergétique (10 kWh/L par défaut), le prix se saisit par litre. Un **capteur de niveau du réservoir** affiche facultativement la quantité restante ; Raumklima estime la consommation et les jours restants à partir du niveau qui baisse, ignore les remplissages et rappelle de commander lorsque la quantité restante configurée ou 14 jours de réserve sont atteints. Les petites variations du niveau ne comptent pas comme consommation : c’est la différence nette entre deux remplissages qui est utilisée. Sous « Dernier hiver », saisissez les litres et les jours ; le prix du fioul est noté avec sa date dans l’historique des prix. Vous pouvez aussi choisir une entité de prix du marché en €/L ; la carte affiche le prix actuel, la comparaison sur 30 jours et l’écart avec votre prix.
+Sous *Réglages → Chauffage et énergie*, choisissez **Fioul** comme source. Un compteur de fioul en litres est converti via son contenu énergétique (10 kWh/L par défaut), le prix se saisit par litre. Un **capteur de niveau du réservoir** affiche facultativement la quantité restante ; Raumklima estime la consommation et les jours restants à partir du niveau qui baisse, ignore les remplissages et rappelle de commander lorsque la quantité restante configurée ou 14 jours de réserve sont atteints. Les petites variations du niveau ne comptent pas comme consommation : c’est la différence nette entre deux remplissages qui est utilisée. Sous « Dernier hiver », saisissez les litres et les jours ; le prix du fioul est noté avec sa date dans l’historique des prix. Vous pouvez aussi choisir une entité de prix du marché en €/L ; la carte affiche le prix actuel, la comparaison sur 30 jours et l’écart avec votre prix.
 
 :::tip
 Le rapport suit la langue de Home Assistant : allemand, français, anglais pour toute autre langue. Les messages push, le journal et les notifications font de même.
@@ -358,43 +358,36 @@ Vous hésitez ? Gardez les valeurs par défaut. Elles suivent les recommandation
 
 ![Réglages](../docs/images/einstellungen.png)
 
-| Domaine | Ce que vous y réglez |
-|---|---|
-| **Allgemein → Présence** | habitants, zone, quand abaisser, vacances, invités, calendrier, vacances scolaires |
-| **Allgemein → Saison de chauffage** | quand chauffer, chauffer aujourd’hui |
-| **Allgemein → Qui reçoit quoi** | destinataires et quels messages ils reçoivent |
-| **Allgemein → Notifications** | heures calmes, rappels, source météo, rapports PDF, e-mail |
-| **Allgemein → Chauffage & énergie** | source, compteur, tarif, prix du fioul, niveau du réservoir |
-| **Général → Nuit et heures calmes** | Raumklima apprend quand vous dormez |
-| **Pièce → Température** | température souhaitée, abaissement, côté ensoleillé |
-| **Pièce → Aération et humidité** | à partir de quelle humidité demander une aération |
-| **Pièce → Fenêtres** | pause pendant qu’une fenêtre est ouverte, sommeil avec la fenêtre ouverte |
-| **Pièce → Détecteurs de présence** | détecteurs, abaisser une pièce vide |
-| **Pièce → Signal lumineux** | lumières qui clignotent sur notification |
-
 
 ## Structure des réglages
 
-En haut, vous choisissez le logement, en dessous la pièce – sous forme de puce avec un point coloré
-(le point indique si quelque chose demande votre attention dans cette pièce). La barre en dessous passe
-d'un groupe à l'autre, le champ de recherche filtre tous les groupes par mot-clé.
+Vos pièces se trouvent à gauche, suivies des thèmes **Pour tout le logement**. Sur téléphone, cette liste
+s'affiche en premier : touchez une pièce ou un thème pour l'ouvrir, la flèche en haut à gauche ramène à la
+liste. Le champ de recherche trouve chaque réglage par mot-clé.
 
-Chaque groupe porte sa propre couleur sur le séparateur, l'icône et le titre. Ce n'est pas décoratif :
-on voit tout de suite où commence une section.
-
-| Groupe (logement) | Contenu |
+| Pour tout le logement | Contenu |
 |---|---|
-| **Logement** | saison de chauffe, toutes les pièces, apparence |
-| **Chauffage** | santé du chauffage, seuil de chauffe |
-| **Présence** | personnes, zone, vacances, heures de sommeil |
-| **Notifications** | destinataires, heures calmes, e-mail, rapports |
-| **Apprentissage** | heures de sommeil apprises, profil de présence |
+| **Logement** | nom, type de bâtiment, source météo, apprentissage |
+| **Personnes et présence** | habitants, zone, vacances, invités, télétravail, nuit et heures calmes |
+| **Chauffage et énergie** | saison de chauffe, seuil de chauffe, compteurs, tarifs, rapports |
+| **Notifications** | destinataires, conseils d'aération, alerte tempête |
+| **Système et diagnostic** | santé du chauffage, apparence, outils |
 
-| Groupe (pièce) | Contenu |
+| Dans une pièce | Contenu |
 |---|---|
-| **Pièce** | température, aération, fenêtres, présence, apprentissage |
-| **Chauffage** | programme, boost |
-| **Notifications** | notifications de cette pièce |
+| **Température** | souhaitée, absence courte ou longue et hors-gel sur une seule échelle |
+| **Planning** | la semaine en barres : touchez-en une et modifiez-la à côté |
+| **Fenêtres & aération**, **Présence** | contacts, pauses, humidité, détecteurs |
+| **Sources de chaleur**, **Appareils & capteurs** | cheminée ou climatisation, thermostats, capteurs et corrections |
+| **Messages**, moisissure et apprentissage | notifications, niveau de protection, valeurs apprises |
+
+Le menu **⋮** en haut à droite contient ce dont on a moins souvent besoin : copier la pièce, appliquer à toutes les
+pièces, réinitialiser, autotest, diagnostic, sauvegarder et restaurer.
+
+:::tip
+Jusqu'à la version 2.0.3, la page était différente. Si vous préférez l'ancienne : **⋮ → Ancienne vue**. Pour revenir :
+**⋮ → Nouvelle vue**. Seuls les administrateurs peuvent changer de vue ; le choix vaut pour le logement sur tous les appareils.
+:::
 
 ## Ordre, taille et couleur
 
@@ -516,12 +509,12 @@ sont enregistrés – l'année n'a pas d'importance.
 
 - **Manuel détaillé :** github.com/Goldi5/Raumklima-2 → Documentation
 - **Signaler un bug ou proposer une idée :** github.com/Goldi5/Raumklima-2/issues
-- **Fichier de diagnostic pour un rapport :** le bouton **Diagnostic** dans les réglages ou
+- **Fichier de diagnostic pour un rapport :** **⋮ → Diagnostic** dans les réglages ou
   *Réglages → Appareils et services → Raumklima → Pièce → ⋮ → Télécharger le diagnostic*
 
 ## En cas de problème : le diagnostic
 
-Le bouton **Diagnostic** au-dessus du contenu des réglages télécharge un seul fichier contenant tout ce
+**Diagnostic** dans le menu **⋮** des réglages télécharge un seul fichier contenant tout ce
 qu'il faut pour trouver la panne : les versions, vos réglages, les valeurs de chaque pièce, les données
 brutes des appareils concernés avec leurs attributs, les dernières décisions avec leur motif et les
 dernières lignes de journal de l'intégration. Le même contenu se trouve sous *Réglages → Appareils →

@@ -1,4 +1,4 @@
-// Beta „Neue Einstellungsseite“: Standard bleibt die bisherige Ansicht, der Schalter wechselt sie je Wohnung.
+// Einstellungsseite: Die neue ist Standard, die bisherige lässt sich je Wohnung zurückholen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -12,18 +12,19 @@ globalThis.CustomEvent = class {};
 const { RaumklimaSettingsNeuCard } = await import("../src/cards/settings_neu.js");
 const card = (home, layout) => Object.assign(new RaumklimaSettingsNeuCard(), { _homeId: () => home, _layout: layout });
 
-test("ohne Schalter bleibt die bisherige Ansicht", () => {
-  assert.equal(card("a", null)._nActive(), false);
-  assert.equal(card("a", { order: [] })._nActive(), false);
+test("ohne Auswahl gilt die neue Ansicht, auch nach abgeschalteter Beta", () => {
+  assert.equal(card("a", null)._nActive(), true);
+  assert.equal(card("a", { order: [] })._nActive(), true);
+  assert.equal(card("a", { beta_settings: false })._nActive(), true);
 });
 
 test("der Schalter gilt je Wohnung und wird bis zum Laden gemerkt", () => {
-  assert.equal(card("a", { beta_settings: true })._nActive(), true);
-  assert.equal(card("a", null)._nActive(), true);
-  assert.equal(card("b", null)._nActive(), false);
-  assert.equal(card("a", { beta_settings: false })._nActive(), false);
+  assert.equal(card("a", { old_settings: true })._nActive(), false);
   assert.equal(card("a", null)._nActive(), false);
-  assert.equal(card(null, null)._nActive(), false);
+  assert.equal(card("b", null)._nActive(), true);
+  assert.equal(card("a", { old_settings: false })._nActive(), true);
+  assert.equal(card("a", null)._nActive(), true);
+  assert.equal(card(null, null)._nActive(), true);
 });
 
 test("Darstellung einer anderen Wohnung kommt nicht verspätet an", async () => {

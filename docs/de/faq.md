@@ -21,7 +21,7 @@ Nein. Ohne Kontakt erkennt Raumklima ein offenes Fenster am plötzlichen Tempera
 Nein. Alles geht über die Einrichtung in Home Assistant und die Einstellungsseite im Dashboard.
 
 ### Ich arbeite im Schichtdienst – geht das?
-Ja. Die Absenkung und das Vorheizen hängen an deiner tatsächlichen Anwesenheit (Handy), nicht an der Uhr – egal ob du um 6 Uhr früh oder um 1 Uhr nachts heimkommst. Zusätzlich gibt es unter *Einstellungen → Allgemein → Nacht & Ruhezeit* die Option **Schichtdienst**: damit werden Bett- und Aufstehzeiten je Wochentag gelernt und auch Tagschlaf erkannt (ins Bett bis 09:00, aufstehen bis 17:00). Mit **Ruhezeit senkt ab** werden Schlafzimmer und selten genutzte Räume während der Ruhezeit abgesenkt – so bleibt die Heizung aus, während du nach der Nachtschicht schläfst. Ein laufendes Zeitfenster und der Regler am Thermostat gehen weiter vor.
+Ja. Die Absenkung und das Vorheizen hängen an deiner tatsächlichen Anwesenheit (Handy), nicht an der Uhr – egal ob du um 6 Uhr früh oder um 1 Uhr nachts heimkommst. Zusätzlich gibt es unter *Einstellungen → Personen & Anwesenheit → Nacht & Ruhezeit* die Option **Schichtdienst**: damit werden Bett- und Aufstehzeiten je Wochentag gelernt und auch Tagschlaf erkannt (ins Bett bis 09:00, aufstehen bis 17:00). Mit **Ruhezeit senkt ab** werden Schlafzimmer und selten genutzte Räume während der Ruhezeit abgesenkt – so bleibt die Heizung aus, während du nach der Nachtschicht schläfst. Ein laufendes Zeitfenster und der Regler am Thermostat gehen weiter vor.
 
 ### Kann ich feste Heizzeiten einstellen?
 Ja – über *Einstellungen → Raum → Zeitplan*. Dort legst du Zeitfenster mit Wochentagen, Von/Bis und Zieltemperatur an, z. B. „täglich 19–21 Uhr 22 °C“. Der Zeitplan setzt nur den Sollwert: Fenster, Frost, Schimmel, Heizpause und Abwesenheit bleiben vorrangig – außer du schaltest beim Zeitfenster **Auch wenn niemand da ist** ein (Beta): dann gilt es auch, wenn keiner zu Hause ist (nur Urlaub senkt ab). Für „kurz mal wärmer“ gibt es den Knopf **Wärmer** (Boost) in der Raumkarte. Hat der Raum seine Aufheizzeit schon gelernt, fängt er rechtzeitig vor dem Fenster an zu heizen, damit es zum Beginn warm ist.
@@ -50,7 +50,7 @@ Dann am Gerät (oder in der Tuya-/Z2M-Oberfläche) **`comfort`** wählen.
 ### Der Raum heizt nicht, obwohl es kalt ist.
 Schau auf die Raumkarte, dort steht der Grund:
 - **Heizpause:** Draußen ist es im Tagesmittel mild. Drücke **Heute heizen** (24 Stunden) oder stelle die Betriebsart auf **Immer heizen**.
-- **Abgesenkt – niemand da:** Raumklima glaubt, dass niemand zu Hause ist. Prüfe unter *Einstellungen → Allgemein*, ob die richtigen Personen und die richtige Zone gewählt sind. Hochdrehen am Thermostat hebt die Absenkung für 3 Stunden auf.
+- **Abgesenkt – niemand da:** Raumklima glaubt, dass niemand zu Hause ist. Prüfe unter *Einstellungen → Personen & Anwesenheit*, ob die richtigen Personen und die richtige Zone gewählt sind. Hochdrehen am Thermostat hebt die Absenkung für 3 Stunden auf.
 - **Pausiert – Fenster offen:** Ein Fensterkontakt meldet „offen“.
 
 ### Es heizt, obwohl niemand da ist.
@@ -91,7 +91,7 @@ Abgesenkt wird nur, was **eingeschaltet** ist. Ein ausgeschalteter Raum steht au
 ## Benachrichtigungen
 
 ### Ich bekomme keine Nachrichten.
-Unter *Einstellungen → Allgemein → Wer bekommt was* einen Empfänger hinzufügen und mit **Test** prüfen. Ohne Home-Assistant-App gibt es keine Push-Nachrichten.
+Unter *Einstellungen → Benachrichtigungen → Wer bekommt was* einen Empfänger hinzufügen und mit **Test** prüfen. Ohne Home-Assistant-App gibt es keine Push-Nachrichten.
 
 ### Ich bekomme zu viele Nachrichten.
 Bei jedem Empfänger lassen sich einzelne Nachrichtenarten abwählen. Für einen einzelnen Raum gibt es den Schalter **Hinweise für diesen Raum**. In der Push selbst: **Heute nicht mehr**.
@@ -120,7 +120,7 @@ Ein kalter Monat braucht mehr Heizung. „Wetterbereinigt“ rechnet das heraus,
 Ja: Im Heizbericht oben rechts auf **CSV** tippen.
 
 ### Gibt es den Bericht als PDF – auch per E-Mail?
-Ja. Woche, Monat und Heizsaison entstehen automatisch als PDF; unten im Heizbericht stehen sie zum **Herunterladen**. Per Push kommt ein Link, per E-Mail die PDF als Anhang: unter *Allgemein → Berichte → PDF per E-Mail* auf **E-Mail einrichten** tippen, Anbieter auswählen, Benutzer, Passwort und Empfänger eintragen und **Speichern & Test-Mail senden** – kein YAML nötig.
+Ja. Woche, Monat und Heizsaison entstehen automatisch als PDF; unten im Heizbericht stehen sie zum **Herunterladen**. Per Push kommt ein Link, per E-Mail die PDF als Anhang: unter *Heizung & Energie → Berichte → PDF per E-Mail* auf **E-Mail einrichten** tippen, Anbieter auswählen, Benutzer, Passwort und Empfänger eintragen und **Speichern & Test-Mail senden** – kein YAML nötig.
 
 ## Sonstiges
 
@@ -139,4 +139,4 @@ Die Reihenfolge ist **Stockwerk → Bereich → Name** und damit über Stockwerk
 ## Fehler melden
 
 ### Etwas funktioniert nicht – was schicke ich mit?
-In der Karte unter *Einstellungen* findest du oben rechts im Menü ⋮ den Punkt **Diagnose** (vor 2.0.4b37 ein eigener Knopf; alternativ: *Einstellungen → Geräte → Raumklima → Diagnose herunterladen*). Die Datei enthält alles Nötige: Versionen, deine Einstellungen, die Live-Werte jedes Raums, die Rohzustände aller beteiligten Entitäten inklusive Attribute, die letzten Entscheidungen mit Begründung und die letzten Log-Zeilen der Integration. Passwörter, Mail-Zugang und Koordinaten sind unkenntlich gemacht – du kannst die Datei unverändert an ein Issue anhängen.
+In der Karte unter *Einstellungen* findest du oben rechts im Menü ⋮ den Punkt **Diagnose** (bis 2.0.3 ein eigener Knopf; alternativ: *Einstellungen → Geräte → Raumklima → Diagnose herunterladen*). Die Datei enthält alles Nötige: Versionen, deine Einstellungen, die Live-Werte jedes Raums, die Rohzustände aller beteiligten Entitäten inklusive Attribute, die letzten Entscheidungen mit Begründung und die letzten Log-Zeilen der Integration. Passwörter, Mail-Zugang und Koordinaten sind unkenntlich gemacht – du kannst die Datei unverändert an ein Issue anhängen.

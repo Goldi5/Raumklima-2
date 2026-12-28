@@ -2,7 +2,7 @@
 
 ## Who gets what
 
-Under **Settings → General → Who gets what** you choose for each recipient which messages they receive:
+Under **Settings → Notifications → Who gets what** you choose for each recipient which messages they receive:
 
 | Message | When | Default |
 |---|---|---|
@@ -29,7 +29,7 @@ The integration learns when you go to bed and get up:
 - **from night airing:** bedroom window opened in the evening = bedtime, closed in the morning = up.
 - **from sleep signals** (optional, e.g. the living room lights): all off for 20 minutes in the evening = bedtime, one on in the morning = up. With signals, quiet hours also apply live: lights off → quiet, lights on in the morning → awake.
 
-Each night counts its earliest event, weekdays and weekends (Fri→Sat, Sat→Sun) separately; from 4 nights the typical value of the last 6 weeks applies. Quiet hours then start 30 minutes before bedtime and end 30 minutes after getting up – **but never shorter than configured**. The night airing window is extended the same way. Configure and view under *General → Night & quiet time*. Choose a German state under *Public holidays* to treat the night before a holiday like a weekend.
+Each night counts its earliest event, weekdays and weekends (Fri→Sat, Sat→Sun) separately; from 4 nights the typical value of the last 6 weeks applies. Quiet hours then start 30 minutes before bedtime and end 30 minutes after getting up – **but never shorter than configured**. The night airing window is extended the same way. Configure and view under *People & presence → Night & quiet time*. Choose a German state under *Public holidays* to treat the night before a holiday like a weekend.
 
 ## Night airing
 
@@ -40,14 +40,14 @@ People who sleep with the window open shouldn't be woken up. If a bedroom window
 - If the room drops below **12 °C**, a quiet warning comes once per night.
 - At the end of quiet hours (07:00) you get “☀️ Window still open – heating is waiting”, then at most every 30 minutes. As soon as the window is closed, the room heats again.
 
-Per room under *Settings → room → Windows → Sleeping with the window open*: **Automatic** (bedroom and “rarely used”), **Yes** or **No**. Time window and warning limit under *General → Notifications – general*.
+Per room under *Settings → room → Windows → Sleeping with the window open*: **Automatic** (bedroom and “rarely used”), **Yes** or **No**. Time window and warning limit under *Notifications → Notifications – general*.
 
 ## Storm and rain warning
 
 Raumklima reads gusts and rain from the weather forecast configured for the apartment. If a **storm**
 (default from 70 km/h) or **heavy rain** (from 8 mm/h) is forecast within the next six hours and a window
 is open, you get a warning with the time and the affected rooms – once per event, also during quiet hours
-because it is urgent. Thresholds and the switch itself are under *Settings → General → Notifications*.
+because it is urgent. Thresholds and the switch itself are under *Settings → Notifications*.
 
 ## Push buttons (iPhone/Android)
 
@@ -69,7 +69,7 @@ When you open a window to air the room, your phone shows a **countdown** with th
 
 When the window is closed, the display disappears. Tapping it opens the Raumklima dashboard.
 
-**Turn it on:** *Settings → General → Who gets what* → tap **📱 Airing countdown on the lock screen** for the phone. This message type is only offered for `notify.mobile_app_…` recipients (Home Assistant app).
+**Turn it on:** *Settings → Notifications → Who gets what* → tap **📱 Airing countdown on the lock screen** for the phone. This message type is only offered for `notify.mobile_app_…` recipients (Home Assistant app).
 
 **Requirements:** current Home Assistant app; iPhone with iOS 17.2 or later and Home Assistant 2026.7 or later; the phone must reach Home Assistant when you're out (remote access). On the iPhone, confirm the lock screen notice the first time. If the display gets stuck: *iOS Settings → Home Assistant → Live Activities* off and on again.
 
@@ -99,7 +99,7 @@ The lights blink three times and then return to how they were – a light that w
 
 Default 22:00–07:00. During quiet hours push messages arrive **silently**. Only urgent messages make a sound: *room cooling down*, *window open, nobody home* and *thermostat not responding*. Voice announcements never happen during quiet hours.
 
-On **weekends** (Sat/Sun) quiet hours end later – default 09:00, configurable under *General → Night → Night & quiet time → Weekend until*.
+On **weekends** (Sat/Sun) quiet hours end later – default 09:00, configurable under *People & presence → Night & quiet time → Weekend until*.
 
 ## Voice announcements
 

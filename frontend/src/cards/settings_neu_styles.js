@@ -8,6 +8,7 @@ export const NEU_STYLES = `
   .nx { color:var(--primary-text-color); font-size:16px; line-height:1.35; font-variant-numeric:tabular-nums; min-height:420px; }
   .nx h1, .nx h2, .nx p { margin:0; } .nx button { font:inherit; color:inherit; }
   .nx :focus-visible { outline:2px solid var(--ac); outline-offset:2px; }
+  .nx > .khint { grid-column:1/-1; margin:0 0 12px; }
   .nside { padding:4px 12px 24px; box-sizing:border-box; } .nmain { padding:4px 12px 28px; box-sizing:border-box; min-width:0; }
   .nhead { display:flex; align-items:center; gap:6px; min-height:60px; } .nhead h1 { flex:1; font-size:22px; font-weight:600; padding-left:4px; }
   .nti { flex:1; min-width:0; } .ntop h1 { font-size:20px; padding:0; } .nti p { color:var(--mu); font-size:14px; } .nti em { font-style:normal; } em.warn, small.warn { color:var(--wt) !important; } em.heat, small.heat { color:var(--at) !important; }

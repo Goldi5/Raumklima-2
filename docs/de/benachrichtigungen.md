@@ -2,7 +2,7 @@
 
 ## Wer bekommt was
 
-Unter **Einstellungen → Allgemein → Wer bekommt was** wählst du für jeden Empfänger einzeln, welche Nachrichten er bekommt:
+Unter **Einstellungen → Benachrichtigungen → Wer bekommt was** wählst du für jeden Empfänger einzeln, welche Nachrichten er bekommt:
 
 | Nachricht | Wann | Standard |
 |---|---|---|
@@ -28,7 +28,7 @@ Die Integration lernt, wann ihr schlafen geht und aufsteht:
 - **aus dem Nachtlüften:** Fenster im Schlafraum abends auf = ins Bett, morgens zu = aufgestanden.
 - **aus Schlaf-Signalen** (optional, z. B. Licht im Wohnzimmer): abends 20 Minuten lang alle aus = ins Bett, morgens eins an = aufgestanden. Mit Signalen gilt die Ruhezeit zusätzlich live: Licht aus → Ruhe, Licht morgens an → wach.
 
-Pro Nacht zählt das früheste Ereignis, Werktag und Wochenende (Fr→Sa, Sa→So) getrennt; ab 4 Nächten gilt der typische Wert der letzten 6 Wochen. Die Ruhezeit beginnt dann 30 Minuten vor der Bettzeit und endet 30 Minuten nach dem Aufstehen – **aber nie kürzer als eingestellt**. Das Nachtlüften-Fenster wird ebenso erweitert. Einstellen und ansehen unter *Allgemein → Nacht & Ruhezeit*.
+Pro Nacht zählt das früheste Ereignis, Werktag und Wochenende (Fr→Sa, Sa→So) getrennt; ab 4 Nächten gilt der typische Wert der letzten 6 Wochen. Die Ruhezeit beginnt dann 30 Minuten vor der Bettzeit und endet 30 Minuten nach dem Aufstehen – **aber nie kürzer als eingestellt**. Das Nachtlüften-Fenster wird ebenso erweitert. Einstellen und ansehen unter *Personen & Anwesenheit → Nacht & Ruhezeit*.
 
 ## Nachtlüften
 
@@ -39,7 +39,7 @@ Wer bei offenem Fenster schläft, soll nicht geweckt werden. Geht in einem Schla
 - Fällt der Raum unter **12 °C**, kommt einmal pro Nacht eine leise Warnung.
 - Zum Ende der Ruhezeit (7 Uhr) kommt „☀️ Fenster noch offen – Heizung wartet“, danach höchstens alle 30 Minuten. Sobald das Fenster zu ist, heizt der Raum wieder.
 
-Pro Raum unter *Einstellungen → Raum → Fenster → Schlafen bei offenem Fenster*: **Automatisch** (Schlafzimmer und „selten genutzt“), **Ja** oder **Nein**. Zeitfenster und Warngrenze unter *Allgemein → Benachrichtigungen allgemein*.
+Pro Raum unter *Einstellungen → Raum → Fenster → Schlafen bei offenem Fenster*: **Automatisch** (Schlafzimmer und „selten genutzt“), **Ja** oder **Nein**. Zeitfenster und Warngrenze unter *Benachrichtigungen → Benachrichtigungen allgemein*.
 
 ## Sturm- und Regenwarnung
 
@@ -47,7 +47,7 @@ Raumklima liest Böen und Regen aus der Wettervorhersage, die in der Wohnung ein
 nächsten sechs Stunden **Sturm** (Standard ab 70 km/h) oder **Starkregen** (ab 8 mm/h) angekündigt und
 steht ein Fenster offen, kommt eine Warnung mit Uhrzeit und den betroffenen Räumen – einmal pro Ereignis,
 auch in der Ruhezeit, weil sie dringend ist. Schwellen und der Schalter selbst stehen unter
-*Einstellungen → Allgemein → Benachrichtigung*.
+*Einstellungen → Benachrichtigungen*.
 
 ## Push-Knöpfe (iPhone/Android)
 
@@ -69,7 +69,7 @@ Eine Nachricht wird automatisch entfernt, sobald sie sich erledigt hat, z. B. we
 
 Ist das Fenster zu, verschwindet die Anzeige. Tippen öffnet das Raumklima-Dashboard.
 
-**Einschalten:** *Einstellungen → Allgemein → Wer bekommt was* → beim Handy **📱 Lüft-Countdown auf dem Sperrbildschirm** antippen. Die Nachrichtenart gibt es nur bei Empfängern `notify.mobile_app_…` (Home-Assistant-App).
+**Einschalten:** *Einstellungen → Benachrichtigungen → Wer bekommt was* → beim Handy **📱 Lüft-Countdown auf dem Sperrbildschirm** antippen. Die Nachrichtenart gibt es nur bei Empfängern `notify.mobile_app_…` (Home-Assistant-App).
 
 **Voraussetzungen:** aktuelle Home-Assistant-App; iPhone ab iOS 17.2 und Home Assistant ab 2026.7; das Handy muss Home Assistant auch unterwegs erreichen (Fernzugriff). Auf dem iPhone beim ersten Mal den Hinweis zur Anzeige auf dem Sperrbildschirm bestätigen. Bleibt die Anzeige hängen: *iOS-Einstellungen → Home Assistant → Live-Aktivitäten* aus- und wieder einschalten.
 
@@ -95,7 +95,7 @@ Die Lampen blinken dreimal und bekommen danach ihren vorherigen Zustand zurück 
 
 ## Ruhezeit
 
-Am **Wochenende** (Sa/So) endet die Ruhezeit später – Standard 9:00, einstellbar unter *Allgemein → Nacht → Nacht & Ruhezeit → Wochenende bis*.
+Am **Wochenende** (Sa/So) endet die Ruhezeit später – Standard 9:00, einstellbar unter *Personen & Anwesenheit → Nacht & Ruhezeit → Wochenende bis*.
 
 Standard 22:00–07:00 Uhr. In der Ruhezeit kommen Push-Nachrichten **still** an. Laut melden sich nur dringende Nachrichten: *Raum kühlt aus*, *Fenster offen, niemand da* und *Thermostat reagiert nicht*. Sprachansagen gibt es in der Ruhezeit nie.
 

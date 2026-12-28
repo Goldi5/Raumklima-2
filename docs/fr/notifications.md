@@ -2,7 +2,7 @@
 
 ## Qui reçoit quoi
 
-Sous **Réglages → Général → Qui reçoit quoi**, vous choisissez pour chaque destinataire les messages qu’il reçoit :
+Sous **Réglages → Notifications → Qui reçoit quoi**, vous choisissez pour chaque destinataire les messages qu’il reçoit :
 
 | Message | Quand | Par défaut |
 |---|---|---|
@@ -29,7 +29,7 @@ L’intégration apprend quand vous vous couchez et quand vous vous levez :
 - **à partir de l’aération nocturne :** fenêtre de la chambre ouverte le soir = heure du coucher, fermée le matin = lever.
 - **à partir de signaux de sommeil** (facultatif, par ex. les lumières du salon) : tout éteint pendant 20 minutes le soir = heure du coucher, une allumée le matin = lever. Avec les signaux, les heures calmes s’appliquent aussi en direct : lumières éteintes → calme, lumières allumées le matin → éveillé.
 
-Chaque nuit compte son événement le plus précoce, les jours de semaine et les week-ends (ven→sam, sam→dim) séparément ; à partir de 4 nuits, la valeur typique des 6 dernières semaines s’applique. Les heures calmes commencent alors 30 minutes avant l’heure du coucher et se terminent 30 minutes après le lever – **mais jamais plus courtes que configuré**. La fenêtre d’aération nocturne est prolongée de la même manière. À configurer et consulter sous *Général → Nuit et heures calmes*. Choisissez un Land allemand sous *Jours fériés* pour traiter la nuit précédant un jour férié comme un week-end.
+Chaque nuit compte son événement le plus précoce, les jours de semaine et les week-ends (ven→sam, sam→dim) séparément ; à partir de 4 nuits, la valeur typique des 6 dernières semaines s’applique. Les heures calmes commencent alors 30 minutes avant l’heure du coucher et se terminent 30 minutes après le lever – **mais jamais plus courtes que configuré**. La fenêtre d’aération nocturne est prolongée de la même manière. À configurer et consulter sous *Personnes et présence → Nuit et heures calmes*. Choisissez un Land allemand sous *Jours fériés* pour traiter la nuit précédant un jour férié comme un week-end.
 
 ## Aération nocturne
 
@@ -40,7 +40,7 @@ Les personnes qui dorment la fenêtre ouverte ne doivent pas être réveillées.
 - Si la pièce descend sous **12 °C**, un avertissement silencieux est émis une fois par nuit.
 - À la fin des heures calmes (07:00), vous recevez « ☀️ Fenêtre toujours ouverte – le chauffage attend », puis au plus toutes les 30 minutes. Dès que la fenêtre est fermée, la pièce chauffe de nouveau.
 
-Par pièce, sous *Réglages → pièce → Fenêtres → Dormir la fenêtre ouverte* : **Automatique** (chambre et « rarement utilisée »), **Oui** ou **Non**. Fenêtre horaire et limite d’avertissement sous *Général → Notifications – général*.
+Par pièce, sous *Réglages → pièce → Fenêtres → Dormir la fenêtre ouverte* : **Automatique** (chambre et « rarement utilisée »), **Oui** ou **Non**. Fenêtre horaire et limite d’avertissement sous *Notifications → Notifications – général*.
 
 ## Alerte tempête et pluie
 
@@ -48,7 +48,7 @@ Raumklima lit les rafales et la pluie de la prévision météo configurée pour 
 **tempête** (par défaut dès 70 km/h) ou de **fortes pluies** (dès 8 mm/h) sont annoncées dans les six
 prochaines heures et qu’une fenêtre est ouverte, vous recevez une alerte avec l’heure et les pièces
 concernées – une fois par événement, même pendant les heures calmes, car elle est urgente. Les seuils et
-l’interrupteur se trouvent sous *Réglages → Général → Notifications*.
+l’interrupteur se trouvent sous *Réglages → Notifications*.
 
 ## Boutons de notification (iPhone/Android)
 
@@ -70,7 +70,7 @@ Lorsque vous ouvrez une fenêtre pour aérer, votre téléphone affiche un **com
 
 Lorsque la fenêtre est fermée, l’affichage disparaît. Appuyer dessus ouvre le tableau de bord Raumklima.
 
-**Activation :** *Réglages → Général → Qui reçoit quoi* → appuyez sur **📱 Compte à rebours d’aération sur l’écran verrouillé** pour le téléphone. Ce type de message n’est proposé que pour les destinataires `notify.mobile_app_…` (application Home Assistant).
+**Activation :** *Réglages → Notifications → Qui reçoit quoi* → appuyez sur **📱 Compte à rebours d’aération sur l’écran verrouillé** pour le téléphone. Ce type de message n’est proposé que pour les destinataires `notify.mobile_app_…` (application Home Assistant).
 
 **Prérequis :** application Home Assistant à jour ; iPhone avec iOS 17.2 ou version ultérieure et Home Assistant 2026.7 ou version ultérieure ; le téléphone doit joindre Home Assistant lorsque vous êtes dehors (accès distant). Sur l’iPhone, confirmez l’avis sur l’écran verrouillé la première fois. Si l’affichage reste bloqué : *Réglages iOS → Home Assistant → Live Activities* désactivé puis réactivé.
 
@@ -100,7 +100,7 @@ Les lumières clignotent trois fois puis reviennent à leur état initial – un
 
 Par défaut 22:00–07:00. Pendant les heures calmes, les messages push arrivent de manière **silencieuse**. Seuls les messages urgents émettent un son : *la pièce se refroidit*, *fenêtre ouverte, personne à la maison* et *thermostat ne répond pas*. Les annonces vocales n’ont jamais lieu pendant les heures calmes.
 
-Le **week-end** (sam/dim), les heures calmes se terminent plus tard – par défaut 09:00, configurable sous *Général → Nuit → Nuit et heures calmes → Week-end jusqu’à*.
+Le **week-end** (sam/dim), les heures calmes se terminent plus tard – par défaut 09:00, configurable sous *Personnes et présence → Nuit et heures calmes → Week-end jusqu’à*.
 
 ## Annonces vocales
 

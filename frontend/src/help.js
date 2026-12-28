@@ -181,7 +181,7 @@ export const HELP = {
     "Puissance actuelle du déshumidificateur en watts lorsqu’un capteur de puissance est configuré.",
   ],
   "Verbrauch gesamt": [
-    "Gesamter Verbrauch des Entfeuchters aus dem optionalen kWh-Zähler. Die Kosten erscheinen, wenn unter Allgemein → Energie & Tarife ein Strompreis hinterlegt ist.",
+    "Gesamter Verbrauch des Entfeuchters aus dem optionalen kWh-Zähler. Die Kosten erscheinen, wenn unter Heizung & Energie → Energie & Tarife ein Strompreis hinterlegt ist.",
     "Total dehumidifier consumption from the optional kWh meter. Cost appears when an electricity price is set under Settings → Energy & tariffs.",
     "Consommation totale du déshumidificateur depuis le compteur kWh facultatif. Le coût apparaît si un prix de l’électricité est défini sous Réglages → Énergie et tarifs.",
   ],
@@ -687,9 +687,9 @@ export const HELP = {
     "Désactivé = cette pièce n’envoie ni rappels d’aération ni compte à rebours. Elle reste régulée.",
   ],
   "Empfänger": [
-    "Wer Nachrichten bekommt, stellst du zentral unter Allgemein → Wer bekommt was ein.",
-    "Who gets messages is set centrally under General → Who gets what.",
-    "Qui reçoit les messages se règle de façon centrale sous Général → Qui reçoit quoi.",
+    "Wer Nachrichten bekommt, stellst du zentral unter Benachrichtigungen → Wer bekommt was ein.",
+    "Who gets messages is set centrally under Notifications → Who gets what.",
+    "Qui reçoit les messages se règle de façon centrale sous Notifications → Qui reçoit quoi.",
   ],
   "Thermostat": [
     "Das Thermostat am Heizkörper. Ändern über Geräte & Technik. Hinweis: Neue IKEA-Matter-Modelle (z. B. Liljebagge) melden oft dauerhaft „heizt“; Raumklima ignoriert das per Workaround, sobald der Raumfühler den Sollwert erreicht hat.",

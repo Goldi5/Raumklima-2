@@ -35,7 +35,7 @@ export function rkBugReportUrl({ version, haVersion, language, rooms, homeCount,
     `- Thermostate: ${models.length ? models.join(", ") : "unbekannt"}`,
     "",
     "### Diagnose-Datei",
-    "Bitte *Einstellungen → Allgemein → Diagnose* anklicken und die JSON-Datei hier anhängen.",
+    "Bitte *Einstellungen → ⋮ → Diagnose* anklicken und die JSON-Datei hier anhängen.",
     "Darin stehen Werte, Entitäten und die letzten Protokollzeilen – ohne Zugangsdaten.",
     "",
   ].join("\n");

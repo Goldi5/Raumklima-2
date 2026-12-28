@@ -21,7 +21,7 @@ Non. Sans contact, Raumklima détecte une fenêtre ouverte grâce à une chute s
 Non. Tout se fait dans la boîte de dialogue de configuration de Home Assistant et dans la page de réglages du tableau de bord.
 
 ### Je travaille en horaires décalés – est-ce possible ?
-Oui. L’abaissement et le préchauffage suivent votre présence réelle (téléphone), pas l’horloge – que vous rentriez à 6 h ou à 1 h du matin. En plus, *Réglages → Général → Nuit et heures calmes* propose l’option **Travail posté** : le coucher et le lever sont alors appris par jour de la semaine et le sommeil de jour est détecté aussi (coucher jusqu’à 09:00, lever jusqu’à 17:00). Avec **L’heure de repos abaisse**, les chambres et les pièces peu utilisées sont abaissées pendant l’heure de repos – le chauffage reste donc arrêté pendant votre sommeil après une nuit de travail. Une plage horaire en cours et le bouton du thermostat restent prioritaires.
+Oui. L’abaissement et le préchauffage suivent votre présence réelle (téléphone), pas l’horloge – que vous rentriez à 6 h ou à 1 h du matin. En plus, *Réglages → Personnes et présence → Nuit et heures calmes* propose l’option **Travail posté** : le coucher et le lever sont alors appris par jour de la semaine et le sommeil de jour est détecté aussi (coucher jusqu’à 09:00, lever jusqu’à 17:00). Avec **L’heure de repos abaisse**, les chambres et les pièces peu utilisées sont abaissées pendant l’heure de repos – le chauffage reste donc arrêté pendant votre sommeil après une nuit de travail. Une plage horaire en cours et le bouton du thermostat restent prioritaires.
 
 ### Puis-je définir des heures de chauffe fixes ?
 Oui – sous *Réglages → pièce → Planning*. Vous y créez des plages horaires avec jours de la semaine, de/à et
@@ -34,7 +34,7 @@ bouton **Plus chaud** (boost) sur la carte de pièce. Une fois la vitesse de cha
 ### La pièce ne chauffe pas alors qu'il fait froid.
 Regardez la carte de la pièce – elle indique la raison :
 - **Chauffage en pause :** la moyenne journalière extérieure est douce. Appuyez sur **Chauffer aujourd'hui** (24 heures) ou réglez le mode sur **Chauffer toujours**.
-- **Abaissé – personne à la maison :** Raumklima pense que personne n'est là. Vérifiez sous *Réglages → Général* que les bonnes personnes et la bonne zone sont sélectionnées. Monter le thermostat lève l'abaissement pendant 3 heures.
+- **Abaissé – personne à la maison :** Raumklima pense que personne n'est là. Vérifiez sous *Réglages → Personnes et présence* que les bonnes personnes et la bonne zone sont sélectionnées. Monter le thermostat lève l'abaissement pendant 3 heures.
 - **En pause – fenêtre ouverte :** un contact de fenêtre signale « ouvert ».
 
 ### Il chauffe alors que personne n'est à la maison.
@@ -75,7 +75,7 @@ Seules les pièces **allumées** sont abaissées. Une pièce éteinte est sur «
 ## Notifications
 
 ### Je ne reçois aucun message.
-Ajoutez un destinataire sous *Réglages → Général → Qui reçoit quoi* et testez-le avec **Tester**. Sans l'application Home Assistant, il n'y a pas de notifications push.
+Ajoutez un destinataire sous *Réglages → Notifications → Qui reçoit quoi* et testez-le avec **Tester**. Sans l'application Home Assistant, il n'y a pas de notifications push.
 
 ### Je reçois trop de messages.
 Vous pouvez désélectionner certains types de messages par destinataire. Pour une seule pièce, il y a l'interrupteur **Notifications pour cette pièce**. Dans la notification elle-même : **Pas aujourd'hui**.
@@ -106,7 +106,7 @@ Un mois froid nécessite plus de chauffage. « Ajusté à la météo » en tient
 Oui : appuyez sur **CSV** en haut à droite du rapport de chauffage.
 
 ### Existe-t-il un rapport PDF – aussi par e-mail ?
-Oui. La semaine, le mois et la saison de chauffage sont générés automatiquement en PDF ; ils sont listés en bas du rapport de chauffage pour **téléchargement**. Une notification push apporte un lien, un e-mail apporte le PDF en pièce jointe : sous *Général → Rapports → PDF par e-mail*, appuyez sur **Configurer l'e-mail**, choisissez votre fournisseur, saisissez utilisateur, mot de passe et destinataires puis appuyez sur **Enregistrer et envoyer un e-mail de test** – aucun YAML nécessaire.
+Oui. La semaine, le mois et la saison de chauffage sont générés automatiquement en PDF ; ils sont listés en bas du rapport de chauffage pour **téléchargement**. Une notification push apporte un lien, un e-mail apporte le PDF en pièce jointe : sous *Chauffage et énergie → Rapports → PDF par e-mail*, appuyez sur **Configurer l'e-mail**, choisissez votre fournisseur, saisissez utilisateur, mot de passe et destinataires puis appuyez sur **Enregistrer et envoyer un e-mail de test** – aucun YAML nécessaire.
 
 ## Divers
 
@@ -144,7 +144,7 @@ Choisissez **`comfort`** sur l'appareil (ou dans Tuya/Z2M).
 ## Signaler un problème
 
 ### Quelque chose ne fonctionne pas – que joindre ?
-Dans la carte, sous *Réglages*, ouvrez le menu ⋮ en haut à droite et choisissez **Diagnostic** (un bouton à part avant la 2.0.4b37 ; ou : *Réglages → Appareils → Raumklima → Télécharger le diagnostic*). Le fichier contient tout le nécessaire : versions, vos réglages, les valeurs en direct de chaque pièce, les états bruts de toutes les entités concernées avec leurs attributs, les dernières décisions avec leur motif et les dernières lignes de journal de l'intégration. Les mots de passe, l'accès mail et les coordonnées sont masqués – vous pouvez le joindre tel quel à un ticket.
+Dans la carte, sous *Réglages*, ouvrez le menu ⋮ en haut à droite et choisissez **Diagnostic** (un bouton à part jusqu’à la 2.0.3 ; ou : *Réglages → Appareils → Raumklima → Télécharger le diagnostic*). Le fichier contient tout le nécessaire : versions, vos réglages, les valeurs en direct de chaque pièce, les états bruts de toutes les entités concernées avec leurs attributs, les dernières décisions avec leur motif et les dernières lignes de journal de l'intégration. Les mots de passe, l'accès mail et les coordonnées sont masqués – vous pouvez le joindre tel quel à un ticket.
 
 ## Commande vocale (Assist)
 

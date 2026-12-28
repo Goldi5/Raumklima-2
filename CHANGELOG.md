@@ -1,3 +1,41 @@
+## 2.0.4 – 2026-12-28
+
+**Stabile Version.** Sie enthält alles aus den 37 Betas seit 2.0.3. Danke an alle, die getestet, Fehler gemeldet und Diagnosen geschickt haben.
+
+### Neue Einstellungsseite
+- Räume und Themen stehen jetzt in einer Liste, am PC und Tablet bleibt sie links sichtbar. Die Temperaturen eines Raums liegen auf einer gemeinsamen Skala, der Zeitplan ist eine Woche zum Antippen. Seltenere Funktionen wie Diagnose, Selbsttest und Sichern liegen im Menü ⋮ oben rechts.
+- Nach dem Update gilt die neue Seite für alle. Deine Werte ändern sich dabei nicht.
+- Die alte Seite bleibt erhalten: Menü ⋮ → „Bisherige Ansicht“. Umschalten können Administratoren, die Wahl gilt für die Wohnung auf allen Geräten. Wer die neue Ansicht in der Beta ausgeschaltet hatte, muss das einmal wiederholen.
+- Auch auf der alten Seite stecken die vielen Knöpfe jetzt in einem Menü.
+- Die Suche versteht ganze Sätze wie „Büro Temperatur ändern“ (#116). Am Handy überdecken die Knöpfe den Text nicht mehr (#115).
+
+### Neu
+- **Mehrere Temperaturfühler je Raum (#137):** Jeder Fühler lässt sich einem Thermostat zuordnen und einzeln korrigieren.
+- **Zeitplan an der Raumkarte (#138):** Ein Uhr-Symbol öffnet den Zeitplan zum Ansehen und Ändern. Einschalten unter Raum → Zeitplan. Auf Wunsch dürfen das auch Benutzer ohne Administratorrechte.
+- **Zeitfenster „Auch wenn niemand da ist“**, damit es beim Heimkommen warm ist.
+- **Fenster-Knopf in den Karten (#133):** Fenster von Hand als offen oder zu melden, auch bei defektem Kontakt. Nach einer Stunde kommt eine Erinnerung. Fenster ohne Kontakt lassen sich per Tipp schließen (#124, #136).
+- **Party-Modus (#118)** für einzelne Räume oder die ganze Wohnung.
+- **Lüft-Ergebnis (#131):** Die Raumkarte zeigt, wie viel Wasser das Lüften aus der Luft geholt hat, dazu den Schnitt der letzten 30 Tage.
+- **Thermostat-Übersicht** unter System & Diagnose mit Zustand und Batterie, dazu eine Meldung, wenn ein Thermostat länger als 2 Stunden offline ist.
+- **Eigener Außenfeuchte-Fühler (#122)** und Korrektur auch für den Fühler im Thermostat (#135). Die Thermostat-Temperatur lässt sich in den Karten ausblenden.
+- **Mittlere Raumkarte:** zusätzliche Werte wählbar (#118), Handverstellung per Tipp zurücknehmen (#119).
+- „Nur geänderte“ zeigt alle Einstellungen, die vom Standard abweichen, und setzt sie einzeln zurück.
+
+### Behoben
+- **Heizkörper blieb kalt, obwohl der Raum weit unter dem Ziel lag (#139).** Eine Schutzprüfung hielt nötige Sollwerte zurück, das Thermostat blieb dann zum Beispiel auf 8 °C stehen. Der Fehler steckt auch in 2.0.3.
+- **Ventilsteuerung mit zwei Thermostaten (#132):** Jetzt fahren alle Ventile des Raums, vorher nur das Haupt-Thermostat.
+- **Thermostate:** Räume mit mehreren tado-Geräten stellen sich nicht mehr gegenseitig um, kurze Aussetzer werden überbrückt, IKEA-Geräte bekommen weniger Funkbefehle. Wirkt ein Offset am Gerät nicht, erkennt Raumklima das und stellt nicht weiter nach.
+- **Drehen am Thermostat (#122)** hält jetzt so lange wie eine Verstellung in der Karte.
+- **Anwesenheit:** Ein Homeoffice-Termin im Kalender blockiert den Urlaub nicht mehr und verfällt, wenn alle nachweislich weg sind. Nach einem Neustart wird nicht mehr kurz abgesenkt. Der Homeoffice-Schalter zeigt auch Kalendertermine (#130).
+- **Boost und Anwesenheit zugleich (#134):** Es gilt die höhere der beiden Temperaturen.
+- **Weniger Fehlalarme** bei „übernimmt den Sollwert nicht“ (#128), „Offset wirkt nicht“ und schwachen Batterien (#122).
+- **Karten:** Sie laden schneller und bauen sich bei neuen Messwerten nicht mehr komplett neu auf. Raumfarben gelten überall (#125), Präsenzmelder werden zuverlässig gespeichert (#114).
+
+### Geändert
+- Raumklima fordert bei milder, feuchter Luft seltener zum Lüften auf. Solange der Raum noch feucht ist, darf das Fenster bis zu 30 Minuten offen bleiben.
+
+Alle Einzelheiten stehen in den Beta-Abschnitten 2.0.4b1 bis 2.0.4b37 im CHANGELOG.
+
 ## 2.0.4b37 – 2026-12-28
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

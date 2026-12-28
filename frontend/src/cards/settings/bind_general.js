@@ -132,7 +132,7 @@ export const BindGeneralMethods = {
     on("click", "[data-lsettings]", (el) => () => {
       if (!this._layout) return;
       this._nClicked = true; // Umschalten per Knopf bleibt auf der aktuellen Seite
-      this._layout = { ...this._layout, beta_settings: el.dataset.lsettings === "true" };
+      this._layout = { ...this._layout, old_settings: el.dataset.lsettings !== "true" };
       this._layoutSave();
       this._sig = null;
       this._render();

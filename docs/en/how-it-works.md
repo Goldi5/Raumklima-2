@@ -56,7 +56,7 @@ For the whole home you define **who lives here** (persons) and **which zone is t
 - **Vacation** ends automatically as soon as someone arrives.
 - If nobody is home, there are **no airing reminders** – instead the message “window open, nobody home”.
 
-**Calendar (optional):** under *General → People & presence → Calendar* choose a `calendar.*`. While an event is running whose title contains one of the words:
+**Calendar (optional):** under *People & presence → Calendar* choose a `calendar.*`. While an event is running whose title contains one of the words:
 
 | Event contains (default) | Effect |
 |---|---|
@@ -65,7 +65,7 @@ For the whole home you define **who lives here** (persons) and **which zone is t
 
 The words can be changed (comma-separated, case-insensitive). If someone comes home during a “vacation” event, location wins.
 
-**Frost night:** if the forecast says −5 °C or colder within the next 12 hours, absence setback is only **half as deep** (e.g. 19 instead of 16 °C with 22 °C desired). Otherwise walls and furniture cool down a lot and heating up takes long. Can be turned off under *General → Heating season → Frost night: smaller setback*.
+**Frost night:** if the forecast says −5 °C or colder within the next 12 hours, absence setback is only **half as deep** (e.g. 19 instead of 16 °C with 22 °C desired). Otherwise walls and furniture cool down a lot and heating up takes long. Can be turned off under *Heating & energy → Heating season → Frost night: smaller setback*.
 
 The values follow the recommendations of German consumer organisations: about 18 °C for short absences, not below 16 °C for longer ones, never turn the heating off completely. Each degree less saves about 6 % heating energy.
 
@@ -118,7 +118,7 @@ Per room you can add one or more presence or motion sensors (*Settings → room 
 
 The kind is detected from the device class (`occupancy`/`presence` = mmWave, `motion` = PIR) and can be fixed per room. A sensor that is unavailable is ignored; if all are, the room is never lowered.
 
-**Someone is home:** if a sensor sees someone, the home counts as occupied – even when all phones are away (visitors, children without a phone, phone off). Under *General → Presence → Presence sensors count*: **mmWave only** (default), **mmWave + PIR** or **none**. During **vacation** sensors never count – the cat in front of the radar doesn't end your vacation.
+**Someone is home:** if a sensor sees someone, the home counts as occupied – even when all phones are away (visitors, children without a phone, phone off). Under *People & presence → Presence sensors count*: **mmWave only** (default), **mmWave + PIR** or **none**. During **vacation** sensors never count – the cat in front of the radar doesn't end your vacation.
 
 **Lower empty room:** if the room has been empty for an adjustable time (default 30 min), it heats by an adjustable amount less (default 1.5 °C) – never below “briefly away” and mould protection. When someone comes in, it goes straight back to the desired temperature. *Automatic* means: only in living room, kitchen and rarely used rooms and only with an mmWave sensor. Bedrooms, children's rooms and bathrooms stay warm unless you turn it on explicitly. Radiators are slow – short absences save little, hence the waiting time.
 

@@ -58,7 +58,7 @@ The buttons **Week**, **Month** and **Heating season** create a report **up to t
 | 3 | **Humidity and mould** as a traffic light per room, problem room, **CO₂** (avg and hours above 1000 ppm) · **airing summary** (how often, how long, open longer than 30 min, “please air” → “air exchanged”) · **heat map** “When is it heating?” – weekday × hour |
 | 4 | **Presence** (nobody home, preheated, warm on arrival, room occupancy, heat-up time per room) · **reliability** (failures, connection drops, **battery levels**) · in the season report a **review** (first/last heating day, coldest day, longest pause, peak month) · **saving tips** with numbers · **findings** |
 
-**Euro estimate:** under *Settings → General → Reports → More settings → Heating costs per year*, enter the costs from your bill (optional). The report then estimates savings in euros and what 1 °C less brings per year – roughly via heating degree days, no meter needed. Leave empty = no euro figures.
+**Euro estimate:** under *Settings → Heating & energy → Reports → More settings → Heating costs per year*, enter the costs from your bill (optional). The report then estimates savings in euros and what 1 °C less brings per year – roughly via heating degree days, no meter needed. Leave empty = no euro figures.
 
 Heat map, CO₂, airing results and failures are collected from version 0.13 on – they fill up over time.
 
@@ -66,7 +66,7 @@ Heat map, CO₂, airing results and failures are collected from version 0.13 on 
 
 **Delivery:**
 - **Push** to everyone who receives the *weekly report* – with an **Open PDF** button (link valid for 30 days).
-- **Email with attachment:** under *Settings → General → Reports → PDF by email*, tap **Set up email** right below: pick your provider (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – fills in server and port), enter user, password and recipients. **Check login** tests server, encryption and login without sending an email; then **Save & send test email**. Gmail, iCloud and Outlook need an **app password**. The password stays in Home Assistant and is never shown. If you already have a mail service (`notify`) in Home Assistant, you can choose that instead.
+- **Email with attachment:** under *Settings → Heating & energy → Reports → PDF by email*, tap **Set up email** right below: pick your provider (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – fills in server and port), enter user, password and recipients. **Check login** tests server, encryption and login without sending an email; then **Save & send test email**. Gmail, iCloud and Outlook need an **app password**. The password stays in Home Assistant and is never shown. If you already have a mail service (`notify`) in Home Assistant, you can choose that instead.
 - **Storage:** in the media folder under `raumklima/` – also visible under *Media* in Home Assistant. The last 26 weekly, 24 monthly and 20 season reports are kept.
 
 Which reports are created automatically is set under *PDF reports* (default: all three). Downloading only works when logged in or with a signed link.
@@ -86,7 +86,7 @@ Every 10 minutes the integration checks each room:
 | Window contact | unreachable for 2 h; notice if a window has been open for more than 24 h |
 | Endless loop | thermostat and integration keep changing each other (more than 40 commands in 10 min) – the integration pauses for 15 min |
 
-Problems appear in the report, under *Settings → General → Heating health*, in the room tab (with a warning icon), in the sensor **Raumklima Allgemein Health** (number of open problems) and on the room's problem sensor. Whoever subscribed to “🩺 Health” gets a push – at most once a day per problem.
+Problems appear in the report, under *Settings → System & diagnostics → Heating health*, in the room tab (with a warning icon), in the sensor **Raumklima Allgemein Health** (number of open problems) and on the room's problem sensor. Whoever subscribed to “🩺 Health” gets a push – at most once a day per problem.
 
 ## “Log” tab
 
@@ -121,7 +121,7 @@ Here **everything is visible and can be changed directly**:
 - *Night & quiet time:* quiet hours (weekend separately), night airing, learn times, **shift work** (daytime sleep too), **quiet time sets back**, holidays, sleep signals – below you see what has been learned.
 - *Home:* name, building type, weather source; folded: dashboard, location, add another home.
 
-Rarely used rows sit under **More settings** in each group (the number says how many). The fold opens by itself as soon as a value in it differs from the default – a dot marks it. Search opens matches, and **Expert view** at the top right keeps everything expanded.
+Rarely used rows sit under **More settings** in each group (the number says how many). The fold opens by itself as soon as a value in it differs from the default – a dot marks it. Search opens matches, and **⋮ → Expand all** at the top right keeps everything expanded.
 - *Home:* name and dashboard of the home, create another home.
 - *All rooms at a glance:* table; tap to open the room.
 
@@ -175,7 +175,7 @@ heat-up rate – it grows with every heat-up, nothing to configure.
 
 ## Several homes
 
-Under *Settings → General → Home* you can create another home (e.g. a holiday flat). It gets its own hub with its own residents, zone, recipients, heating season, sleep times, report and log. Assign rooms in the room tab under *Home*.
+Under *Settings → Home* you can create another home (e.g. a holiday flat). It gets its own hub with its own residents, zone, recipients, heating season, sleep times, report and log. Assign rooms in the room tab under *Home*.
 
 A switcher then appears at the top of the overview and the settings. Each home has its own dashboard; set its path under *Home → Dashboard*. For your own dashboards: add `home: <entry_id of the hub>` to each card or to the strategy (`strategy: {type: custom:raumklima, home: …}`). The **home name** works as well (`home: holiday flat`). Note for hand-built dashboards: **without** `home:` a card shows every room – including those of another home. Rooms without a home appear everywhere; set it under *Room → Home*.
 

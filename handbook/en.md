@@ -101,7 +101,7 @@ Prefer to add the Raumklima cards to your existing dashboard? Here's how:
 
 ## The first 10 minutes
 
-After setup, take a moment for these points. You'll find everything in the dashboard under **Settings → General**.
+After setup, take a moment for these points. You'll find everything in the dashboard under **Settings** under *For the whole home*.
 
 :::check
 - **Tap the residents** – who lives here?
@@ -173,7 +173,7 @@ With the Home Assistant app you also see the countdown on the **lock screen** �
 
 How to turn it on:
 
-1. Dashboard → **Settings → General → Who gets what**.
+1. Dashboard → **Settings → Notifications → Who gets what**.
 2. Tap **📱 Airing countdown on the lock screen** for your phone.
 3. The next time you air a room, confirm the lock screen notice on the iPhone.
 
@@ -288,7 +288,7 @@ Raumklima notices through your phones when nobody is home anymore:
 | Someone is on the way home | preheat in time (from 10 km away) |
 | Someone comes home | back to the desired temperature |
 
-The setback never goes above the schedule currently in effect. When a person assigned to a room is approaching, that room is preheated too. A `00:00–00:00` time window counts as the whole day. Instead of its own windows a room can follow a Home Assistant **schedule helper** (*Room → Schedule → More settings*): “on” means the window is active, `temperature: 21` in a block’s data field sets the temperature. Under *Applies to persons* you can also pick switches such as a guest switch. If you switch between plans (work, off, sick), pick a **plan switch** under *General → Presence & setback* and set per room what applies in which plan. For fewer valve movements choose **Hysteresis (open/closed)** under *Thermostat & sensor → Calibration*: the valve then opens or closes fully.
+The setback never goes above the schedule currently in effect. When a person assigned to a room is approaching, that room is preheated too. A `00:00–00:00` time window counts as the whole day. Instead of its own windows a room can follow a Home Assistant **schedule helper** (*Room → Schedule → More settings*): “on” means the window is active, `temperature: 21` in a block’s data field sets the temperature. Under *Applies to persons* you can also pick switches such as a guest switch. If you switch between plans (work, off, sick), pick a **plan switch** under *People & presence* and set per room what applies in which plan. For fewer valve movements choose **Hysteresis (open/closed)** under *Thermostat & sensor → Calibration*: the valve then opens or closes fully.
 
 If you come home early and it's too cool: just turn it up – the setback then pauses for 3 hours.
 
@@ -322,15 +322,15 @@ Every week, every month and at the end of the heating season a **PDF report** (s
 
 Page 1 is the summary **“At a glance”** in full sentences with the three top tips; the e-mail carries the same summary in its text, the full report is attached as PDF. The energy page now shows costs with forecast, heating and hot water, daily bars, **cost per room**, heat-pump efficiency, price paid and the share from PV and battery.
 
-If you enter your **heating costs per year** under *Settings → General → Reports → More settings*, the report roughly converts savings into **euros**.
+If you enter your **heating costs per year** under *Settings → Heating & energy → Reports → More settings*, the report roughly converts savings into **euros**.
 
 - **Download:** at the very bottom of the **Report** tab under *PDF reports* – tap **Download**. The buttons *Week*, *Month* and *Heating season* give you a report up to today right away.
 - **On your phone:** the push message has an **Open PDF** button.
-- **By email:** *Settings → General → Reports → PDF by email* → tap **Set up email** right below, pick your provider (e.g. Gmail), enter user, password and recipients, test them with **Check login** and then tap **Save & send test email**. Gmail, iCloud and Outlook need an app password.
+- **By email:** *Settings → Heating & energy → Reports → PDF by email* → tap **Set up email** right below, pick your provider (e.g. Gmail), enter user, password and recipients, test them with **Check login** and then tap **Save & send test email**. Gmail, iCloud and Outlook need an app password.
 
 ### Energy & tariffs
 
-Under *Settings → General → Energy & tariffs* four steps guide you through the setup – each with an expandable **guide**, each row with a **?**. Raumklima only calculates: it controls neither heat pump nor boiler.
+Under *Settings → Heating & energy → Energy & tariffs* four steps guide you through the setup – each with an expandable **guide**, each row with a **?**. Raumklima only calculates: it controls neither heat pump nor boiler.
 
 1. **How do you heat?** Heat pump, gas, heating oil, district heating or direct electric (infrared, storage heaters). Only the matching fields are shown.
 2. **What is measured?** Always total meters that only rise. For a heat pump, electricity *and* – if available – heat produced: the **efficiency is then measured**. **Hot water** can have its own meter and counts towards costs, shown as its own bar. With **house consumption** and **grid import**, Raumklima works out every hour how much came from PV and battery – that share is free. If your meter measures heating *and* hot water together (e.g. an energy manager like Heartbeat metering the heat pump hourly), set **“Meter measures: heating + hot water”** – the hot water meter then only splits. For costs with dynamic prices always use the most finely measuring meter. Calculation starts at the meter’s first reading – a new meter does not charge a base fee for months without data.
@@ -341,7 +341,7 @@ The *Energy* tab shows the key figures at the top – costs (yearly figure from 
 
 ### Heating oil and tank
 
-Under *Settings → General → Heating & Energy* choose **Heating oil** as the source. An oil meter in litres is converted via its energy content (default 10 kWh/L), and the price is entered per litre. Optionally an **oil tank level sensor** shows the remaining amount; Raumklima estimates consumption and remaining days from a falling level, ignores refills and asks you to order when the configured remaining amount or 14 days of supply is reached. Short jitter in the level is not counted as consumption: the net difference between two refills is used. Under “Last winter” you can enter litres and days; the oil price is recorded with its date in the price history. Optionally select a market price entity in €/L; the card shows the current market price, the 30-day comparison and the difference to your price.
+Under *Settings → Heating & energy* choose **Heating oil** as the source. An oil meter in litres is converted via its energy content (default 10 kWh/L), and the price is entered per litre. Optionally an **oil tank level sensor** shows the remaining amount; Raumklima estimates consumption and remaining days from a falling level, ignores refills and asks you to order when the configured remaining amount or 14 days of supply is reached. Short jitter in the level is not counted as consumption: the net difference between two refills is used. Under “Last winter” you can enter litres and days; the oil price is recorded with its date in the price history. Optionally select a market price entity in €/L; the card shows the current market price, the 30-day comparison and the difference to your price.
 
 :::tip
 The report follows the Home Assistant language: German, French, English for every other language. Push messages, the log and notices do the same.
@@ -359,43 +359,36 @@ Not sure? Keep the defaults. They follow the recommendations of German consumer 
 
 ![Settings](../docs/images/einstellungen.png)
 
-| Area | What you set there |
-|---|---|
-| **General → Presence** | residents, zone, when to set back, vacation, guests, calendar, school holidays |
-| **General → Heating season** | when to heat, heat today |
-| **General → Who gets what** | recipients and which messages they get |
-| **General → Notifications** | quiet hours, reminders, weather source, PDF reports, email |
-| **General → Heating & Energy** | source, meter, tariff, oil price, tank level |
-| **General → Night & quiet time** | Raumklima learns when you sleep |
-| **Room → Temperature** | desired temperature, setback, sunny side |
-| **Room → Airing & humidity** | from which humidity to ask for airing; dehumidifier switch-on/off thresholds |
-| **Room → Windows** | pause while a window is open, sleeping with the window open |
-| **Room → Presence sensors** | sensors, lower empty room |
-| **Room → Light signal** | lights that blink on notices |
-
 
 ## How the settings are laid out
 
-At the top you pick the home, below it the room – as a chip with a coloured dot (the dot shows whether
-something needs attention in that room). The bar underneath jumps between groups, and the search field
-filters all groups by a keyword.
+Your rooms are on the left, with the topics **For the whole home** below them. On a phone you see this list
+first; tap to open a room or topic and use the arrow at the top left to go back. The search field finds any
+setting by keyword.
 
-Each group carries its own colour on the divider, the icon and the heading. That is not decoration: it
-tells you where a section starts while scrolling.
-
-| Group (home) | Content |
+| For the whole home | Content |
 |---|---|
-| **Home** | heating season, all rooms, appearance |
-| **Heating** | heating health, heating limit |
-| **Presence** | people, zone, vacation, sleep times |
-| **Notifications** | recipients, quiet time, e-mail, reports |
-| **Learning** | learned sleep times, presence profile |
+| **Home** | name, building type, weather source, learning |
+| **People & presence** | residents, zone, vacation, guests, home office, night and quiet time |
+| **Heating & energy** | heating season, heating limit, meters, tariffs, reports |
+| **Notifications** | recipients, airing hints, storm warning |
+| **System & diagnostics** | heating health, appearance, tools |
 
-| Group (room) | Content |
+| In a room | Content |
 |---|---|
-| **Room** | temperature, airing, windows, presence, learning |
-| **Heating** | schedule, boost |
-| **Notifications** | notifications for this room |
+| **Temperature** | desired, away for a short or long time and frost protection on one scale |
+| **Schedule** | the week as bars: tap one and change it next to the plan |
+| **Windows & ventilation**, **Presence** | contacts, pauses, humidity, sensors |
+| **Heat sources**, **Devices & sensors** | fireplace or air conditioning, thermostats, room sensors and corrections |
+| **Messages**, mould and learning | notices, protection level, learned values |
+
+The **⋮** menu at the top right holds what you need less often: copy room, apply to all rooms, reset to defaults,
+self-test, diagnostics, back up and restore.
+
+:::tip
+The page looked different up to version 2.0.3. If you prefer the old one: **⋮ → Previous view**. To return, use
+**⋮ → New view** there. Administrators can switch; the choice applies to the home on all devices.
+:::
 
 ## Order, size and colour
 
@@ -515,12 +508,12 @@ does not matter.
 
 - **Detailed manual:** github.com/Goldi5/Raumklima-2 → Documentation
 - **Report a bug or ask for a feature:** github.com/Goldi5/Raumklima-2/issues
-- **Diagnostics file for a bug report:** the **Diagnostics** button in the settings or
+- **Diagnostics file for a bug report:** **⋮ → Diagnostics** in the settings or
   *Settings → Devices & Services → Raumklima → Room → ⋮ → Download diagnostics*
 
 ## When something is wrong: diagnostics
 
-The **Diagnostics** button above the settings content downloads a single file with everything needed to
+**Diagnostics** in the **⋮** menu of the settings downloads a single file with everything needed to
 find a fault: the versions, your settings, the values of every room, the raw data of the devices
 involved with their attributes, the latest decisions with reasons and the last log lines of the
 integration. The same content is available under *Settings → Devices → Raumklima → Download

@@ -54,7 +54,7 @@ Für die ganze Wohnung legst du fest, **wer hier wohnt** (Personen) und **welche
 - **Urlaub** endet automatisch, sobald jemand ankommt.
 - Ist niemand da, gibt es **keine Lüft-Erinnerungen** – stattdessen die Meldung „Fenster offen, niemand da“.
 
-**Kalender (optional):** Unter *Allgemein → Personen & Anwesenheit → Kalender* wählst du einen `calendar.*`. Läuft gerade ein Termin, dessen Titel eines der Wörter enthält, gilt:
+**Kalender (optional):** Unter *Personen & Anwesenheit → Kalender* wählst du einen `calendar.*`. Läuft gerade ein Termin, dessen Titel eines der Wörter enthält, gilt:
 
 | Termin enthält (Standard) | Wirkung |
 |---|---|
@@ -63,7 +63,7 @@ Für die ganze Wohnung legst du fest, **wer hier wohnt** (Personen) und **welche
 
 Die Wörter sind einstellbar (Komma-getrennt, Groß-/Kleinschreibung egal). Kommt während eines „Urlaub“-Termins doch jemand nach Hause, gilt die Ortung.
 
-**Frostnacht:** Sagt die Vorhersage für die nächsten 12 Stunden −5 °C oder kälter voraus, wird bei Abwesenheit nur **halb so tief** abgesenkt (z. B. 19 statt 16 °C bei 22 °C Wunsch). Wände und Möbel kühlen sonst stark aus, und das Aufheizen dauert lange. Abschaltbar unter *Allgemein → Heizsaison → Frostnacht: weniger absenken*.
+**Frostnacht:** Sagt die Vorhersage für die nächsten 12 Stunden −5 °C oder kälter voraus, wird bei Abwesenheit nur **halb so tief** abgesenkt (z. B. 19 statt 16 °C bei 22 °C Wunsch). Wände und Möbel kühlen sonst stark aus, und das Aufheizen dauert lange. Abschaltbar unter *Heizung & Energie → Heizsaison → Frostnacht: weniger absenken*.
 
 Die Werte stammen aus den Empfehlungen der Verbraucherzentrale bzw. des vzbv: bei kurzer Abwesenheit etwa 18 °C, bei längerer nicht unter 16 °C, die Heizung nie ganz ausschalten. Jedes Grad weniger spart rund 6 % Heizenergie.
 
@@ -124,7 +124,7 @@ Pro Raum lassen sich ein oder mehrere Präsenz- oder Bewegungsmelder eintragen (
 
 Die Art wird aus der Geräteklasse erkannt (`occupancy`/`presence` = mmWave, `motion` = PIR) und kann je Raum fest eingestellt werden. Ist ein Melder nicht erreichbar, wird er ignoriert; sind alle weg, wird nie abgesenkt.
 
-**Jemand zu Hause:** Sieht ein Melder jemanden, gilt die Wohnung als bewohnt – auch wenn alle Handys weg sind (Besuch, Kinder ohne Handy, Handy aus). Unter *Allgemein → Anwesenheit → Präsenzmelder zählen*: **nur mmWave** (Standard), **mmWave + PIR** oder **keine**. Im **Urlaub** zählen Melder nie – die Katze vor dem Radar beendet den Urlaub nicht.
+**Jemand zu Hause:** Sieht ein Melder jemanden, gilt die Wohnung als bewohnt – auch wenn alle Handys weg sind (Besuch, Kinder ohne Handy, Handy aus). Unter *Personen & Anwesenheit → Präsenzmelder zählen*: **nur mmWave** (Standard), **mmWave + PIR** oder **keine**. Im **Urlaub** zählen Melder nie – die Katze vor dem Radar beendet den Urlaub nicht.
 
 **Leeren Raum absenken:** Ist der Raum eine einstellbare Zeit leer (Standard 30 min), heizt er um einen einstellbaren Wert weniger (Standard 1,5 °C) – nie unter „kurz weg“ und den Schimmelschutz. Kommt jemand herein, geht es sofort zurück auf den Wunsch. *Automatisch* heißt: nur in Wohnraum, Küche und selten genutzten Räumen und nur mit mmWave-Melder. Schlaf-, Kinderzimmer und Bad bleiben warm, außer du schaltest es ausdrücklich ein. Heizkörper reagieren träge – bei kurzen Abwesenheiten spart das wenig, darum die Wartezeit.
 

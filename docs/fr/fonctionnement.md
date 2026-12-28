@@ -56,7 +56,7 @@ Pour toute la maison, vous définissez **qui habite ici** (personnes) et **quell
 - Les **vacances** se terminent automatiquement dès que quelqu'un arrive.
 - Si personne n'est à la maison, il n'y a **aucun rappel d'aération** – à la place, le message « fenêtre ouverte, personne à la maison ».
 
-**Calendrier (en option) :** sous *Général → Personnes et présence → Calendrier*, choisissez un `calendar.*`. Tant qu'un événement est en cours et que son titre contient l'un des mots :
+**Calendrier (en option) :** sous *Personnes et présence → Calendrier*, choisissez un `calendar.*`. Tant qu'un événement est en cours et que son titre contient l'un des mots :
 
 | L'événement contient (par défaut) | Effet |
 |---|---|
@@ -65,7 +65,7 @@ Pour toute la maison, vous définissez **qui habite ici** (personnes) et **quell
 
 Les mots peuvent être modifiés (séparés par des virgules, insensibles à la casse). Si quelqu'un rentre pendant un événement « vacances », c'est la localisation qui l'emporte.
 
-**Nuit de gel :** si la prévision annonce −5 °C ou moins dans les 12 prochaines heures, l'abaissement d'absence est seulement **deux fois moins profond** (par ex. 19 au lieu de 16 °C avec 22 °C souhaités). Sinon, les murs et les meubles se refroidissent beaucoup et le réchauffement prend longtemps. Peut être désactivé sous *Général → Saison de chauffage → Nuit de gel : abaissement réduit*.
+**Nuit de gel :** si la prévision annonce −5 °C ou moins dans les 12 prochaines heures, l'abaissement d'absence est seulement **deux fois moins profond** (par ex. 19 au lieu de 16 °C avec 22 °C souhaités). Sinon, les murs et les meubles se refroidissent beaucoup et le réchauffement prend longtemps. Peut être désactivé sous *Chauffage et énergie → Saison de chauffage → Nuit de gel : abaissement réduit*.
 
 Les valeurs suivent les recommandations des associations de consommateurs allemandes : environ 18 °C pour les absences courtes, pas en dessous de 16 °C pour les plus longues, ne jamais couper complètement le chauffage. Chaque degré en moins économise environ 6 % d'énergie de chauffage.
 
@@ -118,7 +118,7 @@ Par pièce, vous pouvez ajouter un ou plusieurs détecteurs de présence ou de m
 
 Le type est détecté à partir de la classe d'appareil (`occupancy`/`presence` = mmWave, `motion` = PIR) et peut être corrigé par pièce. Un détecteur indisponible est ignoré ; s'ils le sont tous, la pièce n'est jamais abaissée.
 
-**Quelqu'un est à la maison :** si un détecteur voit quelqu'un, le domicile est considéré comme occupé – même quand tous les téléphones sont absents (visiteurs, enfants sans téléphone, téléphone éteint). Sous *Général → Présence → Prise en compte des détecteurs de présence* : **mmWave uniquement** (par défaut), **mmWave + PIR** ou **aucun**. Pendant les **vacances**, les détecteurs ne comptent jamais – le chat devant le radar ne met pas fin à vos vacances.
+**Quelqu'un est à la maison :** si un détecteur voit quelqu'un, le domicile est considéré comme occupé – même quand tous les téléphones sont absents (visiteurs, enfants sans téléphone, téléphone éteint). Sous *Personnes et présence → Prise en compte des détecteurs de présence* : **mmWave uniquement** (par défaut), **mmWave + PIR** ou **aucun**. Pendant les **vacances**, les détecteurs ne comptent jamais – le chat devant le radar ne met pas fin à vos vacances.
 
 **Abaisser une pièce vide :** si la pièce est vide depuis une durée réglable (30 min par défaut), elle chauffe d'une valeur réglable de moins (1,5 °C par défaut) – jamais en dessous de « brève absence » ni de la protection contre les moisissures. Quand quelqu'un entre, elle revient directement à la température souhaitée. *Automatique* signifie : uniquement dans la pièce à vivre, la cuisine et les pièces rarement utilisées, et uniquement avec un détecteur mmWave. Les chambres, les chambres d'enfants et les salles de bain restent chaudes sauf si vous l'activez explicitement. Les radiateurs sont lents – les absences courtes économisent peu, d'où le temps d'attente.
 

@@ -58,7 +58,7 @@ Les boutons **Semaine**, **Mois** et **Saison de chauffage** créent immédiatem
 | 3 | **Humidité et moisissures** sous forme de feu tricolore par pièce, pièce à problème, **CO₂** (moyenne et heures au-dessus de 1000 ppm) · **résumé des aérations** (fréquence, durée, entrebâillée > 30 min, « veuillez aérer » → « air renouvelé ») · **carte de chaleur** « Quand chauffe-t-on ? » – jour de semaine × heure |
 | 4 | **Présence** (personne à la maison, préchauffée, chaude à l’arrivée, occupation de la pièce, temps de montée en température par pièce) · **fiabilité** (pannes, coupures de connexion, **niveaux de piles**) · dans le rapport de saison, un **bilan** (premier/dernier jour de chauffage, jour le plus froid, plus longue pause, mois de pointe) · **conseils d’économie** avec chiffres · **constats** |
 
-**Estimation en euros :** sous *Réglages → Général → Rapports → Autres réglages → Coûts de chauffage par an*, saisissez les coûts de votre facture (facultatif). Le rapport estime alors les économies en euros et ce qu’apporte 1 °C de moins par an – approximativement via les degrés-jours de chauffage, sans compteur. Laisser vide = pas de chiffres en euros.
+**Estimation en euros :** sous *Réglages → Chauffage et énergie → Rapports → Autres réglages → Coûts de chauffage par an*, saisissez les coûts de votre facture (facultatif). Le rapport estime alors les économies en euros et ce qu’apporte 1 °C de moins par an – approximativement via les degrés-jours de chauffage, sans compteur. Laisser vide = pas de chiffres en euros.
 
 La carte de chaleur, le CO₂, les résultats d’aération et les pannes sont collectés à partir de la version 0.13 – ils se remplissent au fil du temps.
 
@@ -66,7 +66,7 @@ La carte de chaleur, le CO₂, les résultats d’aération et les pannes sont c
 
 **Livraison :**
 - **Push** à tous ceux qui reçoivent le *rapport hebdomadaire* – avec un bouton **Ouvrir le PDF** (lien valable 30 jours).
-- **E-mail avec pièce jointe :** sous *Réglages → Général → Rapports → PDF par e-mail*, appuyez juste en dessous sur **Configurer l’e-mail** : choisissez votre fournisseur (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – remplit le serveur et le port), saisissez utilisateur, mot de passe et destinataires. **Vérifier la connexion** teste le serveur, le chiffrement et la connexion sans envoyer d’e-mail ; puis **Enregistrer et envoyer un e-mail de test**. Gmail, iCloud et Outlook nécessitent un **mot de passe d’application**. Le mot de passe reste dans Home Assistant et n’est jamais affiché. Si vous disposez déjà d’un service de messagerie (`notify`) dans Home Assistant, vous pouvez le choisir à la place.
+- **E-mail avec pièce jointe :** sous *Réglages → Chauffage et énergie → Rapports → PDF par e-mail*, appuyez juste en dessous sur **Configurer l’e-mail** : choisissez votre fournisseur (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – remplit le serveur et le port), saisissez utilisateur, mot de passe et destinataires. **Vérifier la connexion** teste le serveur, le chiffrement et la connexion sans envoyer d’e-mail ; puis **Enregistrer et envoyer un e-mail de test**. Gmail, iCloud et Outlook nécessitent un **mot de passe d’application**. Le mot de passe reste dans Home Assistant et n’est jamais affiché. Si vous disposez déjà d’un service de messagerie (`notify`) dans Home Assistant, vous pouvez le choisir à la place.
 - **Stockage :** dans le dossier media sous `raumklima/` – également visible sous *Média* dans Home Assistant. Les 26 derniers rapports hebdomadaires, 24 mensuels et 20 de saison sont conservés.
 
 Quels rapports sont créés automatiquement se règle sous *Rapports PDF* (par défaut : les trois). Le téléchargement ne fonctionne qu’une fois connecté ou avec un lien signé.
@@ -86,7 +86,7 @@ Toutes les 10 minutes, l’intégration vérifie chaque pièce :
 | Contact de fenêtre | injoignable pendant 2 h ; notification si une fenêtre est ouverte depuis plus de 24 h |
 | Boucle sans fin | thermostat et intégration se modifient mutuellement en continu (plus de 40 commandes en 10 min) – l’intégration se met en pause 15 min |
 
-Les problèmes apparaissent dans le rapport, sous *Réglages → Général → Santé du chauffage*, dans l’onglet de la pièce (avec une icône d’avertissement), dans la sonde **Raumklima Allgemein Health** (nombre de problèmes ouverts) et sur la sonde de problème de la pièce. Celui qui s’est abonné à « 🩺 Santé » reçoit un push – au plus une fois par jour et par problème.
+Les problèmes apparaissent dans le rapport, sous *Réglages → Système et diagnostic → Santé du chauffage*, dans l’onglet de la pièce (avec une icône d’avertissement), dans la sonde **Raumklima Allgemein Health** (nombre de problèmes ouverts) et sur la sonde de problème de la pièce. Celui qui s’est abonné à « 🩺 Santé » reçoit un push – au plus une fois par jour et par problème.
 
 ## Onglet « Journal »
 
@@ -121,7 +121,7 @@ Ici, **tout est visible et modifiable directement** :
 - *Nuit et heures calmes :* heures calmes (week-end séparément), aération nocturne, apprendre les horaires, **travail posté** (sommeil de jour aussi), **l’heure de repos abaisse**, jours fériés, signaux de sommeil – en dessous, ce qui a été appris.
 - *Logement :* nom, type de bâtiment, source météo ; replié : tableau de bord, emplacement, autre logement.
 
-Les lignes rarement utilisées se trouvent dans chaque groupe sous **Autres réglages** (le nombre indique combien). Le volet s’ouvre de lui-même dès qu’une valeur diffère de la valeur par défaut – un point le signale. La recherche ouvre les résultats, et **Vue expert** en haut à droite garde tout déplié.
+Les lignes rarement utilisées se trouvent dans chaque groupe sous **Autres réglages** (le nombre indique combien). Le volet s’ouvre de lui-même dès qu’une valeur diffère de la valeur par défaut – un point le signale. La recherche ouvre les résultats, et **⋮ → Tout déplier** en haut à droite garde tout déplié.
 - *Maison :* nom et tableau de bord de la maison, créer une autre maison.
 - *Toutes les pièces en un coup d’œil :* tableau ; touchez pour ouvrir la pièce.
 
@@ -178,7 +178,7 @@ appris sa vitesse de chauffe – elle progresse à chaque chauffe, rien à régl
 
 ## Plusieurs maisons
 
-Sous *Réglages → Général → Maison*, vous pouvez créer une autre maison (p. ex. un appartement de vacances). Elle obtient son propre hub avec ses propres habitants, zone, destinataires, saison de chauffage, heures de sommeil, rapport et journal. Affectez les pièces dans l’onglet de la pièce sous *Maison*.
+Sous *Réglages → Logement*, vous pouvez créer une autre maison (p. ex. un appartement de vacances). Elle obtient son propre hub avec ses propres habitants, zone, destinataires, saison de chauffage, heures de sommeil, rapport et journal. Affectez les pièces dans l’onglet de la pièce sous *Maison*.
 
 Un sélecteur apparaît alors en haut de l’aperçu et des réglages. Chaque maison a son propre tableau de bord ; définissez son chemin sous *Maison → Tableau de bord*. Pour vos propres tableaux de bord : ajoutez `home: <entry_id du hub>` à chaque carte ou à la stratégie (`strategy: {type: custom:raumklima, home: …}`). Le **nom de la maison** fonctionne aussi (`home: résidence secondaire`). Attention pour les tableaux de bord construits à la main : **sans** `home:`, une carte affiche toutes les pièces – y compris celles d’une autre maison. Les pièces sans maison apparaissent partout ; réglez-la sous *Pièce → Maison*.
 

@@ -16,10 +16,10 @@ export const HomeSectionMethods = {
       this._row("Bauart", this._segs(H, "building_type", RK_BUILDING, this._hubOpt("building_type"))),
       `<div class="hint">${t("Der Schimmelschutz rechnet bei längerer Abwesenheit mit der kältesten Wandstelle (Temperaturfaktor {f} nach DIN 4108-2). Ist die Raumluft feucht, wird weniger abgesenkt – warme Luft nimmt mehr Feuchte auf und die Wand bleibt unter 80 % Feuchte.", { f: frsi })}</div>`,
       this._row("Wetterquelle", this._select(H, "weather_entity", ch.weather || [], this._hubOpt("weather_entity"), "– wählen –"), st.outdoor_temperature != null ? t("Draußen gerade {v} °C", { v: fmt(st.outdoor_temperature) }) : ""),
-      // Beta: neue Einstellungsseite – gilt für die Wohnung auf allen Geräten, Ausschalten stellt die bisherige wieder her
-      this._row(t("Neue Einstellungsseite (Beta)"),
-        `<div class="segs">${[[false, t("aus")], [true, t("an")]].map(([v, l]) => `<button class="${!!(this._layout || {}).beta_settings === v ? "on" : ""}" data-lsettings="${v}" ${this._admin && this._layout ? "" : "disabled"}>${l}</button>`).join("")}</div>`,
-        t("Räume und Themen als Liste, Temperaturen auf einer Skala, Zeitplan als Woche. Deine Werte bleiben gleich, nur die Bedienung ändert sich. Gilt für diese Wohnung auf allen Geräten.")),
+      // Neue oder bisherige Einstellungsseite – gilt für die Wohnung auf allen Geräten
+      this._row(t("Einstellungsseite"),
+        `<div class="segs">${[[true, t("neu")], [false, t("bisherig")]].map(([v, l]) => `<button class="${!(this._layout || {}).old_settings === v ? "on" : ""}" data-lsettings="${v}" ${this._admin && this._layout ? "" : "disabled"}>${l}</button>`).join("")}</div>`,
+        t("„Neu“ zeigt Räume und Themen als Liste, „bisherig“ die Ansicht mit Reitern. Deine Werte bleiben gleich. Gilt für diese Wohnung auf allen Geräten.")),
       // #138: Zeitplan an der Raumkarte – wer darf ändern (das Symbol selbst: Raum → Zeitplan)
       this._row(t("Zeitpläne dürfen alle Benutzer ändern"), this._optToggle(H, "schedule_users", !!this._hubOpt("schedule_users")),
         t("Gilt nur für die Zeitfenster an der Raumkarte. Alle anderen Einstellungen bleiben Administratoren vorbehalten.")),

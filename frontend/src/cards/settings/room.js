@@ -210,7 +210,7 @@ export const RoomMethods = {
         deh && a.dehumidifier_power != null ? this._row("Leistung gerade", this._v(`${fmt(a.dehumidifier_power, 0)} W`), "aktueller Verbrauch des Entfeuchters") : "",
         deh && a.dehumidifier_energy != null ? this._row("Verbrauch gesamt",
           this._v(`${fmt(a.dehumidifier_energy, 2)} kWh${dehCost != null ? ` · ca. ${fmt(dehCost, 2)} €` : ""}`),
-          dehCost != null ? "gerechnet mit dem Strompreis der Wohnung" : "Strompreis unter Allgemein → Energie & Tarife hinterlegen") : "",
+          dehCost != null ? "gerechnet mit dem Strompreis der Wohnung" : "Strompreis unter Heizung & Energie → Energie & Tarife hinterlegen") : "",
         deh && a.dehumidifier_runs ? this._row("Starts", this._v(`${a.dehumidifier_runs}`), "wie oft der Entfeuchter seit dem Speichern eingeschaltet wurde") : "",
         deh && a.dehumidifier_runtime_min != null ? this._row("Laufzeit gesamt", this._v(`${fmt(a.dehumidifier_runtime_min, 0)} min`), "Summe aller Laufphasen") : "",
         this._row("Mindesttemperatur beim Lüften", this._numStepper(sib.min_temp, " °C", 1), "darunter: „Raum kühlt aus“"),
@@ -353,7 +353,7 @@ export const RoomMethods = {
             : this._v(this._roomOpt(r, "notify_cap") === 0 ? t("unbegrenzt") : t("{n} je Tag", { n: this._roomOpt(r, "notify_cap") ?? 3 })),
           t("gilt für wiederkehrende Hinweise (Bitte lüften, Fenster bleibt offen) – Fenster schließen und Luft ausgetauscht bleiben frei")
         ),
-        this._row("Empfänger", push.length ? `<div class="chips">${push.map((tg) => `<span class="chip2"><i></i>${esc(rkPretty(tg))}</span>`).join("")}</div>` : this._v("niemand", true), "zentral unter Allgemein → Wer bekommt was"),
+        this._row("Empfänger", push.length ? `<div class="chips">${push.map((tg) => `<span class="chip2"><i></i>${esc(rkPretty(tg))}</span>`).join("")}</div>` : this._v("niemand", true), "zentral unter Benachrichtigungen → Wer bekommt was"),
       ].join("")))}
       ${sub("devices", this._grp("heating", mon ? "Fühler & Sensoren" : "Thermostat & Fühler", mon ? "mdi:thermometer-lines" : "mdi:radiator", "off", [
         mon ? "" : this._row("Thermostat", this._v(esc(this._name(s.trv))), [((s.extra_trvs || []).length ? "Haupt-Thermostat" : ""), s.valve_reported === false ? t("meldet keine Ventilöffnung") : ""].filter(Boolean).join(" · ")),

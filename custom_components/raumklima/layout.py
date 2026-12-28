@@ -26,7 +26,7 @@ SIZES = ("big", "medium", "tile", "off")
 
 
 def _empty() -> dict[str, Any]:
-    return {"order": [], "hidden": [], "size": {}, "color": {}, "beta_floors": False, "beta_panel": False, "beta_settings": False}
+    return {"order": [], "hidden": [], "size": {}, "color": {}, "beta_floors": False, "beta_panel": False, "old_settings": False}
 
 
 def sanitize(raw: Any) -> dict[str, Any]:
@@ -50,8 +50,9 @@ def sanitize(raw: Any) -> dict[str, Any]:
     out["beta_floors"] = raw.get("beta_floors") is True
     # Beta (#101): Seiten mit nur einer Karte als Panel – volle Breite auf Fold/Tablet im Hochformat
     out["beta_panel"] = raw.get("beta_panel") is True
-    # Beta: neue Einstellungsseite (Liste statt Reiter) – die bisherige bleibt Standard
-    out["beta_settings"] = raw.get("beta_settings") is True
+    # Seit 2.0.4 ist die Einstellungsseite mit Liste Standard; wer die bisherige lieber mag, schaltet
+    # sie je Wohnung zurück. Das frühere "beta_settings" zählt nicht mehr.
+    out["old_settings"] = raw.get("old_settings") is True
     return out
 
 

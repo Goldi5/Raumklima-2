@@ -144,4 +144,4 @@ Le Marketplace affiche les nouvelles versions. Après le téléchargement, redé
 
 ## Migration depuis 0.2.x
 
-Au premier démarrage de la version 0.3 ou ultérieure, **Allgemein** est créé automatiquement et les destinataires, les heures calmes et la source météo sont repris depuis vos pièces. Ensuite, choisissez simplement **habitants et zone** (page des réglages → Général) pour activer la détection d’absence.
+Au premier démarrage de la version 0.3 ou ultérieure, **Allgemein** est créé automatiquement et les destinataires, les heures calmes et la source météo sont repris depuis vos pièces. Ensuite, choisissez simplement **habitants et zone** (page des réglages → Personnes et présence) pour activer la détection d’absence.

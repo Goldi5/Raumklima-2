@@ -102,7 +102,7 @@ Du möchtest die Raumklima-Karten lieber in dein bestehendes Dashboard einbauen?
 
 ## Die ersten 10 Minuten
 
-Nimm dir nach der Einrichtung kurz Zeit für diese Punkte. Alles findest du im Dashboard im Reiter **Einstellungen → Allgemein**.
+Nimm dir nach der Einrichtung kurz Zeit für diese Punkte. Alles findest du im Dashboard im Reiter **Einstellungen** unter *Für die ganze Wohnung*.
 
 :::check
 - **Bewohner antippen** – wer wohnt hier?
@@ -174,7 +174,7 @@ Mit der Home-Assistant-App siehst du den Countdown auch auf dem **Sperrbildschir
 
 So schaltest du ihn ein:
 
-1. Dashboard → **Einstellungen → Allgemein → Wer bekommt was**.
+1. Dashboard → **Einstellungen → Benachrichtigungen → Wer bekommt was**.
 2. Bei deinem Handy **📱 Lüft-Countdown auf dem Sperrbildschirm** antippen.
 3. Beim nächsten Lüften auf dem iPhone den Hinweis zum Sperrbildschirm bestätigen.
 
@@ -197,7 +197,7 @@ Nicht jeder hat das Handy in der Hand. Darum können Lampen im Raum Bescheid geb
 
 So richtest du es ein:
 
-1. Dashboard → **Einstellungen** → Reiter des Raums (z. B. *Bad*).
+1. Dashboard → **Einstellungen** → den Raum antippen (z. B. *Bad*).
 2. Bereich **Lichtsignal** → Lampe im Auswahlfeld wählen → **Lampe hinzufügen**. Das geht auch mit mehreren Lampen.
 3. Bei **Blinken bei** antippen, wann es blinken soll.
 4. Mit **Test** ausprobieren – die Lampen blinken blau.
@@ -227,7 +227,7 @@ Mit Präsenzmeldern weiß Raumklima nicht nur, ob jemand zu Hause ist, sondern a
 
 So richtest du es ein:
 
-1. Dashboard → **Einstellungen** → Reiter des Raums.
+1. Dashboard → **Einstellungen** → den Raum antippen.
 2. Bereich **Präsenzmelder** → Melder im Auswahlfeld wählen (dahinter steht mmWave oder PIR) → **Melder hinzufügen**.
 3. **Leeren Raum absenken:** *Automatisch* lässt Wohnraum, Küche und selten genutzte Räume nach 30 Minuten ohne jemanden 1,5 °C kühler werden – nur mit mmWave. Mit **Ja** gilt es auch für andere Räume oder für PIR.
 
@@ -289,7 +289,7 @@ Raumklima merkt über eure Handys, wenn niemand mehr zu Hause ist:
 | Jemand ist auf dem Heimweg | Rechtzeitig vorheizen (ab 10 km Entfernung) |
 | Jemand kommt nach Hause | Wieder Wunschtemperatur |
 
-Die Absenkung liegt nie über dem gerade gültigen Zeitplan. Fährt eine dem Raum zugeordnete Person heran, wird auch dieser Raum vorgeheizt. Ein Zeitfenster `00:00–00:00` gilt als ganzer Tag. Statt eigener Zeitfenster kann ein Raum auch einem **Zeitplan-Helfer** aus Home Assistant folgen (*Raum → Zeitplan → Weitere Einstellungen*): „an“ heißt Zeitfenster aktiv, `temperature: 21` im Datenfeld eines Blocks legt die Temperatur fest. Unter *Gilt für Personen* lassen sich neben Personen auch Schalter wie ein Gast-Schalter wählen. Neue Einträge kommen über ein Dropdown dazu; nur die gewählten Einträge erscheinen als entfernbare Chips. Wer zwischen Plänen wechselt (Arbeitszeit, frei, krank), wählt unter *Allgemein → Anwesenheit & Absenkung* einen **Plan-Umschalter** und legt je Raum fest, was in welchem Plan gilt. Wer weniger Ventilbewegungen möchte, stellt unter *Thermostat & Fühler → Kalibrierung* auf **Hysterese (auf/zu)**: Das Ventil geht dann ganz auf oder ganz zu.
+Die Absenkung liegt nie über dem gerade gültigen Zeitplan. Fährt eine dem Raum zugeordnete Person heran, wird auch dieser Raum vorgeheizt. Ein Zeitfenster `00:00–00:00` gilt als ganzer Tag. Statt eigener Zeitfenster kann ein Raum auch einem **Zeitplan-Helfer** aus Home Assistant folgen (*Raum → Zeitplan → Weitere Einstellungen*): „an“ heißt Zeitfenster aktiv, `temperature: 21` im Datenfeld eines Blocks legt die Temperatur fest. Unter *Gilt für Personen* lassen sich neben Personen auch Schalter wie ein Gast-Schalter wählen. Neue Einträge kommen über ein Dropdown dazu; nur die gewählten Einträge erscheinen als entfernbare Chips. Wer zwischen Plänen wechselt (Arbeitszeit, frei, krank), wählt unter *Personen & Anwesenheit* einen **Plan-Umschalter** und legt je Raum fest, was in welchem Plan gilt. Wer weniger Ventilbewegungen möchte, stellt unter *Thermostat & Fühler → Kalibrierung* auf **Hysterese (auf/zu)**: Das Ventil geht dann ganz auf oder ganz zu.
 
 Kommst du früher heim und es ist dir zu kühl: einfach hochdrehen – die Absenkung pausiert dann für 3 Stunden.
 
@@ -323,15 +323,15 @@ Jede Woche, jeden Monat und am Ende der Heizsaison entsteht ein **PDF-Bericht** 
 
 Per E-Mail steht die Kurzfassung direkt im Mailtext, der ausführliche Bericht hängt als PDF an.
 
-Trägst du unter *Einstellungen → Allgemein → Berichte → Weitere Einstellungen* deine **Heizkosten pro Jahr** ein, rechnet der Bericht die Ersparnis grob in **Euro** um.
+Trägst du unter *Einstellungen → Heizung & Energie → Berichte → Weitere Einstellungen* deine **Heizkosten pro Jahr** ein, rechnet der Bericht die Ersparnis grob in **Euro** um.
 
 - **Herunterladen:** ganz unten im Reiter **Bericht** unter *PDF-Berichte* – auf **Herunterladen** tippen. Mit den Knöpfen *Woche*, *Monat* und *Heizsaison* bekommst du sofort einen Bericht bis heute.
 - **Aufs Handy:** Die Push-Nachricht hat einen Knopf **PDF öffnen**.
-- **Per E-Mail:** *Einstellungen → Allgemein → Berichte → PDF per E-Mail* → darunter auf **E-Mail einrichten** tippen, deinen Anbieter wählen (z. B. GMX oder Gmail), Benutzer, Passwort und Empfänger eintragen, mit **Zugang prüfen** testen und dann **Speichern & Test-Mail senden** tippen. Bei Gmail, iCloud und Outlook brauchst du ein App-Passwort.
+- **Per E-Mail:** *Einstellungen → Heizung & Energie → Berichte → PDF per E-Mail* → darunter auf **E-Mail einrichten** tippen, deinen Anbieter wählen (z. B. GMX oder Gmail), Benutzer, Passwort und Empfänger eintragen, mit **Zugang prüfen** testen und dann **Speichern & Test-Mail senden** tippen. Bei Gmail, iCloud und Outlook brauchst du ein App-Passwort.
 
 ### Energie & Tarife
 
-Unter *Einstellungen → Allgemein → Energie & Tarife* führen vier Schritte durch die Einrichtung – jeder mit einer aufklappbaren **Anleitung**, jede Zeile mit einem **?**. Raumklima rechnet dabei nur aus: es steuert weder Wärmepumpe noch Kessel.
+Unter *Einstellungen → Heizung & Energie → Energie & Tarife* führen vier Schritte durch die Einrichtung – jeder mit einer aufklappbaren **Anleitung**, jede Zeile mit einem **?**. Raumklima rechnet dabei nur aus: es steuert weder Wärmepumpe noch Kessel.
 
 1. **Wie heizt ihr?** Wärmepumpe, Gas, Heizöl, Fernwärme oder Strom direkt (Infrarot, Nachtspeicher). Die Wahl blendet nur die passenden Felder ein.
 2. **Was wird gemessen?** Immer Gesamtzähler, die nur steigen. Bei einer Wärmepumpe Strom *und* – wenn vorhanden – erzeugte Wärme: dann ist die **Arbeitszahl gemessen**. **Warmwasser** kann einen eigenen Zähler bekommen und zählt zu den Kosten, erscheint aber als eigener Balken. Mit **Hausverbrauch** und **Netzbezug** rechnet Raumklima jede Stunde, wie viel Strom aus PV und Batterie kam – dieser Anteil kostet nichts. Misst dein Zähler Heizung *und* Warmwasser zusammen (z. B. ein Energiemanager wie Heartbeat, der die Wärmepumpe stündlich misst), stelle **„Zähler misst: Heizung + Warmwasser“** ein – dann teilt der Warmwasser-Zähler nur auf. Für Kosten bei dynamischem Strompreis immer den Zähler nehmen, der am feinsten misst. Gerechnet wird erst ab dem ersten Messwert des Zählers – ein neuer Zähler zählt also keine Grundgebühr für Monate ohne Daten.
@@ -356,7 +356,7 @@ Jedes **?** öffnet eine kurze Erklärung. Blöcke erscheinen nur, wenn die Date
 
 ### Heizöl und Tank
 
-Unter *Einstellungen → Allgemein → Heizung & Energie* lässt sich als Quelle **Heizöl** wählen. Ein Ölzähler in Litern wird über den Energieinhalt (Standard 10 kWh/L) umgerechnet, der Preis wird je Liter eingetragen. Optional zeigt ein **Tankfüllstandsfühler** die Restmenge; Raumklima schätzt aus dem sinkenden Füllstand Verbrauch und Resttage, ignoriert Nachfüllungen und mahnt zum Bestellen, wenn die eingestellte Restmenge oder eine Restlaufzeit von 14 Tagen erreicht ist. Kurzes Prellen des Füllstands zählt nicht als Verbrauch: gerechnet wird die Netto-Differenz zwischen zwei Tankfüllungen. Unter „Letzter Winter“ lassen sich Liter und Tage nachtragen; der Ölpreis wird beim Ändern mit Datum im Preisverlauf notiert. Optional lässt sich eine Marktpreis-Entität in €/L wählen; die Karte zeigt den aktuellen Marktpreis, den 30-Tage-Vergleich und die Differenz zu deinem Preis.
+Unter *Einstellungen → Heizung & Energie* lässt sich als Quelle **Heizöl** wählen. Ein Ölzähler in Litern wird über den Energieinhalt (Standard 10 kWh/L) umgerechnet, der Preis wird je Liter eingetragen. Optional zeigt ein **Tankfüllstandsfühler** die Restmenge; Raumklima schätzt aus dem sinkenden Füllstand Verbrauch und Resttage, ignoriert Nachfüllungen und mahnt zum Bestellen, wenn die eingestellte Restmenge oder eine Restlaufzeit von 14 Tagen erreicht ist. Kurzes Prellen des Füllstands zählt nicht als Verbrauch: gerechnet wird die Netto-Differenz zwischen zwei Tankfüllungen. Unter „Letzter Winter“ lassen sich Liter und Tage nachtragen; der Ölpreis wird beim Ändern mit Datum im Preisverlauf notiert. Optional lässt sich eine Marktpreis-Entität in €/L wählen; die Karte zeigt den aktuellen Marktpreis, den 30-Tage-Vergleich und die Differenz zu deinem Preis.
 
 :::tip
 Der Bericht kommt in der Sprache von Home Assistant: auf Deutsch, Französisch oder – bei jeder anderen Sprache – auf Englisch. Push-Nachrichten, Protokoll und Hinweise ebenso.
@@ -374,51 +374,40 @@ Unsicher? Lass die Standardwerte stehen. Sie folgen den Empfehlungen von Verbrau
 
 ![Einstellungen](../docs/images/einstellungen.png)
 
-| Bereich | Was du dort einstellst |
-|---|---|
-| **Allgemein → Anwesenheit** | Bewohner, Zone, wann abgesenkt wird, Urlaub, Gäste, Kalender, Schulferien |
-| **Allgemein → Heizsaison** | wann geheizt wird, Heute heizen |
-| **Allgemein → Wer bekommt was** | Empfänger und welche Nachrichten sie bekommen |
-| **Allgemein → Benachrichtigungen** | Lüfthinweise, Sturmwarnung, Erinnerungen |
-| **Allgemein → Berichte** | PDF-Berichte, E-Mail, Heizkosten |
-| **Allgemein → Heizung & Energie** | Quelle, Zähler, Tarif, Ölpreis, Tankfüllstand |
-| **Allgemein → Nacht & Ruhezeit** | Raumklima lernt, wann ihr schlaft |
-| **Raum → Temperatur** | Wunschtemperatur, Absenkung; eingeklappt: Vorheizen, Nachtabsenkung, Sonnenseite |
-| **Raum → Schimmelschutz** | Stufe; eingeklappt: Deckel, Bauart des Raums |
-| **Raum → Lüften & Feuchte** | Feuchtegrenze, Entfeuchter mit eigener Ein-/Ausschaltschwelle, Mindesttemperatur beim Lüften |
-| **Raum → Fenster** | Pause bei offenem Fenster, Schlafen bei offenem Fenster |
-| **Raum → Präsenzmelder** | Melder, leeren Raum absenken |
-| **Raum → Lichtsignal** | Lampen, die bei Hinweisen blinken |
-
 
 ## Aufbau der Einstellungen
 
-Oben wählst du die Wohnung, darunter den Raum – als Chip mit farbigem Punkt (der Punkt zeigt, ob in
-diesem Raum etwas zu tun ist). Die Leiste darunter springt zwischen den Gruppen, das Suchfeld filtert
-alle Gruppen nach einem Begriff.
+Links stehen deine Räume, darunter die Themen **Für die ganze Wohnung**. Am Handy siehst du zuerst diese
+Liste; ein Tipp öffnet den Raum oder das Thema, der Pfeil oben links führt zurück. Das Suchfeld findet jede
+Einstellung nach einem Stichwort.
 
-Jede Gruppe trägt ihren eigenen Farbton an Trennlinie, Symbol und Überschrift. Das ist keine Deko:
-Beim Scrollen siehst du sofort, wo ein Abschnitt anfängt.
-
-| Gruppe (Allgemein) | Inhalt |
+| Für die ganze Wohnung | Inhalt |
 |---|---|
-| **Wohnung** | Heizsaison, Alle Räume, Darstellung |
-| **Heizung** | Gesundheit der Heizung, Heizgrenze |
-| **Anwesenheit** | Personen, Zone, Urlaub, Gäste, Homeoffice |
-| **Nacht** | Ruhezeit, Nachtlüften, gelernte Schlafenszeiten |
+| **Wohnung** | Name, Bauart, Wetterquelle, Lernen |
+| **Personen & Anwesenheit** | Bewohner, Zone, Urlaub, Gäste, Homeoffice, Nacht und Ruhezeit |
+| **Heizung & Energie** | Heizsaison, Heizgrenze, Zähler, Tarife, Berichte |
 | **Benachrichtigungen** | Empfänger, Lüfthinweise, Sturmwarnung |
-| **Berichte** | PDF-Berichte, E-Mail, Heizkosten |
-| **Lernen** | gelernte Schlafzeiten, Anwesenheitsprofil |
+| **System & Diagnose** | Gesundheit der Heizung, Darstellung, Werkzeuge |
 
-| Gruppe (Raum) | Inhalt |
+| Im Raum | Inhalt |
 |---|---|
-| **Raum** | Temperatur, Lüften, Fenster, Präsenz, Lernen |
-| **Heizung** | Zeitplan, Boost |
-| **Benachrichtigungen** | Hinweise für diesen Raum |
+| **Temperatur** | Wunsch, kurz weg, länger weg und Frostschutz auf einer Skala |
+| **Zeitplan** | die Woche als Balken: antippen und rechts daneben ändern |
+| **Fenster & Lüften**, **Präsenz** | Kontakte, Pausen, Feuchte, Melder |
+| **Heizquellen**, **Geräte & Sensoren** | Kamin oder Klimaanlage, Thermostate, Raumfühler und Korrekturen |
+| **Meldungen**, **Schimmel**, **Lernen & Verlauf** | Hinweise, Schutzstufe, gelernte Werte |
+
+Im Menü **⋮** oben rechts liegt, was man seltener braucht: Raum kopieren, für alle Räume übernehmen, auf
+Standard zurücksetzen, Selbsttest, Diagnose, Sichern und Wiederherstellen.
+
+:::tip
+Bis Version 2.0.3 sah die Seite anders aus. Wer die alte lieber mag: Menü **⋮ → Bisherige Ansicht**. Zurück geht
+es dort über **⋮ → Neue Ansicht**. Umschalten können Administratoren, die Wahl gilt für die Wohnung auf allen Geräten.
+:::
 
 ## Reihenfolge, Größe und Farbe
 
-Unter *Darstellung* (Allgemein) legst du fest, wie die Räume auf der Übersicht erscheinen:
+Unter *System & Diagnose → Darstellung* legst du fest, wie die Räume auf der Übersicht erscheinen:
 
 - **Reihenfolge** mit ▲▼ – die erste Karte steht oben
 - **Größe**: große Karte, Kachel oder ausgeblendet
@@ -429,7 +418,7 @@ Unter *Darstellung* (Allgemein) legst du fest, wie die Räume auf der Übersicht
 ## Lernen und Warum
 
 Raumklima schreibt nicht nur vor, es merkt sich auch, was in deiner Wohnung tatsächlich passiert.
-Du findest das unter *Einstellungen → Raum → Lernen* und für die Wohnung unter *Allgemein → Lernen*.
+Du findest das unter *Einstellungen → Raum → Lernen* und für die Wohnung unter *Wohnung → Lernen*.
 
 | Wert | Bedeutung |
 |---|---|
@@ -535,12 +524,12 @@ Jahr ist egal.
 
 - **Ausführliche Anleitung:** github.com/Goldi5/Raumklima-2 → Dokumentation
 - **Fehler melden oder Wunsch äußern:** github.com/Goldi5/Raumklima-2/issues
-- **Diagnose-Datei für einen Fehlerbericht:** Knopf **Diagnose** in den Einstellungen oder
+- **Diagnose-Datei für einen Fehlerbericht:** Menü **⋮ → Diagnose** in den Einstellungen oder
   *Einstellungen → Geräte & Dienste → Raumklima → Raum → ⋮ → Diagnose herunterladen*
 
 ## Wenn etwas nicht stimmt: Diagnose
 
-Der Knopf **Diagnose** über dem Inhalt der Einstellungen lädt eine einzelne Datei herunter, in der
+**Diagnose** im Menü **⋮** der Einstellungen lädt eine einzelne Datei herunter, in der
 alles steht, was zur Fehlersuche nötig ist: die Versionen, deine Einstellungen, die Werte jedes Raums,
 die Rohdaten der beteiligten Geräte samt Attributen, die letzten Entscheidungen mit Begründung und die
 letzten Log-Zeilen der Integration. Derselbe Inhalt steckt hinter *Einstellungen → Geräte → Raumklima

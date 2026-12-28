@@ -58,7 +58,7 @@ Mit den Knöpfen **Woche**, **Monat** und **Heizsaison** entsteht sofort ein Ber
 | 3 | **Feuchte und Schimmel** als Ampel je Raum, Problemraum, **CO₂** (Ø und Stunden über 1000 ppm) · **Lüft-Bilanz** (wie oft, wie lange, länger als 30 min offen, „Bitte lüften“ → „Luft ausgetauscht“) · **Wärmebild** „Wann wird geheizt?“ – Wochentag × Uhrzeit |
 | 4 | **Anwesenheit** (niemand da, vorgeheizt, warm bei Ankunft, Raumbelegung, Aufheizzeit je Raum) · **Zuverlässigkeit** (Ausfälle, Verbindungsunterbrechungen, **Batteriestände**) · im Saisonbericht **Rückblick** (erster/letzter Heiztag, kältester Tag, längste Heizpause, stärkster Monat) · **Spartipps** mit Zahlen · **Auffälligkeiten** |
 
-**Euro-Schätzung:** Unter *Einstellungen → Allgemein → Berichte → Weitere Einstellungen → Heizkosten pro Jahr* die Kosten laut Abrechnung eintragen (optional). Daraus schätzt der Bericht die Ersparnis in Euro und was 1 °C weniger im Jahr bringt – grob über die Heizgradtage, kein Zähler nötig. Leer lassen = keine Euro-Angaben.
+**Euro-Schätzung:** Unter *Einstellungen → Heizung & Energie → Berichte → Weitere Einstellungen → Heizkosten pro Jahr* die Kosten laut Abrechnung eintragen (optional). Daraus schätzt der Bericht die Ersparnis in Euro und was 1 °C weniger im Jahr bringt – grob über die Heizgradtage, kein Zähler nötig. Leer lassen = keine Euro-Angaben.
 
 Wärmebild, CO₂, Lüft-Ergebnisse und Ausfälle werden ab Version 0.13 gesammelt – sie füllen sich also erst mit der Zeit.
 
@@ -66,7 +66,7 @@ Wärmebild, CO₂, Lüft-Ergebnisse und Ausfälle werden ab Version 0.13 gesamme
 
 **Zustellung:**
 - **Push** an alle, die den *Wochenbericht* bekommen – mit Knopf **PDF öffnen** (Link 30 Tage gültig).
-- **E-Mail mit Anhang:** unter *Einstellungen → Allgemein → Berichte → PDF per E-Mail* direkt darunter auf **E-Mail einrichten** tippen: Anbieter wählen (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – füllt Server und Port aus), Benutzer, Passwort und Empfänger eintragen. **Zugang prüfen** testet Server, Verschlüsselung und Anmeldung, ohne eine Mail zu senden; danach **Speichern & Test-Mail senden**. Bei Gmail, iCloud und Outlook ein **App-Passwort** verwenden. Das Passwort bleibt in Home Assistant und wird nie angezeigt. Wer schon einen Mail-Dienst (`notify`) in Home Assistant hat, kann stattdessen den wählen.
+- **E-Mail mit Anhang:** unter *Einstellungen → Heizung & Energie → Berichte → PDF per E-Mail* direkt darunter auf **E-Mail einrichten** tippen: Anbieter wählen (Gmail, GMX, WEB.DE, 1&1, Outlook, T-Online, iCloud, Posteo, IONOS – füllt Server und Port aus), Benutzer, Passwort und Empfänger eintragen. **Zugang prüfen** testet Server, Verschlüsselung und Anmeldung, ohne eine Mail zu senden; danach **Speichern & Test-Mail senden**. Bei Gmail, iCloud und Outlook ein **App-Passwort** verwenden. Das Passwort bleibt in Home Assistant und wird nie angezeigt. Wer schon einen Mail-Dienst (`notify`) in Home Assistant hat, kann stattdessen den wählen.
 - **Ablage:** im Medienordner unter `raumklima/` – auch unter *Medien* in Home Assistant zu finden. Aufgehoben werden die letzten 26 Wochen-, 24 Monats- und 20 Saisonberichte.
 
 Welche Berichte automatisch entstehen, stellst du unter *PDF-Berichte* ein (Standard: alle drei). Der Download geht nur angemeldet oder über einen signierten Link.
@@ -84,7 +84,7 @@ Alle 10 Minuten prüft die Integration jeden Raum:
 | Fensterkontakt | 2 h nicht erreichbar; Hinweis, wenn ein Fenster über 24 h offen ist |
 | Heizkörper kommt kaum hinterher | über 24 h (mindestens 8 h Heizzeit) war das Ventil mehr als die Hälfte der Zeit ≥ 90 % offen und das Ziel wurde in weniger als 30 % der Zeit erreicht – Hinweis auf fehlenden hydraulischen Abgleich, zu niedrige Vorlauftemperatur oder einen zu kleinen Heizkörper (nur Hinweis, keine Push) |
 
-Probleme erscheinen im Bericht, unter *Einstellungen → Allgemein → Gesundheit der Heizung*, im Raum-Reiter (mit Warnsymbol), im Sensor **Raumklima Allgemein Gesundheit** (Anzahl offener Probleme) und am Problem-Sensor des Raums. Wer „🩺 Gesundheit“ abonniert hat, bekommt eine Push – je Problem höchstens einmal am Tag.
+Probleme erscheinen im Bericht, unter *Einstellungen → System & Diagnose → Gesundheit der Heizung*, im Raum-Reiter (mit Warnsymbol), im Sensor **Raumklima Allgemein Gesundheit** (Anzahl offener Probleme) und am Problem-Sensor des Raums. Wer „🩺 Gesundheit“ abonniert hat, bekommt eine Push – je Problem höchstens einmal am Tag.
 
 ## Reiter „Protokoll“
 
@@ -106,7 +106,7 @@ Oben filterst du nach Raum und Kategorie oder suchst nach einem Wort. Die *Therm
 
 ![Einstellungen](../images/einstellungen.png)
 
-Hier ist **alles zu sehen und direkt änderbar**:
+Hier ist **alles zu sehen und direkt änderbar**. Links stehen die Räume und darunter die Themen für die ganze Wohnung, seltenere Funktionen liegen im Menü **⋮**. Die Seite aus Version 2.0.3 und älter gibt es weiter über **⋮ → Bisherige Ansicht**.
 
 **Allgemein**
 - *Personen & Anwesenheit:* Bewohner antippen, Zone wählen, Wartezeit, „länger weg“, Vorheizen, Urlaub, Gäste. Man sieht, wer gerade da ist und wie weit die anderen entfernt sind.
@@ -117,7 +117,7 @@ Hier ist **alles zu sehen und direkt änderbar**:
 - *Nacht & Ruhezeit:* Ruhezeit (Wochenende getrennt), Nachtlüften, Zeiten lernen, **Schichtdienst** (auch Tagschlaf), **Ruhezeit senkt ab**, Feiertage, Schlaf-Signale – darunter steht, was gelernt wurde.
 - *Wohnung:* Name, Bauart, Wetterquelle; eingeklappt: Dashboard, Standort, weitere Wohnung anlegen.
 
-Selten gebrauchte Zeilen stecken je Gruppe unter **Weitere Einstellungen** (die Zahl dahinter sagt, wie viele). Der Aufklapper öffnet sich von selbst, sobald darin ein Wert vom Standard abweicht – ein Punkt markiert ihn dann. Die Suche klappt Treffer auf, und **Profi-Ansicht** oben rechts zeigt dauerhaft alles.
+Selten gebrauchte Zeilen stecken je Gruppe unter **Weitere Einstellungen** (die Zahl dahinter sagt, wie viele). Der Aufklapper öffnet sich von selbst, sobald darin ein Wert vom Standard abweicht – ein Punkt markiert ihn dann. Die Suche klappt Treffer auf, und **⋮ → Alles aufklappen** oben rechts zeigt dauerhaft alles.
 - *Alle Räume auf einen Blick:* Tabelle; antippen öffnet den Raum.
 
 ![Allgemein komplett](../images/einstellungen-allgemein.png)
@@ -173,7 +173,7 @@ gelernt hat – sie wächst mit jeder Aufheizung von selbst.
 
 ## Mehrere Wohnungen
 
-Unter *Einstellungen → Allgemein → Wohnung* legst du eine weitere Wohnung an (z. B. Ferienwohnung). Sie bekommt eine eigene Zentrale mit eigenen Bewohnern, Zone, Empfängern, Heizsaison, Schlafenszeiten, Bericht und Protokoll. Neue Räume ordnest du im Raum-Reiter unter *Wohnung* zu.
+Unter *Einstellungen → Wohnung* legst du eine weitere Wohnung an (z. B. Ferienwohnung). Sie bekommt eine eigene Zentrale mit eigenen Bewohnern, Zone, Empfängern, Heizsaison, Schlafenszeiten, Bericht und Protokoll. Neue Räume ordnest du im Raum-Reiter unter *Wohnung* zu.
 
 Oben in der Übersicht und in den Einstellungen erscheint dann ein Umschalter „Wohnung A | Wohnung B“. Jede Wohnung hat ihr eigenes Dashboard; dessen Adresse stellst du unter *Wohnung → Dashboard* ein. Für eigene Dashboards: `home: <entry_id der Zentrale>` in jeder Karte oder in der Strategie (`strategy: {type: custom:raumklima, home: …}`). Statt der ID geht auch der **Name der Wohnung** (`home: Ferienwohnung`). Wichtig bei selbst gebauten Dashboards: **ohne** `home:` zeigt eine Karte alle Räume – auch die einer anderen Wohnung. Räume ohne zugeordnete Wohnung erscheinen überall; das ist die Einstellung *Raum → Wohnung*.
 

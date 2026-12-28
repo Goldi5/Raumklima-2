@@ -23,7 +23,7 @@ export function mainMenuHtml(card) {
     ${card._admin ? item("data-restore", "mdi:file-restore-outline", "Wiederherstellen", "Sicherung einspielen – Räume werden über ihren Namen zugeordnet") : ""}
     ${head("Darstellung")}
     ${item("data-nav2", card._nav2 ? "mdi:table-large" : "mdi:view-dashboard-outline", card._nav2 ? "Nach Räumen sortieren" : "Nach Bereichen sortieren", "Zwischen neuer Bereichsnavigation und klassischer Ansicht wechseln")}
-    ${card._admin && card._layout ? item('data-lsettings="true"', "mdi:view-dashboard-outline", "Neue Ansicht (Beta)", "Neue Einstellungsseite ausprobieren – zurück geht es über das Menü oben rechts") : ""}`);
+    ${card._admin && card._layout ? item('data-lsettings="true"', "mdi:view-dashboard-outline", "Neue Ansicht", "Zur neuen Einstellungsseite – zurück geht es über das Menü oben rechts") : ""}`);
 }
 
 /** Raumzeile: kopieren, übernehmen, zurücksetzen, löschen. Leer, wenn es hier nichts zu tun gibt. */

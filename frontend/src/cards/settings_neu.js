@@ -1,5 +1,5 @@
-// Beta: neue Oberfläche der Einstellungen (Liste statt Reiter, Temperaturskala, Wochenplan).
-// Eingeschaltet über layout.beta_settings; sonst zeichnet die bisherige RaumklimaSettingsCard.
+// Einstellungsseite (Liste statt Reiter, Temperaturskala, Wochenplan) – seit 2.0.4 Standard.
+// Mit layout.old_settings zeichnet weiter die bisherige RaumklimaSettingsCard.
 // Hier stehen nur Aufbau und Aussehen – Werte, Speichern und alle Handler kommen unverändert von dort.
 import { HISTORY_STYLES, ISSUE_STYLES, SETTINGS_STYLES, STATUS, STYLES, esc, fmt, planText, rkBind, rkEnhanceSelects, rkManualUrl, rkPaint, rkTrackPointer, schedDayName, schedDaysLabel, t, toneVar } from "../shared.js";
 import { RK_NUM } from "../fields.js";
@@ -15,18 +15,24 @@ const LEVELS = [
 ];
 const LMIN = 5, LMAX = 25, LPX = 24;
 
-const HINT = "raumklima-settings-neu";
+const OLD = "raumklima-settings-alt";
+const SEEN = "raumklima-settings-neu-seen";
 
 export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
-  // Bis die Darstellung geladen ist, gilt der zuletzt in diesem Browser gesehene Stand (sonst blitzt die alte Seite auf)
+  // Bis die Darstellung geladen ist, gilt der zuletzt in diesem Browser gesehene Stand (sonst blitzt die falsche Seite auf)
   _nActive() {
     const home = this._homeId(); // beim allerersten Zeichnen oft noch unbekannt: dann gilt die zuletzt gezeigte Wohnung
-    const key = home ? `${HINT}:${home}` : HINT;
+    const key = home ? `${OLD}:${home}` : OLD;
     try {
-      if (!this._layout) return localStorage.getItem(key) === "1";
-      for (const k of [key, HINT]) if (this._layout.beta_settings) localStorage.setItem(k, "1"); else localStorage.removeItem(k);
+      if (!this._layout) return localStorage.getItem(key) !== "1";
+      for (const k of [key, OLD]) if (this._layout.old_settings) localStorage.setItem(k, "1"); else localStorage.removeItem(k);
     } catch (e) { /* ohne Speicher: Standard */ }
-    return !!(this._layout && this._layout.beta_settings);
+    return !(this._layout && this._layout.old_settings);
+  }
+  // Einmal je Browser: die Seite sieht seit 2.0.4 anders aus. Wer noch keinen Raum hat, kennt die alte nicht.
+  _nHello() {
+    try { if (!this._orderedRooms().length || localStorage.getItem(SEEN) || localStorage.getItem("raumklima-settings-neu")) return ""; } catch (e) { return ""; }
+    return `<div class="khint"><span>${t(this._admin ? "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert. Zurück zur alten Seite: Menü oben rechts → „Bisherige Ansicht“." : "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.")}</span><button data-nhello>${t("Verstanden")}</button></div>`;
   }
 
   // ------------------------------------------------------------ Texte für die Liste
@@ -204,6 +210,7 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
     const labels = { home: "Wohnung", learn: "Lernen", presence: "Anwesenheit", night: "Nacht", energy: "Energie & Tarife", weather: "Wetter", heating: "Heizsaison", reports: "Berichte", health: "Gesundheit", layout: "Darstellung", advanced: "Erweitert", notify: "Meldungen" };
     rkPaint(this, rkEnhanceSelects(`<style>${STYLES}${HISTORY_STYLES}${SETTINGS_STYLES}${ISSUE_STYLES}${NEU_STYLES}</style>
       <ha-card class="settings neu" style="--tone:${toneVar("off")}"><div style="--nchg:'${t("geändert")}'" class="nx ${lad ? "lad" : ""} ${wk ? "wk" : ""}" data-page="${page}" data-base="${start ? "start" : topics ? "topics" : "page"}">
+        ${this._nHello()}
         <aside class="nside">
           <div class="nhead"><h1>${esc(this._config.title || t("Einstellungen"))}</h1><span class="nsm">${this._nMenu(null)}</span></div>
           ${homes.length > 1 && !this._config.home ? `<div class="nhomes">${homes.map((h) => `<button class="${h.entry_id === this._homeId() ? "on" : ""}" data-home="${h.entry_id}">${esc(h.name)}</button>`).join("")}</div>` : ""}
@@ -252,6 +259,7 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
     // neues Fenster gleich zum Bearbeiten auswählen (der eigentliche Handler lief schon)
     on("[data-nadd]", (el) => { this._nsel = Math.max(0, this._schedLen(el.dataset.schedadd) - 1); this._render(); });
     on(".npop button, .npop a", (el) => { const d = el.closest("details"); if (d) d.open = false; });
+    on("[data-nhello]", (el) => { try { localStorage.setItem(SEEN, "1"); } catch (e) { /* privat */ } el.closest(".khint").remove(); });
     const search = root.querySelector("#rks");
     if (search) rkBind(this, search, "input", () => {
       const nx = root.querySelector(".nx");

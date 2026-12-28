@@ -140,4 +140,4 @@ The Marketplace shows new versions. After downloading, restart Home Assistant. C
 
 ## Migrating from 0.2.x
 
-On the first start of 0.3 or later, **Allgemein** is created automatically and the recipients, quiet hours and weather source are taken over from your rooms. Afterwards just choose **residents and zone** (settings page → General) to activate absence detection.
+On the first start of 0.3 or later, **Allgemein** is created automatically and the recipients, quiet hours and weather source are taken over from your rooms. Afterwards just choose **residents and zone** (settings page → People & presence) to activate absence detection.

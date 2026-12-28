@@ -21,7 +21,7 @@ No. Without a contact, Raumklima detects an open window from a sudden temperatur
 No. Everything is done in the Home Assistant setup dialog and the settings page in the dashboard.
 
 ### I work shifts – does that work?
-Yes. Setback and preheating follow your actual presence (phone), not the clock – whether you get home at 6 am or 1 am. On top of that, *Settings → General → Night & quiet time* has the **shift work** option: bedtime and getting-up times are then learned per weekday and daytime sleep is detected too (bedtime up to 09:00, getting up up to 17:00). With **quiet time sets back**, bedrooms and rarely used rooms are set back during quiet time – so the heating stays off while you sleep after a night shift. A running time window and the dial on the thermostat still take precedence.
+Yes. Setback and preheating follow your actual presence (phone), not the clock – whether you get home at 6 am or 1 am. On top of that, *Settings → People & presence → Night & quiet time* has the **shift work** option: bedtime and getting-up times are then learned per weekday and daytime sleep is detected too (bedtime up to 09:00, getting up up to 17:00). With **quiet time sets back**, bedrooms and rarely used rooms are set back during quiet time – so the heating stays off while you sleep after a night shift. A running time window and the dial on the thermostat still take precedence.
 
 ### Can I set fixed heating times?
 Yes – under *Settings → room → Schedule*. There you create time windows with weekdays, from/to and a target temperature, e.g. “daily 7–9 pm 22 °C”. The schedule only sets the target temperature: windows, frost, mould, heating break and absence stay in charge – unless you switch on **Even when nobody is home** for the window (beta): then it applies even when nobody is home (only vacation lowers it). For “a bit warmer for a while” there is the **Warmer** (boost) button on the room card. Once the room has learned its heat-up rate, it starts heating in time so it is warm when the window begins.
@@ -31,7 +31,7 @@ Yes – under *Settings → room → Schedule*. There you create time windows wi
 ### The room doesn't heat although it is cold.
 Look at the room card – it shows the reason:
 - **Heating paused:** the daily mean outside is mild. Press **Heat today** (24 hours) or set the mode to **Always heat**.
-- **Set back – nobody home:** Raumklima thinks nobody is home. Check under *Settings → General* that the right persons and zone are selected. Turning the thermostat up lifts the setback for 3 hours.
+- **Set back – nobody home:** Raumklima thinks nobody is home. Check under *Settings → People & presence* that the right persons and zone are selected. Turning the thermostat up lifts the setback for 3 hours.
 - **Paused – window open:** a window contact reports “open”.
 
 ### It heats although nobody is home.
@@ -72,7 +72,7 @@ Only rooms that are **switched on** get set back. A switched-off room is on “o
 ## Notifications
 
 ### I don't get any messages.
-Add a recipient under *Settings → General → Who gets what* and check it with **Test**. Without the Home Assistant app there are no push messages.
+Add a recipient under *Settings → Notifications → Who gets what* and check it with **Test**. Without the Home Assistant app there are no push messages.
 
 ### I get too many messages.
 You can deselect individual message types per recipient. For a single room there is the switch **Notices for this room**. In the push itself: **Not today**.
@@ -103,7 +103,7 @@ A cold month needs more heating. “Weather-adjusted” takes that into account 
 Yes: tap **CSV** at the top right of the heating report.
 
 ### Is there a PDF report – also by email?
-Yes. Week, month and heating season are created automatically as PDFs; they are listed at the bottom of the heating report to **download**. A push brings a link, an email brings the PDF as an attachment: under *General → Reports → PDF by email* tap **Set up email**, pick your provider, enter user, password and recipients and tap **Save & send test email** – no YAML needed.
+Yes. Week, month and heating season are created automatically as PDFs; they are listed at the bottom of the heating report to **download**. A push brings a link, an email brings the PDF as an attachment: under *Heating & energy → Reports → PDF by email* tap **Set up email**, pick your provider, enter user, password and recipients and tap **Save & send test email** – no YAML needed.
 
 ## Other
 
@@ -141,4 +141,4 @@ Pick **`comfort`** on the device (or in Tuya/Z2M).
 ## Reporting a problem
 
 ### Something does not work – what should I attach?
-In the card under *Settings* open the ⋮ menu at the top right and choose **Diagnostics** (a separate button before 2.0.4b37; or: *Settings → Devices → Raumklima → Download diagnostics*). The file contains everything needed: versions, your settings, the live values of every room, the raw states of all involved entities including attributes, the latest decisions with reasons and the last log lines of the integration. Passwords, mail credentials and coordinates are redacted – you can attach it to an issue unchanged.
+In the card under *Settings* open the ⋮ menu at the top right and choose **Diagnostics** (a separate button up to 2.0.3; or: *Settings → Devices → Raumklima → Download diagnostics*). The file contains everything needed: versions, your settings, the live values of every room, the raw states of all involved entities including attributes, the latest decisions with reasons and the last log lines of the integration. Passwords, mail credentials and coordinates are redacted – you can attach it to an issue unchanged.

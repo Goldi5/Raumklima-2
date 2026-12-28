@@ -144,4 +144,4 @@ Der Marketplace zeigt neue Versionen an. Nach dem Herunterladen Home Assistant n
 
 ## Umstieg von 0.2.x
 
-Beim ersten Start von 0.3 wird **Allgemein** automatisch angelegt und die Empfänger, Ruhezeiten und die Wetterquelle aus deinen Räumen übernommen. Danach nur noch **Bewohner und Zone** auswählen (Einstellungsseite → Allgemein), damit die Abwesenheit aktiv wird.
+Beim ersten Start von 0.3 wird **Allgemein** automatisch angelegt und die Empfänger, Ruhezeiten und die Wetterquelle aus deinen Räumen übernommen. Danach nur noch **Bewohner und Zone** auswählen (Einstellungsseite → Personen & Anwesenheit), damit die Abwesenheit aktiv wird.
