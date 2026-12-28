@@ -212,6 +212,10 @@ class StatusMixin:
         if pause:
             return pause
         trv_cur, trv_target = to_float(self._trv_attr("current_temperature")), to_float(self._trv_attr("temperature"))
+        goal = self.effective_target
+        if trv_target is not None and goal is not None and not self.floor_mode and trv_target < float(goal) - 1.0:
+            # #139: Das Gerät hat den Sollwert (noch) nicht – sein eigener Messwert erklärt dann nichts.
+            return {"kind": "trv_low", "value": round(trv_target, 1)}
         if trv_cur is not None and trv_target is not None and trv_cur >= trv_target - 0.1:
             return {"kind": "trv_satisfied", "value": round(trv_cur, 1)}
         valve = self.valve_position

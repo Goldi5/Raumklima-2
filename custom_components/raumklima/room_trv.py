@@ -50,8 +50,8 @@ from .const import (
     OVERHEAT_TRIM_AT,
     OVERHEAT_TRIM_K,
     PRESET_GRACE_SECONDS,
-    SETPOINT_GUARD_K,
     SETPOINT_MATCH_TOLERANCE,
+    SHIFT_MAX_K,
     SIBLING_ECHO_MINUTES,
     SLOW_RETRY_INTERVAL,
     VALVE_HEATING_MIN,
@@ -715,25 +715,17 @@ class TrvMixin:
             )
         return clamp(target, self.trv_min, self.trv_max)
 
-    def guard_setpoint(self, setpoint: float) -> float | None:
-        """Sollwert gegen den erwarteten Gerätewert prüfen.
+    def guard_setpoint(self, setpoint: float) -> float:
+        """Sollwert auf einen plausiblen Abstand zum Ziel begrenzen.
 
-        Ein Wert, der mehr als ``SETPOINT_GUARD_K`` über ``trv_expected_target`` liegt,
-        passt nicht zum Plan (Ziel, Boost, Kalibrierung). Das ist genau der Fall, wenn ein
-        Gerät einen alten/hohen Wert hält und Raumklima ihn immer wieder schreiben würde.
-        Dann wird nicht gesendet – der Aufrufer protokolliert das und meldet den Zustand.
+        Früher wurde ein Wert, der mehr als 2 K über dem Ziel und dem zuletzt geschriebenen Wert
+        lag, gar nicht gesendet. Damit sperrte sich Raumklima selbst aus (#139): Die Hysterese
+        öffnet mit dem höchsten Sollwert, der gelernte Abgleich darf bis ``SHIFT_MAX_K`` reichen.
+        Stand das Gerät auf 8 °C, blieb es dort. Deshalb wird nur noch begrenzt, nie verschwiegen.
         """
-        expected = self.trv_expected_target
-        if expected is None:
-            return setpoint
-        # Ein neues Ziel darf über dem zuletzt geschriebenen Wert liegen (z. B. 19 -> 22).
-        # Der Guard soll nur Ausreißer über dem Ziel abfangen, nicht die Zielerhöhung selbst.
-        target = self.effective_target
-        if target is not None:
-            expected = max(expected, target)
-        if setpoint - expected > SETPOINT_GUARD_K:
-            return None
-        return setpoint
+        if self.floor_mode or self.cal_mode == CAL_HYSTERESIS:
+            return setpoint  # ganz auf und ganz zu sind hier gewollt
+        return min(setpoint, round_device(self.effective_target + SHIFT_MAX_K, self.trv_step))
 
     async def _call_climate(self, service: str, **data: Any) -> None:
         self._mark_own_write()

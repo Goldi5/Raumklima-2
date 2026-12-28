@@ -67,6 +67,7 @@ from .const import (
     OFF_SOURCE_TRV,
     RECONCILE_INTERVAL,
     SENSOR_JUMP_WINDOW,
+    SHIFT_MAX_K,
     SLOW_RETRY_INTERVAL,
 )
 from .decision_log import (
@@ -614,7 +615,7 @@ class RaumklimaController(ReadingsMixin, ScheduleMixin, StatusMixin, ControlMixi
         diff = trv - ext
         if abs(diff) > 6.0:  # unplausibel (Fühler defekt, Fenster offen) – nicht übernehmen
             return
-        diff = max(-4.0, min(4.0, diff))
+        diff = max(-SHIFT_MAX_K, min(SHIFT_MAX_K, diff))
         # Beim ersten Mal direkt übernehmen, danach sanft nachführen.
         new = round(diff if self.shift == 0.0 else self.shift * 0.7 + diff * 0.3, 2)
         if abs(new - self.shift) < 0.05:

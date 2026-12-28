@@ -1727,6 +1727,7 @@ export const FR = {
   "Wärmepumpe lädt Warmwasser": "La pompe à chaleur charge l’eau chaude",
   "Wärmepumpe taut ab": "La pompe à chaleur dégivre",
   "Sperrzeit des Netzbetreibers": "Période de blocage du gestionnaire de réseau",
+  "Thermostat steht noch auf {v} °C": "Le thermostat est encore réglé sur {v} °C",
   "Thermostat misst am Heizkörper schon {v} °C": "Le thermostat mesure déjà {v} °C au radiateur",
   "Ventil ist zu": "La vanne est fermée",
   "Raumklima schreibt die Abweichung zwischen Raumfühler und Thermostat als Korrekturwert ins Gerät – nur bei Geräten mit Kalibrier-Entität. Regelt am genauesten, der Sollwert bleibt unverändert": "Raumklima écrit l'écart entre la sonde de pièce et le thermostat comme valeur de correction dans l'appareil – seulement pour les appareils avec entité de calibrage. Le plus précis, la consigne reste inchangée",

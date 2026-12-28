@@ -24,7 +24,6 @@ from .const import (
     VALVE_MIN_STEP,
 )
 from .decision_log import (
-    CAT_DEVICE,
     fmt_temp,
 )
 from .logic import (
@@ -400,19 +399,8 @@ class ApplyMixin:
 
     async def _send_setpoint(self, from_measurement: bool, reason: str | None = None) -> bool:
         """Einschalten, Teil 2: Sollwert senden. False, wenn es nichts zu senden gab."""
-        setpoint = self._desired_setpoint()
+        setpoint = self.guard_setpoint(self._desired_setpoint())
         expected = self.trv_expected_target
-        guarded = self.guard_setpoint(setpoint)
-        if guarded is None:
-            self.record_setpoint(setpoint, expected, blocked=True)
-            self.log(
-                CAT_DEVICE,
-                tr("Sollwert {t} passt nicht zum Ziel {e} – nicht gesendet", t=fmt_temp(setpoint), e=fmt_temp(expected)),
-                tr("Der Wert wäre mehr als 2 K über dem Erwarteten. Gerät, Kalibrierung oder Zeitplan prüfen."),
-                level="warn",
-            )
-            return False
-        setpoint = guarded
         if from_measurement:
             # Bei Kalibrierart "target" nur bei echter Änderung senden
             if self._last_target_setpoint is not None and abs(

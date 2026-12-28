@@ -1,3 +1,11 @@
+## 2.0.4b36 – 2026-12-28
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Heizkörper blieb kalt, obwohl der Raum weit unter dem Ziel lag (#139).** Eine Schutzprüfung hielt Sollwerte zurück, die mehr als 2 K über dem Ziel lagen. Der Abgleich zwischen Raum- und Thermostatfühler braucht aber bis zu 4 K, und die Hysterese öffnet mit dem höchsten Sollwert des Geräts. Stand das Thermostat einmal auf 8 °C, blieb es dort. Raumklima sendet den Sollwert jetzt immer und begrenzt ihn beim Abgleich auf höchstens 4 K über dem Ziel.
+- Steht das Thermostat noch auf einem viel zu niedrigen Sollwert, zeigt die Raumkarte „Thermostat steht noch auf 8 °C“. Bisher stand dort „Thermostat misst am Heizkörper schon 16,5 °C“.
+
 ## 2.0.4b35 – 2026-12-28
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

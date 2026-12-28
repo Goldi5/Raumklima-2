@@ -1727,6 +1727,7 @@ export const EN = {
   "Wärmepumpe lädt Warmwasser": "Heat pump is charging hot water",
   "Wärmepumpe taut ab": "Heat pump is defrosting",
   "Sperrzeit des Netzbetreibers": "Grid operator lock period",
+  "Thermostat steht noch auf {v} °C": "Thermostat is still set to {v} °C",
   "Thermostat misst am Heizkörper schon {v} °C": "Thermostat already measures {v} °C at the radiator",
   "Ventil ist zu": "Valve is closed",
   "Raumklima schreibt die Abweichung zwischen Raumfühler und Thermostat als Korrekturwert ins Gerät – nur bei Geräten mit Kalibrier-Entität. Regelt am genauesten, der Sollwert bleibt unverändert": "Raumklima writes the difference between room sensor and thermostat into the device as a correction value – only for devices with a calibration entity. Most accurate, the setpoint stays unchanged",

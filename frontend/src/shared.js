@@ -73,6 +73,7 @@ export function waitReasonText(r) {
   if (r.kind === "defrost") return t("Wärmepumpe taut ab");
   if (r.kind === "lock") return t("Sperrzeit des Netzbetreibers");
   if (r.kind === "trv_satisfied") return t("Thermostat misst am Heizkörper schon {v} °C", { v: fmt(r.value) });
+  if (r.kind === "trv_low") return t("Thermostat steht noch auf {v} °C", { v: fmt(r.value) });
   if (r.kind === "valve_closed") return t("Ventil ist zu");
   return "";
 }
