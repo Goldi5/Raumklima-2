@@ -5,9 +5,11 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import Any
 
+from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 import voluptuous as vol
 
 from .const import (
@@ -28,6 +30,7 @@ from .const import (
     CONF_PM25_SENSOR,
     CONF_PRESENCE,
     CONF_ROOM_TYPE,
+    CONF_SCHEDULE_USERS,
     CONF_SCHEDULES,
     CONF_SETBACK_LONG,
     CONF_SETBACK_SHORT,
@@ -135,6 +138,46 @@ async def ws_room_update(hass: HomeAssistant, connection: websocket_api.ActiveCo
                 entities=", ".join(switches),
             )
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/room/schedules",
+        vol.Required("entry_id"): str,
+        vol.Required("schedules"): list,
+    }
+)
+@websocket_api.async_response
+async def ws_room_schedules(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """#138: nur die Zeitfenster eines Raums speichern – von der Raumkarte aus.
+
+    Admins dürfen immer. Andere Benutzer nur, wenn die Wohnung es erlaubt und sie den Raum
+    in Home Assistant auch steuern dürfen. Alles andere bleibt bei ``room/update`` (nur Admins).
+    """
+    room = domain_data(hass)["rooms"].get(msg["entry_id"])
+    entry = hass.config_entries.async_get_entry(msg["entry_id"])
+    if room is None or entry is None or entry.domain != DOMAIN:
+        connection.send_error(msg["id"], "not_found", tr("Raum nicht gefunden"))
+        return
+    user = connection.user
+    if not user.is_admin:
+        climate = er.async_get(hass).async_get_entity_id("climate", DOMAIN, f"{entry.entry_id}_climate")
+        allowed = room.hub is not None and bool(room.hub.opt(CONF_SCHEDULE_USERS))
+        if not allowed or climate is None or not user.permissions.check_entity(climate, POLICY_CONTROL):
+            connection.send_error(msg["id"], "unauthorized", tr("Zeitpläne darf hier nur ein Administrator ändern"))
+            return
+    if room.schedule_source != "own":
+        connection.send_error(msg["id"], "invalid", tr("Der Raum nutzt gerade keinen eigenen Zeitplan"))
+        return
+    try:
+        changes = ROOM_CHANGES({CONF_SCHEDULES: msg["schedules"]})
+    except vol.Invalid as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    hass.config_entries.async_update_entry(entry, options={**entry.options, **changes})
+    if not room.apply_live_options(changes):
+        await hass.config_entries.async_reload(entry.entry_id)
+    connection.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.websocket_command(

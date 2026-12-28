@@ -50,6 +50,18 @@ class ScheduleMixin:
         return list(self.config.get(CONF_SCHEDULES) or [])
 
     @property
+    def schedule_source(self) -> str:
+        """Woher der Zeitplan gerade kommt: ``own``, ``helper`` oder der Name des Raums, der ihn vorgibt (#138)."""
+        if self.schedule_entity:
+            return "helper"
+        source = str(self.config.get(CONF_SCHEDULE_FROM) or "").strip()
+        if source and source != self.entry.entry_id and self.hub is not None:
+            other = (getattr(self.hub, "rooms", {}) or {}).get(source)
+            if other is not None and other is not self:
+                return f"room:{other.name}"
+        return "own"
+
+    @property
     def plan_schedules(self) -> list[dict[str, Any]]:
         """Zeitplan für die Regelung – an Schulferien morgens nach hinten verschoben."""
         hub = self.hub

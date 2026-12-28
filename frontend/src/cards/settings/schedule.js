@@ -227,6 +227,11 @@ export const ScheduleMethods = {
     if (!ro && !shared) {
       rows.push(`<div class="row"><div class="l"><span class="lbl"></span></div><div><button class="add" data-schedadd="${id}"><ha-icon icon="mdi:plus"></ha-icon>${t("Zeitfenster hinzufügen")}</button></div></div>`);
     }
+    // #138: Uhr-Symbol in den Karten dieses Raums – öffnet den Zeitplan als Overlay
+    const clock = !!(this._roomOpt(r, "schedule_button") ?? s.schedule_button);
+    rows.push(this._row("Uhr-Symbol in den Karten",
+      editable ? this._optToggle(scope, "schedule_button", clock) : this._v(clock ? t("an") : t("aus")),
+      t("Zeigt in den Karten dieses Raums ein Uhr-Symbol. Antippen öffnet den Zeitplan zum Ansehen und Ändern.")));
     rows.push(fallbackRow);
     rows.push(...boostRows);
     // #118: Party-Modus – Raum macht bei der Wohnungs-Party mit, eigene Temperatur und Dauer

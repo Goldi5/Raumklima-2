@@ -143,3 +143,66 @@ async def test_fortsetzen_warum_und_zuruecksetzen(
     await hass.async_block_till_done()
     assert room.options.get("comfort_temperature") != 22.5  # Standard steht wieder
     assert room.data["trv"] == trv.entity_id  # Geräte bleiben
+
+
+SCHED_138 = [{"days": [0, 1], "start": "06:00", "end": "08:30", "temperature": 21.5, "sources": [], "always": True}]
+
+
+async def test_zeitfenster_von_der_raumkarte(
+    hass: HomeAssistant, trv: FakeTrv, sensors, hass_ws_client: WebSocketGenerator, hass_read_only_access_token: str
+) -> None:
+    """#138: Admin immer, andere nur mit Freigabe der Wohnung und wenn sie den Raum steuern dürfen."""
+    from homeassistant.auth.const import GROUP_ID_USER
+
+    hub, room = await _setup(hass, room_type="living")
+    msg = {"type": "raumklima/room/schedules", "entry_id": room.entry_id, "schedules": SCHED_138}
+    admin = await hass_ws_client(hass)
+    assert (await _ws(admin, msg))["success"]
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_get_entry(room.entry_id).options["schedules"] == SCHED_138
+
+    user = await hass.auth.async_create_user("Partnerin", group_ids=[GROUP_ID_USER])
+    refresh = await hass.auth.async_create_refresh_token(user, "https://example.com/")
+    normal = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    res = await _ws(normal, {**msg, "schedules": []})
+    assert res["error"]["code"] == "unauthorized"
+
+    assert (await _ws(admin, {"type": "raumklima/hub/update", "home": hub.entry_id, "changes": {"schedule_users": True}}))["success"]
+    await hass.async_block_till_done()
+    res = await _ws(normal, {**msg, "schedules": []})
+    assert res["success"], res
+    assert hass.config_entries.async_get_entry(room.entry_id).options["schedules"] == []
+    # die Freigabe gilt nur für Zeitfenster
+    res = await _ws(normal, {"type": "raumklima/room/update", "entry_id": room.entry_id, "changes": {"schedules": SCHED_138}})
+    assert res["error"]["code"] == "unauthorized"
+    lesend = await hass_ws_client(hass, hass_read_only_access_token)
+    assert (await _ws(lesend, msg))["error"]["code"] == "unauthorized"
+
+
+async def test_zeitfenster_nur_wenn_der_raum_sie_nutzt(
+    hass: HomeAssistant, trv: FakeTrv, sensors, hass_ws_client: WebSocketGenerator
+) -> None:
+    _hub, room = await _setup(hass, room_type="living", schedule_entity="schedule.woche")
+    client = await hass_ws_client(hass)
+    msg = {"type": "raumklima/room/schedules", "entry_id": room.entry_id, "schedules": SCHED_138}
+    assert (await _ws(client, msg))["error"]["code"] == "invalid"
+    assert (await _ws(client, {**msg, "entry_id": "gibtsnicht"}))["error"]["code"] == "not_found"
+    await _ws(client, {"type": "raumklima/room/update", "entry_id": room.entry_id, "changes": {"schedule_entity": None}})
+    await hass.async_block_till_done()
+    falsch = [{**SCHED_138[0], "temperature": 60}]
+    assert (await _ws(client, {**msg, "schedules": falsch}))["error"]["code"] == "invalid"
+    assert (await _ws(client, msg))["success"]
+
+
+async def test_uhr_symbol_je_raum(
+    hass: HomeAssistant, trv: FakeTrv, sensors, hass_ws_client: WebSocketGenerator
+) -> None:
+    """#138: Symbol je Raum an und aus, ohne dass der Raum neu lädt."""
+    _hub, room = await _setup(hass, room_type="living")
+    client = await hass_ws_client(hass)
+    assert hass.states.get("climate.bad").attributes["settings"]["schedule_button"] is False
+    for wert in (True, False):
+        res = await _ws(client, {"type": "raumklima/room/update", "entry_id": room.entry_id, "changes": {"schedule_button": wert}})
+        assert res["success"] and res["result"]["reloaded"] is False
+        await hass.async_block_till_done()
+        assert hass.states.get("climate.bad").attributes["settings"]["schedule_button"] is wert

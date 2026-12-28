@@ -1,5 +1,6 @@
 import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
 import { rkSensorReading } from "../util.js";
+import { openSchedule } from "./room_schedule.js";
 
 // Boost-Fenster: Zeitstrahl und Auswahl (eigene Styles, damit die Karte unverändert bleibt)
 const BOOST_CSS = `
@@ -313,6 +314,18 @@ export class RaumklimaCard extends HTMLElement {
     return !!(a.party_until || a.party_member || (Array.isArray(show) && show.includes("party")));
   }
 
+  /** #138: Uhr-Symbol – je Raum in den Einstellungen (Zeitplan) oder je Karte über `show: [schedule]`. */
+  _schedWanted(a, mon) {
+    if (mon || !a) return false;
+    const show = this._config.show;
+    return !!((a.settings && a.settings.schedule_button) || (Array.isArray(show) && show.includes("schedule")));
+  }
+
+  _schedBtn(cls) {
+    const tip = t("Zeitplan ansehen und ändern");
+    return `<button class="${cls}" data-schedopen title="${esc(tip)}" aria-label="${esc(tip)}"><ha-icon icon="mdi:clock-outline"></ha-icon></button>`;
+  }
+
   _partyBtn(a, cls) {
     const on = !!a.party_until;
     const until = on ? rkClock(Date.parse(a.party_until)) : "";
@@ -357,6 +370,7 @@ export class RaumklimaCard extends HTMLElement {
           <div class="mname" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           <div class="mflags">
             ${a.window_open !== undefined ? (a.window_button || a.window_virtual ? this._winBtn(a, winOpen, "micon") : `<span class="micon ${winOpen ? "open" : ""}" title="${winOpen ? t("Fenster offen") : t("Fenster geschlossen")}"><ha-icon icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></span>`) : ""}
+            ${this._schedWanted(a, mon) ? this._schedBtn("mboost") : ""}
             ${party ? this._partyBtn(a, "mboost") : ""}
             ${!mon && sib.boost ? `<button class="mboost ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${t("{n} min", { n: boostMin })}`}"><ha-icon icon="mdi:fire"></ha-icon></button>` : ""}
           </div>
@@ -554,6 +568,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="top">
           <div class="name" data-more="${this._config.entity}" title="${esc(name)}">${name}</div>
           ${a.window_open !== undefined ? (a.window_button || a.window_virtual ? this._winBtn(a, winOpen, "wins") : `<div class="wins"><ha-icon class="${winOpen ? "open" : ""}" icon="${winOpen ? "mdi:window-open-variant" : "mdi:window-closed-variant"}"></ha-icon></div>`) : ""}
+          ${this._schedWanted(a, mon) ? this._schedBtn("boostbtn") : ""}
           ${this._partyWanted(a, mon) ? this._partyBtn(a, "boostbtn") : ""}
           ${!mon && sib.boost ? `<span class="boostwrap ${boostOn ? "on" : ""}">
             <button class="boostbtn ${boostOn ? "on" : ""}" data-boostmain title="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}" aria-label="${boostOn ? t("Boost beenden") : `${t("Dauer des Boosts")}: ${boostLabel}`}"><ha-icon icon="mdi:fire"></ha-icon>${a.boost_open ? `<span>∞</span>` : a.boost_until ? `<span>${t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : `<span>${t("Boost")} ${boostLabel}</span>`}</button>
@@ -653,6 +668,11 @@ export class RaumklimaCard extends HTMLElement {
       rkBind(this, b, "keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } });
     });
     this.shadowRoot.querySelectorAll("[data-winset]").forEach((b) => rkBind(this, b, "click", (ev) => { ev.stopPropagation(); this._winSet(); }));
+    this.shadowRoot.querySelectorAll("[data-schedopen]").forEach((b) => rkBind(this, b, "click", (ev) => {
+      ev.stopPropagation();
+      const st = this._hass.states[this._config.entity];
+      openSchedule(() => this._hass, this._config.entity, this._config.name || (st && st.attributes.friendly_name) || t("Raum"));
+    }));
     this.shadowRoot.querySelectorAll("[data-party]").forEach((b) => rkBind(this, b, "click", (ev) => {
       ev.stopPropagation();
       this._party();
@@ -668,7 +688,7 @@ export class RaumklimaMediumCard extends RaumklimaCard {
     const base = RaumklimaCard.getConfigForm();
     const opts = [
       ["humidity", "Luftfeuchte"], ["dew_point", "Taupunkt"], ["valve", "Ventil"],
-      ["outdoor", "Außentemperatur"], ["outdoor_humidity", "Außenfeuchte"], ["party", "Party-Knopf"],
+      ["outdoor", "Außentemperatur"], ["outdoor_humidity", "Außenfeuchte"], ["party", "Party-Knopf"], ["schedule", "Zeitplan (Uhr-Symbol)"],
     ];
     return {
       schema: [...base.schema, { name: "show", selector: { select: { multiple: true, mode: "list", options: opts.map(([value, label]) => ({ value, label: t(label) })) } } }],

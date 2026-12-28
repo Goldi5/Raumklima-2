@@ -124,7 +124,7 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
   _nWeek(r) {
     const s = r.attrs.settings || {}, id = s.entry_id, ro = !this._admin;
     const list = this._schedList(id, this._nOpt(r, "schedules") || []);
-    if (this._nsel >= list.length) this._nsel = Math.max(0, list.length - 1);
+    this._nsel = Math.min(this._nsel || 0, Math.max(0, list.length - 1));
     const on = (w, d) => !(w.days || []).length || w.days.includes(d);
     const bar = (w, i, a, b) => `<button class="nblk ${i === this._nsel ? "on" : ""}" data-nwin="${i}" style="left:${(a / 14.4).toFixed(2)}%;width:${((b - a) / 14.4).toFixed(2)}%" aria-label="${esc(`${w.start} – ${w.end}, ${fmt(w.temperature)}°`)}">${b - a >= 170 ? `${fmt(w.temperature)}°` : ""}</button>`;
     const days = [0, 1, 2, 3, 4, 5, 6].map((d) => `<div class="nday"><span>${esc(schedDayName(d))}</span><div>${list.map((w, i) => {

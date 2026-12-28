@@ -165,6 +165,12 @@ les autres continuent normalement. Le bouton fête de la carte démarre le mode 
 la carte moyenne, il apparaît avec `show: [party]` ou dès que la pièce participe. Vacances, fenêtre ouverte et
 protection antigel restent prioritaires.
 
+**Planning sur la carte de pièce (bêta) :** Avec *Pièce → Planning → Icône horloge sur les cartes*,
+les cartes de cette pièce reçoivent une icône horloge. Une carte compacte ajoutée à la main accepte aussi `show: [schedule]`. Un appui
+affiche la semaine de la pièce ; tu y modifies jours, heures et température, tu ajoutes ou supprimes des plages.
+Au départ, seuls les administrateurs peuvent modifier. *Tous les utilisateurs peuvent modifier les plannings*
+(sous *Logement*) ouvre les plages horaires aux autres, et rien de plus.
+
 **Préchauffage :** Pour que la pièce soit déjà chaude au début d’une plage, Raumklima déduit de la vitesse
 de chauffe apprise quand commencer et démarre à temps (10 minutes de marge). La carte affiche alors
 « Préchauffage pour le planning ». Cela n’arrive que si quelqu’un est à la maison et que la pièce a déjà

@@ -131,6 +131,8 @@ OPTION_LABELS: dict[str, str] = {
     "extra_trvs": "Zusatz-Thermostate",
     "windows": "Fensterkontakte",
     "schedules": "Zeitplan",
+    "schedule_button": "Uhr-Symbol in den Karten",
+    "schedule_users": "Zeitpläne dürfen alle Benutzer ändern",
     "room_type": "Raumtyp",
     "debug_log": "Debug-Protokoll",
 }

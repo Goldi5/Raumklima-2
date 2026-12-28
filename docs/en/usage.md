@@ -163,6 +163,11 @@ again ends it right away. The boost also applies when the room would otherwise b
 as usual. The party button on the room card starts party mode in that room only. On the medium card it shows
 with `show: [party]` or as soon as the room takes part. Vacation, open windows and frost protection take priority.
 
+**Schedule on the room card (beta):** With *Room → Schedule → Clock icon in the cards* the cards of that
+room get a clock icon. A compact room card you added yourself can also show it with `show: [schedule]`. Tap it to see the room's week; there you
+change days, times and temperature, and add or delete time windows. At first only administrators may change
+them. *All users may change schedules* (under *Home*) opens the time windows to everyone else, and nothing more.
+
 **Preheating:** So the room is already warm when a window begins, Raumklima works out from the learned
 heat-up rate when it has to start and begins in time (10 minutes of buffer). The card then shows
 “Preheating for schedule”. This only happens when somebody is at home and the room has already learned its

@@ -786,6 +786,16 @@ _ROWS: list[tuple[str, str, str]] = [
     ("Format HH:MM erwartet", "Format HH:MM expected", "Format HH:MM attendu"),
     ("Ungültige Uhrzeit", "Invalid time", "Heure invalide"),
     ("Raum nicht gefunden", "Room not found", "Pièce introuvable"),
+    (
+        "Zeitpläne darf hier nur ein Administrator ändern",
+        "Only an administrator may change schedules here",
+        "Seul un administrateur peut modifier les plannings ici",
+    ),
+    (
+        "Der Raum nutzt gerade keinen eigenen Zeitplan",
+        "The room is not using its own schedule right now",
+        "La pièce n’utilise pas son propre planning en ce moment",
+    ),
     ("Raum oder Wohnung nicht gefunden", "Room or home not found", "Pièce ou logement introuvable"),
     (
         "{room} ist ein Überwachungsraum – dort lässt sich nichts boosten.",

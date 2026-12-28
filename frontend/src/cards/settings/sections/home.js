@@ -20,6 +20,9 @@ export const HomeSectionMethods = {
       this._row(t("Neue Einstellungsseite (Beta)"),
         `<div class="segs">${[[false, t("aus")], [true, t("an")]].map(([v, l]) => `<button class="${!!(this._layout || {}).beta_settings === v ? "on" : ""}" data-lsettings="${v}" ${this._admin && this._layout ? "" : "disabled"}>${l}</button>`).join("")}</div>`,
         t("Räume und Themen als Liste, Temperaturen auf einer Skala, Zeitplan als Woche. Deine Werte bleiben gleich, nur die Bedienung ändert sich. Gilt für diese Wohnung auf allen Geräten.")),
+      // #138: Zeitplan an der Raumkarte – wer darf ändern (das Symbol selbst: Raum → Zeitplan)
+      this._row(t("Zeitpläne dürfen alle Benutzer ändern"), this._optToggle(H, "schedule_users", !!this._hubOpt("schedule_users")),
+        t("Gilt nur für die Zeitfenster an der Raumkarte. Alle anderen Einstellungen bleiben Administratoren vorbehalten.")),
       this._more("home-more", "Dashboard, Standort, weitere Wohnung", [
       (() => {
         const dh = homes.find((h) => h.entry_id === this._cfg.hub.entry_id) || {};

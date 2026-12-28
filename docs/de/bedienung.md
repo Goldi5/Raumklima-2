@@ -160,6 +160,12 @@ die anderen laufen normal weiter. Der Party-Knopf an der Raumkarte startet die P
 In der mittleren Karte erscheint er über `show: [party]` oder sobald der Raum mitmacht. Urlaub, offene
 Fenster und Frostschutz gehen vor.
 
+**Zeitplan an der Raumkarte (Beta):** Mit *Raum → Zeitplan → Uhr-Symbol in den Karten* bekommen die
+Karten dieses Raums ein Uhr-Symbol. In einer selbst angelegten kompakten Raumkarte geht es auch über `show: [schedule]`. Ein Tipp darauf
+zeigt die Woche des Raums; dort änderst du Tage, Zeiten und Temperatur, fügst Zeitfenster hinzu oder löschst
+sie. Ändern dürfen zunächst nur Administratoren. *Zeitpläne dürfen alle Benutzer ändern* (unter *Wohnung*) gibt die Zeitfenster
+auch für die anderen frei, sonst nichts.
+
 **Vorheizen:** Damit es zum Beginn eines Fensters schon warm ist, rechnet der Raum aus seiner gelernten
 Aufheizzeit aus, wann er loslegen muss, und fängt rechtzeitig an (10 Minuten Puffer). Die Karte zeigt dann
 „Vorheizen für Zeitplan“. Das passiert nur, wenn jemand zu Hause ist und der Raum seine Aufheizzeit schon

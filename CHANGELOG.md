@@ -1,3 +1,16 @@
+## 2.0.4b35 – 2026-12-28
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- Zeitpläne direkt an der Raumkarte (#138). Ein Tipp auf das Uhr-Symbol öffnet den Zeitplan des Raums als Woche. Dort lassen sich Zeitfenster ändern, hinzufügen und löschen. Gespeichert wird erst mit „Speichern“.
+- Das Symbol schaltest du je Raum ein und aus, unter Raum → Zeitplan → „Uhr-Symbol in den Karten“. Ab Werk ist es aus. Bei einer selbst angelegten kompakten Raumkarte geht es auch im Karten-Editor über „Zusätzlich anzeigen“.
+- Auf Wunsch dürfen auch Benutzer ohne Administratorrechte Zeitfenster ändern: Schalter „Zeitpläne dürfen alle Benutzer ändern“ unter Wohnung, ebenfalls ab Werk aus. Alle anderen Einstellungen bleiben Administratoren vorbehalten.
+- Übernimmt ein Raum den Zeitplan eines anderen Raums oder eines Zeitplan-Helfers, zeigt das Fenster, woher er kommt.
+
+### Behoben
+- In der neuen Einstellungsansicht stand beim Zeitplan „Noch kein Zeitfenster“, bis man einen Balken angetippt hatte.
+
 ## 2.0.4b34 – 2026-12-25
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
