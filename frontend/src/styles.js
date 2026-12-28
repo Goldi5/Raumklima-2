@@ -360,6 +360,27 @@ export const SETTINGS_STYLES = `
   .lname .mini { all:unset; cursor:pointer; padding:0 4px; color:var(--secondary-text-color); font-size:.8rem; }
   .lname .mini[disabled] { opacity:.25; cursor:default; }
   .resetbar { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:8px 4px 0; font-size:.82rem; color:var(--secondary-text-color); }
+  .kmenu { position:relative; flex:none; }
+  .kmenu > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:center; min-width:44px; height:44px; border-radius:22px; box-sizing:border-box; color:var(--primary-text-color); background:color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
+  .kmenu > summary::-webkit-details-marker { display:none; }
+  .kmenu[open] > summary { background:color-mix(in srgb, var(--rk-eco) 26%, transparent); }
+  .kmenu > summary:focus-visible, .kpop :focus-visible, .prosw:focus-visible, .khint button:focus-visible { outline:2px solid var(--rk-eco); outline-offset:2px; }
+  .kmenu.kroom > summary { padding:0 8px 0 16px; gap:2px; font-size:.95rem; font-weight:600; }
+  .kpop { position:absolute; right:0; top:50px; z-index:30; width:min(290px, 80vw); padding:6px; box-sizing:border-box; border-radius:14px; border:1px solid var(--divider-color, #ddd); background:var(--ha-card-background, var(--card-background-color, #fff)); box-shadow:0 10px 30px rgba(0,0,0,.28); }
+  .kpop button, .kpop a { all:unset; cursor:pointer; box-sizing:border-box; width:100%; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:12px; border-radius:9px; font-size:1rem; color:var(--primary-text-color); }
+  .kpop button:hover, .kpop a:hover { background:color-mix(in srgb, var(--primary-text-color) 7%, transparent); }
+  .kpop ha-icon { --mdc-icon-size:20px; color:var(--secondary-text-color); flex:none; }
+  .kpop .bad, .kpop .bad ha-icon { color:var(--error-color, #db4437); }
+  .kpop hr { border:0; border-top:1px solid var(--divider-color, #ddd); margin:6px 4px; }
+  .khead { padding:10px 12px 2px; font-size:.8rem; color:var(--secondary-text-color); }
+  .khead:not(:first-child) { margin-top:6px; border-top:1px solid var(--divider-color, #ddd); }
+  .prosw { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:.95rem; color:var(--secondary-text-color); border-radius:10px; }
+  .prosw i { width:40px; height:24px; border-radius:12px; position:relative; background:color-mix(in srgb, var(--primary-text-color) 24%, transparent); }
+  .prosw i::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .prosw[aria-checked="true"] i { background:var(--rk-eco); } .prosw[aria-checked="true"] i::after { transform:translateX(16px); }
+  @media (prefers-reduced-motion: reduce) { .prosw i::after { transition:none; } }
+  .khint { display:flex; align-items:center; gap:12px; margin-top:10px; padding:6px 6px 6px 14px; border-radius:12px; font-size:.92rem; line-height:1.4; background:color-mix(in srgb, var(--rk-eco) 14%, transparent); }
+  .khint span { flex:1; } .khint button { all:unset; cursor:pointer; min-height:44px; padding:0 12px; font-weight:600; border-radius:9px; display:inline-flex; align-items:center; }
   .resetbar .btn { padding:6px 12px; font-size:.82rem; }
   .searchrow { display:flex; gap:8px; align-items:center; margin:10px 4px 0; }
   .searchrow input { flex:1; min-width:0; padding:10px 14px; border-radius:12px; border:1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);

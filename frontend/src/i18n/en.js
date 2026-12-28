@@ -1982,4 +1982,13 @@ export const EN = {
   "„Von“ und „Bis“ sind gleich. Bitte eine der beiden Zeiten ändern.": "“From” and “Until” are the same. Please change one of the two times.",
   "Der Zeitplan wurde inzwischen an anderer Stelle geändert. Trotzdem mit deinen Zeiten überschreiben?": "The schedule has been changed elsewhere in the meantime. Overwrite it with your times anyway?",
   "Nicht gespeichert: {e}": "Not saved: {e}",
+  "Hilfe": "Help",
+  "Prüfen und sichern": "Check and back up",
+  "Raum: kopieren, zurücksetzen, löschen": "Room: copy, reset, delete",
+  "Profi": "Expert",
+  "Verstanden": "Got it",
+  "1 Einstellung vom Standard abweichend": "1 setting differs from the default",
+  "Nach Räumen sortieren": "Group by room",
+  "Nach Bereichen sortieren": "Group by section",
+  "Handbuch, Diagnose und mehr findest du jetzt oben rechts im Menü.": "Manual, diagnostics and more are now in the menu at the top right.",
 };

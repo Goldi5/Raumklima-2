@@ -144,7 +144,7 @@ Choisissez **`comfort`** sur l'appareil (ou dans Tuya/Z2M).
 ## Signaler un problème
 
 ### Quelque chose ne fonctionne pas – que joindre ?
-Dans la carte, sous *Réglages*, il y a un bouton **Diagnostic** (ou : *Réglages → Appareils → Raumklima → Télécharger le diagnostic*). Le fichier contient tout le nécessaire : versions, vos réglages, les valeurs en direct de chaque pièce, les états bruts de toutes les entités concernées avec leurs attributs, les dernières décisions avec leur motif et les dernières lignes de journal de l'intégration. Les mots de passe, l'accès mail et les coordonnées sont masqués – vous pouvez le joindre tel quel à un ticket.
+Dans la carte, sous *Réglages*, ouvrez le menu ⋮ en haut à droite et choisissez **Diagnostic** (un bouton à part avant la 2.0.4b37 ; ou : *Réglages → Appareils → Raumklima → Télécharger le diagnostic*). Le fichier contient tout le nécessaire : versions, vos réglages, les valeurs en direct de chaque pièce, les états bruts de toutes les entités concernées avec leurs attributs, les dernières décisions avec leur motif et les dernières lignes de journal de l'intégration. Les mots de passe, l'accès mail et les coordonnées sont masqués – vous pouvez le joindre tel quel à un ticket.
 
 ## Commande vocale (Assist)
 

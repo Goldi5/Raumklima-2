@@ -141,4 +141,4 @@ Pick **`comfort`** on the device (or in Tuya/Z2M).
 ## Reporting a problem
 
 ### Something does not work – what should I attach?
-In the card under *Settings* there is a **Diagnostics** button (or: *Settings → Devices → Raumklima → Download diagnostics*). The file contains everything needed: versions, your settings, the live values of every room, the raw states of all involved entities including attributes, the latest decisions with reasons and the last log lines of the integration. Passwords, mail credentials and coordinates are redacted – you can attach it to an issue unchanged.
+In the card under *Settings* open the ⋮ menu at the top right and choose **Diagnostics** (a separate button before 2.0.4b37; or: *Settings → Devices → Raumklima → Download diagnostics*). The file contains everything needed: versions, your settings, the live values of every room, the raw states of all involved entities including attributes, the latest decisions with reasons and the last log lines of the integration. Passwords, mail credentials and coordinates are redacted – you can attach it to an issue unchanged.

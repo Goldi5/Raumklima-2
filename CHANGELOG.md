@@ -1,3 +1,12 @@
+## 2.0.4b37 – 2026-12-28
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Geändert
+- Die Einstellungsseite ist oben aufgeräumt. Handbuch, Einrichtungsassistent, Fehler melden, Selbsttest, Diagnose, Sichern und Wiederherstellen stehen jetzt im Menü ⋮ oben rechts. Daneben bleibt nur der Profi-Schalter. Ein Hinweis zeigt beim ersten Mal, wo die Knöpfe geblieben sind.
+- Im Raum liegen Kopieren, Übernehmen, Zurücksetzen und Löschen hinter dem Knopf „Raum ⋮“. Kopieren und Löschen gehen jetzt auch, wenn im Raum alles auf Standard steht.
+- Der Knopf „Neue Ansicht“ / „Klassische Ansicht“ heißt jetzt „Nach Bereichen sortieren“ / „Nach Räumen sortieren“. So verwechselt ihn niemand mehr mit „Neue Ansicht (Beta)“.
+
 ## 2.0.4b36 – 2026-12-28
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

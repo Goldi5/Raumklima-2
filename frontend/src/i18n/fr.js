@@ -1982,4 +1982,13 @@ export const FR = {
   "„Von“ und „Bis“ sind gleich. Bitte eine der beiden Zeiten ändern.": "« De » et « À » sont identiques. Modifie l’une des deux heures.",
   "Der Zeitplan wurde inzwischen an anderer Stelle geändert. Trotzdem mit deinen Zeiten überschreiben?": "Le planning a été modifié ailleurs entre-temps. L’écraser quand même avec tes horaires ?",
   "Nicht gespeichert: {e}": "Non enregistré : {e}",
+  "Hilfe": "Aide",
+  "Prüfen und sichern": "Vérifier et sauvegarder",
+  "Raum: kopieren, zurücksetzen, löschen": "Pièce : copier, réinitialiser, supprimer",
+  "Profi": "Expert",
+  "Verstanden": "Compris",
+  "1 Einstellung vom Standard abweichend": "1 réglage diffère de la valeur par défaut",
+  "Nach Räumen sortieren": "Trier par pièce",
+  "Nach Bereichen sortieren": "Trier par section",
+  "Handbuch, Diagnose und mehr findest du jetzt oben rechts im Menü.": "Le manuel, le diagnostic et le reste se trouvent maintenant dans le menu en haut à droite.",
 };
