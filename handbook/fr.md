@@ -396,6 +396,7 @@ Sous *Apparence* (logement) vous décidez de l'affichage des pièces dans la vue
 - **Ordre** avec ▲▼ – la première carte est en haut
 - **Taille** : grande carte, tuile ou masquée
 - **Couleur** : huit teintes, visibles comme liseré sur l'en-tête de la carte
+- **Batterie dans les cartes** : seulement si faible ou toujours, affiche la batterie la plus faible de la pièce
 
 Les changements s'appliquent immédiatement sur toutes les cartes du même logement.
 

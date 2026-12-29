@@ -1,3 +1,15 @@
+## 2.0.6b1 – 2026-12-29
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Die Ideen kommen von Andreas.
+
+### Neu
+- **Batterie in den Karten:** Kacheln und Raumkarten zeigen auf Wunsch immer Symbol und Prozent der schwächsten Batterie im Raum. Einschalten unter System & Diagnose → Darstellung → „Batterie in den Karten“. Ohne Umstellung erscheint sie nur, wenn sie schwach ist. Bei einer einzelnen mittleren Karte geht es auch mit `show: [battery]`.
+- **Luftfeuchte** hat in den kleinen Kacheln jetzt ein Symbol.
+- **Neuer Raum als Kopie:** Unter ⋮ → Raum kopieren gibt es „Neuer Raum mit diesen Einstellungen“. Der Assistent fragt nur Name, Art der Heizung, Raumtyp und Geräte ab. Alles andere übernimmt er, auch den Zeitplan.
+
+### Behoben
+- „Dunkler Look“ und „Anwesenheit aus“ ließen sich in den Einstellungen nicht speichern.
+
 ## 2.0.5 – 2026-12-29
 
 **Stabile Version** mit drei Korrekturen. Danke an Andreas für die ausführliche Rückmeldung.

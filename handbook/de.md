@@ -412,6 +412,7 @@ Unter *System & Diagnose → Darstellung* legst du fest, wie die Räume auf der 
 - **Reihenfolge** mit ▲▼ – die erste Karte steht oben
 - **Größe**: große Karte, Kachel oder ausgeblendet
 - **Farbe**: acht Töne, sichtbar als Kante am Kartenkopf
+- **Batterie in den Karten**: nur wenn schwach oder immer, gezeigt wird die schwächste Batterie im Raum
 
 Änderungen wirken sofort auf allen Karten derselben Wohnung.
 

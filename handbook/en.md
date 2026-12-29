@@ -397,6 +397,7 @@ Under *Appearance* (home) you decide how the rooms show up in the overview:
 - **Order** with ▲▼ – the first card is on top
 - **Size**: large card, tile or hidden
 - **Colour**: eight tones, shown as an edge on the card header
+- **Battery in the cards**: only when low or always, shows the weakest battery in the room
 
 Changes apply immediately on every card of the same home.
 
