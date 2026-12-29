@@ -1,3 +1,15 @@
+## 2.0.5 – 2026-12-29
+
+**Stabile Version** mit drei Korrekturen. Danke an Andreas für die ausführliche Rückmeldung.
+
+### Behoben
+- **Zeitplan eines anderen Raums übernehmen:** Die Auswahl „Zeitplan von“ wurde nie gespeichert. Jetzt gilt sie, und die Zeitfenster des anderen Raums sind gleich zu sehen.
+- **Hinweis in den Einstellungen:** Nach „Verstanden“ kam er wieder, wenn der Browser oder die App nichts speichern konnte. Jetzt bleibt er weg, bis die Seite neu geladen wird.
+- **Batteriewechsel:** Die Prognose „Batterie bald leer“ beginnt nach einem Wechsel sofort neu. Bisher rechnete sie teils mit den Werten der alten Batterie weiter.
+
+### Neu
+- „Als eigenen Zeitplan kopieren“ übernimmt die Zeitfenster des anderen Raums einmalig. Danach lassen sie sich im Raum einzeln ändern.
+
 ## 2.0.4 – 2026-12-28
 
 **Stabile Version.** Sie enthält alles aus den 37 Betas seit 2.0.3. Danke an alle, die getestet, Fehler gemeldet und Diagnosen geschickt haben.
