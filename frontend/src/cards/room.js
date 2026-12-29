@@ -1,4 +1,4 @@
-import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkAiringEffect, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, STATUS, statusFor, STYLES, VENT, esc, fmt, humTone, loc, planText, rkClock, rkTime, rkDuration, rkOpenSince, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater, rkBattery } from "../shared.js";
 import { rkSensorReading } from "../util.js";
 import { openSchedule } from "./room_schedule.js";
 
@@ -362,6 +362,7 @@ export class RaumklimaCard extends HTMLElement {
     };
     const meta = show.map((k) => items[k] || "").join("");
     const party = this._partyWanted(a, mon);
+    const batt = rkBattery(a, show.includes("battery"));
     const look = rkLook(this._config);
     const dark = look !== "classic" && rkDark(this._hass, this._config, cfgS);
     this._html = `<style>${STYLES}${rkLookStyles(look)}</style>
@@ -378,7 +379,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="mstatus">
           <span class="chip"><ha-icon icon="${status.icon}"></ha-icon>${status.label}${mon ? "" : moldBadge(a)}</span>
           ${a.dehumidifier_active ? `<span class="micon dehum" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
-          ${a.battery && a.battery.low ? `<span class="micon warn" title="${esc(t("Batterie {p} %", { p: a.battery.level }))}"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon></span>` : ""}
+          ${batt ? `<span class="micon ${batt.low ? "warn" : ""}" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${fmt(batt.level, 0)} %</span>` : ""}
           ${boostOn ? `<span class="chip" style="--tone:var(--rk-heat)"><ha-icon icon="mdi:fire"></ha-icon>${t("Boost")} ${a.boost_open ? "∞" : t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : ""}
         </div>
         ${trvNote ? `<div class="trvnote" title="${esc(trvNote)}"><ha-icon icon="mdi:thermometer-lines"></ha-icon><span>${trvNote}</span></div>` : ""}
@@ -560,6 +561,7 @@ export class RaumklimaCard extends HTMLElement {
       : "";
     const look = rkLook(this._config);
     const dark = look !== "classic" && rkDark(this._hass, this._config, a.settings || {});
+    const batt = rkBattery(a);
     const boostMin = boostMinutes(a);
     const boostLabel = t("{n} min", { n: boostMin });
     const boostOn = !!(a.boost_until || a.boost_open);
@@ -579,7 +581,7 @@ export class RaumklimaCard extends HTMLElement {
         <div class="chips">
           <span class="chip"><ha-icon icon="${status.icon}"></ha-icon>${status.label}${mon ? "" : moldBadge(a)}</span>
           ${a.dehumidifier_active ? `<span class="chip" style="--tone:${a.dehumidifier_maxed ? "var(--rk-warn)" : "var(--rk-air)"}" title="${esc(a.dehumidifier_entity || "")}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft")}${a.dehumidifier_since ? ` · ${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}` : ""}</span>` : ""}
-          ${a.battery && a.battery.low ? `<span class="chip" style="--tone:var(--rk-warn)" title="${esc(a.battery.name)}"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon>${t("Batterie {p} %", { p: a.battery.level })}</span>` : ""}
+          ${batt ? `<span class="chip" style="--tone:var(--rk-${batt.low ? "warn" : "ok"})" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${t("Batterie {p} %", { p: batt.level })}</span>` : ""}
           ${a.notify_paused_until ? `<span class="chip" style="--tone:var(--rk-warn)" title="${t("Hinweise für diesen Raum pausiert")}"><ha-icon icon="mdi:bell-off-outline"></ha-icon>${t("Pause bis {time}", { time: new Date(a.notify_paused_until).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) })}</span>` : ""}
         </div>
         ${selX ? `<div class="trvnote sel"><ha-icon icon="mdi:radiator"></ha-icon><span>${t("Zeigt Thermostat {n}", { n: esc(shortName(selX.name)) })}</span><button data-devsel="main">${t("zurück zum Raum")}</button></div>` : ""}

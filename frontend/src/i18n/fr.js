@@ -1996,4 +1996,11 @@ export const FR = {
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.": "Les réglages ont changé d’apparence, tes valeurs restent identiques.",
   "Als eigenen Zeitplan kopieren": "Copier comme planning propre",
   "danach in diesem Raum einzeln änderbar": "modifiable ensuite séparément dans cette pièce",
+  "Batterie in den Karten": "Batterie dans les cartes",
+  "nur wenn schwach": "seulement si faible",
+  "Zeigt den Stand der schwächsten Batterie im Raum. Fährst du mit der Maus darüber, steht dort das Gerät.": "Affiche la batterie la plus faible de la pièce. Survole-la pour voir l’appareil.",
+  "Neuer Raum mit diesen Einstellungen": "Nouvelle pièce avec ces réglages",
+  "übernimmt auch den Zeitplan, Geräte wählst du neu": "copie aussi le planning, tu choisis de nouveau les appareils",
+  "Neuer Raum mit den Einstellungen von „{n}“. Name und Geräte wählst du hier, alles andere wird übernommen.": "Nouvelle pièce avec les réglages de « {n} ». Tu choisis ici le nom et les appareils, tout le reste est copié.",
+  "immer": "toujours",
 };

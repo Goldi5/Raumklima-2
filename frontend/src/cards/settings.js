@@ -549,6 +549,7 @@ export class RaumklimaSettingsCard extends HTMLElement {
         <div class="stitle">${t("Raum kopieren")}</div>
         <div class="sintro">${t("Zielraum wählen. Kopiert werden nur sichere Werte – keine Entitäten, Zeitpläne oder Raumzuordnung.")}</div>
         ${targets.length ? `<label class="mf"><span>${t("Zielraum")}</span><select class="sel" id="copyTarget">${targets.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</select></label>` : `<div class="hint">${t("Kein weiterer Raum in dieser Wohnung.")}</div>`}
+        <div class="addrow"><button class="btn" data-copyroom-new="${from.id}" style="--c:var(--rk-heat)"><ha-icon icon="mdi:plus"></ha-icon>${t("Neuer Raum mit diesen Einstellungen")}</button><span class="hint">${t("übernimmt auch den Zeitplan, Geräte wählst du neu")}</span></div>
         <div class="sbtns"><button class="btn primary" data-copyroom-go="${from.id}" ${targets.length ? "" : "disabled"}><ha-icon icon="mdi:content-copy"></ha-icon>${t("Kopieren")}</button><button class="btn" data-copyroom-close style="--c:var(--rk-off)">${t("Schließen")}</button></div>
         <div class="sub">${t("Vorlagen")}</div>
         <div class="chips">${templates.map((x) => `<button class="chip2" data-template-apply="${esc(x.name)}" style="--c:var(--rk-eco)"><i></i>${esc(x.name)}</button><button class="mini x" data-template-delete="${esc(x.name)}" title="${t("löschen")}">✕</button>`).join("") || `<span class="v mute">${t("keine")}</span>`}</div>

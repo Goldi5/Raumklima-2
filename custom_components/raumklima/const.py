@@ -183,6 +183,8 @@ CONF_LOOK_DARK: Final = "look_dark"
 CONF_SCHEDULE_BUTTON: Final = "schedule_button"  # #138: Uhr-Symbol in den Karten dieses Raums
 CONF_SCHEDULE_USERS: Final = "schedule_users"  # #138: auch Benutzer ohne Admin-Rechte dürfen Zeitfenster ändern
 CONF_DEBUG_LOG: Final = "debug_log"
+CONF_SHOW_BATTERY: Final = "show_battery"  # Batterie in den Raumkarten: nur schwache oder immer
+SHOW_BATTERY_MODES: Final = ["low", "always"]
 LOOK_DARK_MODES: Final = ["auto", "on", "off"]  # auto / always / pause
 CONF_SEASON_START: Final = "season_start"  # "10-01"
 CONF_SEASON_END: Final = "season_end"  # "04-30"
@@ -386,6 +388,7 @@ HUB_DEFAULTS: Final = {
     CONF_FROST_FLOOR: 16.0,
     CONF_VALVE_CARE: True,
     CONF_LOOK_DARK: "auto",
+    CONF_SHOW_BATTERY: "low",
     CONF_SCHEDULE_USERS: False,
     CONF_DEBUG_LOG: True,
     CONF_NIGHT_START: "20:00:00",

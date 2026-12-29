@@ -85,6 +85,11 @@ export const BindGeneralMethods = {
       this._sig = null;
       this._render();
     });
+    on("click", "[data-copyroom-new]", (el) => () => {
+      const from = (this._rooms || []).find((r) => r.id === el.dataset.copyroomNew);
+      this._copyRoom = null;
+      if (from) this._onboardStart(from);
+    });
     on("click", "[data-copyroom-go]", (el) => () => {
       this._copyRoomGo(el.dataset.copyroomGo);
     });

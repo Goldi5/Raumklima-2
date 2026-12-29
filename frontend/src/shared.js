@@ -687,3 +687,13 @@ export function rkAiringEffect(a, now = Date.now()) {
     : "";
   return `<div class="banner aeff" style="--vt:${look[1]}" title="${esc(t("30 min nach dem Schließen gemessen"))}"><ha-icon icon="${look[0]}"></ha-icon><span class="grow">${esc(look[2])}${avg}</span><span>${fmt(e.before, 1)} → ${fmt(e.after, 1)} g/m³${rh}</span></div>`;
 }
+
+/** Batterie des Raums: Symbol nach Ladestand, oder null, wenn nichts zu zeigen ist (Darstellung → „Batterie in den Karten“). */
+export const rkBattery = (a, always = false) => {
+  const b = a && a.battery;
+  if (!b || b.level == null) return null;
+  if (!b.low && !always && ((a.settings || {}).show_battery || "low") !== "always") return null;
+  const step = Math.round(Math.min(100, Math.max(0, b.level)) / 10) * 10;
+  const icon = b.low ? "mdi:battery-alert-variant-outline" : step >= 100 ? "mdi:battery" : `mdi:battery-${Math.max(10, step)}`;
+  return { icon, low: !!b.low, level: b.level, tip: `${b.name}: ${b.level} %` };
+};

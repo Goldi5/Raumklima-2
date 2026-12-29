@@ -1,4 +1,4 @@
-import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK_VERSION, rkLayout, rkLayoutApply, rkLayoutColor, rkOnLayoutChanged, PRESENCE, SEASON, STATUS, statusFor, STYLES, VENT, esc, escRe, fmt, humTone, rkClock, rkDuration, rkHomeId, rkHomes, rkHub, rkOpenSince, planTag, rkVersionMismatch, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater } from "../shared.js";
+import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK_VERSION, rkLayout, rkLayoutApply, rkLayoutColor, rkOnLayoutChanged, PRESENCE, SEASON, STATUS, statusFor, STYLES, VENT, esc, escRe, fmt, humTone, rkClock, rkDuration, rkHomeId, rkHomes, rkHub, rkOpenSince, planTag, rkVersionMismatch, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater, rkBattery } from "../shared.js";
 
 export class RaumklimaOverviewCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
@@ -158,6 +158,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
                 ? t("↓ {v}° · Wunsch {w}°", { v: fmt(applied), w: fmt(wish) })
                 : t("Ziel {v}° · Wunsch {w}°", { v: fmt(applied), w: fmt(wish) }))
               : t("Ziel {v}°", { v: fmt(applied) });
+      const batt = rkBattery(a);
       return `<div class="room${mon ? " static" : ""}" ${mon ? "" : `data-more="${r.entity_id}"`} style="--tone:${toneVar(tone)}">
         <div class="rtop"><div class="dot"><ha-icon icon="${v && a.ventilation !== "ok" ? v.icon : s.icon}"></ha-icon></div>
           ${(() => {
@@ -172,7 +173,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
         <div class="rs">${label}${mon ? "" : moldBadge(a)}${trvNote}</div>
         <div class="rbottom">
           <div class="rt">${fmt(a.current_temperature)}°</div>
-          <div class="rmeta">${targetText}${a.humidity_sensor ? `<b style="--st:${toneVar(humTone(a.current_humidity))}">${fmt(a.current_humidity, 0)} %</b>` : ""}</div>
+          <div class="rmeta">${targetText}<span class="rinfo">${batt ? `<span class="${batt.low ? "low" : ""}" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${fmt(batt.level, 0)} %</span>` : ""}${a.humidity_sensor ? `<b style="--st:${toneVar(humTone(a.current_humidity))}" title="${esc(t("Feuchte"))}"><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</b>` : ""}</span></div>
         </div>
       </div>`;
     };
@@ -227,6 +228,8 @@ export class RaumklimaOverviewCard extends HTMLElement {
       .rt { font-size:1.7rem; font-weight:300; letter-spacing:-.03em; font-variant-numeric: tabular-nums; color:var(--primary-text-color); line-height:1; }
       .rmeta { text-align:right; font-size:.78rem; color:var(--secondary-text-color); display:flex; flex-direction:column; gap:2px; }
       .rmeta b { color: var(--st); font-weight:650; }
+      .rinfo { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 8px; font-variant-numeric:tabular-nums; }
+      .rinfo > * { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; } .rinfo ha-icon { --mdc-icon-size:15px; } .rinfo .low { color:var(--rk-warn); font-weight:650; }
     </style>
     <ha-card class="${look === "classic" ? "" : look}${dark ? " dark" : ""}" style="--tone:${toneVar(warn ? "warn" : heating ? "heat" : "ok")}">
       ${homeBar}

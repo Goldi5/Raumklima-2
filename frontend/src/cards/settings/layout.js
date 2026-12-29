@@ -71,6 +71,7 @@ export const LayoutMethods = {
     const foot = `<div class="hint">${t("Reihenfolge gilt im generierten Dashboard und in der Übersicht; „große Karte“ zeigt die volle Raumseite, „mittlere Karte“ die kompakte Raumkarte, „Kachel“ nur die Übersicht, „aus“ versteckt den Raum ganz. Farbe färbt Rand und Akzente der Karte.")}</div>
       <div class="addrow"><button class="btn" data-lsave style="--c:var(--rk-heat)"><ha-icon icon="mdi:content-save-outline"></ha-icon>${t("Speichern")}</button></div>`;
     const look = this._row(t("Dunkler Look"), this._segs("hub", "look_dark", { auto: t("Automatisch"), on: t("Immer dunkel"), off: t("Immer hell") }, this._hubOpt("look_dark") || "auto"), t("gilt für alle Räume und Karten dieser Wohnung"));
+    const battery = this._row(t("Batterie in den Karten"), this._segs("hub", "show_battery", { low: t("nur wenn schwach"), always: t("immer") }, this._hubOpt("show_battery") || "low"), t("Zeigt den Stand der schwächsten Batterie im Raum. Fährst du mit der Maus darüber, steht dort das Gerät."));
     // Beta (#80): neue Anordnung nach Stockwerken erst ausprobieren, Bestand bleibt unverändert
     const floors = this._row(t("Neue Übersicht testen (Beta)"),
       `<div class="segs">${[[false, t("aus")], [true, t("nach Stockwerk gruppieren")]].map(([v, l]) => `<button class="${!!L.beta_floors === v ? "on" : ""}" data-lfloors="${v}">${l}</button>`).join("")}</div>`,
@@ -79,6 +80,6 @@ export const LayoutMethods = {
     const panel = this._row(t("Volle Breite testen (Beta)"),
       `<div class="segs">${[[false, t("aus")], [true, t("volle Breite")]].map(([v, l]) => `<button class="${!!L.beta_panel === v ? "on" : ""}" data-lpanel="${v}">${l}</button>`).join("")}</div>`,
       t("Einstellungen, Bericht, Protokoll und Energie nutzen die ganze Bildschirmbreite – hilft auf Klapp-Handys und Tablets im Hochformat, wo Home Assistant sonst nur eine schmale Spalte zeigt. Gilt im generierten Dashboard nach dem Neuladen der Seite; ausschalten stellt die bisherige Ansicht wieder her."));
-    return this._grp("layout", "Darstellung", "mdi:view-dashboard-outline", "air", look + floors + panel + rows + foot);
+    return this._grp("layout", "Darstellung", "mdi:view-dashboard-outline", "air", look + battery + floors + panel + rows + foot);
   },
 };

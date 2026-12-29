@@ -1,4 +1,5 @@
 // Einrichtungsassistent: führt Schritt für Schritt durch die wichtigsten Facetten.
+import { ROOM_APPLY_KEYS } from "./const.js";
 import { RK_ROOM_TYPES, esc, fmt, t } from "../../shared.js";
 
 const STEPS = [
@@ -109,12 +110,30 @@ export const OnboardingMethods = {
     return used;
   },
 
-  _onboardStart() {
+  /** Einstellungen eines Raums für einen neuen Raum: alles außer Geräten, Namen und Zuordnungen. */
+  _onboardCopy(from) {
+    const s = from.attrs.settings || {};
+    const own = (key) => (s.sources || {})[key] === "room";
+    const values = {};
+    for (const key of ROOM_APPLY_KEYS) {
+      if (!own(key) || /_(power|energy)$/.test(key)) continue; // Messsteckdosen gehören zum alten Raum
+      const value = this._roomOpt(from, key);
+      if (value !== undefined && value !== null) values[key] = value;
+    }
+    const windows = this._roomOpt(from, "schedules") ?? s.schedules ?? [];
+    if (windows.length) values.schedules = windows.map((w) => ({ days: [...(w.days || [])], start: w.start, end: w.end, temperature: Number(w.temperature), sources: [], always: !!w.always }));
+    const type = this._roomOpt(from, "room_type") ?? s.room_type;
+    return { name: from.name, type: type || "living", heat: from.attrs.monitor ? "monitor" : values.floor_heating ? "floor" : "trv", values };
+  },
+
+  _onboardStart(from = null) {
     const roomOnly = (this._rooms || []).length > 0;
     const free = this._onboardFreeClimates();
     const data = { ...EMPTY, trv: free.length ? free[0].id : "" };
+    const copy = from ? this._onboardCopy(from) : null;
+    if (copy) { data.heat_type = copy.heat; data.room_type = copy.type; }
     if (!free.length) data.heat_type = "monitor";
-    this._onboard = { step: 0, roomOnly, data };
+    this._onboard = { step: 0, roomOnly, data, copy };
     this._onboardOpen = true;
     this._render();
   },
@@ -135,6 +154,8 @@ export const OnboardingMethods = {
   _onboardVisible() {
     const d = (this._onboard && this._onboard.data) || {};
     return STEPS.filter((s) => {
+      // Kopie: nur fragen, was am neuen Raum wirklich anders ist
+      if (this._onboard && this._onboard.copy && !["heat", "trv", "floor", "summary"].includes(s.id)) return false;
       if (this._onboard && this._onboard.roomOnly && (s.id === "start" || s.id === "home" || s.id === "pv" || s.id === "energy")) return false;
       return !s.show || s.show(d);
     });
@@ -243,7 +264,7 @@ export const OnboardingMethods = {
     const last = this._onboard.step >= steps.length - 1;
     return `<div class="sheet onb" role="dialog" aria-modal="false">
         <div class="stitle"><ha-icon icon="mdi:rocket-launch-outline"></ha-icon><span>${t("Einrichtungsassistent")} · ${t(step.title)}</span><button class="onbx" data-onbclose title="${t("Assistent schließen")}" aria-label="${t("Assistent schließen")}">×</button></div>
-        <div class="sintro">${t(this._onboard.roomOnly ? "Neuer Raum – die Wohnung bleibt unverändert." : (step.intro || "Schritt {n} von {m}"), { n: this._onboard.step + 1, m: steps.length })}</div>
+        <div class="sintro">${this._onboard.copy ? t("Neuer Raum mit den Einstellungen von „{n}“. Name und Geräte wählst du hier, alles andere wird übernommen.", { n: esc(this._onboard.copy.name) }) : t(this._onboard.roomOnly ? "Neuer Raum – die Wohnung bleibt unverändert." : (step.intro || "Schritt {n} von {m}"), { n: this._onboard.step + 1, m: steps.length })}</div>
         ${body || `<div class="hint">${t("Keine weiteren Fragen – bereit zum Abschließen.")}</div>`}
         <div class="sbtns">
           ${this._onboard.step > 0 ? `<button class="btn" data-onbback style="--c:var(--rk-off)"><ha-icon icon="mdi:arrow-left"></ha-icon>${t("Zurück")}</button>` : ""}
@@ -298,13 +319,18 @@ export const OnboardingMethods = {
         if (d.frost_temperature !== undefined && d.frost_temperature !== null) roomChanges.frost_temperature = Number(d.frost_temperature);
         // In die gerade gewählte Wohnung – ohne „home“ landete der Raum immer in der ersten.
         const created = await this._hass.callWS({ type: "raumklima/room/create", ...roomChanges, ...this._homeMsg() });
+        const copy = this._onboard.copy;
         const extra = {};
-        if (d.co2_limit !== undefined) extra.co2_limit = Number(d.co2_limit);
-        if (d.presence_kind) extra.presence_kind = d.presence_kind;
+        if (!copy && d.co2_limit !== undefined) extra.co2_limit = Number(d.co2_limit);
+        if (!copy && d.presence_kind) extra.presence_kind = d.presence_kind;
         // Präsenzmelder kennt „Raum anlegen“ nicht – sie kommen mit den übrigen Raumwerten.
         if ((d.presence_sensors || []).length) extra.presence_sensors = d.presence_sensors;
-        if (d.shading_mode) extra.shading_mode = d.shading_mode;
+        if (!copy && d.shading_mode) extra.shading_mode = d.shading_mode;
         if (d.heat_type === "floor") extra.floor_heating = true;
+        if (copy) {
+          Object.assign(extra, copy.values);
+          if (d.heat_type !== "floor") for (const k of Object.keys(extra)) if (k.startsWith("floor_")) delete extra[k];
+        }
         if (created && created.entry_id && Object.keys(extra).length) {
           await this._hass.callWS({ type: "raumklima/room/update", entry_id: created.entry_id, changes: extra });
         }

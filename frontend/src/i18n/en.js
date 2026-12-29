@@ -1996,4 +1996,11 @@ export const EN = {
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.": "The settings look different now, your values are unchanged.",
   "Als eigenen Zeitplan kopieren": "Copy as own schedule",
   "danach in diesem Raum einzeln änderbar": "can then be changed separately in this room",
+  "Batterie in den Karten": "Battery in the cards",
+  "nur wenn schwach": "only when low",
+  "Zeigt den Stand der schwächsten Batterie im Raum. Fährst du mit der Maus darüber, steht dort das Gerät.": "Shows the weakest battery in the room. Hover over it to see the device.",
+  "Neuer Raum mit diesen Einstellungen": "New room with these settings",
+  "übernimmt auch den Zeitplan, Geräte wählst du neu": "also copies the schedule, you choose the devices again",
+  "Neuer Raum mit den Einstellungen von „{n}“. Name und Geräte wählst du hier, alles andere wird übernommen.": "New room with the settings of “{n}”. You choose name and devices here, everything else is copied.",
+  "immer": "always",
 };
