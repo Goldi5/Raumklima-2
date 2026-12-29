@@ -148,6 +148,15 @@ export const BindScheduleMethods = {
       [list[a], list[b]] = [list[b], list[a]];
       this._pushSched(id);
     });
+    on("click", "[data-schedown]", (el) => () => {
+      const [id, from] = el.dataset.schedown.split("|");
+      const src = (this._rooms || []).find((x) => (((x.attrs.settings || {}).entry_id) || x.id) === from);
+      if (!src) return;
+      const win = this._schedList(from, this._roomOpt(src, "schedules") ?? (src.attrs.settings || {}).schedules ?? []);
+      this._sched[id] = win.map((w) => ({ ...w, days: [...(w.days || [])], sources: [] }));
+      const schedules = this._sched[id].map((w) => ({ days: [...w.days].sort((a, b) => a - b), start: w.start, end: w.end, temperature: w.temperature, sources: [], always: !!w.always }));
+      this._setRoom(id, { schedules, schedule_from: null }, 200);
+    });
     on("click", "[data-schedsort]", (el) => async () => {
       const id = el.dataset.schedsort;
       const list = this._schedList(id, this._schedSeed(id) || []);

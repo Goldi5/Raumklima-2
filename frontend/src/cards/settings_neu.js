@@ -1,6 +1,7 @@
 // Einstellungsseite (Liste statt Reiter, Temperaturskala, Wochenplan) – seit 2.0.4 Standard.
 // Mit layout.old_settings zeichnet weiter die bisherige RaumklimaSettingsCard.
 // Hier stehen nur Aufbau und Aussehen – Werte, Speichern und alle Handler kommen unverändert von dort.
+import { hintSeen, markHint } from "./settings/menu.js";
 import { HISTORY_STYLES, ISSUE_STYLES, SETTINGS_STYLES, STATUS, STYLES, esc, fmt, planText, rkBind, rkEnhanceSelects, rkManualUrl, rkPaint, rkTrackPointer, schedDayName, schedDaysLabel, t, toneVar } from "../shared.js";
 import { RK_NUM } from "../fields.js";
 import { RaumklimaSettingsCard } from "./settings.js";
@@ -31,7 +32,7 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
   }
   // Einmal je Browser: die Seite sieht seit 2.0.4 anders aus. Wer noch keinen Raum hat, kennt die alte nicht.
   _nHello() {
-    try { if (!this._orderedRooms().length || localStorage.getItem(SEEN) || localStorage.getItem("raumklima-settings-neu")) return ""; } catch (e) { return ""; }
+    if (!this._orderedRooms().length || hintSeen(SEEN) || hintSeen("raumklima-settings-neu")) return "";
     return `<div class="khint"><span>${t(this._admin ? "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert. Zurück zur alten Seite: Menü oben rechts → „Bisherige Ansicht“." : "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.")}</span><button data-nhello>${t("Verstanden")}</button></div>`;
   }
 
@@ -259,7 +260,7 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
     // neues Fenster gleich zum Bearbeiten auswählen (der eigentliche Handler lief schon)
     on("[data-nadd]", (el) => { this._nsel = Math.max(0, this._schedLen(el.dataset.schedadd) - 1); this._render(); });
     on(".npop button, .npop a", (el) => { const d = el.closest("details"); if (d) d.open = false; });
-    on("[data-nhello]", (el) => { try { localStorage.setItem(SEEN, "1"); } catch (e) { /* privat */ } el.closest(".khint").remove(); });
+    on("[data-nhello]", (el) => { markHint(SEEN); el.closest(".khint").remove(); });
     const search = root.querySelector("#rks");
     if (search) rkBind(this, search, "input", () => {
       const nx = root.querySelector(".nx");

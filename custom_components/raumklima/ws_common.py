@@ -177,6 +177,7 @@ from .const import (
     CONF_SCHEDULE_BY_PLAN,
     CONF_SCHEDULE_ENTITY,
     CONF_SCHEDULE_FALLBACK,
+    CONF_SCHEDULE_FROM,
     CONF_SCHEDULE_USERS,
     CONF_SCHEDULES,
     CONF_SCHOOL_CALENDAR,
@@ -470,6 +471,7 @@ ROOM_CHANGES = vol.Schema(
         vol.Optional(CONF_CALIBRATION_MODE): vol.In(CALIBRATION_MODES_ALL),
         vol.Optional(CONF_HYSTERESIS_K): num_schema("hysteresis_k"),
         vol.Optional(CONF_SCHEDULE_ENTITY): vol.Any(None, vol.Match(r"^schedule\.\w+$")),
+        vol.Optional(CONF_SCHEDULE_FROM): vol.Any(None, vol.All(str, vol.Length(max=64))),
         vol.Optional(CONF_SCHEDULE_BY_PLAN): vol.All(
             {vol.All(str, vol.Length(max=100)): vol.Any("own", "always", "never", vol.Match(r"^schedule\.\w+$"))},
             vol.Length(max=20),

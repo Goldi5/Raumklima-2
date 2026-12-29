@@ -3,6 +3,17 @@ import { rkManualUrl, t } from "../../shared.js";
 
 const HINT_KEY = "raumklima-settings-menu-seen";
 
+// Kann der Browser nichts speichern (voll, gesperrt), gilt „gesehen“ wenigstens bis zum Neuladen.
+const seenNow = new Set();
+export const hintSeen = (key) => {
+  if (seenNow.has(key)) return true;
+  try { return !!localStorage.getItem(key); } catch (e) { return true; }
+};
+export const markHint = (key) => {
+  seenNow.add(key);
+  try { localStorage.setItem(key, "1"); } catch (e) { /* nicht speicherbar */ }
+};
+
 const item = (attr, icon, label, tip = "", cls = "") =>
   `<button class="${cls}" ${attr}${tip ? ` title="${t(tip)}"` : ""}><ha-icon icon="${icon}"></ha-icon><span>${t(label)}</span></button>`;
 
@@ -40,12 +51,12 @@ export function roomMenuHtml(card, room, changed) {
 
 /** Einmaliger Hinweis, wohin die Knöpfe gewandert sind. */
 export function menuHintHtml() {
-  try { if (localStorage.getItem(HINT_KEY)) return ""; } catch (e) { return ""; }
+  if (hintSeen(HINT_KEY)) return "";
   return `<div class="khint"><span>${t("Handbuch, Diagnose und mehr findest du jetzt oben rechts im Menü.")}</span><button data-khint>${t("Verstanden")}</button></div>`;
 }
 
 const seen = (root) => {
-  try { localStorage.setItem(HINT_KEY, "1"); } catch (e) { /* privat */ }
+  markHint(HINT_KEY);
   const hint = root.querySelector(".khint");
   if (hint) hint.remove();
 };

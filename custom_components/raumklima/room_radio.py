@@ -73,11 +73,13 @@ class RadioMixin:
             if level is None:
                 continue
             series = self._battery_hist.setdefault(entity_id, {})
+            last = series[max(series)] if series else None
+            if last is not None and (level > last + 15 or (level >= 95 and level >= last + 5)):
+                # Deutlich gestiegen oder wieder voll: Batterie gewechselt – neu anfangen, auch
+                # wenn der Stand von heute schon notiert war
+                series.clear()
             if day in series:
                 continue
-            last = series[max(series)] if series else None
-            if last is not None and level > last + 15:
-                series.clear()  # deutlich gestiegen: Batterie gewechselt – neu anfangen
             series[day] = round(level, 1)
             cutoff = (local.date() - timedelta(days=BATTERY_KEEP_DAYS)).isoformat()
             for d in [d for d in series if d < cutoff]:

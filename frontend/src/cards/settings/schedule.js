@@ -108,13 +108,15 @@ export const ScheduleMethods = {
     const ro = !editable;
     const boostTemp = this._roomOpt(r, "boost_temperature") ?? s.boost_temperature ?? 2;
     const boostMin = this._roomOpt(r, "boost_minutes") ?? s.boost_minutes ?? 30;
-    const list = this._schedList(id, this._roomOpt(r, "schedules") ?? s.schedules ?? []);
     // Zeitplan eines anderen Raums übernehmen (einmal pflegen, mehrere Räume nutzen)
     const fromId = this._roomOpt(r, "schedule_from") ?? s.schedule_from ?? "";
     const others = (this._rooms || [])
       .filter((x) => x.id !== r.id)
       .map((x) => ({ id: ((x.attrs.settings || {}).entry_id) || x.id, name: x.name }));
     const shared = !!fromId && others.some((o) => o.id === fromId);
+    // Geteilt: die Fenster des anderen Raums zeigen (nur ansehen), sonst sieht es aus, als wäre nichts passiert
+    const src = shared ? (this._rooms || []).find((x) => (((x.attrs.settings || {}).entry_id) || x.id) === fromId) : r;
+    const list = this._schedList(shared ? fromId : id, this._roomOpt(src, "schedules") ?? (src.attrs.settings || {}).schedules ?? []);
     const shareRow = this._row(
       "Zeitplan von",
       editable
@@ -126,6 +128,10 @@ export const ScheduleMethods = {
     );
     const fallback = this._roomOpt(r, "schedule_fallback") ?? s.schedule_fallback ?? "wish";
     const rows = [];
+    if (shared) {
+      rows.push(shareRow);
+      if (editable) rows.push(`<div class="row"><div class="l"><span class="lbl"></span></div><div class="addrow"><button class="add" data-schedown="${id}|${esc(fromId)}"><ha-icon icon="mdi:content-copy"></ha-icon>${t("Als eigenen Zeitplan kopieren")}</button><span class="hint">${t("danach in diesem Raum einzeln änderbar")}</span></div></div>`);
+    }
     const boostRows = [
       this._row(
         "Wärmer für kurze Zeit (Boost)",
@@ -185,7 +191,7 @@ export const ScheduleMethods = {
     const moreRows = [
       planRows,
       helperRow,
-      shareRow,
+      shared ? "" : shareRow,
       this._row(
         "Zeitplan überschreiben",
         editable ? this._num(scope, "override_minutes", this._roomOpt(r, "override_minutes") ?? s.override_minutes ?? 120) : this._v(`${this._roomOpt(r, "override_minutes") ?? s.override_minutes ?? 120} min`),
@@ -208,9 +214,9 @@ export const ScheduleMethods = {
       windowRows.push(this._row("Zeitfenster", this._v("keine – die Automatik regelt wie gewohnt", true), t("z. B. abends 19–21 Uhr wärmer")));
     } else {
       list.forEach((w, i) => {
-        windowRows.push(this._row(t("Zeitfenster {n}", { n: i + 1 }), this._schedWin(id, w, i, ro), esc(schedDaysLabel(w.days))));
-        windowRows.push(this._schedSourcesRow(id, w, i, ro));
-        windowRows.push(this._schedAlwaysRow(id, w, i, ro));
+        windowRows.push(this._row(t("Zeitfenster {n}", { n: i + 1 }), this._schedWin(id, w, i, ro || shared), esc(schedDaysLabel(w.days))));
+        windowRows.push(this._schedSourcesRow(id, w, i, ro || shared));
+        windowRows.push(this._schedAlwaysRow(id, w, i, ro || shared));
       });
     }
     if (list.length > 3) {

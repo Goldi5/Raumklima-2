@@ -1994,4 +1994,6 @@ export const FR = {
   "Zur neuen Einstellungsseite – zurück geht es über das Menü oben rechts": "Vers la nouvelle page de réglages – retour par le menu en haut à droite",
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert. Zurück zur alten Seite: Menü oben rechts → „Bisherige Ansicht“.": "Les réglages ont changé d’apparence, tes valeurs restent identiques. Retour à l’ancienne page : menu en haut à droite → « Ancienne vue ».",
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.": "Les réglages ont changé d’apparence, tes valeurs restent identiques.",
+  "Als eigenen Zeitplan kopieren": "Copier comme planning propre",
+  "danach in diesem Raum einzeln änderbar": "modifiable ensuite séparément dans cette pièce",
 };

@@ -1994,4 +1994,6 @@ export const EN = {
   "Zur neuen Einstellungsseite – zurück geht es über das Menü oben rechts": "To the new settings page – use the menu at the top right to go back",
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert. Zurück zur alten Seite: Menü oben rechts → „Bisherige Ansicht“.": "The settings look different now, your values are unchanged. Back to the old page: menu at the top right → “Previous view”.",
   "Die Einstellungen sehen jetzt anders aus, deine Werte sind unverändert.": "The settings look different now, your values are unchanged.",
+  "Als eigenen Zeitplan kopieren": "Copy as own schedule",
+  "danach in diesem Raum einzeln änderbar": "can then be changed separately in this room",
 };
