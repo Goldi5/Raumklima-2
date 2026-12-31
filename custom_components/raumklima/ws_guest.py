@@ -24,6 +24,8 @@ def _rooms_known(hub: Any, rooms: list[str] | None) -> bool:
 
 
 PUSH = vol.All([vol.In(guest.guest_events.PUSH_KINDS)], vol.Length(max=10))
+# Empfänger der Meldungen; None = alle, die Gesundheits-Meldungen bekommen
+TO = vol.Any(None, vol.All([vol.All(str, vol.Match(r"^notify\.[a-z0-9_]+$"))], vol.Length(min=1, max=30)))
 NOTE = vol.All(str, vol.Length(max=guest.NOTE_MAX))
 
 
@@ -53,7 +55,7 @@ async def ws_guest_list(hass: HomeAssistant, connection: websocket_api.ActiveCon
     await guest.async_prune(hass)
     connection.send_result(
         msg["id"],
-        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass), "rooms": guest.room_choices(hub), "checks": guest.checklist(hass, hub.entry.entry_id)},
+        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass), "rooms": guest.room_choices(hub), "checks": guest.checklist(hass, hub.entry.entry_id), "recipients": hub.recipient_choices()},
     )
 
 
@@ -197,6 +199,7 @@ async def ws_guest_reply(hass: HomeAssistant, connection: websocket_api.ActiveCo
         vol.Optional("write", default=False): bool,
         vol.Optional("track", default=False): bool,
         vol.Optional("check", default=False): bool,
+        vol.Optional("to", default=None): TO,
         vol.Required("until"): str,
     }
 )
@@ -216,7 +219,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
             raise ValueError("until")
         gid, token = await guest.async_create(
             hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"],
-            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"], msg["track"], msg["check"],
+            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"], msg["track"], msg["check"], msg["to"],
         )
     except ValueError as err:
         text = (
@@ -247,6 +250,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("write"): bool,
         vol.Optional("track"): bool,
         vol.Optional("check"): bool,
+        vol.Optional("to"): TO,
         vol.Optional("longer"): vol.Equal(False),
     }
 )
@@ -257,7 +261,7 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write", "track", "check", "longer") if k in msg}
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write", "track", "check", "longer", "to") if k in msg}
     try:
         if "until" in msg:
             changes["until"] = _end_of(msg["until"])

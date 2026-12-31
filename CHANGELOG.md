@@ -1,3 +1,15 @@
+## 2.0.6b17 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Empfänger je Gast:** Unter „An“ wählst du, wer die Meldungen zu diesem Gast bekommt. Ohne Auswahl gehen sie wie bisher an alle, die Gesundheits-Meldungen bekommen.
+- **Direkt antworten:** Bittet ein Gast um Verlängerung, stehen „+ 7 Tage“, „+ 30 Tage“ und „Nein“ schon in der Handy-Meldung.
+
+### Geändert
+- **Drei Reiter beim Gast:** „Zugang“, „Meldungen“ und „Verlauf“ statt einer langen Liste. Ein Punkt am Verlauf zeigt, wenn der Gast geschrieben hat oder etwas nicht erledigen konnte.
+- **Eine Nachricht statt drei:** Was innerhalb von anderthalb Minuten passiert, kommt zusammen an, zum Beispiel Seite geöffnet, neues Gerät und Heizen an. Nachrichten des Gastes kommen weiter sofort.
+
 ## 2.0.6b16 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

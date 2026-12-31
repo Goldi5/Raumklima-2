@@ -12,6 +12,7 @@ from .const import (
     CONF_NOTIFY_PRESENT_ONLY,
     CONF_RECIPIENTS,
     CONF_TTS,
+    KIND_HEALTH,
     PRESENT_ONLY_KINDS,
     URGENT_KINDS,
 )
@@ -44,6 +45,11 @@ class NotifyMixin:
     def targets(self, kind: str, channel: str = "push") -> list[str]:
         table = self.opt(CONF_RECIPIENTS if channel == "push" else CONF_TTS) or {}
         return [t for t, kinds in table.items() if kind in (kinds or [])]
+
+    def recipient_choices(self) -> list[dict[str, Any]]:
+        """Alle eingetragenen Push-Empfänger für die Auswahl; ``health``: bekommt Gesundheits-Meldungen."""
+        usual = self.targets(KIND_HEALTH)
+        return [{"id": t, "name": _who(t), "health": t in usual} for t in sorted(self.opt(CONF_RECIPIENTS) or {})]
 
     def has_targets(self, kind: str) -> bool:
         return bool(self.targets(kind) or self.targets(kind, "tts"))
@@ -97,8 +103,9 @@ class NotifyMixin:
         speak: bool = True,
         room: Any = None,
         private: bool = False,
+        to: list[str] | None = None,
     ) -> None:
-        self.hass.async_create_task(self.async_notify(kind, title, message, data, speak, room=room, private=private))
+        self.hass.async_create_task(self.async_notify(kind, title, message, data, speak, room=room, private=private, to=to))
 
     async def async_notify(
         self,
@@ -110,9 +117,11 @@ class NotifyMixin:
         only: str | None = None,
         room: Any = None,
         private: bool = False,
+        to: list[str] | None = None,
     ) -> None:
         """An alle Empfänger senden, die diese Nachrichtenart gewählt haben.
 
+        ``to``: nur diese Empfänger, solange es sie in den Einstellungen noch gibt.
         ``private``: Der Text enthält Namen oder Worte eines Gastes und bleibt aus dem Protokoll heraus.
         """
         shown = tr("Inhalt nicht im Protokoll") if private else message
@@ -122,7 +131,7 @@ class NotifyMixin:
             data["push"] = {"interruption-level": "passive"}
         elif kind in URGENT_KINDS:
             data.setdefault("push", {"interruption-level": "time-sensitive"})
-        push = [only] if only else self.targets(kind)
+        push = [only] if only else [t for t in to or [] if t in (self.opt(CONF_RECIPIENTS) or {})] or self.targets(kind)
         tts = [] if not speak or quiet or only else self.targets(kind, "tts")
         # Hinweise (nicht kritische Meldungen) nur an Personen, die zu Hause sind
         if kind in PRESENT_ONLY_KINDS and not only:
@@ -159,6 +168,12 @@ class NotifyMixin:
             return
         for target in tts:  # die gefilterte Liste („nur wenn jemand zu Hause ist“ gilt auch hier)
             await self._async_send(target, "", f"{title}. {message}", {"type": "announce"})
+
+    async def async_recall(self, tag: str) -> None:
+        """Eine Meldung von allen Handys zurückziehen."""
+        for target in self.opt(CONF_RECIPIENTS) or {}:
+            if target.startswith("notify.mobile_app_"):
+                await self._async_send(target, "", "clear_notification", {"tag": tag})
 
     async def _async_send(self, target: str, title: str, message: str, data: dict[str, Any] | None = None) -> None:
         """An einen Dienst oder eine notify-Entität senden."""

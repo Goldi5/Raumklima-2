@@ -314,7 +314,7 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - With **Write a message** they reach your phone, at most five times an hour. The latest messages are also shown with the guest in the settings.
 - At level *everything* there is a chart of the last 24 hours for each room.
 - A short tour starts the first time the page is opened. The question mark brings it back, along with everything to read.
-- **Notifies** sets when you get a message: heating on, heating off, dehumidifier or page opened. It goes to everyone who receives health alerts.
+- **Notifies** sets when you get a message: heating on, heating off, dehumidifier or page opened. Under **To** you choose who gets it, otherwise everyone who receives health alerts. Whatever happens within ninety seconds arrives as one message.
 - **I am here, no heating** is for short visits: the heating stays as it is and you get a message that the guest is in the home. Raumklima only knows because they tapped it. Opening the page does not trigger it. It comes at most every twelve hours and does not depend on *Notifies*.
 - **Record devices** shows which devices opened the link, for example “iPhone, Safari”, how often and when last. With **New device** under *Notifies* you get a message as soon as another one appears. That tells you if the link was passed on. A different browser on the same phone counts as a new device.
 - Under **Note on the guest page** you leave the guest a note, for example where the batteries are. You can change **Valid from** and **Valid until** later; the link stays the same.
@@ -330,7 +330,7 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - **View as guest** shows you the page exactly as the guest sees it. It does not count as a visit and triggers nothing.
 - Under **Where are the devices?** you can add a **photo** for each room. The guest sees it only when something fails there. Raumklima removes location and camera data.
 - You write the **departure checklist** once per home and switch it on for each guest. They tick items off under *I am leaving now*; after 24 hours the list is empty again.
-- If the link expires within seven days, the guest can **ask for more time**. You get a message and a notification in Home Assistant and answer next to the guest with *+ 7 days*, *+ 30 days* or *No*.
+- If the link expires within seven days, the guest can **ask for more time**. You get a message and a notification in Home Assistant and answer with *+ 7 days*, *+ 30 days* or *No*, right in the phone message or next to the guest.
 - **Window open after visit** under *Notifies* sends a message if a window is still open one hour after the visit or the heating.
 - You **reply** to messages right next to the guest. They get no notification but read it when they open their page.
 - **Summary** under *Notifies* sends a message after heating with the duration, open windows and what the guest has done. It replaces “Heating off”.

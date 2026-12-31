@@ -316,7 +316,7 @@ QR-Code weiter.
 - Mit **Nachricht schreiben** erreicht er dich auf dem Handy, höchstens fünfmal pro Stunde. Die letzten Nachrichten stehen auch beim Gast in den Einstellungen.
 - In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
 - Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
-- **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Sie geht an alle, die Gesundheits-Meldungen bekommen.
+- **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Unter **An** wählst du, wer sie bekommt, sonst alle mit Gesundheits-Meldungen. Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht.
 - **Ich bin da, ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast in der Wohnung ist. Raumklima weiß das nur, weil er darauf tippt. Die Seite zu öffnen löst sie nicht aus. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
 - **Geräte festhalten** zeigt beim Gast, auf welchen Geräten der Link geöffnet wurde, zum Beispiel „iPhone, Safari“, wie oft und wann zuletzt. Mit **Neues Gerät** unter *Meldet* bekommst du eine Nachricht, sobald ein weiteres dazukommt. So merkst du, ob der Link weitergegeben wurde. Ein anderer Browser auf demselben Handy zählt als neues Gerät.
 - Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
@@ -332,7 +332,7 @@ QR-Code weiter.
 - **Als Gast ansehen** zeigt dir die Seite genau wie beim Gast. Es zählt nicht als Besuch und löst nichts aus.
 - Zu **Wo liegen die Geräte?** kannst du je Raum ein **Foto** hinterlegen. Der Gast sieht es nur, wenn dort etwas ausfällt. Aufnahmeort und Kameradaten entfernt Raumklima.
 - Die **Abreise-Checkliste** schreibst du einmal für die Wohnung und schaltest sie je Gast ein. Er hakt die Punkte unter *Ich gehe jetzt* ab, nach 24 Stunden ist die Liste wieder leer.
-- Läuft der Link in den nächsten sieben Tagen ab, kann der Gast mit **Länger bitte** um Verlängerung bitten. Du bekommst eine Nachricht und eine Mitteilung in Home Assistant und antwortest beim Gast mit *+ 7 Tage*, *+ 30 Tage* oder *Nein*.
+- Läuft der Link in den nächsten sieben Tagen ab, kann der Gast mit **Länger bitte** um Verlängerung bitten. Du bekommst eine Nachricht und eine Mitteilung in Home Assistant und antwortest mit *+ 7 Tage*, *+ 30 Tage* oder *Nein*, gleich in der Handy-Meldung oder beim Gast.
 - **Fenster nach Besuch offen** unter *Meldet* schickt eine Nachricht, wenn eine Stunde nach dem Besuch oder dem Heizen noch ein Fenster offen steht.
 - Auf Nachrichten **antwortest** du direkt beim Gast. Er bekommt keine Meldung aufs Handy, sondern liest es, wenn er seine Seite öffnet.
 - **Zusammenfassung** unter *Meldet* schickt nach dem Heizen eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt „Heizen aus“.

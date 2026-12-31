@@ -29,6 +29,7 @@ import hashlib
 import hmac
 import json
 from pathlib import Path
+import re
 import secrets
 import time
 from typing import Any
@@ -36,14 +37,14 @@ from typing import Any
 from aiohttp import web
 from homeassistant.components import persistent_notification
 from homeassistant.components.http import HomeAssistantView
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from yarl import URL
 
 from . import guest_devices, guest_events, guest_history, guest_photos, guest_tasks
-from .const import DOMAIN, KIND_HEALTH, VERSION
+from .const import DOMAIN, KIND_HEALTH, NOTIFY_ACTION_EVENT, VERSION
 from .msg import tr
 from .planning import AWAY_STAGES
 from .room_const import REASON_EMPTY, REASON_MANUAL, REASON_SCHEDULE_FALLBACK, REASON_SEASON, REASON_SLEEP
@@ -95,6 +96,7 @@ _PREVIEW = "guest_preview"
 # Gründe, aus denen ein Raum bewusst kühler ist
 LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
+_ANSWER = re.compile(r"RAUMKLIMA_GUEST_([0-9a-f]{16})_(0|7|30)")
 
 
 
@@ -118,6 +120,11 @@ async def async_setup(hass: HomeAssistant) -> None:
         if isinstance(v, dict) and v.get("hash") and v.get("home") and parse_dt(v.get("until"))
     }
     data[_BASE] = raw.get("base") or None
+
+    async def _action(event: Event) -> None:
+        await _on_answer(hass, str(event.data.get("action") or ""))
+
+    hass.bus.async_listen(NOTIFY_ACTION_EVENT, _action)
     data[_HINTS] = {str(k): str(v) for k, v in (raw.get("hints") or {}).items() if v}
     page = Path(__file__).parent / "www" / "guest.html"
     data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
@@ -179,6 +186,24 @@ def _answered(hass: HomeAssistant, gid: str, grant: dict[str, Any]) -> None:
     """Bitte um Verlängerung ist beantwortet: auch aus den Mitteilungen nehmen."""
     if grant.pop("wants", None):
         persistent_notification.async_dismiss(hass, _notice_id(gid))
+        if (hub := _hub(hass, grant["home"])) is not None:  # die Handy-Meldung mit den Knöpfen zurückziehen
+            hass.async_create_task(hub.async_recall(_notice_id(gid)))
+
+
+async def _on_answer(hass: HomeAssistant, action: str) -> None:
+    """Knopf in der Handy-Meldung getippt: „+ 7 Tage“, „+ 30 Tage“ oder „Nein“."""
+    match = _ANSWER.fullmatch(action)
+    grant = _grants(hass).get(match[1]) if match else None
+    if grant is None or not grant.get("wants") or _expired(grant):
+        return  # schon beantwortet, gelöscht oder nicht von uns
+    if match[2] == "0":
+        await async_update(hass, grant["home"], match[1], longer=False)
+        return
+    until = min(parse_dt(grant["until"]) + timedelta(days=int(match[2])), dt_util.utcnow() + timedelta(days=MAX_DAYS))
+    await async_update(hass, grant["home"], match[1], until=until)
+    if (hub := _hub(hass, grant["home"])) is not None:
+        last = dt_util.as_local(until - timedelta(seconds=1)).strftime("%d.%m.")
+        guest_events.send(hub, grant, tr("Der Gast-Link von {name} gilt jetzt bis {t}.", name=grant["name"], t=last))
 
 
 def preview_token(hass: HomeAssistant, home: str, gid: str) -> str | None:
@@ -262,7 +287,7 @@ async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
     show: str = SHOW_MEDIUM, log: bool = False, rooms: list[str] | None = None,
     start: datetime | None = None, note: str = "", push: list[str] | None = None, write: bool = False,
-    track: bool = False, check: bool = False,
+    track: bool = False, check: bool = False, to: list[str] | None = None,
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
@@ -286,6 +311,7 @@ async def async_create(
         "note": guest_events.clean(note, NOTE_MAX),  # steht oben auf der Gastseite
         "push": [k for k in guest_events.PUSH_KINDS if k in (push or [])],  # wann die Bewohner eine Nachricht bekommen
         "write": write,  # der Gast darf den Bewohnern schreiben
+        "to": to,  # wer die Meldungen bekommt, None = alle mit Gesundheits-Meldungen
         "check": check,  # Abreise-Checkliste zeigen
         "track": track or guest_devices.PUSH in (push or []),  # Geräte festhalten, mit denen der Link geöffnet wird
         "until": iso(until),
@@ -329,6 +355,7 @@ async def async_update(
     rooms: list[str] | None | object = _KEEP, until: datetime | None = None, start: datetime | None | object = _KEEP,
     note: str | None = None, push: list[str] | None = None, write: bool | None = None,
     track: bool | None = None, check: bool | None = None, longer: bool | None = None,
+    to: list[str] | None | object = _KEEP,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
@@ -357,6 +384,8 @@ async def async_update(
     if longer is False:
         _answered(hass, gid, grant)
         grant["refused"] = True  # nicht noch einmal fragen lassen, bis sich das Ende ändert
+    if to is not _KEEP:
+        grant["to"] = to
     if check is not None:
         grant["check"] = check
     if track is not None:
@@ -449,6 +478,7 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
             "log": bool(g.get("log")),
+            "to": g.get("to"),
             "check": bool(g.get("check")),
             "checked": checked(hass, g),
             "wants": g.get("wants"),
@@ -811,7 +841,7 @@ class GuestDataView(HomeAssistantView):
         await _note(request.app["hass"], gid, grant, hub, guest_events.OPEN)
         changed, new = guest_devices.record(gid, grant, request.headers.get(guest_devices.HEADER), request.headers.get("User-Agent", ""))
         if new is not None:
-            guest_events.new_device(grant, hub, guest_devices.label(new))
+            guest_events.new_device(gid, grant, hub, guest_devices.label(new))
         if changed:
             await _save(request.app["hass"])
         return _json(payload(*access))
@@ -994,7 +1024,13 @@ class GuestActionView(HomeAssistantView):
             await _save(hass)
             last = dt_util.as_local(parse_dt(grant["until"]) - timedelta(seconds=1)).strftime("%d.%m.")
             text = tr("{name} möchte den Gast-Link länger nutzen. Er gilt bis {t}.", name=grant["name"], t=last)
-            guest_events.send(hub, text)
+            guest_events.send(hub, grant, text, {
+                "tag": _notice_id(gid),
+                "actions": [
+                    {"action": f"RAUMKLIMA_GUEST_{gid}_{days}", "title": title}
+                    for days, title in ((7, tr("+ 7 Tage")), (30, tr("+ 30 Tage")), (0, tr("Nein")))
+                ],
+            })
             persistent_notification.async_create(
                 hass,
                 f"{text}\n\n{tr('Antworten: Raumklima → Einstellungen → Personen & Anwesenheit → Gastzugang.')}",
@@ -1021,6 +1057,7 @@ class GuestActionView(HomeAssistantView):
             f"{_what(task)}: {text}" if text else tr("{what}: Der Gast kann es gerade nicht erledigen.", what=_what(task)),
             speak=False,
             private=True,
+            to=grant.get("to"),
         )
         return _json(payload(gid, grant, hub))
 
@@ -1040,6 +1077,7 @@ class GuestActionView(HomeAssistantView):
                 tr("🔧 {room}: vom Gast erledigt", room=task["room"]),
                 tr("{what} – über den Gast-Link gemeldet. Ob es geholfen hat, zeigt Raumklima unter Gastzugang.", what=what),
                 speak=False,
+                to=grant.get("to"),
             )
         return _json(payload(gid, grant, hub))
 

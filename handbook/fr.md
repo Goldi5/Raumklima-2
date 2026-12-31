@@ -313,7 +313,7 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Avec **Écrire un message**, il vous joint sur votre téléphone, cinq fois par heure au plus. Les derniers messages figurent aussi chez l’invité dans les réglages.
 - Au niveau *tout*, une courbe des dernières 24 heures s’affiche par pièce.
 - Une courte visite guidée démarre à la première ouverture. Le point d’interrogation permet de la relancer et de tout relire.
-- **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Il va à tous ceux qui reçoivent les alertes Santé.
+- **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Sous **À**, vous choisissez qui le reçoit, sinon tous ceux qui reçoivent les alertes Santé. Ce qui se passe en une minute et demie arrive en un seul message.
 - **Je suis là, sans chauffer** convient aux courtes visites : le chauffage reste tel quel et vous recevez un message indiquant que l’invité est dans le logement, au plus toutes les douze heures et indépendamment de *Signale*. Raumklima ne le sait que parce qu’il l’a touché ; ouvrir la page ne suffit pas.
 - **Enregistrer les appareils** montre quels appareils ont ouvert le lien, par exemple « iPhone, Safari », combien de fois et quand pour la dernière fois. Avec **Nouvel appareil** sous *Signale*, vous recevez un message dès qu’un autre s’ajoute. Vous savez ainsi si le lien a été transmis. Un autre navigateur sur le même téléphone compte comme un nouvel appareil.
 - Sous **Note sur la page invité**, laissez un mot à l’invité, par exemple où sont les piles. **Valable à partir du** et **Valable jusqu'au** peuvent être modifiés plus tard ; le lien reste le même.
@@ -329,7 +329,7 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - **Voir comme l’invité** vous montre la page exactement comme chez lui. Cela ne compte pas comme une visite et ne déclenche rien.
 - Sous **Où sont les appareils ?**, ajoutez une **photo** par pièce. L’invité ne la voit qu’en cas de panne. Raumklima supprime le lieu et les données de l’appareil photo.
 - La **liste de départ** s’écrit une fois par logement et s’active pour chaque invité. Il coche les points sous *Je pars maintenant* ; après 24 heures, la liste est de nouveau vide.
-- Si le lien expire dans les sept jours, l’invité peut **demander plus de temps**. Vous recevez un message et une notification dans Home Assistant et répondez chez l’invité avec *+ 7 jours*, *+ 30 jours* ou *Non*.
+- Si le lien expire dans les sept jours, l’invité peut **demander plus de temps**. Vous recevez un message et une notification dans Home Assistant et répondez avec *+ 7 jours*, *+ 30 jours* ou *Non*, directement dans le message ou chez l’invité.
 - **Fenêtre ouverte après la visite** sous *Signale* envoie un message si une fenêtre est encore ouverte une heure après la visite ou le chauffage.
 - Vous **répondez** aux messages directement chez l’invité. Il ne reçoit pas de notification mais le lit en ouvrant sa page.
 - **Résumé** sous *Signale* envoie après le chauffage un message avec la durée, les fenêtres ouvertes et ce que l’invité a fait. Il remplace « Chauffage arrêté ».

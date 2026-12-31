@@ -9,6 +9,8 @@ const { GuestSectionMethods, rkQrSvg } = await import("../src/cards/settings/sec
 const card = (extra) => ({ ...GuestSectionMethods, _admin: true, _homeId: () => "h", _homeMsg: () => ({}), _render() {}, _guestsFor: "h",
   _row: (a, b, c) => `[${a}|${b}|${c}]`, _grp: (_g, _t, _i, _c, rows) => rows, ...extra });
 
+// Alle drei Reiter eines offenen Gastes hintereinander
+const tabs = (props) => ["access", "alerts", "history"].map((x) => card({ ...props, _guestTab: x })._groupGuests()).join("\n");
 test("ohne Adminrechte nicht sichtbar", () => assert.equal(card({ _admin: false })._groupGuests(), ""));
 test("Namen werden maskiert", () => {
   const html = card({ _guests: [{ id: "a1", name: "<img src=x onerror=alert(1)>", mode: "control", until: "2027-01-05T23:00:00+00:00" }] })._groupGuests();
@@ -37,7 +39,7 @@ test("Warnung vor dem Anlegen, danach erst der Link", () => {
 test("Räume wählbar, beim Anlegen und später", () => {
   const rooms = [{ id: "r1", name: "Bad" }, { id: "r2", name: "<b>Küche</b>" }];
   const g = { id: "1", name: "A", mode: "view", rooms: ["r1"], until: "2027-01-05T23:00:00+00:00" };
-  const html = card({ _guestRooms: rooms, _guests: [g], _guestOpen: "1", _guestPick: ["r2"] })._groupGuests();
+  const html = tabs({ _guestRooms: rooms, _guests: [g], _guestOpen: "1", _guestPick: ["r2"] });
   assert.ok(html.includes("1 von 2 Räumen") && !html.includes("<b>Küche"));
   assert.match(html, /chip2 off" data-guestrooms="1" data-groom="r2"/);
   assert.match(html, /chip2 off" data-guestroomnew data-groom="r1"/);
@@ -48,7 +50,7 @@ test("Räume wählbar, beim Anlegen und später", () => {
 test("Texte des Gastes werden maskiert, Hinweis und Beginn stehen beim Gast", () => {
   const bad = "<img src=x>";
   const g = { id: "1", name: "A", mode: "view", write: true, push: ["heat"], note: bad, inbox: [{ at: "2026-12-31T12:00:00+00:00", text: bad }], from: "2099-01-01T00:00:00+00:00", until: "2099-01-05T23:00:00+00:00" };
-  const html = card({ _guests: [g], _guestOpen: "1" })._groupGuests();
+  const html = tabs({ _guests: [g], _guestOpen: "1" });
   assert.ok(!html.includes("<img") && html.split("&lt;img").length === 3);
   assert.ok(html.includes("gilt ab") && html.includes('data-guestfrom="1"') && html.includes('data-guesttill="1"'));
   assert.match(html, /chip2 " data-guestpush="1" data-gpush="heat"/);
@@ -64,15 +66,15 @@ test("Führung: jeder Schritt hat Text und zeigt auf etwas, das es im Formular g
 test("Geräteliste nur, wenn sie eingeschaltet ist", () => {
   const devices = [{ kind: "iphone", browser: "safari", count: 12, first: "2026-12-30T10:00:00+00:00", last: "2026-12-31T19:12:00+00:00" }, { kind: "<b>", browser: "<i>x", count: "<u>", first: "", last: "" }];
   const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00", devices };
-  const on = card({ _guests: [{ ...g, track: true }], _guestOpen: "1" })._groupGuests();
+  const on = tabs({ _guests: [{ ...g, track: true }], _guestOpen: "1" });
   assert.match(on, /iPhone, Safari<small>12-mal geöffnet · zuletzt /);
   assert.ok(on.includes("unbekanntes Gerät") && !on.includes("<i>x") && !on.includes("<u>"));
-  assert.ok(!card({ _guests: [g], _guestOpen: "1" })._groupGuests().includes("iPhone"));
+  assert.ok(!tabs({ _guests: [g], _guestOpen: "1" }).includes("iPhone"));
 });
 test("Geht gerade nicht: Text des Gastes maskiert, Ortsangaben je Raum", () => {
   const bad = "<img src=x>";
   const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00", stuck: [{ id: "t", room: bad, type: "sensor", device: "", at: "2026-12-31T19:12:00+00:00", text: bad }] };
-  const html = card({ _guests: [g], _guestOpen: "1", _guestRooms: [{ id: "r1", name: "Bad", hint: bad }] })._groupGuests();
+  const html = tabs({ _guests: [g], _guestOpen: "1", _guestRooms: [{ id: "r1", name: "Bad", hint: bad }] });
   assert.ok(html.includes("geht gerade nicht") && html.includes('data-guesthint="r1"') && !html.includes("<img"));
 });
 test("Bitte um Verlängerung und Checkliste stehen maskiert beim Gast", () => {
@@ -80,8 +82,18 @@ test("Bitte um Verlängerung und Checkliste stehen maskiert beim Gast", () => {
   const g = { id: "1", name: bad, mode: "view", until: "2099-01-05T23:00:00+00:00", wants: "2026-12-31T19:12:00+00:00", check: true, checked: [{ text: "Müll", done: true }, { text: bad, done: false }] };
   const shut = card({ _guests: [g] })._groupGuests();
   assert.ok(shut.includes("möchte verlängern") && !shut.includes("data-guestlonger"));
-  const html = card({ _guests: [g], _guestOpen: "1", _guestChecks: [bad], _guestRooms: [{ id: "r1", name: "Bad", photo: true }] })._groupGuests();
+  const html = tabs({ _guests: [g], _guestOpen: "1", _guestChecks: [bad], _guestRooms: [{ id: "r1", name: "Bad", photo: true }] });
   assert.ok(!html.includes("<img") && html.includes("Checkliste: 1 von 2 erledigt") && html.includes('data-days="30"') && html.includes('data-guestphotodel="r1"'));
+});
+test("Empfänger: ohne Auswahl gelten die mit Gesundheits-Meldungen", () => {
+  const people = [{ id: "notify.a", name: "Handy A", health: true }, { id: "notify.b", name: "<b>B", health: false }];
+  const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00" };
+  const usual = card({ _guests: [g], _guestOpen: "1", _guestTab: "alerts", _guestPeople: people })._groupGuests();
+  assert.match(usual, /chip2 " data-guestto="1" data-gto="notify.a"/);
+  assert.match(usual, /chip2 off" data-guestto="1" data-gto="notify.b"/);
+  assert.ok(!usual.includes("<b>B"));
+  const own = card({ _guests: [{ ...g, to: ["notify.b"] }], _guestOpen: "1", _guestTab: "alerts", _guestPeople: people })._groupGuests();
+  assert.match(own, /chip2 off" data-guestto="1" data-gto="notify.a"/);
 });
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
@@ -94,11 +106,11 @@ test("Schalter erst nach dem Aufklappen, Sperren und Löschen getrennt", () => {
   const g = { id: "1", name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const shut = card({ _guests: [g] })._groupGuests();
   assert.ok(shut.includes('data-guestopen="1"') && !shut.includes("data-guestdel") && !shut.includes("data-guestset"));
-  const open = card({ _guests: [g], _guestOpen: "1" })._groupGuests();
+  const open = tabs({ _guests: [g], _guestOpen: "1" });
   for (const k of ["guestblock", "guestdel", "guestset", "guestshow", "guestrenew"]) assert.ok(open.includes(`data-${k}="1"`), k);
   assert.ok(!open.includes("data-guestlink") && open.includes("älteren Version"));
-  assert.ok(card({ _guests: [{ ...g, shown: true }], _guestOpen: "1" })._groupGuests().includes('data-guestlink="1"'));
-  const off = card({ _guests: [{ ...g, blocked: true }], _guestOpen: "1" })._groupGuests();
+  assert.ok(tabs({ _guests: [{ ...g, shown: true }], _guestOpen: "1" }).includes('data-guestlink="1"'));
+  const off = tabs({ _guests: [{ ...g, blocked: true }], _guestOpen: "1" });
   assert.ok(off.includes("Freigeben") && off.includes("gesperrt") && !off.includes("data-guestrenew"));
 });
 test("Ohne Adresse von außen steht ein Hinweis da", () => {

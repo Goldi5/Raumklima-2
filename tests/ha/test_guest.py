@@ -665,7 +665,7 @@ def pushes(home):
     async def fake(self, target, title, message, data=None):
         sent.append(message)
 
-    with patch.object(type(hub), "_async_send", fake), patch.object(type(hub), "targets", lambda self, kind, channel="push": ["notify.x"] if channel == "push" else []):
+    with patch.object(type(hub), "_async_send", fake), patch.object(type(hub), "targets", lambda self, kind, channel="push": ["notify.x"] if channel == "push" else []), patch.object(guest.guest_events, "BUNDLE_SECONDS", 0):
         yield sent
 
 
@@ -1502,3 +1502,97 @@ async def test_foto_nur_bei_stoerung_und_ohne_aufnahmedaten(hass, home, hass_cli
     assert (await photo()).status == 404  # nichts ausgefallen
     assert await upload(4, "")
     assert guest.guest_photos.tag(hass, room) == ""
+
+
+async def test_meldungen_werden_gebuendelt(hass, home, hass_client_no_auth, pushes, freezer):
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, gid, push=["open", "heat", "device"], write=True)
+
+    async def flush():
+        freezer.tick(timedelta(seconds=91))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    with patch.object(guest.guest_events, "BUNDLE_SECONDS", 90):
+        await client.get(DATA, headers=_head(token))
+        await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
+        await hass.async_block_till_done()
+        assert pushes == []
+        await client.post(ACTION, headers=_head(token), json={"action": "message", "text": "Hallo"})
+        await hass.async_block_till_done()
+        assert len(pushes) == 1 and "Hallo" in pushes[0]  # Worte des Gastes warten nicht
+        await flush()
+        assert len(pushes) == 2 and pushes[1].count("\n") == 1 and "geöffnet" in pushes[1] and "heizt bis" in pushes[1]
+        await flush()
+        assert len(pushes) == 2
+        guest.guest_events.seen_anew(gid)
+        await client.get(DATA, headers=_head(token))
+        await guest.async_delete(hass, hub.entry.entry_id, gid)  # gelöscht: nichts mehr nachschicken
+        await flush()
+        assert len(pushes) == 2
+
+
+async def test_empfaenger_je_gast(hass, home):
+    hub, *_ = home
+    sent = []
+    table = {"notify.mobile_app_a": ["health"], "notify.mobile_app_b": ["report"], "notify.mobile_app_c": ["health"]}
+
+    async def fake(self, target, title, message, data=None):
+        sent.append(target)
+
+    gid, _token = await _grant(hass, hub)
+    eid, real = hub.entry.entry_id, type(hub).opt
+    grant = guest._grants(hass)[gid]
+    with patch.object(type(hub), "_async_send", fake), patch.object(type(hub), "opt", lambda self, key, *a: table if key == "recipients" else real(self, key, *a)):
+        async def ping():
+            sent.clear()
+            guest.guest_events.send(hub, grant, "x")
+            await hass.async_block_till_done()
+            return [t.removeprefix("notify.mobile_app_") for t in sent]
+
+        assert await ping() == ["a", "c"]
+        await guest.async_update(hass, eid, gid, to=["notify.mobile_app_b"])
+        assert await ping() == ["b"]
+        table.pop("notify.mobile_app_b")  # Empfänger entfernt: lieber alle als niemand
+        assert await ping() == ["a", "c"]
+        await guest.async_update(hass, eid, gid, to=None)
+        assert guest.list_grants(hass, eid)[0]["to"] is None
+        assert [(p["name"], p["health"]) for p in hub.recipient_choices()] == [("A", True), ("C", True)]
+
+
+async def test_verlaengern_aus_der_handymeldung(hass, home, hass_client_no_auth, pushes):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    eid = hub.entry.entry_id
+    gid, token = await _grant(hass, hub, "view", days=3)
+    grant = guest._grants(hass)[gid]
+
+    async def tap(days, target=None):
+        hass.bus.async_fire("mobile_app_notification_action", {"action": f"RAUMKLIMA_GUEST_{target or gid}_{days}"})
+        await hass.async_block_till_done()
+
+    async def ask():
+        guest._RATE.clear()
+        await client.post(ACTION, headers=_head(token), json={"action": "longer"})
+        await hass.async_block_till_done()
+
+    before = grant["until"]
+    await tap(7)
+    assert grant["until"] == before  # niemand hat gefragt
+    await ask()
+    await tap(99)
+    await tap(7, "0" * 16)
+    assert grant["until"] == before and grant["wants"]
+    await tap(7)
+    assert dt_util.parse_datetime(grant["until"]) - dt_util.parse_datetime(before) == timedelta(days=7)
+    assert "wants" not in grant and "gilt jetzt bis" in pushes[-1]
+    await tap(7)  # zweimal getippt zählt einmal
+    assert dt_util.parse_datetime(grant["until"]) - dt_util.parse_datetime(before) == timedelta(days=7)
+    await guest.async_update(hass, eid, gid, until=dt_util.utcnow() + timedelta(days=2))
+    await ask()
+    await tap(0)
+    assert "wants" not in grant and grant["refused"] is True

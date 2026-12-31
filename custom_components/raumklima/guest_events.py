@@ -11,6 +11,8 @@ from datetime import datetime, timedelta
 import time
 from typing import Any
 
+from homeassistant.core import callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .const import KIND_HEALTH
@@ -31,6 +33,9 @@ HERE_HOURS = 12  # so lange bleibt „da, ohne Heizen“ stehen und wird nicht n
 
 _SEEN: dict[str, float] = {}
 _TEXTS: dict[str, deque[float]] = {}
+# Zugang → (gesammelte Zeilen, Abbruch)
+_WAITING: dict[str, tuple[list[str], Any]] = {}
+BUNDLE_SECONDS = 90
 
 
 def seen_anew(gid: str) -> None:
@@ -40,6 +45,8 @@ def seen_anew(gid: str) -> None:
 def forget(gid: str) -> None:
     _SEEN.pop(gid, None)
     _TEXTS.pop(gid, None)
+    if (waiting := _WAITING.pop(gid, None)) is not None:
+        waiting[1]()
 
 
 def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime | None = None, summary: str = "") -> bool:
@@ -50,9 +57,9 @@ def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime
         if last is not None and now - last < LOG_GAP:
             return False
     if what == STOP and summary and "summary" in (grant.get("push") or ()):
-        send(hub, summary)  # enthält das Ende schon, eine zweite Nachricht wäre doppelt
+        later(gid, hub, grant, summary)  # enthält das Ende schon, eine zweite Nachricht wäre doppelt
     elif ("dryer" if what in (DRY_ON, DRY_OFF) else what) in (grant.get("push") or ()):
-        send(hub, _text(grant["name"], what, until))
+        later(gid, hub, grant, _text(grant["name"], what, until))
     if not grant.get("log"):
         return False
     oldest = (dt_util.utcnow() - timedelta(days=LOG_DAYS)).isoformat()
@@ -73,8 +80,28 @@ def _text(name: str, what: str, until: datetime | None) -> str:
     }[what]
 
 
-def send(hub: Any, text: str) -> None:
-    hub.notify(KIND_HEALTH, tr("🔑 Gastzugang {home}", home=hub.name), text, speak=False, private=True)
+def send(hub: Any, grant: dict[str, Any], text: str, data: dict[str, Any] | None = None) -> None:
+    """Sofort melden, an die für diesen Gast gewählten Empfänger."""
+    hub.notify(KIND_HEALTH, tr("🔑 Gastzugang {home}", home=hub.name), text, data, speak=False, private=True, to=grant.get("to"))
+
+
+def later(gid: str, hub: Any, grant: dict[str, Any], text: str) -> None:
+    """Kurz sammeln: Seite geöffnet, neues Gerät und Heizen an kommen sonst als drei Nachrichten hintereinander."""
+    if BUNDLE_SECONDS <= 0:
+        send(hub, grant, text)
+        return
+    if gid in _WAITING:
+        if text not in _WAITING[gid][0]:
+            _WAITING[gid][0].append(text)
+        return
+    lines = [text]
+
+    @callback
+    def _flush(_now: datetime) -> None:
+        _WAITING.pop(gid, None)
+        send(hub, grant, "\n".join(lines))
+
+    _WAITING[gid] = (lines, async_call_later(hub.hass, BUNDLE_SECONDS, _flush))
 
 
 def is_here(grant: dict[str, Any]) -> bool:
@@ -86,13 +113,13 @@ def is_here(grant: dict[str, Any]) -> bool:
 def arrive_cold(grant: dict[str, Any], hub: Any) -> None:
     """„Ohne Heizen“: nur Bescheid geben. Der Gast tippt genau dafür, deshalb hängt es nicht an „Meldet“."""
     grant["here_at"] = dt_util.utcnow().isoformat()
-    send(hub, tr("{name} meldet über die Gastseite: Ich bin in der Wohnung. Die Heizung bleibt, wie sie ist.", name=grant["name"]))
+    send(hub, grant, tr("{name} meldet über die Gastseite: Ich bin in der Wohnung. Die Heizung bleibt, wie sie ist.", name=grant["name"]))
 
 
-def new_device(grant: dict[str, Any], hub: Any, label: str) -> None:
+def new_device(gid: str, grant: dict[str, Any], hub: Any, label: str) -> None:
     """Der Link wurde auf einem weiteren Gerät geöffnet."""
     if "device" in (grant.get("push") or ()):
-        send(hub, tr("Neues Gerät beim Link von {name}: {device}.", name=grant["name"], device=label))
+        later(gid, hub, grant, tr("Neues Gerät beim Link von {name}: {device}.", name=grant["name"], device=label))
 
 
 def clean(raw: Any, limit: int = TEXT_MAX) -> str:
@@ -137,7 +164,7 @@ def summary_of(grant: dict[str, Any], hub: Any, since: datetime | None, rooms: l
 
 def windows_open(grant: dict[str, Any], hub: Any, names: list[str]) -> None:
     if names and "window" in (grant.get("push") or ()):
-        send(hub, tr("{name} ist seit einer Stunde weg oder heizt nicht mehr. Noch offen: {r}.", name=grant["name"], r=", ".join(sorted(names))))
+        send(hub, grant, tr("{name} ist seit einer Stunde weg oder heizt nicht mehr. Noch offen: {r}.", name=grant["name"], r=", ".join(sorted(names))))
 
 
 def reply(grant: dict[str, Any], raw: Any) -> bool:
@@ -169,5 +196,5 @@ def write(gid: str, grant: dict[str, Any], hub: Any, raw: Any) -> str:
     if not may_write(gid):
         return "slow"
     grant["inbox"] = [*(grant.get("inbox") or []), {"at": dt_util.utcnow().isoformat(), "text": text}][-INBOX_MAX:]
-    send(hub, tr("{name} schreibt: {text}", name=grant["name"], text=text))
+    send(hub, grant, tr("{name} schreibt: {text}", name=grant["name"], text=text))
     return "ok"

@@ -112,6 +112,9 @@ export const GuestSectionMethods = {
     const checkChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Abreise-Checkliste")}</button>`;
     // Wann die Bewohner eine Nachricht aufs Handy bekommen
     const pushes = (on, attr) => line(t("Meldet"), `<div class="chips">${[["heat", t("Heizen an")], ["stop", t("Heizen aus")], ["dryer", t("Entfeuchter")], ["open", t("Seite geöffnet")], ["device", t("Neues Gerät")], ["summary", t("Zusammenfassung")], ["window", t("Fenster nach Besuch offen")]].map(([v, l]) => `<button class="chip2 ${on.includes(v) ? "" : "off"}" ${attr} data-gpush="${v}" aria-pressed="${on.includes(v)}" style="--c:var(--rk-warn)"><i></i>${l}</button>`).join("")}</div>`);
+    // Empfänger: ohne eigene Auswahl gilt, wer Gesundheits-Meldungen bekommt
+    const people = this._guestPeople || [], usual = people.filter((p) => p.health).map((p) => p.id);
+    const recipients = (to, attr) => people.length < 2 ? "" : line(t("An"), `<div class="chips">${people.map((p) => { const on = (to || usual).includes(p.id); return `<button class="chip2 ${on ? "" : "off"}" ${attr} data-gto="${esc(p.id)}" aria-pressed="${on}" style="--c:var(--rk-air)"><i></i>${esc(p.name)}</button>`; }).join("")}</div>`);
     const newPush = this._guestPush || GUEST_PUSH, newWrite = this._guestWrite ?? true;
     const what = { open: "geöffnet", heat: "Heizen gestartet", here: "da, ohne Heizen", stop: "Heizen beendet", dry_on: "Entfeuchter eingeschaltet", dry_off: "Entfeuchter ausgeschaltet" };
     const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
@@ -143,22 +146,34 @@ export const GuestSectionMethods = {
       const facts = [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), g.rooms ? t("{n} von {m} Räumen", { n: choices.filter((r) => g.rooms.includes(r.id)).length, m: choices.length }) : "", t("gültig bis {d}", { d: rkGuestDate(g.until) }), g.log && (g.seen || []).length ? t("zuletzt da {d}", { d: rkGuestStamp(g.seen[0].at) }) : ""].filter(Boolean).join(" · ");
       const wants = !g.wants ? "" : `<div class="gwarn" role="status"><b><ha-icon icon="mdi:calendar-clock"></ha-icon>${t("{n} möchte den Link länger nutzen", { n: esc(g.name) })}</b><div class="chips"><button class="btn" data-guestlonger="${id}" data-days="7" style="--c:var(--rk-ok)">${t("+ 7 Tage")}</button><button class="btn" data-guestlonger="${id}" data-days="30" style="--c:var(--rk-ok)">${t("+ 30 Tage")}</button><button class="btn" data-guestlonger="${id}" data-days="0" style="--c:var(--rk-off)">${t("Nein")}</button></div></div>`;
       const left = (g.checked || []).filter((c) => !c.done), checks = !g.check || !(g.checked || []).some((c) => c.done) ? "" : `<small>${t("Checkliste: {n} von {m} erledigt", { n: g.checked.length - left.length, m: g.checked.length })}${left.length ? ` · ${t("offen")}: ${left.map((c) => esc(c.text)).join(", ")}` : ""}</small>`;
-      const body = !open ? "" : `<div class="gbody">${wants}
+      // Drei Reiter: sonst stehen beim Gast ein Dutzend Schalter und der ganze Verlauf untereinander
+      const tab = ["alerts", "history"].includes(this._guestTab) ? this._guestTab : "access";
+      const last = (g.inbox || [])[0], fresh = (g.stuck || []).length || (last && !last.me);
+      const tabs = `<div class="segs gtabs" role="tablist">${[["access", t("Zugang")], ["alerts", t("Meldungen")], ["history", t("Verlauf")]].map(([v, l]) => `<button role="tab" aria-selected="${tab === v}" class="${tab === v ? "on" : ""}" data-guesttab="${v}">${l}${v === "history" && fresh && tab !== v ? `<i class="gdot" title="${t("Neues vom Gast")}"></i>` : ""}</button>`).join("")}</div>`;
+      const access = () => `
         ${picker(g.rooms, `data-guestrooms="${id}"`)}
         <div class="gopts">${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
         ${line(t("Sieht"), show(g.show || "medium", (v) => `data-guestshow="${id}" data-show="${v}"`))}
         ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}${trackChip(g.track, `data-guesttrack="${id}" data-on="${g.track ? 1 : ""}"`)}${writeChip(g.write, `data-guestwrite="${id}" data-on="${g.write ? 1 : ""}"`)}${checkChip(g.check, `data-guestcheck="${id}" data-on="${g.check ? 1 : ""}"`)}</div>`)}</div>
-        ${pushes(g.push || [], `data-guestpush="${id}"`)}
         <div class="addrow"><label class="gf"><span>${t("Gültig ab")}</span><input class="inp" type="date" data-guestfrom="${id}" value="${g.from ? isoDay(Date.parse(g.from)) : ""}" max="${isoDay(Date.parse(g.until) - 1000)}"></label>
         <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" type="date" data-guesttill="${id}" value="${isoDay(Date.parse(g.until) - 1000)}" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
         <label class="gf"><span>${t("Hinweis auf der Gastseite")}</span><textarea class="inp gnote" data-guestnote="${id}" maxlength="300" placeholder="${t("z. B. Ersatzbatterien liegen im Flurschrank")}">${esc(g.note || "")}</textarea></label>
+        ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
+        ${g.blocked || g.shown ? "" : `<small>${t("Dieser Link stammt aus einer älteren Version und lässt sich nicht mehr anzeigen. Mit „Neuer Link“ geht es wieder.")}</small>`}`;
+      const alerts = () => `
+        ${pushes(g.push || [], `data-guestpush="${id}"`)}
+        ${recipients(g.to, `data-guestto="${id}"`)}
+        <small>${t("Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht. Schreibt der Gast dir oder kann er etwas nicht erledigen, erfährst du es immer sofort.")}</small>`;
+      const history = () => {
+        const html = `
         ${(g.inbox || []).length ? `<div class="ginbox"><b>${t("Nachrichten von {n}", { n: esc(g.name) })}</b>${g.inbox.slice(0, 6).map((m) => `<p ${m.me ? `class="gme"` : ""}>${m.me ? `${t("Du")}: ` : ""}${esc(m.text)}<small>${rkGuestStamp(m.at)}${m.me ? ` · ${m.read ? t("gelesen") : t("noch nicht gelesen")}` : ""}</small></p>`).join("")}</div>` : ""}
         ${!g.write ? "" : `<div class="greply"><input class="inp" id="reply-${id}" data-draft="reply-${id}" maxlength="300" autocomplete="off" aria-label="${t("Antwort an {n}", { n: esc(g.name) })}" placeholder="${t("Antwort an {n}", { n: esc(g.name) })}"><button class="btn" data-guestreply="${id}" style="--c:var(--rk-air)"><ha-icon icon="mdi:send"></ha-icon>${t("Senden")}</button></div>`}
         ${checks}
         ${devices(g)}
-        ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
-        <small>${stuck(g).replace(/^<br>/, "")}${(stuck(g) ? done(g) : done(g).replace(/^<br>/, ""))}${seen(g).replace(/^<br>/, "")}</small>
-        ${g.blocked || g.shown ? "" : `<small>${t("Dieser Link stammt aus einer älteren Version und lässt sich nicht mehr anzeigen. Mit „Neuer Link“ geht es wieder.")}</small>`}
+        <small>${stuck(g).replace(/^<br>/, "")}${(stuck(g) ? done(g) : done(g).replace(/^<br>/, ""))}${seen(g).replace(/^<br>/, "")}</small>`;
+        return html.replace(/<small><\/small>/g, "").trim() ? html : `<small>${t("Noch nichts passiert.")}</small>`;
+      };
+      const body = !open ? "" : `<div class="gbody">${wants}${tabs}${tab === "access" ? access() : tab === "alerts" ? alerts() : history()}
         <div class="chips gacts"><button class="btn" data-guestview="${id}" style="--c:var(--rk-air)"><ha-icon icon="mdi:eye-outline"></ha-icon>${t("Als Gast ansehen")}</button>${g.blocked || !g.shown ? "" : `<button class="btn" data-guestlink="${id}" data-gname="${esc(g.name)}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:qrcode"></ha-icon>${t("Link zeigen")}</button>`}${g.blocked ? "" : `<button class="btn" data-guestrenew="${id}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("Neuer Link")}</button>`}
           <button class="btn" data-guestblock="${id}" data-on="${g.blocked ? 1 : ""}" style="--c:${g.blocked ? "var(--rk-ok)" : "var(--rk-warn)"}"><ha-icon icon="${g.blocked ? "mdi:lock-open-variant-outline" : "mdi:lock-outline"}"></ha-icon>${g.blocked ? t("Freigeben") : t("Sperren")}</button>
           <button class="btn" data-guestdel="${id}" style="--c:var(--rk-bad, #c0392b)"><ha-icon icon="mdi:delete-outline"></ha-icon>${t("Löschen")}</button></div></div>`;
@@ -188,6 +203,7 @@ export const GuestSectionMethods = {
       ${line(t("Sieht"), show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`))}
       ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}${trackChip(this._guestTrack, "data-guesttracknew")}${writeChip(newWrite, "data-guestwritenew")}${checkChip(this._guestCheck, "data-guestchecknew")}</div>`)}</div>
       ${pushes(newPush, "data-guestpushnew")}
+      ${recipients(this._guestTo, "data-guesttonew")}
       <details class="gmore" data-keep="gmore"><summary>${t("Hinweis und Beginn")}</summary>
         <label class="gf"><span>${t("Hinweis auf der Gastseite")}</span><textarea class="inp gnote" id="guestNote" data-draft="guestNote" maxlength="300" placeholder="${t("z. B. Ersatzbatterien liegen im Flurschrank")}"></textarea></label>
         <label class="gf"><span>${t("Gültig ab (leer = sofort)")}</span><input class="inp" id="guestFrom" data-draft="guestFrom" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></details>
@@ -201,7 +217,7 @@ export const GuestSectionMethods = {
     const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
     const trackHint = `<div class="hint">${t("„Geräte festhalten“ zeigt, auf welchen Geräten der Link geöffnet wurde und wie oft. So fällt auf, wenn ihn jemand weitergegeben hat. Dasselbe Handy kann doppelt auftauchen, etwa mit einem anderen Browser oder nach dem Löschen der Browserdaten. Der Gast liest auf seiner Seite einen Hinweis darauf. Beim Ausschalten und bei „Neuer Link“ wird die Liste gelöscht. Ort und Internet-Anbieter sieht Raumklima nicht.")}</div>`;
     const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
-    const pushHint = `<div class="hint">${t("„Meldet“ schickt dir eine Nachricht aufs Handy, zum Beispiel wenn der Gast heizt. Sie geht an alle, die Gesundheits-Meldungen bekommen. Bei „Seite geöffnet“ höchstens alle 15 Minuten, und der Gast liest es auf seiner Seite. „Zusammenfassung“ kommt nach dem Heizen und nennt Dauer, offene Fenster und was der Gast erledigt hat.")}</div>`;
+    const pushHint = `<div class="hint">${t("„Meldet“ schickt dir eine Nachricht aufs Handy, zum Beispiel wenn der Gast heizt. Wer sie bekommt, wählst du unter „An“. Bei „Seite geöffnet“ höchstens alle 15 Minuten, und der Gast liest es auf seiner Seite. „Zusammenfassung“ kommt nach dem Heizen und nennt Dauer, offene Fenster und was der Gast erledigt hat.")}</div>`;
     const invite = rkTourSeen() ? "" : `<div class="ginvite"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${t("Neu hier? Die Führung zeigt dir in einer Minute, was du wo einstellst.")}</span><button class="btn" data-guesttour style="--c:var(--rk-air)">${t("Führung starten")}</button><button class="btn" data-guestskip style="--c:var(--rk-off)">${t("Nein danke")}</button></div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
@@ -222,6 +238,7 @@ export const GuestSectionMethods = {
       this._guestAddress = r && r.address;
       this._guestRooms = (r && r.rooms) || [];
       this._guestChecks = (r && r.checks) || [];
+      this._guestPeople = (r && r.recipients) || [];
     } catch (e) { this._guests = []; }
     this._sig = null;
     this._render();
@@ -302,7 +319,7 @@ export const BindGuestMethods = {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, track: !!this._guestTrack, check: !!this._guestCheck, write: this._guestWrite ?? true, push: this._guestPush || GUEST_PUSH, note: root.getElementById("guestNote").value.trim(), from: root.getElementById("guestFrom").value || null, rooms: this._guestPick || null, until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, track: !!this._guestTrack, check: !!this._guestCheck, to: this._guestTo || null, write: this._guestWrite ?? true, push: this._guestPush || GUEST_PUSH, note: root.getElementById("guestNote").value.trim(), from: root.getElementById("guestFrom").value || null, rooms: this._guestPick || null, until: until.value };
       this._sig = null;
       this._render();
     });
@@ -316,6 +333,25 @@ export const BindGuestMethods = {
       if (!f.value.trim()) { f.focus(); return; }
       if (await ask({ type: "raumklima/guest/reply", guest: el.dataset.guestreply, text: f.value.trim() })) { f.value = ""; this._flash(t("Der Gast liest es, wenn er seine Seite öffnet")); }
       this._loadGuests();
+    });
+    on("click", "[data-guesttab]", (el) => () => { this._guestTab = el.dataset.guesttab; this._sig = null; this._render(); });
+    const chosen = (to, id) => {
+      const usual = (this._guestPeople || []).filter((p) => p.health).map((p) => p.id), now = to || usual;
+      const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+      if (!next.length) { this._flash(t("Mindestens ein Empfänger muss gewählt sein")); return undefined; }
+      return next.length === usual.length && usual.every((x) => next.includes(x)) ? null : next;
+    };
+    on("click", "[data-guesttonew]", (el) => () => {
+      const next = chosen(this._guestTo, el.dataset.gto);
+      if (next === undefined) return;
+      this._guestTo = next; this._guestAsk = null; this._sig = null; this._render();
+    });
+    on("click", "[data-guestto]", (el) => () => {
+      const g = (this._guests || []).find((x) => x.id === el.dataset.guestto), next = g && chosen(g.to, el.dataset.gto);
+      if (!g || next === undefined) return;
+      g.to = next;
+      this._sig = null; this._render();
+      update(g.id, { to: next });
     });
     on("click", "[data-guestchecknew]", () => () => { this._guestCheck = !this._guestCheck; this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guestcheck]", (el) => () => update(el.dataset.guestcheck, { check: !el.dataset.on }));
