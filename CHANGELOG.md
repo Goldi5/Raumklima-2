@@ -1,4 +1,4 @@
-## 2.0.6b4 – unveröffentlicht
+## 2.0.6b4 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
