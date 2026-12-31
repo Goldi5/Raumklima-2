@@ -629,6 +629,7 @@ export const FR = {
   "Werktags": "En semaine",
   "Werte mit + / − werden nach kurzer Pause gespeichert; der Raum übernimmt sie sofort. Geräte (Thermostat, Fühler, Kontakte) und Technik änderst du unter „Geräte & Technik ändern“ → Zahnrad beim Raum „{r}“.": "Les valeurs modifiées avec + / − sont enregistrées après une courte pause et appliquées aussitôt par la pièce. Les appareils (thermostat, sondes, contacts) et la technique se modifient sous « Modifier appareils & réglages techniques » → roue dentée de la pièce « {r} ».",
   "Wetter (optional)": "Météo (facultatif)",
+  "Kacheln nebeneinander (leer = automatisch)": "Tuiles côte à côte (vide = automatique)",
   "Wetterbereinigt": "Corrigé du climat",
   "Wetterquelle": "Source météo",
   "Wird übertragen": "Envoi en cours",

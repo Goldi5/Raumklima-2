@@ -183,6 +183,7 @@ Oben in der Übersicht und in den Einstellungen erscheint dann ein Umschalter �
 type: custom:raumklima-overview-card   # alle Räume + Außenklima
 title: Heizung
 strip_prefix: Wohnung A             # optional: Präfix aus den Namen entfernen
+columns: 4                          # optional: höchstens so viele Kacheln nebeneinander (1–6)
 ---
 type: custom:raumklima-card            # ein Raum
 entity: climate.finja_berlin_wohnzimmer

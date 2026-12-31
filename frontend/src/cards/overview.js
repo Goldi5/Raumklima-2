@@ -1,5 +1,19 @@
 import { rkFloorGroups, rkOccupancy, rkDark, rkLook, rkLookStyles, moldBadge, RK_VERSION, rkLayout, rkLayoutApply, rkLayoutColor, rkOnLayoutChanged, PRESENCE, SEASON, STATUS, statusFor, STYLES, VENT, esc, escRe, fmt, humTone, rkClock, rkDuration, rkHomeId, rkHomes, rkHub, rkOpenSince, planTag, rkVersionMismatch, setLang, t, toneVar, rkBind, rkPaint, rkChanged, rkScrolling, rkLater, rkBattery } from "../shared.js";
 
+// Ziel und Wunsch je auf eine eigene Zeile: Der Trennpunkt blieb sonst am Zeilenende
+// hängen und schob die obere Zahl nach links.
+export function rkTargetLines(text) {
+  const i = text.lastIndexOf(" · ");
+  const parts = i < 0 ? [text] : [text.slice(0, i), text.slice(i + 3)];
+  return parts.filter(Boolean).map((p) => `<span class="tl1">${p}</span>`).join("");
+}
+
+// Feste Spaltenzahl aus der Kartenkonfiguration (1–6), sonst 0 = automatisch
+export function rkColumns(config) {
+  const n = Math.round(Number(config && config.columns));
+  return n >= 1 ? Math.min(6, n) : 0;
+}
+
 export class RaumklimaOverviewCard extends HTMLElement {
   // Neu zeichnen ohne Springen der Seite
   set _html(html) { rkPaint(this, html); }
@@ -8,8 +22,9 @@ export class RaumklimaOverviewCard extends HTMLElement {
       schema: [
         { name: "title", selector: { text: {} } },
         { name: "weather", selector: { entity: { domain: "weather" } } },
+        { name: "columns", selector: { number: { min: 1, max: 6, step: 1, mode: "box" } } },
       ],
-      computeLabel: (s) => ({ title: t("Titel"), weather: t("Wetter (optional)") }[s.name]),
+      computeLabel: (s) => ({ title: t("Titel"), weather: t("Wetter (optional)"), columns: t("Kacheln nebeneinander (leer = automatisch)") }[s.name]),
     };
   }
   static getStubConfig() { return { title: t("Heizung") }; }
@@ -173,12 +188,14 @@ export class RaumklimaOverviewCard extends HTMLElement {
         <div class="rs">${label}${mon ? "" : moldBadge(a)}${trvNote}</div>
         <div class="rbottom">
           <div class="rt">${fmt(a.current_temperature)}°</div>
-          <div class="rmeta">${targetText}<span class="rinfo">${batt ? `<span class="${batt.low ? "low" : ""}" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${fmt(batt.level, 0)} %</span>` : ""}${a.humidity_sensor ? `<b style="--st:${toneVar(humTone(a.current_humidity))}" title="${esc(t("Feuchte"))}"><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</b>` : ""}</span></div>
+          <div class="rmeta">${rkTargetLines(targetText)}<span class="rinfo">${batt ? `<span class="${batt.low ? "low" : ""}" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${fmt(batt.level, 0)} %</span>` : ""}${a.humidity_sensor ? `<b style="--st:${toneVar(humTone(a.current_humidity))}" title="${esc(t("Feuchte"))}"><ha-icon icon="mdi:water-percent"></ha-icon>${fmt(a.current_humidity, 0)} %</b>` : ""}</span></div>
         </div>
       </div>`;
     };
 
     const look = rkLook(this._config);
+    const cols = rkColumns(this._config);
+    const grid = `<div class="rooms${cols ? ` fixed${cols > 2 ? " many" : ""}` : ""}"${cols ? ` lang="${esc((this._hass.locale && this._hass.locale.language) || this._hass.language || "de")}" style="--cols:${cols}"` : ""}>`;
     const settings = (rows[0] && rows[0].attributes.settings) || {};
     const dark = look !== "classic" && rkDark(this._hass, this._config, settings);
     this._html = `<style>${STYLES}${rkLookStyles(look)}
@@ -192,6 +209,19 @@ export class RaumklimaOverviewCard extends HTMLElement {
       .out span { display:block; font-size:.78rem; color:var(--secondary-text-color); }
       .kpis { display:flex; gap:8px; margin:16px 0 8px; flex-wrap:wrap; }
       .rooms { display:grid; gap:10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+      /* höchstens --cols Spalten; unter 92 px je Kachel (Handy) lieber eine weniger */
+      ha-card .rooms.rooms.fixed { gap:10px; }
+      .rooms.fixed { grid-template-columns: repeat(auto-fill, minmax(max(92px, calc((100% - (var(--cols) - 1) * 10px) / var(--cols) - .1px)), 1fr)); }
+      .rooms.fixed .room { container-type:inline-size; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+      .rooms.fixed.many .room { padding:12px 9px; }
+      .rooms.fixed .rmeta { min-width:0; }
+      @container (max-width: 150px) {
+        .rooms.fixed .rtop { flex-wrap:wrap; gap:4px; }
+        .rooms.fixed .dot { width:28px; height:28px; border-radius:10px; } .rooms.fixed .dot ha-icon { --mdc-icon-size:17px; }
+        .rooms.fixed .rn { font-size:.88rem; } .rooms.fixed .rs { font-size:.7rem; }
+        .rooms.fixed .rbottom { flex-direction:column; align-items:stretch; gap:6px; padding-top:6px; }
+        .rooms.fixed .rt { font-size:1.4rem; } .rooms.fixed .rmeta { font-size:.7rem; }
+      }
       .floor + .floor { margin-top:22px; }
       .fhead { display:flex; align-items:center; gap:8px; margin:6px 2px 10px; font-weight:650; font-size:.95rem; color:var(--primary-text-color); }
       .fhead ha-icon { --mdc-icon-size:20px; color:var(--secondary-text-color); }
@@ -227,6 +257,8 @@ export class RaumklimaOverviewCard extends HTMLElement {
       .rbottom { margin-top:auto; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
       .rt { font-size:1.7rem; font-weight:300; letter-spacing:-.03em; font-variant-numeric: tabular-nums; color:var(--primary-text-color); line-height:1; }
       .rmeta { text-align:right; font-size:.78rem; color:var(--secondary-text-color); display:flex; flex-direction:column; gap:2px; }
+      .rt { white-space:nowrap; }
+      .tl1 { white-space:nowrap; }
       .rmeta b { color: var(--st); font-weight:650; }
       .rinfo { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 8px; font-variant-numeric:tabular-nums; }
       .rinfo > * { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; } .rinfo ha-icon { --mdc-icon-size:15px; } .rinfo .low { color:var(--rk-warn); font-weight:650; }
@@ -264,8 +296,8 @@ export class RaumklimaOverviewCard extends HTMLElement {
       ${(() => {
         // Beta (#80): nach Stockwerk gruppieren, nur wenn in „Darstellung“ eingeschaltet
         const groups = this._layout && this._layout.beta_floors ? rkFloorGroups(this._hass, rows) : [];
-        if (!groups.length) return `<div class="rooms">${rows.map(row).join("")}</div>`;
-        return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div><div class="rooms">${g.rooms.map(row).join("")}</div></div>`).join("");
+        if (!groups.length) return `${grid}${rows.map(row).join("")}</div>`;
+        return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div>${grid}${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
     this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) =>

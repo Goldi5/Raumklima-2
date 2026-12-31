@@ -188,6 +188,7 @@ Un sélecteur apparaît alors en haut de l’aperçu et des réglages. Chaque ma
 type: custom:raumklima-overview-card   # toutes les pièces + climat extérieur
 title: Chauffage
 strip_prefix: Mon appartement          # facultatif : retirer un préfixe des noms
+columns: 4                             # facultatif : nombre maximal de tuiles côte à côte (1–6)
 ---
 type: custom:raumklima-card            # une pièce
 entity: climate.living_room

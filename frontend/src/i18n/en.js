@@ -629,6 +629,7 @@ export const EN = {
   "Werktags": "Weekdays",
   "Werte mit + / − werden nach kurzer Pause gespeichert; der Raum übernimmt sie sofort. Geräte (Thermostat, Fühler, Kontakte) und Technik änderst du unter „Geräte & Technik ändern“ → Zahnrad beim Raum „{r}“.": "Values changed with + / − are saved after a short pause and applied by the room right away. Change devices (thermostat, sensors, contacts) and technical settings under “Change devices & technical settings” → cog next to room “{r}”.",
   "Wetter (optional)": "Weather (optional)",
+  "Kacheln nebeneinander (leer = automatisch)": "Tiles side by side (empty = automatic)",
   "Wetterbereinigt": "Weather-adjusted",
   "Wetterquelle": "Weather source",
   "Wird übertragen": "Sending",
