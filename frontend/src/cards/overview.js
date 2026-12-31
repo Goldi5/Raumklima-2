@@ -8,10 +8,13 @@ export function rkTargetLines(text) {
   return parts.filter(Boolean).map((p) => `<span class="tl1">${p}</span>`).join("");
 }
 
-// Feste Spaltenzahl aus der Kartenkonfiguration (1–6), sonst 0 = automatisch
-export function rkColumns(config) {
-  const n = Math.round(Number(config && config.columns));
-  return n >= 1 ? Math.min(6, n) : 0;
+// Kacheln nebeneinander (1–6): zuerst die Angabe an der Karte, dann die der Wohnung, sonst 0 = automatisch
+export function rkColumns(config, layout) {
+  for (const src of [config, layout]) {
+    const n = Math.round(Number(src && src.columns));
+    if (n >= 1) return Math.min(6, n);
+  }
+  return 0;
 }
 
 export class RaumklimaOverviewCard extends HTMLElement {
@@ -24,7 +27,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
         { name: "weather", selector: { entity: { domain: "weather" } } },
         { name: "columns", selector: { number: { min: 1, max: 6, step: 1, mode: "box" } } },
       ],
-      computeLabel: (s) => ({ title: t("Titel"), weather: t("Wetter (optional)"), columns: t("Kacheln nebeneinander (leer = automatisch)") }[s.name]),
+      computeLabel: (s) => ({ title: t("Titel"), weather: t("Wetter (optional)"), columns: t("Kacheln nebeneinander (leer = wie unter Darstellung)") }[s.name]),
     };
   }
   static getStubConfig() { return { title: t("Heizung") }; }
@@ -150,6 +153,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
         : "";
       const prefix = this._config.strip_prefix ?? "";
       const name = (a.friendly_name || "").replace(new RegExp("^" + escRe(prefix) + "\\s*"), "");
+      const short = ((this._layout && this._layout.short) || {})[r.entity_id];
       // Angezeigt wird, worauf der Raum gerade regelt (Zeitplan, Boost, Absenkung).
       // Der Wunsch steht daneben, wenn er davon abweicht – sonst wirken HA-Dial und Karte widersprüchlich (Issue #12).
       const applied = a.effective_target != null ? a.effective_target : a.temperature;
@@ -184,7 +188,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
           })()}
           ${a.dehumidifier_active ? `<span class="dehum${a.dehumidifier_maxed ? " maxed" : ""}" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
           ${a.window_open ? `<span class="wopen${a.window_virtual && a.room ? " tap" : ""}" ${a.window_virtual && a.room ? `data-winclose="${esc(a.room)}" title="${esc(t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter"))}" role="button"` : ""}><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => { const s = rkOpenSince(this._hass, a); return s ? `<span title="${t("offen seit {c}", { c: rkClock(s) })}">${rkDuration(Date.now() - s)}</span>` : ""; })()}</span>` : ""}</div>
-        <div class="rn">${esc(name)}</div>
+        <div class="rn"${short ? ` title="${esc(name)}"` : ""}>${esc(short || name)}</div>
         <div class="rs">${label}${mon ? "" : moldBadge(a)}${trvNote}</div>
         <div class="rbottom">
           <div class="rt">${fmt(a.current_temperature)}°</div>
@@ -194,7 +198,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
     };
 
     const look = rkLook(this._config);
-    const cols = rkColumns(this._config);
+    const cols = rkColumns(this._config, this._layout);
     const grid = `<div class="rooms${cols ? ` fixed${cols > 2 ? " many" : ""}` : ""}"${cols ? ` lang="${esc((this._hass.locale && this._hass.locale.language) || this._hass.language || "de")}" style="--cols:${cols}"` : ""}>`;
     const settings = (rows[0] && rows[0].attributes.settings) || {};
     const dark = look !== "classic" && rkDark(this._hass, this._config, settings);

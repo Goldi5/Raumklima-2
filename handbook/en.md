@@ -372,7 +372,8 @@ setting by keyword.
 | **People & presence** | residents, zone, vacation, guests, home office, night and quiet time |
 | **Heating & energy** | heating season, heating limit, meters, tariffs, reports |
 | **Notifications** | recipients, airing hints, storm warning |
-| **System & diagnostics** | heating health, appearance, tools |
+| **Appearance** | tiles, order, size, colours, short names |
+| **System & diagnostics** | heating health, tools |
 
 | In a room | Content |
 |---|---|
@@ -392,8 +393,10 @@ The page looked different up to version 2.0.3. If you prefer the old one: **⋮ 
 
 ## Order, size and colour
 
-Under *Appearance* (home) you decide how the rooms show up in the overview:
+Under *Appearance* you decide how the rooms show up in the overview:
 
+- **Tiles side by side**: automatic or 1 to 6; fewer are shown if there is not enough room
+- **Short name**: appears only on the overview tiles, for example “Bedrm”
 - **Order** with ▲▼ – the first card is on top
 - **Size**: large card, tile or hidden
 - **Colour**: eight tones, shown as an edge on the card header

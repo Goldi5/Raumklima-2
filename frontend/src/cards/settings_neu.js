@@ -73,7 +73,8 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
     if (id === "energy") return [this._hubOpt("energy_enabled") ? t("Zähler und Preise aktiv") : t("Heizsaison, Tarife, Berichte"), ""];
     if (id === "notify") { const n = Object.keys(this._hubOpt("recipients") || {}).length; return [n ? t(n > 1 ? "an {n} Empfänger" : "an 1 Empfänger", { n }) : t("noch kein Empfänger"), n ? "" : "warn"]; }
     if (id === "home") return [esc(this._ctxHome || ""), ""];
-    return issues ? [t(issues > 1 ? "{n} Hinweise" : "1 Hinweis", { n: issues }), "warn"] : [t("Selbsttest, Diagnose, Darstellung"), ""];
+    if (id === "display") return [t("Kacheln, Reihenfolge, Farben"), ""];
+    return issues ? [t(issues > 1 ? "{n} Hinweise" : "1 Hinweis", { n: issues }), "warn"] : [t("Selbsttest und Diagnose"), ""];
   }
 
   // ------------------------------------------------------------ Bausteine

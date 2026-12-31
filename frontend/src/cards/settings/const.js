@@ -42,7 +42,8 @@ export const SETTINGS_SECTIONS = [
   { id: "presence", label: "Personen & Anwesenheit", icon: "mdi:account-multiple-outline", groups: ["presence", "night"] },
   { id: "energy", label: "Heizung & Energie", icon: "mdi:radiator", groups: ["energy", "weather", "heating", "reports"] },
   { id: "notify", label: "Benachrichtigungen", icon: "mdi:bell-outline", groups: ["notify"] },
-  { id: "system", label: "System & Diagnose", icon: "mdi:cog-outline", groups: ["health", "layout", "advanced"] },
+  { id: "display", label: "Darstellung", icon: "mdi:view-dashboard-outline", groups: ["layout"] },
+  { id: "system", label: "System & Diagnose", icon: "mdi:cog-outline", groups: ["health", "advanced"] },
 ];
 export const SETTINGS_ROOM_GROUPS = ["room", "heating", "air", "shade", "presence", "notify", "learn"];
 

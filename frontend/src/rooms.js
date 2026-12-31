@@ -6,7 +6,7 @@ import { esc, escRe } from "./util.js";
 export const RK_COLORS = ["#ff7a45", "#4f9dff", "#2ec4a6", "#a78bfa", "#ffb020", "#f472b6", "#22d3ee", "#84cc16"];
 
 // ---------------------------------------------------------------- Darstellung je Wohnung (A3)
-const RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, beta_floors: false, beta_panel: false, old_settings: false };
+const RK_LAYOUT_EMPTY = { order: [], hidden: [], size: {}, color: {}, short: {}, columns: 0, beta_floors: false, beta_panel: false, old_settings: false };
 const RK_LAYOUT_CACHE = new Map();
 // Bereits geladene Darstellung (synchron lesbar) – für die Raumfarben in rkRooms (#125).
 const RK_LAYOUT_READY = new Map();
@@ -34,6 +34,8 @@ export function rkLayoutRemember(layout, home) {
 
 /** Alle Karten dieser Seite über eine Layout-Änderung informieren. */
 export function rkLayoutChanged(home) {
+  // Karten in eigenen Dashboards kennen ihre Wohnung oft nicht (Schlüssel ""): neu vom Server holen
+  if (home) RK_LAYOUT_CACHE.delete("");
   try {
     window.dispatchEvent(new CustomEvent("raumklima-layout", { detail: { home: String(home || "") } }));
   } catch (e) {

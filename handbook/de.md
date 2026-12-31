@@ -387,7 +387,8 @@ Einstellung nach einem Stichwort.
 | **Personen & Anwesenheit** | Bewohner, Zone, Urlaub, Gäste, Homeoffice, Nacht und Ruhezeit |
 | **Heizung & Energie** | Heizsaison, Heizgrenze, Zähler, Tarife, Berichte |
 | **Benachrichtigungen** | Empfänger, Lüfthinweise, Sturmwarnung |
-| **System & Diagnose** | Gesundheit der Heizung, Darstellung, Werkzeuge |
+| **Darstellung** | Kacheln, Reihenfolge, Größe, Farben, Kurznamen |
+| **System & Diagnose** | Gesundheit der Heizung, Werkzeuge |
 
 | Im Raum | Inhalt |
 |---|---|
@@ -407,8 +408,10 @@ es dort über **⋮ → Neue Ansicht**. Umschalten können Administratoren, die 
 
 ## Reihenfolge, Größe und Farbe
 
-Unter *System & Diagnose → Darstellung* legst du fest, wie die Räume auf der Übersicht erscheinen:
+Unter *Darstellung* legst du fest, wie die Räume auf der Übersicht erscheinen:
 
+- **Kacheln nebeneinander**: automatisch oder 1 bis 6; reicht der Platz nicht, sind es weniger
+- **Kurzname**: steht nur auf den Kacheln der Übersicht, etwa „Arbeitsz.“
 - **Reihenfolge** mit ▲▼ – die erste Karte steht oben
 - **Größe**: große Karte, Kachel oder ausgeblendet
 - **Farbe**: acht Töne, sichtbar als Kante am Kartenkopf

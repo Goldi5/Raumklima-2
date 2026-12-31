@@ -12,9 +12,24 @@ test("columns: 1 bis 6, sonst automatisch", () => {
   assert.equal(rkColumns({ columns: 12 }), 6);
   for (const c of [undefined, null, "", 0, -2, "auto"]) assert.equal(rkColumns({ columns: c }), 0);
   assert.equal(rkColumns(undefined), 0);
+  assert.equal(rkColumns({}, { columns: 3 }), 3); // Einstellung der Wohnung
+  assert.equal(rkColumns({ columns: 4 }, { columns: 2 }), 4); // Karte geht vor
 });
 test("Ziel und Wunsch ohne hängenden Trennpunkt", () => {
   assert.equal(rkTargetLines("Zeitplan 23,0° · Wunsch 24,0°"), '<span class="tl1">Zeitplan 23,0°</span><span class="tl1">Wunsch 24,0°</span>');
   assert.equal(rkTargetLines("Ziel 21,0°"), '<span class="tl1">Ziel 21,0°</span>');
   assert.equal(rkTargetLines(""), "");
+});
+
+test("Änderung der Darstellung erreicht auch Karten ohne bekannte Wohnung", async () => {
+  globalThis.window.dispatchEvent = () => {};
+  globalThis.CustomEvent = class {};
+  const { rkLayout, rkLayoutRemember, rkLayoutChanged } = await import("../src/rooms.js");
+  let columns = 0;
+  const hass = { callWS: async () => ({ layout: { columns } }) };
+  assert.equal((await rkLayout(hass, null)).columns, 0);
+  columns = 4;
+  rkLayoutRemember({ columns: 4 }, "W1");
+  rkLayoutChanged("W1");
+  assert.equal((await rkLayout(hass, null)).columns, 4);
 });

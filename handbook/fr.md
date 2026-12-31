@@ -371,7 +371,8 @@ liste. Le champ de recherche trouve chaque réglage par mot-clé.
 | **Personnes et présence** | habitants, zone, vacances, invités, télétravail, nuit et heures calmes |
 | **Chauffage et énergie** | saison de chauffe, seuil de chauffe, compteurs, tarifs, rapports |
 | **Notifications** | destinataires, conseils d'aération, alerte tempête |
-| **Système et diagnostic** | santé du chauffage, apparence, outils |
+| **Apparence** | tuiles, ordre, taille, couleurs, noms courts |
+| **Système et diagnostic** | santé du chauffage, outils |
 
 | Dans une pièce | Contenu |
 |---|---|
@@ -391,8 +392,10 @@ Jusqu'à la version 2.0.3, la page était différente. Si vous préférez l'anci
 
 ## Ordre, taille et couleur
 
-Sous *Apparence* (logement) vous décidez de l'affichage des pièces dans la vue d'ensemble :
+Sous *Apparence* vous décidez de l'affichage des pièces dans la vue d'ensemble :
 
+- **Tuiles côte à côte** : automatique ou 1 à 6 ; moins si la place manque
+- **Nom court** : n'apparaît que sur les tuiles de la vue d'ensemble, par exemple « Chbre »
 - **Ordre** avec ▲▼ – la première carte est en haut
 - **Taille** : grande carte, tuile ou masquée
 - **Couleur** : huit teintes, visibles comme liseré sur l'en-tête de la carte

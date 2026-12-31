@@ -257,7 +257,7 @@ test("Jede Einstellung bleibt vorhanden (nichts ging beim Umsortieren verloren)"
 
 test("Neue Navigation: Bereiche, Räume-Liste und Raumdetails", () => {
   const list = renderRoom(() => {}, false, true);
-  for (const id of ["home", "rooms", "presence", "energy", "notify", "system"]) {
+  for (const id of ["home", "rooms", "presence", "energy", "notify", "display", "system"]) {
     assert.match(list, new RegExp(`data-section="${id}"`), `Bereich ${id} fehlt`);
   }
   assert.match(list, /class="roomgrid"/);
@@ -286,9 +286,13 @@ test("Bereiche enthalten genau ihre Gruppen", () => {
 
   const system = renderRoom((card) => { card._section = "system"; }, true, true);
   assert.match(system, /Gesundheit der Heizung/);
-  assert.match(system, /Darstellung/);
   assert.match(system, /Erweitert/);
   assert.doesNotMatch(system, /Heizsaison & Heizgrenze/);
+
+  const display = renderRoom((card) => { card._section = "display"; card._layout = { order: [], hidden: [], size: {}, color: {}, short: { [card._rooms[0].id]: "Bd" }, columns: 4 }; }, true, true);
+  assert.match(display, /class="on" data-lcolumns="4"/);
+  assert.match(display, /data-lshort="[^"]+" value="Bd"/);
+  assert.doesNotMatch(display, /Gesundheit der Heizung/);
 
   const home = renderRoom((card) => { card._section = "home"; }, true, true);
   assert.match(home, /Erste Schritte/);

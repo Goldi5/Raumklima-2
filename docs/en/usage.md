@@ -185,7 +185,7 @@ A switcher then appears at the top of the overview and the settings. Each home h
 type: custom:raumklima-overview-card   # all rooms + outdoor climate
 title: Heating
 strip_prefix: My Flat                  # optional: remove a prefix from the names
-columns: 4                             # optional: at most this many tiles side by side (1–6)
+columns: 4                             # optional: tiles side by side (1–6), otherwise Settings → Appearance applies
 ---
 type: custom:raumklima-card            # one room
 entity: climate.living_room

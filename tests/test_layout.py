@@ -6,7 +6,7 @@ from custom_components.raumklima.layout import sanitize
 
 
 def test_leeres_layout() -> None:
-    leer = {"order": [], "hidden": [], "size": {}, "color": {}, "beta_floors": False, "beta_panel": False, "old_settings": False}
+    leer = {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
     assert sanitize(None) == leer
     assert sanitize("kaputt") == leer
 
@@ -50,3 +50,11 @@ def test_neue_einstellungsseite_ist_standard() -> None:
     assert "beta_settings" not in sanitize({"beta_settings": True})
     assert sanitize({"old_settings": True})["old_settings"] is True
     assert sanitize({"old_settings": "ja"})["old_settings"] is False
+
+
+def test_kurznamen_und_kachelzahl() -> None:
+    out = sanitize({"short": {"climate.a": "  Arbeitsz. ", "climate.b": "", "climate.c": 5, "climate.d": "x" * 60}, "columns": 4})
+    assert out["short"] == {"climate.a": "Arbeitsz.", "climate.d": "x" * 24}
+    assert out["columns"] == 4
+    for bad in (0, -1, 7, "4", 2.5, True, None):
+        assert sanitize({"columns": bad})["columns"] == 0

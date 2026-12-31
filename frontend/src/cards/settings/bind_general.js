@@ -133,6 +133,19 @@ export const BindGeneralMethods = {
       this._sig = null;
       this._render();
     });
+    on("click", "[data-lcolumns]", (el) => () => {
+      this._layout = { ...this._layout, columns: Number(el.dataset.lcolumns) };
+      this._layoutSave();
+      this._sig = null;
+      this._render();
+    });
+    on("change", "[data-lshort]", (el) => () => {
+      const short = { ...(this._layout.short || {}) };
+      const v = el.value.trim();
+      if (v) short[el.dataset.lshort] = v; else delete short[el.dataset.lshort];
+      this._layout = { ...this._layout, short };
+      this._layoutSave();
+    });
     on("click", "[data-lsave]", (el) => () => this._layoutSave());
     on("click", "[data-lsettings]", (el) => () => {
       if (!this._layout) return;

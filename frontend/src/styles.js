@@ -352,6 +352,8 @@ export const SETTINGS_STYLES = `
   .lrow:first-child { border-top:0; padding-top:4px; }
   .ltop { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
   .lbot { display:flex; align-items:center; gap:10px; }
+  .lrow .llab { min-width:66px; }
+  .lbot .lshort { flex:0 1 220px; min-width:0; }
   .llab { font-size:.8rem; color:var(--secondary-text-color); min-width:46px; }
   .dots { display:flex; gap:8px; flex-wrap:wrap; }
   .dotbtn { all:unset; cursor:pointer; width:22px; height:22px; border-radius:50%; background:var(--c); border:2px solid transparent; }

@@ -1,10 +1,10 @@
-"""Darstellung je Wohnung: Reihenfolge, ausgeblendete Räume, Größe und Farbe.
+"""Darstellung je Wohnung: Reihenfolge, ausgeblendete Räume, Größe, Farbe, Kurznamen und Kachelzahl.
 
 Der Speicher gehört der Integration, nicht dem Dashboard: so gilt die Auswahl für das
 generierte *und* für ein selbst gebautes Dashboard, und sie überlebt YAML-Änderungen.
 
     .storage/raumklima_layout
-    { "<home_id>": { "order": [...], "hidden": [...], "size": {...}, "color": {...} } }
+    { "<home_id>": { "order": [...], "hidden": [...], "size": {...}, "color": {...}, "short": {...}, "columns": 0 } }
 """
 
 from __future__ import annotations
@@ -23,10 +23,12 @@ STORAGE_KEY = f"{DOMAIN}_layout"
 STORAGE_VERSION = 1
 
 SIZES = ("big", "medium", "tile", "off")
+MAX_COLUMNS = 6
+SHORT_MAX = 24
 
 
 def _empty() -> dict[str, Any]:
-    return {"order": [], "hidden": [], "size": {}, "color": {}, "beta_floors": False, "beta_panel": False, "old_settings": False}
+    return {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
 
 
 def sanitize(raw: Any) -> dict[str, Any]:
@@ -46,6 +48,14 @@ def sanitize(raw: Any) -> dict[str, Any]:
     color = raw.get("color")
     if isinstance(color, dict):
         out["color"] = {str(k): str(v) for k, v in color.items() if isinstance(v, str) and v.startswith("#")}
+    # Kurzname für die Kacheln der Übersicht (lange Raumnamen in schmalen Kacheln)
+    short = raw.get("short")
+    if isinstance(short, dict):
+        out["short"] = {str(k): v.strip()[:SHORT_MAX] for k, v in short.items() if isinstance(v, str) and v.strip()}
+    # Kacheln nebeneinander: 0 = automatisch nach Breite
+    columns = raw.get("columns")
+    if isinstance(columns, int) and not isinstance(columns, bool) and 1 <= columns <= MAX_COLUMNS:
+        out["columns"] = columns
     # Beta (#80): Übersicht nach HA-Stockwerken gruppieren – nur wer es einschaltet, sieht es
     out["beta_floors"] = raw.get("beta_floors") is True
     # Beta (#101): Seiten mit nur einer Karte als Panel – volle Breite auf Fold/Tablet im Hochformat
