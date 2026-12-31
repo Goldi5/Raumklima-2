@@ -34,6 +34,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
+from yarl import URL
 
 from .const import DOMAIN
 from .room_const import REASON_MANUAL
@@ -57,6 +58,7 @@ RATE_WINDOW = 300.0
 _KEY = "guest_grants"
 _STORE = "guest_store"
 _PAGE = "guest_page"
+_BASE = "guest_base"
 _RATE: dict[str, deque[float]] = {}
 
 
@@ -79,6 +81,7 @@ async def async_setup(hass: HomeAssistant) -> None:
         for k, v in (raw.get("grants") or {}).items()
         if isinstance(v, dict) and v.get("hash") and v.get("home") and parse_dt(v.get("until"))
     }
+    data[_BASE] = raw.get("base") or None
     page = Path(__file__).parent / "www" / "guest.html"
     data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
 
@@ -86,7 +89,7 @@ async def async_setup(hass: HomeAssistant) -> None:
 async def _save(hass: HomeAssistant) -> None:
     store: Store | None = hass.data[DOMAIN].get(_STORE)
     if store is not None:
-        await store.async_save({"grants": _grants(hass)})
+        await store.async_save({"grants": _grants(hass), "base": hass.data[DOMAIN].get(_BASE)})
 
 
 def _hub(hass: HomeAssistant, home: str) -> Any:
@@ -96,6 +99,10 @@ def _hub(hass: HomeAssistant, home: str) -> Any:
 def _expired(grant: dict[str, Any]) -> bool:
     until = parse_dt(grant.get("until"))
     return until is None or dt_util.utcnow() >= until
+
+
+def exists(hass: HomeAssistant, gid: str) -> bool:
+    return gid in _grants(hass)
 
 
 def has_expired(hass: HomeAssistant) -> bool:
@@ -180,18 +187,51 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
     ]
 
 
-def link_for(hass: HomeAssistant, token: str) -> dict[str, Any]:
-    """Fertiger Link. Ohne Adresse von außen nur für das eigene WLAN (``local``)."""
-    local = False
+def clean_base(raw: str) -> str:
+    """Eigene Adresse prüfen: nur https und nur der Rechner – kein Pfad, keine Zugangsdaten."""
     try:
-        base = get_url(hass, allow_internal=False, require_ssl=True, prefer_external=True)
-    except NoURLAvailableError:
-        local = True
+        url = URL(raw.strip())
+        ok = (
+            url.scheme == "https" and bool(url.host) and url.user is None and url.password is None
+            and url.path in ("", "/") and not url.query_string and not url.fragment
+        )
+    except ValueError:
+        ok = False
+    if not ok or len(raw) > 200:
+        raise ValueError("url")
+    return str(url.origin())
+
+
+async def async_set_base(hass: HomeAssistant, raw: str | None) -> None:
+    """Eigene Adresse für die Links setzen (leer = automatisch)."""
+    hass.data[DOMAIN][_BASE] = clean_base(raw) if raw and raw.strip() else None
+    await _save(hass)
+
+
+def address(hass: HomeAssistant) -> dict[str, Any]:
+    """Womit die Links beginnen: eigene Angabe, Nabu Casa, Adresse aus HA oder nur das WLAN."""
+    if own := hass.data[DOMAIN].get(_BASE):
+        return {"url": own, "source": "own"}
+    for source, kwargs in (
+        ("external", {"allow_cloud": False}),
+        ("cloud", {"require_current_request": False}),
+    ):
         try:
-            base = get_url(hass, prefer_external=False, allow_cloud=False)
+            return {"url": get_url(hass, allow_internal=False, require_ssl=True, **kwargs).rstrip("/"), "source": source}
         except NoURLAvailableError:
-            return {"url": None, "local": True}
-    return {"url": f"{base.rstrip('/')}{PAGE_URL}#{token}", "local": local}
+            continue
+    try:
+        return {"url": get_url(hass, allow_external=False, allow_cloud=False).rstrip("/"), "source": "local"}
+    except NoURLAvailableError:
+        return {"url": None, "source": "none"}
+
+
+def link_for(hass: HomeAssistant, token: str) -> dict[str, Any]:
+    """Fertiger Link. Ohne Adresse von außen geht er nur im eigenen WLAN (``local``)."""
+    base = address(hass)
+    if base["url"] is None:
+        return {"url": None, "local": True}
+    return {"url": f"{base['url']}{PAGE_URL}#{token}", "local": base["source"] == "local"}
 
 
 def _resolve(hass: HomeAssistant, token: str | None) -> tuple[str, dict[str, Any], Any] | None:

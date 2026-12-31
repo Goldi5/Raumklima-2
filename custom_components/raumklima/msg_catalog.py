@@ -364,6 +364,7 @@ _ROWS: list[tuple[str, str, str]] = [
     ("Besuch (Gastzugang)", "Visit (guest access)", "Visite (accès invité)"),
     ("Höchstens {n} Gastzugänge je Wohnung", "At most {n} guest accesses per home", "Au plus {n} accès invité par logement"),
     ("Das Ende muss in den nächsten {n} Tagen liegen", "The end must be within the next {n} days", "La fin doit se situer dans les {n} prochains jours"),
+    ("Bitte eine Adresse wie https://zuhause.example.org eintragen, ohne Pfad", "Please enter an address like https://home.example.org, without a path", "Saisissez une adresse comme https://maison.example.org, sans chemin"),
     ("Gastzugang nicht gefunden", "Guest access not found", "Accès invité introuvable"),
     ("Vorheizen", "preheating", "préchauffage"),
     ("kurz weg", "briefly away", "absence courte"),

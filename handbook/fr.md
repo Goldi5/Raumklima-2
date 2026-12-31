@@ -312,7 +312,8 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 :::tip
 Le lien n’est affiché qu’une seule fois. S’il est perdu, touchez **Nouveau lien** ; l’ancien ne fonctionne alors plus.
 **Révoquer** met fin à l’accès à tout moment et immédiatement, **Tout révoquer** à tous. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
-externe sécurisée, par exemple via Home Assistant Cloud.
+externe sécurisée. Raumklima détecte seul Home Assistant Cloud (Nabu Casa). Sinon, saisissez votre adresse https sous
+*Adresse des liens*.
 :::
 
 Toute personne qui a le lien peut l’utiliser. Il ne donne accès à aucun autre appareil de Home Assistant. Un accès est valable

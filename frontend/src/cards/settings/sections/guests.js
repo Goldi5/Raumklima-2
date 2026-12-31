@@ -43,6 +43,13 @@ export const GuestSectionMethods = {
       <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}</p>
       <p>${t("Du kannst den Zugang hier jederzeit sperren. Das wirkt sofort.")}</p>
       <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
+    const adr = this._guestAddress || {};
+    const far = ["own", "cloud", "external"].includes(adr.source);
+    const from = { own: "deine eigene Adresse", cloud: "Home Assistant Cloud (Nabu Casa), automatisch erkannt", external: "aus den Netzwerk-Einstellungen von Home Assistant" }[adr.source];
+    const address = this._row(t("Adresse für die Links"),
+      `<input class="inp" data-guestbase inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="${t("Eigene Adresse")}" placeholder="${far && adr.source !== "own" ? esc(adr.url) : "https://"}" value="${adr.source === "own" ? esc(adr.url) : ""}">`,
+      !adr.source ? "" : far ? `${t(from)} · ${t("leer = automatisch")}`
+        : `<b>${t("Dein Home Assistant ist von außen noch nicht erreichbar.")}</b> ${t("Gast-Links gehen so nur im WLAN zu Hause. Schalte Home Assistant Cloud (Nabu Casa) ein oder trage hier deine eigene Adresse mit https ein, zum Beispiel von einem Reverse Proxy oder Cloudflare Tunnel.")}`);
     const form = `<div class="guestnew"><b>${t("Neuer Gast-Link")}</b>
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
@@ -50,7 +57,7 @@ export const GuestSectionMethods = {
       ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Der Gast wählt, wie lange er bleibt: So lange wird es warm, danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", rows + stopAll + form + hint);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + hint);
   },
 
   async _loadGuests() {
@@ -59,6 +66,7 @@ export const GuestSectionMethods = {
       const r = await this._hass.callWS({ type: "raumklima/guest/list", ...this._homeMsg() });
       this._guests = (r && r.guests) || [];
       this._guestMaxDays = r && r.max_days;
+      this._guestAddress = r && r.address;
     } catch (e) { this._guests = []; }
     this._sig = null;
     this._render();
@@ -67,8 +75,8 @@ export const GuestSectionMethods = {
   _showGuestLink(name, r) {
     if (!r || !r.url) { this._flash(t("Home Assistant kennt keine eigene Adresse. Bitte unter Einstellungen → System → Netzwerk eintragen.")); return; }
     this._openSheet({
-      title: t("Gast-Link für {n}", { n: name }),
-      intro: (r.local ? `${t("Achtung: Dieser Link geht nur im WLAN zu Hause und ist nicht verschlüsselt, weil Home Assistant keine sichere Adresse von außen hat.")} ` : "")
+      title: t("Gast-Link"), // ohne Namen: der Titel landet in der Diagnose-Spur
+      intro: `${t("Für {n}.", { n: name })} ` + (r.local ? `${t("Achtung: Dieser Link geht nur im WLAN zu Hause und ist nicht verschlüsselt, weil Home Assistant keine sichere Adresse von außen hat.")} ` : "")
         + t("Jetzt teilen oder kopieren: aus Sicherheitsgründen wird er nur dieses eine Mal angezeigt."),
       text: r.url,
       link: r.url,
@@ -98,6 +106,11 @@ export const BindGuestMethods = {
       this._guestAsk = { name: name.value.trim(), mode: this._guestMode || "control", until: until.value };
       this._sig = null;
       this._render();
+    });
+    on("change", "[data-guestbase]", (el) => async () => {
+      const r = await ask({ type: "raumklima/guest/address", url: el.value.trim() || null });
+      if (r) this._flash(t("Gespeichert"));
+      this._loadGuests();
     });
     on("click", "[data-guestno]", () => () => { this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guestok]", (el) => async () => {

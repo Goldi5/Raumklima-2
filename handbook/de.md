@@ -314,8 +314,8 @@ QR-Code weiter.
 
 :::tip
 Der Link wird nur einmal angezeigt. Ist er weg, tippe auf **Neuer Link**, der alte gilt dann nicht mehr. **Sperren** beendet
-den Zugang jederzeit und sofort, **Alle sperren** alle auf einmal. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen, zum Beispiel
-über Home Assistant Cloud.
+den Zugang jederzeit und sofort, **Alle sperren** alle auf einmal. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen. Home Assistant
+Cloud (Nabu Casa) erkennt Raumklima selbst. Nutzt du etwas anderes, trage deine https-Adresse unter *Adresse für die Links* ein.
 :::
 
 Wer den Link hat, kann ihn benutzen. An andere Geräte in Home Assistant kommt man darüber nicht. Ein Zugang gilt höchstens

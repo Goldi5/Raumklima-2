@@ -51,6 +51,7 @@ class ControlMixin:
             )
         self.target_temp = self.comfort_temp
         self._manual_until = None
+        self._manual_set_at = None
         self._manual_candidate = None
         self._save()
         self._notify()

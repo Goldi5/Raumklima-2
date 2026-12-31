@@ -280,7 +280,8 @@ async def test_verwaltung_nur_fuer_admins(hass, home, hass_ws_client, hass_read_
     day = (dt_util.now() + timedelta(days=7)).date().isoformat()
     ws = await hass_ws_client(hass, hass_read_only_access_token)
     for msg in ({"type": "raumklima/guest/list"}, {"type": "raumklima/guest/create", "name": "A", "mode": "control", "until": day},
-                {"type": "raumklima/guest/renew", "guest": "x"}, {"type": "raumklima/guest/delete", "guest": "x"}):
+                {"type": "raumklima/guest/renew", "guest": "x"}, {"type": "raumklima/guest/delete", "guest": "x"},
+                {"type": "raumklima/guest/address", "url": "https://boese.example"}):
         await ws.send_json_auto_id(msg)
         assert (await ws.receive_json())["error"]["code"] == "unauthorized"
     assert not guest._grants(hass)
@@ -357,3 +358,78 @@ async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_
 
     assert (await client.post(ACTION, headers=_head(token), data=slow())).status == 404
     assert not hub.visits
+
+
+async def test_absenkung_vorher_und_nachher(hass, home, freezer):
+    """Eingerichtete Anwesenheit, Urlaub, niemand da: abgesenkt → Besuch warm → wieder genauso abgesenkt."""
+    hub, ctrl, *_ = home
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"latitude": 53.5, "longitude": 10.0})
+    hub.config.update(residents=["person.b"], zone="zone.home")
+    hub.set_vacation(True)
+    lowered = ctrl.plan()
+    assert lowered[2] == "away_long" and lowered[1] < ctrl.comfort_temp
+    gid, _ = await _grant(hass, hub)
+    for end in ("leave", "expire"):
+        hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=2))
+        assert hub.stage == "guests" and ctrl.plan() == (True, ctrl.comfort_temp, "guest")
+        if end == "leave":
+            hub.end_visit(gid)
+        else:
+            freezer.tick(timedelta(hours=2, minutes=2))
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done()
+        assert ctrl.plan() == lowered and hub.vacation
+
+
+async def test_ausgeschalteter_raum_bleibt_aus(hass, home, trv):
+    hub, ctrl, *_ = home
+    await ctrl.async_set_hvac_on(False)
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=2))
+    await hass.async_block_till_done()
+    assert not ctrl.hvac_on and trv.is_off
+
+
+async def test_fortsetzen_gibt_dem_besuch_den_raum_zurueck(hass, home, freezer):
+    hub, ctrl, *_ = home
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=5))
+    freezer.tick(60)
+    await ctrl.async_set_target(18.5)
+    assert ctrl.plan()[2] == "manual"
+    await ctrl.async_resume_manual()
+    assert ctrl.plan()[2] == "guest"
+
+
+async def test_gesperrter_besuch_kommt_nach_absturz_nicht_wieder(hass, home):
+    hub, *_ = home
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=5))
+    stored = json.loads(json.dumps(hub._stored()["visits"]))
+    await guest.async_delete(hass, hub.entry.entry_id, gid)
+    hub._load_visits(stored)
+    assert not hub.active_visits()
+
+
+async def test_adresse_der_links(hass, home):
+    """Echte Auflösung: nur https von außen, sonst ehrlich „nur im WLAN“ oder gar kein Link."""
+    async def use(**urls):
+        await hass.config.async_update(**{"internal_url": None, "external_url": None, **urls})
+        return guest.address(hass)
+
+    assert await use(external_url="https://haus.example.org") == {"url": "https://haus.example.org", "source": "external"}
+    both = await use(external_url="http://haus.example.org:8123", internal_url="http://192.168.1.5:8123")
+    assert both == {"url": "http://192.168.1.5:8123", "source": "local"}  # nie unverschlüsselt über das Internet
+    only_http = await use(external_url="http://haus.example.org:8123")
+    assert "haus.example.org" not in str(only_http["url"])
+    with patch("homeassistant.helpers.network._get_cloud_url", return_value="https://abc.ui.nabu.casa"):
+        assert (await use(internal_url="http://192.168.1.5:8123"))["source"] == "cloud"
+    await guest.async_set_base(hass, " https://eigene.example.org:8443/ ")
+    assert guest.link_for(hass, "T") == {"url": f"https://eigene.example.org:8443{PAGE}#T", "local": False}
+    for bad in ("http://x.example", "https://", "javascript:alert(1)", "https://a:b@x.example", "https://x.example/pfad", "https://x.example/?a=1", "x.example", "https://x.example/#a", "https://" + "a" * 300):
+        with pytest.raises(ValueError):
+            await guest.async_set_base(hass, bad)
+    assert guest.address(hass)["source"] == "own"  # Fehleingabe ändert nichts
+    await guest.async_set_base(hass, "")
+    assert guest.address(hass)["source"] != "own"

@@ -27,7 +27,12 @@ class VisitMixin:
 
     def _load_visits(self, stored: Any) -> None:
         stored = stored if isinstance(stored, dict) else {}
-        self.visits = {k: t for k, v in (stored.get("until") or {}).items() if (t := parse_dt(v))}
+        from . import guest
+
+        # Nur Besuche mit bestehendem Zugang: nach einem Absturz kann hier noch ein gesperrter stehen
+        self.visits = {
+            k: t for k, v in (stored.get("until") or {}).items() if guest.exists(self.hass, k) and (t := parse_dt(v))
+        }
         self.visit_targets = {k: float(v) for k, v in (stored.get("targets") or {}).items()}
         self.visit_changed = {k: t for k, v in (stored.get("changed") or {}).items() if (t := parse_dt(v))}
 

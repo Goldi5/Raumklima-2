@@ -39,3 +39,17 @@ test("Alle sperren ab zwei offenen Links", () => {
   assert.ok(!card({ _guests: [{ ...g, id: "1" }] })._groupGuests().includes('data-guestdel="all"'));
   assert.ok(card({ _guests: [{ ...g, id: "1" }, { ...g, id: "2" }] })._groupGuests().includes('data-guestdel="all"'));
 });
+test("Ohne Adresse von außen steht ein Hinweis da", () => {
+  assert.ok(card({ _guestAddress: { url: "http://192.168.1.5:8123", source: "local" } })._groupGuests().includes("von außen noch nicht erreichbar"));
+  const ok = card({ _guestAddress: { url: "https://abc.ui.nabu.casa", source: "cloud" } })._groupGuests();
+  assert.ok(ok.includes("Nabu Casa") && !ok.includes("noch nicht erreichbar"));
+});
+test("Name und Link landen nicht in der Diagnose-Spur", async () => {
+  const { SheetMethods } = await import("../src/cards/settings/sheet.js");
+  const seen = [];
+  const c = card({ ...SheetMethods, _render() {}, _trace: (...a) => seen.push(JSON.stringify(a)) });
+  c._showGuestLink("Geheimname", { url: "https://x.example/api/raumklima/guest#SCHLUESSEL", local: false });
+  assert.equal(seen.length, 1);
+  assert.ok(!/Geheimname|SCHLUESSEL|x\.example/.test(seen.join()));
+  assert.ok(c._sheet.intro.includes("Geheimname"));
+});

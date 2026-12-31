@@ -32,7 +32,29 @@ async def ws_guest_list(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if hub is None:
         return
     await guest.async_prune(hass)
-    connection.send_result(msg["id"], {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS})
+    connection.send_result(
+        msg["id"],
+        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass)},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/guest/address",
+        vol.Optional("home"): vol.Any(None, str),
+        vol.Required("url"): vol.Any(None, str),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Eigene Adresse für die Links (gilt für alle Wohnungen, es ist dasselbe Home Assistant)."""
+    try:
+        await guest.async_set_base(hass, msg["url"])
+    except ValueError:
+        connection.send_error(msg["id"], "invalid", tr("Bitte eine Adresse wie https://zuhause.example.org eintragen, ohne Pfad"))
+        return
+    connection.send_result(msg["id"], {"address": guest.address(hass)})
 
 
 @websocket_api.websocket_command(
