@@ -17,6 +17,7 @@ nicht festgehalten, wann jemand die Seite öffnet; das Protokoll nennt keinen Na
 
 from __future__ import annotations
 
+import asyncio
 from collections import deque
 from datetime import datetime, time as dtime, timedelta
 import hashlib
@@ -48,6 +49,7 @@ MODE_VIEW = "view"
 MODE_CONTROL = "control"
 MODES = (MODE_VIEW, MODE_CONTROL)
 MAX_BODY = 512
+READ_TIMEOUT = 10
 # Bremse je Zugang: jede Änderung ist ein Funkbefehl an ein Batterie-Thermostat
 RATE_COUNT = 30
 RATE_WINDOW = 300.0
@@ -343,9 +345,15 @@ class GuestActionView(HomeAssistantView):
         gid, grant, hub = access
         if grant["mode"] != MODE_CONTROL:
             return _json({"error": "view_only"}, 403)
-        raw = await request.content.read(MAX_BODY + 1)
-        if len(raw) > MAX_BODY:
-            return _json({"error": "invalid"}, 400)
+        raw = b""
+        try:
+            async with asyncio.timeout(READ_TIMEOUT):
+                while chunk := await request.content.read(MAX_BODY + 1):
+                    raw += chunk
+                    if len(raw) > MAX_BODY:
+                        return _json({"error": "invalid"}, 400)
+        except TimeoutError:
+            return _json({"error": "invalid"}, 408)
         # Nach dem Warten auf den Inhalt noch einmal prüfen: der Zugang kann inzwischen gesperrt sein
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None or access[0] != gid:
