@@ -264,7 +264,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
     assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "outdoor", "tasks_on", "tasks", "rooms"}
-    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "window", "status", "next", "lowered", "target", "min", "max", "adjust"}
+    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "status", "next", "lowered", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
 
@@ -654,11 +654,11 @@ async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
     base = {"id", "name", "temperature", "window"}
     with patch("custom_components.raumklima.guest._room_status", return_value="lowered"):
         assert guest.list_grants(hass, hub.entry.entry_id)[0]["show"] == "medium"
-        assert set((await look())["rooms"][0]) == base | {"humidity"}
+        assert set((await look())["rooms"][0]) == base | {"humidity", "dryer"}
         little = await look("little")
         assert set(little["rooms"][0]) == base and little["outdoor"] is None
         full = (await look("all"))["rooms"][0]
-        assert full["status"] == "lowered" and set(full) == base | {"humidity", "status", "next", "target", "lowered"}
+        assert full["status"] == "lowered" and set(full) == base | {"humidity", "dryer", "status", "next", "target", "lowered"}
     with patch("custom_components.raumklima.guest._room_status", return_value="heating"):
         assert (await look("medium"))["rooms"][0]["status"] == "heating"
         assert "status" not in (await look("little"))["rooms"][0]

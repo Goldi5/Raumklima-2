@@ -480,6 +480,40 @@ async def test_dehumidifier_switches_at_humidity_limit(
         assert not ctrl.dehumidifier.active
 
 
+async def test_dehumidifier_last_run(hass: HomeAssistant, trv: FakeTrv, sensors, freezer) -> None:
+    """Letzter Lauf für die Gastseite: Steckdose an ohne Leistung zählt nicht, ein Neustart unterbricht nicht."""
+    _hub, room = await _setup(hass, dehumidifier_entity="switch.dehumidifier", dehumidifier_power="sensor.watt")
+    dry = room.runtime_data.dehumidifier
+
+    def tick(minutes: int, switch: str, watt: str) -> dict:
+        freezer.tick(timedelta(minutes=minutes))
+        hass.states.async_set("switch.dehumidifier", switch)
+        hass.states.async_set("sensor.watt", watt, {"unit_of_measurement": "W"})
+        dry.update()
+        return dry.run_info()
+
+    with patch.object(DehumidifierManager, "_command"):
+        first = tick(0, "off", "0")
+        assert first == {"on": False, "idle": False, "since": None, "last": None, "minutes": None}
+        begun = tick(1, "on", "180")["since"]
+        assert begun
+        # Neustart mitten im Lauf
+        again = DehumidifierManager(room.runtime_data)
+        again.load(dry.dump())
+        dry = again
+        assert tick(20, "unavailable", "unavailable") is None
+        assert tick(10, "on", "175")["since"] == begun
+        done = tick(30, "on", "0.1")  # Tank voll: Steckdose bleibt an
+        assert done["idle"] and not done["on"] and done["minutes"] == 60
+        assert tick(300, "off", "0")["minutes"] == 60
+        # Ein uralter Beginn wird nach langer Pause nicht weitergezählt
+        tick(1, "on", "180")
+        late = DehumidifierManager(room.runtime_data)
+        late.load(dry.dump())
+        dry = late
+        assert tick(3 * 24 * 60, "off", "0")["minutes"] == 60
+
+
 async def test_dehumidifier_uses_own_on_and_off_thresholds(
     hass: HomeAssistant, trv: FakeTrv, sensors, freezer
 ) -> None:

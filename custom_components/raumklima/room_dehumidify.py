@@ -29,6 +29,7 @@ from .const import (
 from .decision_log import CAT_DEVICE
 from .logic import to_float
 from .msg import tr
+from .shared import iso, parse_dt
 
 _LOGGER = logging.getLogger(f"{__package__}.dehumidifier")
 
@@ -37,6 +38,8 @@ MIN_ON = 10
 MIN_OFF = 10
 MAX_RUN = 180
 MANUAL_OVERRIDE_MIN = 120
+IDLE_WATT = 3.0  # darunter arbeitet das Gerät nicht, auch wenn die Steckdose an ist (Tank voll, eigener Fühler)
+RESUME_MAX = timedelta(hours=24)  # so alt darf ein vor dem Neustart begonnener Lauf höchstens sein
 UNAVAILABLE_STATES = {"unavailable", "unknown"}
 
 
@@ -60,6 +63,9 @@ class DehumidifierManager:
         self._runtime_s = 0.0
         self._energy_kwh = 0.0
         self._energy_last: float | None = None
+        # Tatsächlicher Lauf, nur zum Anzeigen – die Steuerung oben hängt nicht daran
+        self._run_since: datetime | None = None
+        self._last_run: tuple[datetime, datetime] | None = None
 
     @property
     def entity_id(self) -> str | None:
@@ -169,6 +175,38 @@ class DehumidifierManager:
         return self.available and self.state == "on"
 
     @property
+    def working(self) -> bool:
+        """Arbeitet er wirklich? Mit Leistungssensor zählt die Leistung, sonst der Schalter."""
+        return self.active and ((power := self.power) is None or power >= IDLE_WATT)
+
+    def _track_run(self, state: Any, now: datetime) -> None:
+        """Beginn und Ende des letzten Laufs merken; ein Neustart von Home Assistant unterbricht ihn nicht."""
+        if self._run_since is not None and now - self._run_since > RESUME_MAX and self._last_seen is None:
+            self._run_since = None
+        if self.working:
+            if self._run_since is None:
+                self._run_since = now if self.power is not None else min(now, state.last_changed)
+                self._save_stats()
+        elif self._run_since is not None:
+            end = min(now, state.last_changed) if state.state != "on" else now
+            self._last_run = (self._run_since, max(self._run_since, end))
+            self._run_since = None
+            self._save_stats()
+
+    def run_info(self) -> dict[str, Any] | None:
+        """Für die Gastseite: läuft seit … oder letzter Lauf mit Ende und Dauer."""
+        if not self.available:
+            return None
+        last = self._last_run
+        return {
+            "on": self.working,
+            "idle": self.active and not self.working,
+            "since": iso(self._run_since) if self.working else None,
+            "last": iso(last[1]) if last else None,
+            "minutes": round((last[1] - last[0]).total_seconds() / 60) if last else None,
+        }
+
+    @property
     def maxed(self) -> bool:
         """Zu lange ohne Besserung – Heizung darf wieder schützen."""
         return self._maxed
@@ -197,6 +235,7 @@ class DehumidifierManager:
             self._last_seen = None
             return
 
+        self._track_run(state, now)
         # Laufzeit und Starts zählen – auch bei manueller Bedienung.
         if state.state == "on" and self._on_since is None:
             recent = self._last_cmd_on and self._last_cmd_at and now - self._last_cmd_at < timedelta(minutes=5)
@@ -299,6 +338,8 @@ class DehumidifierManager:
             "runtime_s": round(self._runtime_s, 1),
             "energy_kwh": round(self._energy_kwh, 4),
             "energy_last": self._energy_last,
+            "run_since": iso(self._run_since),
+            "last_run": [iso(t) for t in self._last_run] if self._last_run else None,
         }
 
     def load(self, data: Any) -> None:
@@ -313,6 +354,9 @@ class DehumidifierManager:
             self._energy_kwh = max(0.0, float(data.get("energy_kwh") or 0.0))
             last = to_float(data.get("energy_last"))
             self._energy_last = last
+            self._run_since = parse_dt(data.get("run_since"))
+            start, end = (parse_dt(t) for t in data.get("last_run") or (None, None))
+            self._last_run = (start, end) if start and end else None
         except (TypeError, ValueError):
             return
 
@@ -373,6 +417,8 @@ class DehumidifierManager:
         self._manual_until = None
         self._maxed = False
         self._high_since = None
+        self._run_since = None
+        self._last_run = None
 
     def summary(self) -> dict[str, Any]:
         """Kompakter Zustand für Karte, Diagnose und Protokoll."""

@@ -4,6 +4,7 @@
 
 ### Neu
 - **Gast-Link noch einmal ansehen:** Beim Gast gibt es den Knopf „Link zeigen“ mit Link, QR-Code und Verschicken. Der Link liegt dafür in Home Assistant und damit auch in den Backups. Für Links aus älteren Versionen einmal „Neuer Link“ antippen.
+- **Entfeuchter auf der Gastseite:** Bei „mittel“ und „alles“ steht dort, seit wann er läuft oder wann und wie lange er zuletzt lief. Mit Leistungssensor erkennt Raumklima auch, wenn er eingeschaltet ist, aber nicht arbeitet.
 
 ### Behoben
 - **Raumnamen auf der Gastseite:** Lag noch ein gelöschter oder verschobener Raum im Speicher, stand der Name der Wohnung weiter vor jedem Raum. Dasselbe betraf den Bericht.

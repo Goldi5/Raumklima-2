@@ -418,6 +418,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         status = _room_status(room, hub, on, reason)
         if show != SHOW_LITTLE:
             item["humidity"] = room.current_humidity
+            item["dryer"] = room.dehumidifier.run_info()
         if show == SHOW_ALL or visiting or (show == SHOW_MEDIUM and status in ("heating", "window")):
             item["status"] = status
         if show == SHOW_ALL:

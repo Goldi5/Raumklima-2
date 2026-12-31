@@ -303,7 +303,7 @@ Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevo
 *Réglages → Personnes et présence → Accès invité*, saisissez un nom et une date de fin, puis touchez **Créer le lien**.
 Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, transmettez le lien ou le QR code.
 
-- L’invité ne voit que les pièces de ce logement : vous décidez de l’étendue. **Peu** montre la température et les fenêtres ouvertes, **moyen** ajoute l’humidité, la température extérieure et si le chauffage fonctionne, **tout** ajoute la consigne, le mode réduit et le prochain chauffage. Avec *tout*, on voit facilement si le logement est vide.
+- L’invité ne voit que les pièces de ce logement : vous décidez de l’étendue. **Peu** montre la température et les fenêtres ouvertes, **moyen** ajoute l’humidité, le déshumidificateur, la température extérieure et si le chauffage fonctionne, **tout** ajoute la consigne, le mode réduit et le prochain chauffage. Avec *tout*, on voit facilement si le logement est vide.
 - Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
 - Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
 - Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
