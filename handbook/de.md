@@ -307,9 +307,11 @@ Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekom
 QR-Code weiter.
 
 - Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Feuchte und offene Fenster.
-- Er wählt **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
-- Mit **Ich gehe** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
+- Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
+- Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
+- Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.
+- Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.
 - Mit **nur ansehen** kann der Gast nichts verstellen.
 
 :::tip

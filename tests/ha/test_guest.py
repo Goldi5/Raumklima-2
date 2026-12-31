@@ -433,3 +433,13 @@ async def test_adresse_der_links(hass, home):
     assert guest.address(hass)["source"] == "own"  # Fehleingabe ändert nichts
     await guest.async_set_base(hass, "")
     assert guest.address(hass)["source"] != "own"
+
+
+async def test_eigene_ueberschrift(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    until = dt_util.utcnow() + timedelta(days=2)
+    for title, shown in (("Bei uns am See", "Bei uns am See"), ("  ", hub.name)):
+        _gid, token = await guest.async_create(hass, hub.entry.entry_id, "Gast", "control", until, title)
+        assert (await (await client.get(DATA, headers=_head(token))).json())["home"] == shown
+    assert not hub.visits  # Öffnen allein heizt nichts

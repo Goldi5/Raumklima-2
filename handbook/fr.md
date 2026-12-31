@@ -304,9 +304,11 @@ Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevo
 Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, transmettez le lien ou le QR code.
 
 - L’invité ne voit que les pièces de ce logement : température, humidité et fenêtres ouvertes.
-- Il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
-- Avec **Je pars**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
+- Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
+- Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
+- Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
+- Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.
 - Avec **consultation seule**, l’invité ne peut rien modifier.
 
 :::tip

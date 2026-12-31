@@ -3,7 +3,8 @@
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
 ### Neu
-- **Gastzugang:** Unter Personen & Anwesenheit lässt sich ein Link für Nachbarn, Familie oder Feriengäste erzeugen, auch als QR-Code. Wer ihn öffnet, sieht nur die Räume dieser Wohnung und kann sie für 2 Stunden, bis zum Abend oder bis zum nächsten Tag warm stellen. Danach gilt wieder die normale Regelung, die eigenen Wunschtemperaturen bleiben unverändert. Ein Konto oder die App braucht der Gast nicht.
+- **Gastzugang:** Unter Personen & Anwesenheit lässt sich ein Link für Nachbarn, Familie oder Feriengäste erzeugen, auch als QR-Code. Wer ihn öffnet, sieht nur die Räume dieser Wohnung und kann sie auf Wunsch für 2 Stunden, bis zum Abend oder bis zum nächsten Tag warm stellen. Danach gilt wieder die normale Regelung, die eigenen Wunschtemperaturen bleiben unverändert. Ein Konto oder die App braucht der Gast nicht.
+- Die Überschrift der Gastseite ist je Link frei wählbar.
 - Jeder Link hat ein Ende (höchstens 92 Tage), lässt sich jederzeit einzeln oder zusammen mit allen anderen sperren und auf „nur ansehen“ stellen. Vor dem Anlegen zeigt eine Warnung, worauf man Zugriff gibt. Abgelaufene Zugänge werden samt Namen gelöscht. Für unterwegs braucht Home Assistant eine sichere Adresse von außen: Home Assistant Cloud (Nabu Casa) wird erkannt, eine eigene https-Adresse lässt sich eintragen.
 
 ## 2.0.6b2 – 2026-12-31

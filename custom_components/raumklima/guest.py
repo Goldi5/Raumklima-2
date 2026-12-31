@@ -116,7 +116,9 @@ async def async_prune(hass: HomeAssistant) -> None:
         await async_delete(hass, home, gid)  # prüft selbst, ob es ihn noch gibt
 
 
-async def async_create(hass: HomeAssistant, home: str, name: str, mode: str, until: datetime) -> tuple[str, str]:
+async def async_create(
+    hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = ""
+) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel) – der Schlüssel ist danach nicht mehr lesbar."""
     if mode not in MODES:
         raise ValueError("mode")
@@ -129,6 +131,7 @@ async def async_create(hass: HomeAssistant, home: str, name: str, mode: str, unt
     _grants(hass)[gid] = {
         "home": home,
         "name": name.strip()[:40],
+        "title": title.strip()[:40],  # Überschrift der Gastseite, leer = Name der Wohnung
         "mode": mode,
         "until": iso(until),
         "hash": _hash(token),
@@ -178,6 +181,7 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
         {
             "id": gid,
             "name": g["name"],
+            "title": g.get("title") or "",
             "mode": g["mode"],
             "until": g["until"],
             "visit_until": iso(visits.get(gid)),
@@ -313,7 +317,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         rooms.append(item)
     rooms.sort(key=lambda r: str(r["name"]).casefold())
     return {
-        "home": hub.name,
+        "home": grant.get("title") or hub.name,
         "name": grant["name"],
         "control": control,
         "until": grant["until"],

@@ -34,8 +34,8 @@ export const GuestSectionMethods = {
     const mode = this._guestMode || "control";
     const rows = list.map((g) => this._row(esc(g.name),
       `<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div>`,
-      [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }),
-        g.visit_until ? `<b>${t("gerade da, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · "))).join("");
+      [g.title ? `„${esc(g.title)}“` : "", g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }),
+        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · "))).join("");
     const ask = this._guestAsk;
     const stopAll = list.length > 1 ? this._row(t("Alle Zugänge"), `<button class="btn" data-guestdel="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Alle sperren")}</button>`, t("{n} Links sind offen", { n: list.length })) : "";
     // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
@@ -53,11 +53,17 @@ export const GuestSectionMethods = {
     const form = `<div class="guestnew"><b>${t("Neuer Gast-Link")}</b>
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
+      <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
       <div class="addrow"><div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${mode === v ? "on" : ""}" data-guestmode="${v}">${l}</button>`).join("")}</div>
       ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
-    const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Der Gast wählt, wie lange er bleibt: So lange wird es warm, danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
+    const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
     return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + hint);
+  },
+
+  _guestHomeName() {
+    const home = ((this._cfg && this._cfg.homes) || []).find((h) => h.entry_id === this._homeId());
+    return (home && home.name) || t("Name der Wohnung");
   },
 
   async _loadGuests() {
@@ -103,7 +109,7 @@ export const BindGuestMethods = {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), mode: this._guestMode || "control", until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", until: until.value };
       this._sig = null;
       this._render();
     });
@@ -120,7 +126,7 @@ export const BindGuestMethods = {
       const r = await ask({ type: "raumklima/guest/create", ...want });
       this._guestAsk = null;
       if (r) {
-        for (const id of ["guestName", "guestUntil"]) { const f = this.shadowRoot.getElementById(id); if (f) f.value = ""; }
+        for (const id of ["guestName", "guestTitle", "guestUntil"]) { const f = this.shadowRoot.getElementById(id); if (f) f.value = ""; }
         this._showGuestLink(want.name, r);
       }
       this._loadGuests();

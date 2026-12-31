@@ -62,6 +62,7 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
         vol.Required("type"): f"{DOMAIN}/guest/create",
         vol.Optional("home"): vol.Any(None, str),
         vol.Required("name"): vol.All(str, vol.Strip, vol.Length(min=1, max=40)),
+        vol.Optional("title", default=""): vol.All(str, vol.Strip, vol.Length(max=40)),
         vol.Required("mode"): vol.In(guest.MODES),
         vol.Required("until"): str,
     }
@@ -77,7 +78,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         if until is None:
             raise ValueError("until")
-        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until)
+        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"])
     except ValueError as err:
         text = (
             tr("Höchstens {n} Gastzugänge je Wohnung", n=guest.MAX_GRANTS)

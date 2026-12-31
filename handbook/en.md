@@ -305,9 +305,11 @@ For neighbours, family or holiday guests who should not get an account in Home A
 what you are giving access to. After you confirm, pass on the link or the QR code.
 
 - The guest sees only the rooms of this home: temperature, humidity and open windows.
-- They choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
-- With **I'm leaving**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
+- It heats only if they want it to. Someone who just drops by does not have to tap anything.
+- To heat, they choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
+- With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
 - If you set a room yourself in the meantime, your value applies.
+- You set the heading of the guest page for each link yourself. If left empty, it shows the name of the home.
 - With **view only** the guest cannot change anything.
 
 :::tip
