@@ -306,13 +306,14 @@ Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekom
 **Link erzeugen**. Raumklima zeigt dir zuerst, worauf du Zugriff gibst. Nach der Bestätigung gibst du den Link oder den
 QR-Code weiter.
 
-- Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Feuchte und offene Fenster.
+- Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Ziel, Feuchte, offene Fenster, ob geheizt wird und die nächste Heizzeit aus dem Zeitplan.
 - Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
 - Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.
 - Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.
-- Mit **nur ansehen** kann der Gast nichts verstellen.
+- Mit **nur ansehen** kann der Gast nichts verstellen. Den Modus kannst du jederzeit ändern, der verschickte Link bleibt gleich.
+- Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat.
 
 :::tip
 Der Link wird nur einmal angezeigt. Ist er weg, tippe auf **Neuer Link**, der alte gilt dann nicht mehr. **Sperren** beendet

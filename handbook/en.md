@@ -304,13 +304,14 @@ For neighbours, family or holiday guests who should not get an account in Home A
 *Settings → People & presence → Guest access* enter a name and an end date and tap **Create link**. Raumklima first shows
 what you are giving access to. After you confirm, pass on the link or the QR code.
 
-- The guest sees only the rooms of this home: temperature, humidity and open windows.
+- The guest sees only the rooms of this home: temperature, target, humidity, open windows, whether it is heating and the next heating time from the schedule.
 - It heats only if they want it to. Someone who just drops by does not have to tap anything.
 - To heat, they choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
 - With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
 - If you set a room yourself in the meantime, your value applies.
 - You set the heading of the guest page for each link yourself. If left empty, it shows the name of the home.
-- With **view only** the guest cannot change anything.
+- With **view only** the guest cannot change anything. You can change the mode at any time, the link you sent stays the same.
+- With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped.
 
 :::tip
 The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Revoke** ends the access

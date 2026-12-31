@@ -1,3 +1,15 @@
+## 2.0.6b4 – unveröffentlicht
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu am Gastzugang
+- **Mehr zu sehen:** Die Gastseite zeigt jetzt immer Ziel, Heizstatus, offene Fenster, Außentemperatur und die nächste Heizzeit aus dem Zeitplan.
+- **Modus nachträglich ändern:** „darf heizen“ und „nur ansehen“ lassen sich umstellen, der verschickte Link bleibt gleich.
+- **Störungen zeigen:** Auf Wunsch sieht der Gast, wo er helfen kann, zum Beispiel bei einem stummen Fühler oder einer leeren Batterie. Tippt er auf „Erledigt“, kommt eine Nachricht. In den Einstellungen steht, ob es geholfen hat.
+
+### Behoben
+- Der Hinweis unten auf der Gastseite sprach auch dann vom Heizen, wenn der Link nur zum Ansehen war.
+
 ## 2.0.6b3 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

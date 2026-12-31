@@ -21,10 +21,12 @@ button { font:inherit; font-weight:600; color:inherit; background:transparent; b
 button:focus-visible { outline:3px solid var(--cool); outline-offset:2px; }
 .stays button { border-color:var(--warm); color:var(--warm); }
 button:disabled { opacity:.45; cursor:default; }
+.task { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .task p { margin:2px 0 10px; } .task button { width:100%; } .task .ok { color:var(--cool); font-weight:600; margin-bottom:0; }
 .leave { width:100%; margin-top:14px; }
-.room { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
+.room { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:start; padding:14px 0; border-top:1px solid var(--line); }
 .room:first-child { border-top:0; padding-top:0; } .room:last-child { padding-bottom:0; }
 .room b { font-size:1.02rem; overflow-wrap:anywhere; } .now { font-size:1.45rem; font-variant-numeric:tabular-nums; }
+.warm { color:var(--warm); font-weight:600; } .room p { font-size:.92rem; }
 .open { color:var(--cool); font-weight:600; }
 .set { grid-column:1 / -1; display:flex; align-items:center; gap:10px; margin-top:8px; }
 .set button { width:52px; font-size:1.3rem; padding:0; } .set output { min-width:4.6em; text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
@@ -34,9 +36,10 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 </head>
 <body>
 <main>
-<header><h1 id="home">Raumklima</h1><p id="hello" class="mute"></p></header>
+<header><h1 id="home">Raumklima</h1><p id="hello" class="mute"></p><p id="out" class="mute"></p></header>
 <p id="note" role="status" aria-live="polite"></p>
 <section id="visit" class="box" hidden></section>
+<section id="tasks" class="box" hidden></section>
 <section id="rooms" class="box" hidden></section>
 <footer id="foot"></footer>
 </main>
@@ -46,23 +49,33 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 (() => {
   const T = {
     de: { hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Nur kurz da? Dann brauchst du nichts zu tun. Bleibst du länger, wähle, wie lange geheizt werden soll. Danach senkt die Wohnung von selbst wieder ab.", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", target: "Ziel {v}°", warmer: "{r}: wärmer", cooler: "{r}: kühler",
+      lowered: "abgesenkt", outside: "Draußen {v}°", next: "Nächste Heizzeit: {d}, {v}°", nextOff: "Zeitplan: {d}, {v}° (pausiert, solange niemand da ist)",
       heating: "heizt", ok: "warm genug", window: "Fenster offen, heizt nicht", season: "Heizpause, draußen ist es mild", off: "Heizung im Raum ist aus", auto: "läuft nach eigenem Programm", monitor: "nur Messwert", open: "Fenster offen", hum: "{v} % Feuchte",
       gone: "Dieser Link gilt nicht mehr. Bitte frag nach einem neuen.", net: "Keine Verbindung. Ich versuche es gleich noch einmal.", slow: "Das waren viele Änderungen. Bitte warte ein paar Minuten.", fail: "Das hat nicht geklappt.",
-      foot: "Diese Seite zeigt nur die Räume dieser Wohnung. Wer sie dir freigegeben hat, sieht, ob und bis wann du heizt. Wann du die Seite öffnest, wird nicht gespeichert." },
+      foot: "Diese Seite zeigt nur die Räume dieser Wohnung. Wann du sie öffnest, wird nicht gespeichert.", footHeat: "Wer sie dir freigegeben hat, sieht, ob und bis wann du heizt.", footTasks: "Tippst du auf „Erledigt“, wird das mitgeteilt.",
+      look: "Kannst du dir das ansehen?", lookWhy: "Hier meldet die Technik ein Problem. Nur wenn es dir passt.", done: "Erledigt", thanks: "Danke! Raumklima prüft, ob es wieder geht.",
+      t_battery: "Die Batterie ist fast leer: {d}. Bitte wechseln, wenn eine passende da ist.", t_sensor: "Der Temperaturfühler meldet sich nicht. Liegt er noch an seinem Platz? Bitte die Batterie wechseln.", t_trv: "Das Thermostat am Heizkörper meldet sich nicht. Bitte die Batterien wechseln.", t_window_sensor: "Der Fensterkontakt meldet sich nicht. Sitzt er noch fest? Bitte die Batterie wechseln.", t_window_open: "Das Fenster gilt seit über einem Tag als offen. Bitte schau, ob es zu ist." },
     en: { hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "Only dropping by? Then there is nothing to do. If you stay longer, choose how long to heat. After that the home turns itself down again.", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", target: "Target {v}°", warmer: "{r}: warmer", cooler: "{r}: cooler",
+      lowered: "turned down", outside: "Outside {v}°", next: "Next heating time: {d}, {v}°", nextOff: "Schedule: {d}, {v}° (paused while nobody is home)",
       heating: "heating", ok: "warm enough", window: "window open, not heating", season: "heating paused, it is mild outside", off: "heating is off in this room", auto: "runs its own programme", monitor: "reading only", open: "window open", hum: "{v} % humidity",
       gone: "This link is no longer valid. Please ask for a new one.", net: "No connection. Trying again shortly.", slow: "That was a lot of changes. Please wait a few minutes.", fail: "That did not work.",
-      foot: "This page shows only the rooms of this home. Whoever shared it can see whether and until when you are heating. When you open the page is not stored." },
+      foot: "This page shows only the rooms of this home. When you open it is not stored.", footHeat: "Whoever shared it can see whether and until when you are heating.", footTasks: "If you tap “Done”, that is passed on.",
+      look: "Could you take a look?", lookWhy: "The devices report a problem here. Only if it suits you.", done: "Done", thanks: "Thank you! Raumklima is checking whether it works again.",
+      t_battery: "The battery is almost empty: {d}. Please replace it if you have a matching one.", t_sensor: "The temperature sensor is not responding. Is it still in its place? Please replace the battery.", t_trv: "The thermostat on the radiator is not responding. Please replace the batteries.", t_window_sensor: "The window contact is not responding. Is it still attached? Please replace the battery.", t_window_open: "The window has been reported open for more than a day. Please check whether it is closed." },
     fr: { hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Vous ne faites que passer ? Alors il n'y a rien à faire. Si vous restez plus longtemps, choisissez la durée du chauffage. Ensuite, le logement repasse seul en mode réduit.", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", target: "Consigne {v}°", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
+      lowered: "réduit", outside: "Dehors {v}°", next: "Prochain chauffage : {d}, {v}°", nextOff: "Planning : {d}, {v}° (en pause tant que personne n'est là)",
       heating: "chauffe", ok: "assez chaud", window: "fenêtre ouverte, ne chauffe pas", season: "pause de chauffage, il fait doux dehors", off: "le chauffage de la pièce est éteint", auto: "suit son propre programme", monitor: "mesure seule", open: "fenêtre ouverte", hum: "{v} % d'humidité",
       gone: "Ce lien n'est plus valable. Demandez-en un nouveau.", net: "Pas de connexion. Nouvel essai dans un instant.", slow: "Beaucoup de changements. Attendez quelques minutes.", fail: "Cela n'a pas fonctionné.",
-      foot: "Cette page ne montre que les pièces de ce logement. La personne qui l'a partagée voit si vous chauffez et jusqu'à quand. L'ouverture de la page n'est pas enregistrée." },
+      foot: "Cette page ne montre que les pièces de ce logement. Son ouverture n'est pas enregistrée.", footHeat: "La personne qui l'a partagée voit si vous chauffez et jusqu'à quand.", footTasks: "Si vous touchez « Fait », c'est transmis.",
+      look: "Pouvez-vous y jeter un œil ?", lookWhy: "Les appareils signalent ici un problème. Seulement si cela vous convient.", done: "Fait", thanks: "Merci ! Raumklima vérifie si cela refonctionne.",
+      t_battery: "La pile est presque vide : {d}. Remplacez-la si vous en avez une qui convient.", t_sensor: "Le capteur de température ne répond plus. Est-il toujours à sa place ? Remplacez la pile.", t_trv: "Le thermostat du radiateur ne répond plus. Remplacez les piles.", t_window_sensor: "Le contact de fenêtre ne répond plus. Est-il bien fixé ? Remplacez la pile.", t_window_open: "La fenêtre est signalée ouverte depuis plus d'un jour. Vérifiez si elle est fermée." },
   };
   const lang = ["de", "fr"].find((l) => (navigator.language || "").toLowerCase().startsWith(l)) || "en";
   document.documentElement.lang = lang;
   const t = (k, v = {}) => T[lang][k].replace(/\{(\w)\}/g, (_m, x) => v[x] ?? "");
   const num = (v, d = 1) => (v == null ? "–" : new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v));
   const when = (iso, clock) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", ...(clock ? { hour: "2-digit", minute: "2-digit" } : {}) }).format(new Date(iso));
+  const soon = (iso) => new Intl.DateTimeFormat(lang, { ...(new Date(iso).toDateString() === new Date().toDateString() ? {} : { weekday: "short" }), hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   const $ = (id) => document.getElementById(id);
   // Nur textContent, nie HTML: Raum- und Gastnamen sind fremder Text
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -78,7 +91,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       headers: { "X-Raumklima-Guest": key(), ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    if (r.status === 404) { dead = true; $("visit").hidden = $("rooms").hidden = true; $("hello").textContent = ""; $("foot").textContent = ""; $("note").textContent = t("gone"); return; }
+    if (r.status === 404) { dead = true; $("visit").hidden = $("rooms").hidden = $("tasks").hidden = true; $("hello").textContent = $("out").textContent = ""; $("foot").textContent = ""; $("note").textContent = t("gone"); return; }
     if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
     const next = await r.json();
     // Noch nicht gesendete Eingaben nicht durch die Antwort überschreiben
@@ -96,7 +109,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
   async function run(body) {
     if (dead) return;
     busy = true;
-    document.querySelectorAll("#visit button").forEach((b) => { b.disabled = true; });
+    document.querySelectorAll("#visit button, #tasks button").forEach((b) => { b.disabled = true; });
     try { await call(body); } catch (e) { if (state) draw(); $("note").textContent = t(e.status === 429 ? "slow" : e.status ? "fail" : "net"); }
     busy = false;
   }
@@ -114,8 +127,16 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     const s = state, focus = document.activeElement && document.activeElement.dataset.f;
     document.title = s.home;
     $("home").textContent = s.home;
+    $("out").textContent = s.outdoor == null ? "" : t("outside", { v: num(s.outdoor) });
     $("hello").textContent = `${t("hello", { n: s.name })}. ${t("valid", { d: when(new Date(new Date(s.until) - 1000), false) })}`;
-    $("foot").textContent = t("foot");
+    $("foot").textContent = [t("foot"), s.control ? t("footHeat") : "", s.tasks.length ? t("footTasks") : ""].filter(Boolean).join(" ");
+    const k = $("tasks");
+    k.hidden = !s.tasks.length;
+    k.replaceChildren(el("h2", t("look")), el("p", t("lookWhy"), "mute"), ...s.tasks.map((x) => {
+      const box = el("div", null, "task");
+      box.append(el("b", x.room), el("p", t(`t_${x.type}`, { d: x.device })), x.done ? el("p", t("thanks"), "ok") : btn(t("done"), () => act({ action: "done", task: x.id })));
+      return box;
+    }));
     const v = $("visit");
     v.hidden = !s.control && !s.visit_until;
     if (s.visit_until) {
@@ -131,17 +152,18 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     list.replaceChildren(...s.rooms.map((r) => {
       const box = el("div", null, "room"), left = el("div");
       left.append(el("b", r.name));
-      const info = [r.humidity == null ? "" : t("hum", { v: num(r.humidity, 0) }), r.status ? t(r.status) : ""].filter(Boolean).join(", ");
-      const line = el("p", info, "mute");
-      if (r.window && r.status !== "window") { if (info) line.append(", "); line.append(el("span", t("open"), "open")); }
-      left.append(line);
+      const more = [r.target != null && !r.adjust ? t("target", { v: num(r.target) }) : "", r.humidity == null ? "" : t("hum", { v: num(r.humidity, 0) })].filter(Boolean).join(", ");
+      left.append(el("p", t(r.status), r.status === "heating" ? "warm" : r.status === "window" ? "open" : "mute"));
+      if (r.window && r.status !== "window") left.append(el("p", t("open"), "open"));
+      if (more) left.append(el("p", more, "mute"));
+      if (r.next) left.append(el("p", t(r.next.paused ? "nextOff" : "next", { d: soon(r.next.at), v: num(r.next.target) }), "mute"));
       box.append(left, el("span", `${num(r.temperature)}°`, "now"));
       if (r.adjust && r.status !== "off" && r.status !== "auto") {
         const set = el("div", null, "set");
         const mk = (d, label, sign) => { const b = btn(sign, () => step(r, d)); b.setAttribute("aria-label", t(label, { r: r.name })); b.dataset.f = r.id + label; b.disabled = d > 0 ? r.target >= r.max : r.target <= r.min; return b; };
         set.append(mk(-0.5, "cooler", "−"), el("output", t("target", { v: num(r.target) })), mk(0.5, "warmer", "+"));
         box.append(set);
-      } else if (r.target != null) line.append(`, ${t("target", { v: num(r.target) })}`);
+      }
       return box;
     }));
     if (focus) document.querySelectorAll("[data-f]").forEach((b) => { if (b.dataset.f === focus) b.focus(); });

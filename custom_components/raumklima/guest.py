@@ -36,8 +36,11 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from yarl import URL
 
-from .const import DOMAIN
-from .room_const import REASON_MANUAL
+from . import guest_tasks
+from .const import DOMAIN, KIND_HEALTH
+from .msg import tr
+from .planning import AWAY_STAGES
+from .room_const import REASON_EMPTY, REASON_MANUAL, REASON_SCHEDULE_FALLBACK, REASON_SEASON, REASON_SLEEP
 from .shared import iso, parse_dt
 
 STORAGE_KEY = f"{DOMAIN}.guests"
@@ -63,6 +66,8 @@ _KEY = "guest_grants"
 _STORE = "guest_store"
 _PAGE = "guest_page"
 _BASE = "guest_base"
+# Gründe, aus denen ein Raum bewusst kühler ist
+LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
 
 
@@ -121,7 +126,7 @@ async def async_prune(hass: HomeAssistant) -> None:
 
 
 async def async_create(
-    hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = ""
+    hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel) – der Schlüssel ist danach nicht mehr lesbar."""
     if mode not in MODES:
@@ -137,6 +142,7 @@ async def async_create(
         "name": name.strip()[:40],
         "title": title.strip()[:40],  # Überschrift der Gastseite, leer = Name der Wohnung
         "mode": mode,
+        "tasks": tasks,  # Störungen zeigen, bei denen der Gast helfen kann
         "until": iso(until),
         "hash": _hash(token),
     }
@@ -153,6 +159,23 @@ async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
     grant["hash"] = _hash(token)
     await _save(hass)
     return token
+
+
+async def async_update(
+    hass: HomeAssistant, home: str, gid: str, mode: str | None = None, tasks: bool | None = None
+) -> bool:
+    """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home or _expired(grant) or mode not in (None, *MODES):
+        return False
+    if mode is not None:
+        grant["mode"] = mode
+        if mode == MODE_VIEW and (hub := _hub(hass, home)) is not None:
+            hub.end_visit(gid)  # nicht weiterheizen, was der Gast nicht mehr beenden darf
+    if tasks is not None:
+        grant["tasks"] = tasks
+    await _save(hass)
+    return True
 
 
 async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
@@ -189,6 +212,8 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "mode": g["mode"],
             "until": g["until"],
             "visit_until": iso(visits.get(gid)),
+            "tasks": bool(g.get("tasks")),
+            "done": guest_tasks.done_list(g, hub),
         }
         for gid, g in _grants(hass).items()
         if g["home"] == home and not _expired(g)
@@ -282,7 +307,8 @@ def visit_end(kind: str, grant_until: datetime) -> datetime:
     return min(dt_util.as_utc(end), grant_until)
 
 
-def _room_status(room: Any, hub: Any) -> str:
+def _room_status(room: Any, hub: Any, on: bool, reason: str) -> str:
+    """Zustand in einem Wort – dieselbe Rangfolge, in der man es wissen will."""
     if room.monitor:
         return "monitor"
     if room.hvac_auto:
@@ -291,9 +317,21 @@ def _room_status(room: Any, hub: Any) -> str:
         return "off"
     if room.window_open or room.paused:
         return "window"
-    if not hub.heating_allowed:
+    if reason == REASON_SEASON:
         return "season"
-    return "heating" if str(room.hvac_action or "") == "heating" else "ok"
+    if on and str(room.hvac_action or "") == "heating":
+        return "heating"
+    return "lowered" if reason in LOWERED else "ok"
+
+
+def _next_window(room: Any, hub: Any, eid: str) -> dict[str, Any] | None:
+    """Nächste Heizzeit laut Zeitplan. ``paused``: sie gilt gerade nicht, weil niemand da ist."""
+    if room.monitor or not room.hvac_on or room.hvac_auto:
+        return None
+    nxt = room.next_plan_window(dt_util.now())
+    if nxt is None or nxt[1] is None:
+        return None
+    return {"at": iso(nxt[0]), "target": float(nxt[1]), "paused": hub.stage_for_room(eid) in AWAY_STAGES}
 
 
 def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
@@ -302,22 +340,22 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
     control = grant["mode"] == MODE_CONTROL
     rooms = []
     for eid, room in hub.rooms.items():
+        on, planned, reason = room.peek_plan()
         item: dict[str, Any] = {
             "id": eid,
             "name": room.name,
             "temperature": room.room_temperature,
             "humidity": room.current_humidity,
             "window": bool(room.window_open),
+            "status": _room_status(room, hub, on, reason),
+            "next": _next_window(room, hub, eid),
         }
-        # Ziel und Zustand erst während des Besuchs: sonst stünde da, ob die Wohnung abgesenkt ist
-        if until is not None:
-            item["status"] = _room_status(room, hub)
-            if not room.monitor and hub.visit_applies(eid):
+        if not room.monitor and room.hvac_on and not room.hvac_auto:
+            item["target"] = planned if on else None
+            if until is not None and hub.visit_applies(eid):
                 low, high = room.guest_limits()
-                _on, planned, reason = room.peek_plan()
                 # Hat ein Bewohner danach gestellt, gilt sein Wert – dann auch den anzeigen
-                target = planned if reason == REASON_MANUAL else room.guest_target()
-                item.update(target=target, min=low, max=high, adjust=control)
+                item.update(target=planned if reason == REASON_MANUAL else room.guest_target(), min=low, max=high, adjust=control)
         rooms.append(item)
     rooms.sort(key=lambda r: str(r["name"]).casefold())
     return {
@@ -326,6 +364,10 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "control": control,
         "until": grant["until"],
         "visit_until": iso(until),
+        "outdoor": hub.outdoor_temp(),
+        "tasks": [
+            {**task, "done": guest_tasks.is_done(grant, task["id"])} for task in guest_tasks.open_tasks(hub)
+        ] if grant.get("tasks") else [],
         "rooms": rooms,
     }
 
@@ -390,9 +432,7 @@ class GuestActionView(HomeAssistantView):
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None:
             return _gone()
-        gid, grant, hub = access
-        if grant["mode"] != MODE_CONTROL:
-            return _json({"error": "view_only"}, 403)
+        gid = access[0]
         raw = b""
         try:
             async with asyncio.timeout(READ_TIMEOUT):
@@ -406,6 +446,7 @@ class GuestActionView(HomeAssistantView):
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None or access[0] != gid:
             return _gone()
+        _gid, grant, hub = access
         try:
             body = json.loads(raw)
         except (ValueError, RecursionError):
@@ -415,6 +456,10 @@ class GuestActionView(HomeAssistantView):
         if not _allowed(gid):
             return _json({"error": "slow_down"}, 429)
         action = body.get("action")
+        if action == "done":
+            return await self._done(request.app["hass"], gid, grant, hub, body.get("task"))
+        if grant["mode"] != MODE_CONTROL:
+            return _json({"error": "view_only"}, 403)
         if action == "arrive" and body.get("for") in ("hours", "evening", "morning"):
             hub.start_visit(gid, visit_end(body["for"], parse_dt(grant["until"])))
         elif action == "leave":
@@ -434,6 +479,31 @@ class GuestActionView(HomeAssistantView):
             hub.set_visit_target(eid, round(float(value) * 2) / 2)
         else:
             return _json({"error": "invalid"}, 400)
+        return _json(payload(gid, grant, hub))
+
+    async def _done(self, hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, tid: Any) -> web.Response:
+        """Gast meldet eine Störung als erledigt: merken und den Bewohnern sagen."""
+        if not grant.get("tasks"):
+            return _json({"error": "view_only"}, 403)
+        task = next((t for t in guest_tasks.open_tasks(hub) if t["id"] == tid), None)
+        if task is None:
+            return _json(payload(gid, grant, hub))  # inzwischen behoben
+        if not guest_tasks.is_done(grant, task["id"]):
+            guest_tasks.mark_done(grant, task)
+            await _save(hass)
+            what = {
+                guest_tasks.BATTERY: tr("Batterie {name}", name=task["device"]),
+                guest_tasks.SENSOR: tr("Temperaturfühler"),
+                guest_tasks.TRV: tr("Thermostat"),
+                guest_tasks.WINDOW_SENSOR: tr("Fensterkontakt"),
+                guest_tasks.WINDOW_OPEN: tr("Fenster offen"),
+            }[task["type"]]
+            hub.notify(
+                KIND_HEALTH,
+                tr("🔧 {room}: vom Gast erledigt", room=task["room"]),
+                tr("{what} – über den Gast-Link gemeldet. Ob es geholfen hat, zeigt Raumklima unter Gastzugang.", what=what),
+                speak=False,
+            )
         return _json(payload(gid, grant, hub))
 
 

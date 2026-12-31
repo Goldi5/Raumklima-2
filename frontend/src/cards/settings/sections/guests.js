@@ -32,10 +32,14 @@ export const GuestSectionMethods = {
     const list = this._guests || [];
     const max = this._guestMaxDays || 92;
     const mode = this._guestMode || "control";
+    const segs = (cur, attr) => `<div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div>`;
+    const tech = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Störungen zeigen")}</button>`;
+    const kinds = { battery: "Batterie", sensor: "Temperaturfühler", trv: "Thermostat", window_sensor: "Fensterkontakt", window_open: "Fenster offen" };
+    const done = (g) => (g.done || []).map((d) => `<br><ha-icon class="gdone" icon="${d.fixed ? "mdi:check-circle-outline" : "mdi:progress-clock"}"></ha-icon>${esc(d.room)}, ${t(kinds[d.type] || "Störung")}${d.device ? ` (${esc(d.device)})` : ""}: ${t("vom Gast erledigt, {d}", { d: rkGuestDate(d.at, true) })} · ${d.fixed ? t("geht wieder") : t("Störung besteht noch")}`).join("");
     const rows = list.map((g) => this._row(esc(g.name),
-      `<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div>`,
-      [g.title ? `„${esc(g.title)}“` : "", g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }),
-        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · "))).join("");
+      `<div class="gctl">${segs(g.mode, (v) => `data-guestset="${esc(g.id)}" data-gmode="${v}"`)}${tech(g.tasks, `data-guesttasks="${esc(g.id)}" data-on="${g.tasks ? 1 : ""}"`)}<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div></div>`,
+      [g.title ? `„${esc(g.title)}“` : "", t("gültig bis {d}", { d: rkGuestDate(g.until) }),
+        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · ") + done(g))).join("");
     const ask = this._guestAsk;
     const stopAll = list.length > 1 ? this._row(t("Alle Zugänge"), `<button class="btn" data-guestdel="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Alle sperren")}</button>`, t("{n} Links sind offen", { n: list.length })) : "";
     // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
@@ -54,11 +58,12 @@ export const GuestSectionMethods = {
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
-      <div class="addrow"><div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${mode === v ? "on" : ""}" data-guestmode="${v}">${l}</button>`).join("")}</div>
+      <div class="addrow">${segs(mode, (v) => `data-guestmode="${v}"`)}${tech(this._guestTasks, "data-guesttasksnew")}
       ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
+    const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + hint);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + techHint + hint);
   },
 
   _guestHomeName() {
@@ -93,7 +98,8 @@ export const GuestSectionMethods = {
 
   // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
   _armed(el, text) {
-    const id = el.dataset.guestdel ? `d${el.dataset.guestdel}` : `r${el.dataset.guestrenew}`;
+    const d = el.dataset;
+    const id = d.guestdel ? `d${d.guestdel}` : d.guestset ? `m${d.guestset}` : `r${d.guestrenew}`;
     if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
     this._guestArm = { id, at: Date.now() };
     this._flash(text);
@@ -105,11 +111,19 @@ export const BindGuestMethods = {
   _bindGuests(on) {
     const ask = (msg) => this._hass.callWS({ ...msg, ...this._homeMsg() }).catch((e) => { this._flash(t("Fehler: {e}", { e: e.message || e })); return null; });
     on("click", "[data-guestmode]", (el) => () => { this._guestMode = el.dataset.guestmode; this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guesttasksnew]", () => () => { this._guestTasks = !this._guestTasks; this._guestAsk = null; this._sig = null; this._render(); });
+    const update = async (guest, changes) => { if (await ask({ type: "raumklima/guest/update", guest, ...changes })) this._flash(t("Gespeichert")); this._loadGuests(); };
+    on("click", "[data-guesttasks]", (el) => () => update(el.dataset.guesttasks, { tasks: !el.dataset.on }));
+    on("click", "[data-guestset]", (el) => () => {
+      if (el.classList.contains("on")) return;
+      if (el.dataset.gmode === "control" && !this._armed(el, t("Der Gast darf dann heizen – nochmal tippen"))) return;
+      update(el.dataset.guestset, { mode: el.dataset.gmode });
+    });
     on("click", "[data-guestadd]", () => () => {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, until: until.value };
       this._sig = null;
       this._render();
     });
