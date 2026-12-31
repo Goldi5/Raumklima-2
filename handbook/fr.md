@@ -312,7 +312,7 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
 - Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.
 - Avec **consultation seule**, l’invité ne peut rien modifier. Vous pouvez changer de mode à tout moment, le lien envoyé reste le même.
-- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent.
+- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent. Si un appareil ne répond plus, la pièce l’indique aussitôt ; après 15 minutes, la page demande à l’invité d’aller voir.
 
 :::tip
 **Afficher le lien** montre à nouveau le lien et le code QR à tout moment. **Nouveau lien** le remplace ; l’ancien ne fonctionne alors plus. Le lien est pour cela enregistré dans Home Assistant, donc aussi dans vos sauvegardes.

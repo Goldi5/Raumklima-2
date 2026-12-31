@@ -313,7 +313,7 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - If you set a room yourself in the meantime, your value applies.
 - You set the heading of the guest page for each link yourself. If left empty, it shows the name of the home.
 - With **view only** the guest cannot change anything. You can change the mode at any time, the link you sent stays the same.
-- With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped. If nothing is wrong, the guest page says that all devices are working.
+- With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped. If nothing is wrong, the guest page says that all devices are working. If a device stops responding, the room shows it at once, and after 15 minutes the page asks the guest to have a look.
 
 :::tip
 **Show link** displays the link and QR code again at any time. **New link** replaces it; the old one then stops working. For this, the link is stored in Home Assistant and therefore in your backups. **Block** closes the access

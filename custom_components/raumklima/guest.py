@@ -405,6 +405,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
     control = grant["mode"] == MODE_CONTROL
     show = grant.get("show") or SHOW_MEDIUM
     names = hub.insights.short_names()  # „Bad“ statt „Ferienwohnung Bad“: die Wohnung steht schon oben
+    silent = guest_tasks.silent_rooms(hub)
     rooms = []
     for eid, room in hub.rooms.items():
         on, planned, reason = room.peek_plan()
@@ -413,6 +414,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             "name": names.get(eid) or room.name,
             "temperature": room.room_temperature,
             "window": bool(room.window_open),
+            "silent": silent.get(eid, []),
         }
         # Während der Gast selbst heizt, sieht er, was seine Knöpfe bewirken
         visiting = hub.visit_covers(eid, gid)

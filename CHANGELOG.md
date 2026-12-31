@@ -1,3 +1,10 @@
+## 2.0.6b11 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Gastseite meldete „Die Technik läuft“, obwohl ein Fühler fehlte:** Ein stummer Fühler galt erst nach einer Stunde als Störung, und jeder Neustart begann die Stunde von vorn. Jetzt steht sofort im Raum, dass er sich nicht meldet, und nach 15 Minuten bittet die Seite den Gast nachzusehen. Dasselbe gilt für Thermostate und Fensterkontakte.
+
 ## 2.0.6b10 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
