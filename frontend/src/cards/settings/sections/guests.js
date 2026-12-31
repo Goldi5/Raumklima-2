@@ -72,7 +72,8 @@ export const GuestSectionMethods = {
         ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}</div>`)}</div>
         ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
         <small>${done(g).replace(/^<br>/, "")}${seen(g).replace(/^<br>/, "")}</small>
-        <div class="chips gacts">${g.blocked ? "" : `<button class="btn" data-guestrenew="${id}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button>`}
+        ${g.blocked || g.shown ? "" : `<small>${t("Dieser Link stammt aus einer älteren Version und lässt sich nicht mehr anzeigen. Mit „Neuer Link“ geht es wieder.")}</small>`}
+        <div class="chips gacts">${g.blocked || !g.shown ? "" : `<button class="btn" data-guestlink="${id}" data-gname="${esc(g.name)}" style="--c:var(--rk-ok)"><ha-icon icon="mdi:qrcode"></ha-icon>${t("Link zeigen")}</button>`}${g.blocked ? "" : `<button class="btn" data-guestrenew="${id}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("Neuer Link")}</button>`}
           <button class="btn" data-guestblock="${id}" data-on="${g.blocked ? 1 : ""}" style="--c:${g.blocked ? "var(--rk-ok)" : "var(--rk-warn)"}"><ha-icon icon="${g.blocked ? "mdi:lock-open-variant-outline" : "mdi:lock-outline"}"></ha-icon>${g.blocked ? t("Freigeben") : t("Sperren")}</button>
           <button class="btn" data-guestdel="${id}" style="--c:var(--rk-bad, #c0392b)"><ha-icon icon="mdi:delete-outline"></ha-icon>${t("Löschen")}</button></div></div>`;
       return `<div class="gcard ${open ? "on" : ""} ${g.blocked ? "off" : ""}"><button class="ghead" data-guestopen="${id}" aria-expanded="${open}"><span><b>${esc(g.name)}</b> ${state}<small>${facts}</small></span><ha-icon icon="${open ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon></button>${body}</div>`;
@@ -130,7 +131,7 @@ export const GuestSectionMethods = {
     this._openSheet({
       title: t("Gast-Link"), // ohne Namen: der Titel landet in der Diagnose-Spur
       intro: `${t("Für {n}.", { n: name })} ` + (r.local ? `${t("Achtung: Dieser Link geht nur im WLAN zu Hause und ist nicht verschlüsselt, weil Home Assistant keine sichere Adresse von außen hat.")} ` : "")
-        + t("Jetzt teilen oder kopieren: aus Sicherheitsgründen wird er nur dieses eine Mal angezeigt."),
+        + t("Wer ihn hat, kann ihn nutzen. Du findest ihn später beim Gast unter „Link zeigen“."),
       text: r.url,
       link: r.url,
       send: rkGuestSend(name, r.url, until),
@@ -194,11 +195,16 @@ export const BindGuestMethods = {
       }
       this._loadGuests();
     });
+    const lastDay = (id) => { const g = (this._guests || []).find((x) => x.id === id); return g && new Date(new Date(g.until) - 1000).toISOString(); };
+    on("click", "[data-guestlink]", (el) => async () => {
+      const r = await ask({ type: "raumklima/guest/link", guest: el.dataset.guestlink });
+      if (r) this._showGuestLink(el.dataset.gname, r, lastDay(el.dataset.guestlink));
+    });
     on("click", "[data-guestrenew]", (el) => async () => {
       if (!this._armed(el, t("Alter Link wird ungültig – nochmal tippen"))) return;
       const r = await ask({ type: "raumklima/guest/renew", guest: el.dataset.guestrenew });
-      const g = (this._guests || []).find((x) => x.id === el.dataset.guestrenew);
-      if (r) this._showGuestLink(el.dataset.gname, r, g && new Date(new Date(g.until) - 1000).toISOString());
+      if (r) this._showGuestLink(el.dataset.gname, r, lastDay(el.dataset.guestrenew));
+      this._loadGuests();
     });
     on("click", "[data-guestopen]", (el) => () => { this._guestOpen = this._guestOpen === el.dataset.guestopen ? null : el.dataset.guestopen; this._sig = null; this._render(); });
     on("click", "[data-guesthelp]", () => () => { this._guestHelp = !this._guestHelp; this._sig = null; this._render(); });

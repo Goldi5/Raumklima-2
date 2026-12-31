@@ -1,3 +1,13 @@
+## 2.0.6b6 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Gast-Link noch einmal ansehen:** Beim Gast gibt es den Knopf „Link zeigen“ mit Link, QR-Code und Verschicken. Der Link liegt dafür in Home Assistant und damit auch in den Backups. Für Links aus älteren Versionen einmal „Neuer Link“ antippen.
+
+### Behoben
+- **Raumnamen auf der Gastseite:** Lag noch ein gelöschter oder verschobener Raum im Speicher, stand der Name der Wohnung weiter vor jedem Raum. Dasselbe betraf den Bericht.
+
 ## 2.0.6b5 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

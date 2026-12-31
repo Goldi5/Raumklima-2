@@ -316,7 +316,7 @@ QR-Code weiter.
 - Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft.
 
 :::tip
-Der Link wird nur einmal angezeigt. Ist er weg, tippe auf **Neuer Link**, der alte gilt dann nicht mehr. **Sperren** schließt
+Unter **Link zeigen** siehst du Link und QR-Code jederzeit wieder. **Neuer Link** ersetzt ihn, der alte gilt dann nicht mehr. Der Link liegt dafür in Home Assistant und damit auch in deinen Backups. **Sperren** schließt
 den Zugang sofort, mit **Freigeben** gilt derselbe Link wieder. **Löschen** entfernt den Gast endgültig. Tippe dafür zuerst auf seinen Namen. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen. Nabu Casa erkennt Raumklima selbst. Nutzt du etwas anderes, trage deine https-Adresse unter *Adresse für die Links* ein.
 Soll im Link nicht deine Nabu-Casa-Adresse stehen, trage dort eine eigene Domain ein, die auf dein Home Assistant zeigt.
 :::

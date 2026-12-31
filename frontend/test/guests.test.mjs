@@ -47,6 +47,8 @@ test("Schalter erst nach dem Aufklappen, Sperren und Löschen getrennt", () => {
   assert.ok(shut.includes('data-guestopen="1"') && !shut.includes("data-guestdel") && !shut.includes("data-guestset"));
   const open = card({ _guests: [g], _guestOpen: "1" })._groupGuests();
   for (const k of ["guestblock", "guestdel", "guestset", "guestshow", "guestrenew"]) assert.ok(open.includes(`data-${k}="1"`), k);
+  assert.ok(!open.includes("data-guestlink") && open.includes("älteren Version"));
+  assert.ok(card({ _guests: [{ ...g, shown: true }], _guestOpen: "1" })._groupGuests().includes('data-guestlink="1"'));
   const off = card({ _guests: [{ ...g, blocked: true }], _guestOpen: "1" })._groupGuests();
   assert.ok(off.includes("Freigeben") && off.includes("gesperrt") && !off.includes("data-guestrenew"));
 });

@@ -10,7 +10,15 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .ws_common import _installed_version  # noqa: F401 – für Tests und Diagnose
-from .ws_guest import ws_guest_address, ws_guest_create, ws_guest_delete, ws_guest_list, ws_guest_renew, ws_guest_update
+from .ws_guest import (
+    ws_guest_address,
+    ws_guest_create,
+    ws_guest_delete,
+    ws_guest_link,
+    ws_guest_list,
+    ws_guest_renew,
+    ws_guest_update,
+)
 from .ws_hub import (
     ws_config,
     ws_dashboards,
@@ -55,7 +63,7 @@ from .ws_room import (
     ws_room_window_set,
 )
 
-HANDLERS = (ws_config, ws_hub_update, ws_dashboards, ws_layout_get, ws_layout_save, ws_room_update, ws_room_schedules, ws_room_reset, ws_room_resume, ws_room_party, ws_room_window_closed, ws_room_window_set, ws_room_create, ws_room_delete, ws_notify_test, ws_mail_test, ws_light_test, ws_hub_action, ws_boost, ws_self_test, ws_room_template_save, ws_room_template_apply, ws_room_template_delete, ws_report, ws_report_export, ws_energy, ws_energy_suggest, ws_pdf_list, ws_pdf_create, ws_log, ws_log_subscribe, ws_home_create, ws_diagnostics, ws_export_link, ws_trace, ws_trace_list, ws_room_why, ws_guest_list, ws_guest_create, ws_guest_renew, ws_guest_delete, ws_guest_address, ws_guest_update)
+HANDLERS = (ws_config, ws_hub_update, ws_dashboards, ws_layout_get, ws_layout_save, ws_room_update, ws_room_schedules, ws_room_reset, ws_room_resume, ws_room_party, ws_room_window_closed, ws_room_window_set, ws_room_create, ws_room_delete, ws_notify_test, ws_mail_test, ws_light_test, ws_hub_action, ws_boost, ws_self_test, ws_room_template_save, ws_room_template_apply, ws_room_template_delete, ws_report, ws_report_export, ws_energy, ws_energy_suggest, ws_pdf_list, ws_pdf_create, ws_log, ws_log_subscribe, ws_home_create, ws_diagnostics, ws_export_link, ws_trace, ws_trace_list, ws_room_why, ws_guest_list, ws_guest_create, ws_guest_renew, ws_guest_delete, ws_guest_address, ws_guest_update, ws_guest_link)
 
 
 @callback

@@ -5,7 +5,9 @@ für die Dauer eines Besuchs warm stellen. Er gibt keine Anmeldung bei Home Assi
 Token und keine Entitäts-Kennungen heraus.
 
 Sicherheit:
-- Schlüssel mit 128 Bit Zufall, gespeichert wird nur sein SHA-256 (steht so auch in Sicherungen).
+- Schlüssel mit 128 Bit Zufall. Er liegt in der privaten Ablage dieser Integration (nur für den Besitzer
+  lesbar, wie die Anmeldungen von Home Assistant selbst), damit ein Administrator den Link noch einmal
+  ansehen kann. Liste, Diagnose und Protokoll enthalten ihn nie; verglichen wird sein SHA-256.
 - Er steht im Link hinter „#“: Browser schicken diesen Teil nie mit, er landet also weder in
   Zugriffsprotokollen noch in der Link-Vorschau von Messengern. Die Seite sendet ihn als Kopfzeile.
 - Abrufen ändert nie etwas an der Heizung, Aktionen gehen nur per POST und sind gebremst.
@@ -144,7 +146,7 @@ async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
     show: str = SHOW_MEDIUM, log: bool = False,
 ) -> tuple[str, str]:
-    """Zugang anlegen. Liefert (Kennung, Schlüssel) – der Schlüssel ist danach nicht mehr lesbar."""
+    """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
         raise ValueError("mode")
     now = dt_util.utcnow()
@@ -163,6 +165,7 @@ async def async_create(
         "tasks": tasks,  # Störungen zeigen, bei denen der Gast helfen kann
         "until": iso(until),
         "hash": _hash(token),
+        "key": token,
         "created": iso(now),
     }
     await _save(hass)
@@ -176,8 +179,17 @@ async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
         return None
     token = secrets.token_urlsafe(TOKEN_BYTES)
     grant["hash"] = _hash(token)
+    grant["key"] = token
     await _save(hass)
     return token
+
+
+def key_of(hass: HomeAssistant, home: str, gid: str) -> str | None:
+    """Schlüssel zum erneuten Anzeigen; Zugänge von vor 2.0.6b6 haben keinen gespeicherten."""
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home or grant.get("blocked") or _expired(grant):
+        return None
+    return grant.get("key")
 
 
 async def async_update(
@@ -246,6 +258,7 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "visit_until": iso(visits.get(gid)),
             "show": g.get("show") or SHOW_MEDIUM,
             "blocked": bool(g.get("blocked")),
+            "shown": bool(g.get("key")),  # Link lässt sich noch einmal anzeigen
             "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
             "log": bool(g.get("log")),

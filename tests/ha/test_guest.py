@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 import json
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
@@ -273,7 +274,9 @@ async def test_schluessel_steht_nirgends(hass, home, hass_storage):
     gid, token = await _grant(hass, hub)
     hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=1))
     assert guest.STORAGE_KEY in hass_storage
-    for text in (json.dumps(hass_storage, default=str), json.dumps(guest.list_grants(hass, hub.entry.entry_id)), json.dumps(hub.diagnostics(), default=str)):
+    # Zum erneuten Anzeigen liegt er nur in der eigenen, privaten Ablage
+    elsewhere = {k: v for k, v in hass_storage.items() if k != guest.STORAGE_KEY}
+    for text in (json.dumps(elsewhere, default=str), json.dumps(guest.list_grants(hass, hub.entry.entry_id)), json.dumps(hub.diagnostics(), default=str)):
         assert token not in text
     assert guest._grants(hass)[gid]["hash"] not in json.dumps(guest.list_grants(hass, hub.entry.entry_id))
     assert "Gast" not in [e.get("why") for e in hub.log.entries]
@@ -377,6 +380,43 @@ async def test_sperren_ist_umkehrbar(hass, home, hass_client_no_auth, hass_ws_cl
     await block(gid, False)
     assert (await client.get(DATA, headers=_head(token))).status == 200
     assert ctrl.plan()[2] != "guest"
+
+
+async def test_link_noch_einmal_zeigen(hass, home, hass_ws_client, hass_read_only_access_token):
+    hub, _ctrl, other, _foreign = home
+    await hass.config.async_update(external_url="https://haus.example.org")
+    gid, token = await _grant(hass, hub)
+    ws = await hass_ws_client(hass)
+
+    async def show(which=hub):
+        await ws.send_json_auto_id({"type": "raumklima/guest/link", "home": which.entry.entry_id, "guest": gid})
+        return await ws.receive_json()
+
+    assert (await show())["result"]["url"] == f"https://haus.example.org/api/rk#{token}"
+    assert (await show(other))["error"]["code"] == "not_found"  # nur in der eigenen Wohnung
+    fresh = await guest.async_renew(hass, hub.entry.entry_id, gid)
+    assert (await show())["result"]["url"].endswith(fresh)
+    await guest.async_update(hass, hub.entry.entry_id, gid, blocked=True)
+    assert (await show())["error"]["code"] == "not_found"
+    await guest.async_update(hass, hub.entry.entry_id, gid, blocked=False)
+    guest._grants(hass)[gid].pop("key")  # Zugang aus einer älteren Version
+    assert not guest.list_grants(hass, hub.entry.entry_id)[0]["shown"]
+    assert (await show())["error"]["code"] == "not_found"
+    reader = await hass_ws_client(hass, hass_read_only_access_token)
+    await reader.send_json_auto_id({"type": "raumklima/guest/link", "guest": gid})
+    assert (await reader.receive_json())["error"]["code"] == "unauthorized"
+
+
+async def test_raumnamen_ohne_wohnung(hass, home):
+    """Ein gelöschter Raum mit anderem Namen im Speicher darf die Kürzung nicht verhindern."""
+    hub, ctrl, *_ = home
+    other = SimpleNamespace(name="Ferienwohnung Küche")
+    rooms = {**hub.rooms, "x": other}
+    with patch.object(ctrl, "name", "Ferienwohnung Bad"), patch.object(type(hub), "rooms", rooms):
+        hub.insights.data["rooms"]["weg"] = {}
+        hub.insights.data.setdefault("names", {})["weg"] = "Altes Büro"
+        short = hub.insights.short_names()
+    assert (short[ctrl.entry.entry_id], short["x"], short["weg"]) == ("Bad", "Küche", "Altes Büro")
 
 
 async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_no_auth):

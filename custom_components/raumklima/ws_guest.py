@@ -138,6 +138,23 @@ async def ws_guest_renew(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 @websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/guest/link", vol.Optional("home"): vol.Any(None, str), vol.Required("guest"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Bestehenden Link noch einmal zeigen, ohne ihn zu ändern."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    token = guest.key_of(hass, hub.entry.entry_id, msg["guest"])
+    if token is None:
+        connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
+        return
+    connection.send_result(msg["id"], {"id": msg["guest"], **guest.link_for(hass, token)})
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/guest/delete", vol.Optional("home"): vol.Any(None, str), vol.Required("guest"): str}
 )
 @websocket_api.require_admin

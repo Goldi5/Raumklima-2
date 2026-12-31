@@ -252,12 +252,16 @@ class Insights(EnergyInsightsMixin):
 
     # ------------------------------------------------------------ Bericht
     def short_names(self) -> dict[str, str]:
-        """entry_id → kurzer Raumname (gemeinsames Präfix entfernt)."""
+        """entry_id → kurzer Raumname (gemeinsames Präfix entfernt).
+
+        Das Präfix zählt nur über die jetzigen Räume: Ein gelöschter oder verschobener Raum mit
+        anderem Namen steht noch im Speicher und hätte die Kürzung für alle verhindert.
+        """
         names = self.data.get("names", {})
         current = {eid: r.name for eid, r in self.hub.rooms.items()}
-        full = {eid: current.get(eid) or names.get(eid, eid) for eid in {*self.data["rooms"], *current}}
-        short = shorten_names(list(full.values()))
-        return {eid: short[n] for eid, n in full.items()}
+        short = shorten_names(list(current.values()))
+        gone = {eid: names.get(eid, eid) for eid in self.data["rooms"]}
+        return {**gone, **{eid: short[n] for eid, n in current.items()}}
 
     def rooms_by_name(self) -> dict[str, dict[str, dict[str, float]]]:
         """Nur Räume, die es **jetzt** gibt.
