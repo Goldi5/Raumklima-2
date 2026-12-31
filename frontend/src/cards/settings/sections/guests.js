@@ -67,9 +67,9 @@ export const GuestSectionMethods = {
       const state = g.blocked ? `<em class="gbad">${t("gesperrt")}</em>` : g.visit_until ? `<em class="gwarm">${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</em>` : "";
       const facts = [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }), g.log && (g.seen || []).length ? t("zuletzt da {d}", { d: rkGuestStamp(g.seen[0].at) }) : ""].filter(Boolean).join(" · ");
       const body = !open ? "" : `<div class="gbody">
-        ${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
+        <div class="gopts">${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
         ${line(t("Sieht"), show(g.show || "medium", (v) => `data-guestshow="${id}" data-show="${v}"`))}
-        ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}</div>`)}
+        ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}</div>`)}</div>
         ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
         <small>${done(g).replace(/^<br>/, "")}${seen(g).replace(/^<br>/, "")}</small>
         <div class="chips gacts">${g.blocked ? "" : `<button class="btn" data-guestrenew="${id}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button>`}
@@ -96,9 +96,9 @@ export const GuestSectionMethods = {
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
-      ${line(t("Darf"), segs(mode, (v) => `data-guestmode="${v}"`))}
+      <div class="gopts">${line(t("Darf"), segs(mode, (v) => `data-guestmode="${v}"`))}
       ${line(t("Sieht"), show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`))}
-      ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}</div>`)}
+      ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}</div>`)}</div>
       ${this._guestAsk ? "" : `<div class="chips gacts"><button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button></div>`}${warn}</div>`;
     const showHint = `<div class="hint">${t("<b>Wenig:</b> Temperatur und offene Fenster. <b>Mittel:</b> dazu Feuchte, Außentemperatur und ob gerade geheizt wird. <b>Alles:</b> dazu Ziel, „abgesenkt“ und die nächste Heizzeit. An „Alles“ erkennt man leicht, ob die Wohnung leer steht.")}</div>`;
     const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
