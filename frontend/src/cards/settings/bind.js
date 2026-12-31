@@ -12,6 +12,7 @@ import { BindHubMethods } from "./bind_hub.js";
 import { BindNotifyMethods } from "./bind_notify.js";
 import { BindEnergyMethods } from "./bind_energy.js";
 import { BindGuestMethods } from "./sections/guests.js";
+import { BindBatteryMethods } from "./sections/batteries.js";
 
 export const BindMethods = {
   // Ein Listener je Ereignistyp an der Schatten-Wurzel. Er läuft vom Ziel nach außen (wie das
@@ -118,5 +119,6 @@ export const BindMethods = {
     BindNotifyMethods._bindNotify.call(this, k);
     BindEnergyMethods._bindEnergy.call(this, k);
     BindGuestMethods._bindGuests.call(this, on);
+    BindBatteryMethods._bindBatteries.call(this, on);
   },
 };

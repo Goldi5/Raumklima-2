@@ -6,6 +6,7 @@ import { RK_GROUP_META, RK_IMPLICIT, RK_LAYOUT_COLORS, RK_GROUP_ORDER, RK_FACADE
 import { HomeSectionMethods } from "./settings/sections/home.js";
 import { PresenceSectionMethods } from "./settings/sections/presence.js";
 import { GuestSectionMethods } from "./settings/sections/guests.js";
+import { BatterySectionMethods } from "./settings/sections/batteries.js";
 import { HeatingSectionMethods } from "./settings/sections/heating.js";
 import { EnergySectionMethods } from "./settings/sections/energy.js";
 import { NotifySectionMethods } from "./settings/sections/notify.js";
@@ -741,4 +742,4 @@ export class RaumklimaSettingsCard extends HTMLElement {
 }
 
 // Methoden aus den Teildateien (settings/*.js) an die Klasse hängen
-Object.assign(RaumklimaSettingsCard.prototype, SheetMethods, GeneralMethods, LayoutMethods, ScheduleMethods, RoomMethods, RoomOverviewMethods, LearnMethods, BindMethods, HomeSectionMethods, PresenceSectionMethods, GuestSectionMethods, HeatingSectionMethods, EnergySectionMethods, NotifySectionMethods, SystemSectionMethods, OnboardingMethods);
+Object.assign(RaumklimaSettingsCard.prototype, SheetMethods, GeneralMethods, LayoutMethods, ScheduleMethods, RoomMethods, RoomOverviewMethods, LearnMethods, BindMethods, HomeSectionMethods, PresenceSectionMethods, GuestSectionMethods, HeatingSectionMethods, EnergySectionMethods, NotifySectionMethods, SystemSectionMethods, BatterySectionMethods, OnboardingMethods);

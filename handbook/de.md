@@ -317,7 +317,7 @@ QR-Code weiter.
 - In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
 - Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
 - **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Sie geht an alle, die Gesundheits-Meldungen bekommen.
-- **Ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast da ist. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
+- **Ich bin da, ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast in der Wohnung ist. Raumklima weiß das nur, weil er darauf tippt. Die Seite zu öffnen löst sie nicht aus. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
 - **Geräte festhalten** zeigt beim Gast, auf welchen Geräten der Link geöffnet wurde, zum Beispiel „iPhone, Safari“, wie oft und wann zuletzt. Mit **Neues Gerät** unter *Meldet* bekommst du eine Nachricht, sobald ein weiteres dazukommt. So merkst du, ob der Link weitergegeben wurde. Ein anderer Browser auf demselben Handy zählt als neues Gerät.
 - Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
 - Steht im Raum ein Entfeuchter, schaltet der Gast ihn dort ein und aus. Das gilt 2 Stunden, danach regelt wieder die Feuchte.
@@ -327,6 +327,10 @@ QR-Code weiter.
 - Mit **nur ansehen** kann der Gast nichts verstellen. Den Modus kannst du jederzeit ändern, der verschickte Link bleibt gleich.
 - Kann der Gast eine Störung nicht beheben, tippt er auf **Geht gerade nicht** und schreibt dazu, was fehlt. Du bekommst es aufs Handy. Geht ein Gerät nach **Erledigt** wieder, liest er das auf seiner Seite.
 - Unter **Wo liegen die Geräte?** beschreibst du je Raum, wo Fühler und Kontakte liegen und welche Batterie hineingehört. Der Gast liest es, sobald dort etwas ausfällt.
+- Der Gast kann die Seite auf den **Startbildschirm** legen, eine Anleitung steht hinter dem Fragezeichen. Auf dem iPhone zählt sie in der Geräteliste als eigenes Gerät („iPhone, Startbildschirm“).
+- Heizt ein Raum, liest der Gast, wann er ungefähr **warm** ist, sobald Raumklima die Aufheizzeit gelernt hat. In der letzten halben Stunde kann er um **2 Stunden** verlängern. Rät Raumklima zum **Lüften**, steht es auch auf seiner Seite.
+- Auf Nachrichten **antwortest** du direkt beim Gast. Er bekommt keine Meldung aufs Handy, sondern liest es, wenn er seine Seite öffnet.
+- **Zusammenfassung** unter *Meldet* schickt nach dem Heizen eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt „Heizen aus“.
 - Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft. Meldet sich ein Gerät nicht, steht es sofort im Raum, nach 15 Minuten bittet die Seite ihn nachzusehen.
 
 :::tip
@@ -339,6 +343,11 @@ Wer den Link hat, kann ihn benutzen. An andere Geräte in Home Assistant kommt m
 92 Tage und wird danach samt Namen gelöscht. Wann jemand die Seite öffnet, wird nur gespeichert, wenn du
 beim Gast **Zugriffe festhalten** einschaltest. Dann siehst du die letzten 30 Tage, und der Gast liest auf seiner Seite einen Hinweis darauf. Bei Vermietung informiere
 deine Gäste darüber und sperre den Link nach der Abreise. Für dauerhafte Mieter ist der Zugang nicht gedacht.
+
+### Batterien einkaufen
+
+*Einstellungen → System & Diagnose → Batterien* zeigt aus allen Wohnungen, welche Geräte schwach sind, bald leer werden, sich nicht melden
+oder immer wieder ausfallen. Trage einmal je Gerät den Typ ein, zum Beispiel „2× AAA“. Unter **Einkaufen** steht dann, was du brauchst.
 
 ## Heizpause im Frühling und Herbst
 

@@ -315,7 +315,7 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - At level *everything* there is a chart of the last 24 hours for each room.
 - A short tour starts the first time the page is opened. The question mark brings it back, along with everything to read.
 - **Notifies** sets when you get a message: heating on, heating off, dehumidifier or page opened. It goes to everyone who receives health alerts.
-- **No heating** is for short visits: the heating stays as it is and you get a message that the guest is there. It comes at most every twelve hours and does not depend on *Notifies*.
+- **I am here, no heating** is for short visits: the heating stays as it is and you get a message that the guest is in the home. Raumklima only knows because they tapped it. Opening the page does not trigger it. It comes at most every twelve hours and does not depend on *Notifies*.
 - **Record devices** shows which devices opened the link, for example “iPhone, Safari”, how often and when last. With **New device** under *Notifies* you get a message as soon as another one appears. That tells you if the link was passed on. A different browser on the same phone counts as a new device.
 - Under **Note on the guest page** you leave the guest a note, for example where the batteries are. You can change **Valid from** and **Valid until** later; the link stays the same.
 - If a room has a dehumidifier, the guest can switch it on and off there. That lasts 2 hours, then humidity takes over again.
@@ -325,6 +325,10 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - With **view only** the guest cannot change anything. You can change the mode at any time, the link you sent stays the same.
 - If the guest cannot fix a problem, they tap **Not possible now** and write what is missing. You get it on your phone. If a device works again after **Done**, the guest page says so.
 - Under **Where are the devices?** you describe for each room where sensors and contacts are and which battery they take. The guest reads it as soon as something fails there.
+- The guest can put the page on their **home screen**; the question mark explains how. On an iPhone it counts as a separate device in the list (“iPhone, home screen”).
+- While a room heats, the guest reads roughly when it will be **warm**, once Raumklima has learned the heat-up time. In the last half hour they can extend by **2 hours**. If Raumklima suggests **airing**, their page shows it too.
+- You **reply** to messages right next to the guest. They get no notification but read it when they open their page.
+- **Summary** under *Notifies* sends a message after heating with the duration, open windows and what the guest has done. It replaces “Heating off”.
 - With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped. If nothing is wrong, the guest page says that all devices are working. If a device stops responding, the room shows it at once, and after 15 minutes the page asks the guest to have a look.
 
 :::tip
@@ -338,6 +342,11 @@ Anyone who has the link can use it. It gives no access to other devices in Home 
 92 days and is then deleted along with the name. When someone opens the page is stored only if you turn on
 **Record access** for that guest. You then see the last 30 days, and the guest finds a note about it on their page. If you rent out, inform your
 guests and revoke the link after they leave. It is not meant for permanent tenants.
+
+### Buying batteries
+
+*Settings → System & diagnostics → Batteries* shows, across all homes, which devices are weak, soon empty, not responding
+or keep dropping out. Enter the type once per device, for example “2× AAA”. **To buy** then lists what you need.
 
 ## Heating pause in spring and autumn
 

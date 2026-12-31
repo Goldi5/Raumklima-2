@@ -31,6 +31,7 @@ class VisitMixin:
         self.visits: dict[str, datetime] = {}  # Zugang → Ende (UTC)
         self.visit_plans: dict[str, tuple[datetime, datetime]] = {}  # Zugang → (Ankunft, warm bis)
         self.visit_rooms: dict[str, list[str]] = {}  # Zugang → nur diese Räume; fehlt er, gilt die ganze Wohnung
+        self.visit_since: dict[str, datetime] = {}  # Zugang → Beginn, für die Zusammenfassung
         self.visit_targets: dict[str, float] = {}  # Raum → Temperatur des Gastes
         self.visit_changed: dict[str, datetime] = {}  # Raum ("" = alle) → zuletzt vom Gast gestellt
 
@@ -42,6 +43,7 @@ class VisitMixin:
         self.visits = {
             k: t for k, v in (stored.get("until") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))
         }
+        self.visit_since = {k: t for k, v in (stored.get("since") or {}).items() if k in self.visits and (t := parse_dt(v))}
         self.visit_rooms = {k: list(v) for k, v in (stored.get("rooms") or {}).items() if k in self.visits}
         self.visit_plans = {
             k: (at, until)
@@ -54,6 +56,7 @@ class VisitMixin:
     def _dump_visits(self) -> dict[str, Any]:
         return {
             "until": {k: iso(v) for k, v in self.visits.items()},
+            "since": {k: iso(v) for k, v in self.visit_since.items()},
             "plans": {k: [iso(at), iso(until)] for k, (at, until) in self.visit_plans.items()},
             "rooms": {k: list(v) for k, v in self.visit_rooms.items()},
             "targets": dict(self.visit_targets),
@@ -145,6 +148,7 @@ class VisitMixin:
                 self.visit_changed.clear()
             self.visit_rooms[gid] = []
             self.visits[gid] = until
+            self.visit_since[gid] = dt_util.utcnow()
             self.log.add(
                 CAT_PRESENCE,
                 tr("Gastzugang: Besuch bis {t}", t=dt_util.as_local(until).strftime("%d.%m. %H:%M")),
@@ -157,7 +161,22 @@ class VisitMixin:
         self.set_visit_target(entry_id, value)
         return new
 
+    def extend_visit(self, gid: str, until: datetime) -> bool:
+        """Laufenden Besuch verlängern; welche Räume er heizt, bleibt gleich."""
+        if gid not in self.active_visits():
+            return False
+        self.visits[gid] = max(self.visits[gid], until)
+        self.log.add(
+            CAT_PRESENCE,
+            tr("Gastzugang: Besuch bis {t}", t=dt_util.as_local(self.visits[gid]).strftime("%d.%m. %H:%M")),
+            tr("über den Gast-Link verlängert"),
+        )
+        self._visits_changed()
+        return True
+
     def start_visit(self, gid: str, until: datetime) -> None:
+        if gid not in self.active_visits():
+            self.visit_since[gid] = dt_util.utcnow()
         if not self.active_visits():
             self.visit_targets.clear()
             self.visit_changed.clear()
@@ -177,6 +196,7 @@ class VisitMixin:
         if plans:
             self.cancel_plan(gid)
         self.visit_rooms.pop(gid, None)
+        self.visit_since.pop(gid, None)
         if self.visits.pop(gid, None) is not None:
             self._visit_over()
 
@@ -191,6 +211,7 @@ class VisitMixin:
                 guest.visit_expired(self.hass, gid, self)
             self.visits = active
             self.visit_rooms = {k: v for k, v in self.visit_rooms.items() if k in active}
+            self.visit_since = {k: v for k, v in self.visit_since.items() if k in active}
             self._visit_over()
         if guest.has_expired(self.hass):
             self.hass.async_create_task(guest.async_prune(self.hass))

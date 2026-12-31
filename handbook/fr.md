@@ -314,7 +314,7 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Au niveau *tout*, une courbe des dernières 24 heures s’affiche par pièce.
 - Une courte visite guidée démarre à la première ouverture. Le point d’interrogation permet de la relancer et de tout relire.
 - **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Il va à tous ceux qui reçoivent les alertes Santé.
-- **Sans chauffer** convient aux courtes visites : le chauffage reste tel quel et vous recevez un message indiquant que l’invité est là, au plus toutes les douze heures et indépendamment de *Signale*.
+- **Je suis là, sans chauffer** convient aux courtes visites : le chauffage reste tel quel et vous recevez un message indiquant que l’invité est dans le logement, au plus toutes les douze heures et indépendamment de *Signale*. Raumklima ne le sait que parce qu’il l’a touché ; ouvrir la page ne suffit pas.
 - **Enregistrer les appareils** montre quels appareils ont ouvert le lien, par exemple « iPhone, Safari », combien de fois et quand pour la dernière fois. Avec **Nouvel appareil** sous *Signale*, vous recevez un message dès qu’un autre s’ajoute. Vous savez ainsi si le lien a été transmis. Un autre navigateur sur le même téléphone compte comme un nouvel appareil.
 - Sous **Note sur la page invité**, laissez un mot à l’invité, par exemple où sont les piles. **Valable à partir du** et **Valable jusqu'au** peuvent être modifiés plus tard ; le lien reste le même.
 - Si une pièce a un déshumidificateur, l’invité peut l’y allumer et l’éteindre. Cela dure 2 heures, puis l’humidité reprend la main.
@@ -324,6 +324,10 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Avec **consultation seule**, l’invité ne peut rien modifier. Vous pouvez changer de mode à tout moment, le lien envoyé reste le même.
 - Si l’invité ne peut pas régler un problème, il touche **Pas possible** et écrit ce qui manque. Vous le recevez sur votre téléphone. Si un appareil fonctionne à nouveau après **Fait**, il le lit sur sa page.
 - Sous **Où sont les appareils ?**, décrivez pour chaque pièce où se trouvent capteurs et contacts et quelle pile il faut. L’invité le lit dès qu’un appareil y tombe en panne.
+- L’invité peut ajouter la page à l’**écran d’accueil** ; le point d’interrogation explique comment. Sur iPhone, elle compte comme un appareil distinct (« iPhone, écran d’accueil »).
+- Quand une pièce chauffe, l’invité lit vers quelle heure elle sera **chaude**, dès que Raumklima connaît le temps de chauffe. Dans la dernière demi-heure, il peut prolonger de **2 heures**. Si Raumklima conseille d’**aérer**, sa page l’affiche aussi.
+- Vous **répondez** aux messages directement chez l’invité. Il ne reçoit pas de notification mais le lit en ouvrant sa page.
+- **Résumé** sous *Signale* envoie après le chauffage un message avec la durée, les fenêtres ouvertes et ce que l’invité a fait. Il remplace « Chauffage arrêté ».
 - Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent. Si un appareil ne répond plus, la pièce l’indique aussitôt ; après 15 minutes, la page demande à l’invité d’aller voir.
 
 :::tip
@@ -338,6 +342,11 @@ Toute personne qui a le lien peut l’utiliser. Il ne donne accès à aucun autr
 au plus 92 jours, puis il est supprimé avec le nom. L’ouverture de la page n’est enregistrée que si vous activez
 **Enregistrer les accès** pour cet invité. Vous voyez alors les 30 derniers jours, et l’invité en est informé sur sa page. En cas de location, informez
 vos hôtes et révoquez le lien après leur départ. Il n’est pas prévu pour des locataires permanents.
+
+### Acheter des piles
+
+*Réglages → Système et diagnostic → Piles* montre, pour tous les logements, quels appareils sont faibles, bientôt vides, muets
+ou décrochent sans cesse. Indiquez une fois le type par appareil, par exemple « 2× AAA ». **À acheter** liste alors ce qu’il faut.
 
 ## Pause de chauffage au printemps et en automne
 

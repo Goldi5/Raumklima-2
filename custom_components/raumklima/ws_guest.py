@@ -100,6 +100,27 @@ async def ws_guest_hint(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/guest/reply",
+        vol.Optional("home"): vol.Any(None, str),
+        vol.Required("guest"): str,
+        vol.Required("text"): vol.All(str, vol.Length(min=1, max=guest.guest_events.TEXT_MAX)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_reply(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Dem Gast antworten; er liest es auf seiner Seite."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    if not await guest.async_reply(hass, hub.entry.entry_id, msg["guest"], msg["text"]):
+        connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
+        return
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/guest/create",
         vol.Optional("home"): vol.Any(None, str),
         vol.Required("name"): vol.All(str, vol.Strip, vol.Length(min=1, max=40)),

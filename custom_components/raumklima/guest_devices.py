@@ -23,7 +23,7 @@ HEADER = "X-Raumklima-Device"
 PUSH = "device"
 MAX_DEVICES = 20
 NEW_PER_HOUR = 6  # wer den Link hat, könnte sich sonst beliebig viele Geräte ausdenken
-_ID = re.compile(r"([0-9a-f]{32})(t?)")  # „t“: Bildschirm zum Antippen
+_ID = re.compile(r"([0-9a-f]{32})(t?)(a?)")  # „t“: Bildschirm zum Antippen, „a“: vom Startbildschirm geöffnet
 _BROWSERS = (
     ("edge", ("Edg/", "EdgA/", "EdgiOS/")),
     ("samsung", ("SamsungBrowser/",)),
@@ -89,7 +89,7 @@ def record(gid: str, grant: dict[str, Any], raw: str | None, agent: str) -> tupl
     fresh.append(now)
     _SEEN[(gid, did)] = now
     device = {
-        "id": did, "kind": kind_of(agent, bool(match[2])), "browser": browser_of(agent),
+        "id": did, "kind": kind_of(agent, bool(match[2])), "browser": "home" if match[3] else browser_of(agent),
         "first": stamp.isoformat(), "last": stamp.isoformat(), "count": 1,
     }
     oldest = (stamp - timedelta(days=LOG_DAYS)).isoformat()
@@ -110,5 +110,5 @@ def label(device: dict[str, Any]) -> str:
         "iphone": "iPhone", "ipad": "iPad", "phone": tr("Android-Handy"), "tablet": tr("Android-Tablet"),
         "windows": tr("Windows-PC"), "mac": "Mac", "linux": tr("Linux-PC"),
     }.get(device["kind"]) or tr("unbekanntes Gerät")
-    browser = {"edge": "Edge", "samsung": "Samsung Internet", "opera": "Opera", "firefox": "Firefox", "chrome": "Chrome", "safari": "Safari"}.get(device["browser"])
+    browser = {"home": tr("Startbildschirm"), "edge": "Edge", "samsung": "Samsung Internet", "opera": "Opera", "firefox": "Firefox", "chrome": "Chrome", "safari": "Safari"}.get(device["browser"])
     return f"{kind}, {browser}" if browser else kind

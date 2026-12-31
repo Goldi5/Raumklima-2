@@ -42,7 +42,7 @@ export function rkQrSvg(text) {
   return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${esc(t("QR-Code zum Gast-Link"))}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#000" d="${path}"/></svg>`;
 }
 
-const GUEST_PUSH = ["heat", "stop", "dryer", "open"];
+const GUEST_PUSH = ["heat", "stop", "dryer", "open", "summary"];
 const TOUR_KEY = "raumklima-guest-admin-tour";
 // Merken je Browser. Geht das nicht (privates Fenster), kommt die Einladung eben wieder.
 export function rkTourSeen(set) {
@@ -85,13 +85,13 @@ export const GuestSectionMethods = {
     const writeChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Nachricht schreiben")}</button>`;
     const trackChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Geräte festhalten")}</button>`;
     // Wann die Bewohner eine Nachricht aufs Handy bekommen
-    const pushes = (on, attr) => line(t("Meldet"), `<div class="chips">${[["heat", t("Heizen an")], ["stop", t("Heizen aus")], ["dryer", t("Entfeuchter")], ["open", t("Seite geöffnet")], ["device", t("Neues Gerät")]].map(([v, l]) => `<button class="chip2 ${on.includes(v) ? "" : "off"}" ${attr} data-gpush="${v}" aria-pressed="${on.includes(v)}" style="--c:var(--rk-warn)"><i></i>${l}</button>`).join("")}</div>`);
+    const pushes = (on, attr) => line(t("Meldet"), `<div class="chips">${[["heat", t("Heizen an")], ["stop", t("Heizen aus")], ["dryer", t("Entfeuchter")], ["open", t("Seite geöffnet")], ["device", t("Neues Gerät")], ["summary", t("Zusammenfassung")]].map(([v, l]) => `<button class="chip2 ${on.includes(v) ? "" : "off"}" ${attr} data-gpush="${v}" aria-pressed="${on.includes(v)}" style="--c:var(--rk-warn)"><i></i>${l}</button>`).join("")}</div>`);
     const newPush = this._guestPush || GUEST_PUSH, newWrite = this._guestWrite ?? true;
     const what = { open: "geöffnet", heat: "Heizen gestartet", here: "da, ohne Heizen", stop: "Heizen beendet", dry_on: "Entfeuchter eingeschaltet", dry_off: "Entfeuchter ausgeschaltet" };
     const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
       : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}</span>`).join("")}</details>`;
     const gear = { iphone: ["iPhone", "cellphone"], ipad: ["iPad", "tablet"], phone: ["Android-Handy", "cellphone"], tablet: ["Android-Tablet", "tablet"], windows: ["Windows-PC", "laptop"], mac: ["Mac", "laptop"], linux: ["Linux-PC", "laptop"] };
-    const browsers = { edge: "Edge", samsung: "Samsung Internet", opera: "Opera", firefox: "Firefox", chrome: "Chrome", safari: "Safari" };
+    const browsers = { home: t("Startbildschirm"), edge: "Edge", samsung: "Samsung Internet", opera: "Opera", firefox: "Firefox", chrome: "Chrome", safari: "Safari" };
     const devices = (g) => !g.track ? "" : `<div class="gdevs"><b>${t("Geräte")}</b>${!(g.devices || []).length ? `<p>${t("noch nicht geöffnet")}</p>` : g.devices.map((d) => {
       const [name, icon] = gear[d.kind] || ["unbekanntes Gerät", "help-circle-outline"];
       return `<p><ha-icon icon="mdi:${icon}"></ha-icon><span>${t(name)}${browsers[d.browser] ? `, ${browsers[d.browser]}` : ""}<small>${[Number(d.count) === 1 ? t("einmal geöffnet") : t("{n}-mal geöffnet", { n: Number(d.count) }), t("zuletzt {d}", { d: rkGuestStamp(d.last) }), Number(d.count) > 1 ? t("zuerst {d}", { d: rkGuestStamp(d.first) }) : ""].filter(Boolean).join(" · ")}</small></span></p>`;
@@ -124,7 +124,8 @@ export const GuestSectionMethods = {
         <div class="addrow"><label class="gf"><span>${t("Gültig ab")}</span><input class="inp" type="date" data-guestfrom="${id}" value="${g.from ? isoDay(Date.parse(g.from)) : ""}" max="${isoDay(Date.parse(g.until) - 1000)}"></label>
         <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" type="date" data-guesttill="${id}" value="${isoDay(Date.parse(g.until) - 1000)}" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
         <label class="gf"><span>${t("Hinweis auf der Gastseite")}</span><textarea class="inp gnote" data-guestnote="${id}" maxlength="300" placeholder="${t("z. B. Ersatzbatterien liegen im Flurschrank")}">${esc(g.note || "")}</textarea></label>
-        ${(g.inbox || []).length ? `<div class="ginbox"><b>${t("Nachrichten von {n}", { n: esc(g.name) })}</b>${g.inbox.slice(0, 5).map((m) => `<p>${esc(m.text)}<small>${rkGuestStamp(m.at)}</small></p>`).join("")}</div>` : ""}
+        ${(g.inbox || []).length ? `<div class="ginbox"><b>${t("Nachrichten von {n}", { n: esc(g.name) })}</b>${g.inbox.slice(0, 6).map((m) => `<p ${m.me ? `class="gme"` : ""}>${m.me ? `${t("Du")}: ` : ""}${esc(m.text)}<small>${rkGuestStamp(m.at)}${m.me ? ` · ${m.read ? t("gelesen") : t("noch nicht gelesen")}` : ""}</small></p>`).join("")}</div>` : ""}
+        ${!g.write ? "" : `<div class="greply"><input class="inp" id="reply-${id}" data-draft="reply-${id}" maxlength="300" autocomplete="off" aria-label="${t("Antwort an {n}", { n: esc(g.name) })}" placeholder="${t("Antwort an {n}", { n: esc(g.name) })}"><button class="btn" data-guestreply="${id}" style="--c:var(--rk-air)"><ha-icon icon="mdi:send"></ha-icon>${t("Senden")}</button></div>`}
         ${devices(g)}
         ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
         <small>${stuck(g).replace(/^<br>/, "")}${(stuck(g) ? done(g) : done(g).replace(/^<br>/, ""))}${seen(g).replace(/^<br>/, "")}</small>
@@ -169,7 +170,7 @@ export const GuestSectionMethods = {
     const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
     const trackHint = `<div class="hint">${t("„Geräte festhalten“ zeigt, auf welchen Geräten der Link geöffnet wurde und wie oft. So fällt auf, wenn ihn jemand weitergegeben hat. Dasselbe Handy kann doppelt auftauchen, etwa mit einem anderen Browser oder nach dem Löschen der Browserdaten. Der Gast liest auf seiner Seite einen Hinweis darauf. Beim Ausschalten und bei „Neuer Link“ wird die Liste gelöscht. Ort und Internet-Anbieter sieht Raumklima nicht.")}</div>`;
     const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
-    const pushHint = `<div class="hint">${t("„Meldet“ schickt dir eine Nachricht aufs Handy, zum Beispiel wenn der Gast heizt. Sie geht an alle, die Gesundheits-Meldungen bekommen. Bei „Seite geöffnet“ höchstens alle 15 Minuten, und der Gast liest es auf seiner Seite.")}</div>`;
+    const pushHint = `<div class="hint">${t("„Meldet“ schickt dir eine Nachricht aufs Handy, zum Beispiel wenn der Gast heizt. Sie geht an alle, die Gesundheits-Meldungen bekommen. Bei „Seite geöffnet“ höchstens alle 15 Minuten, und der Gast liest es auf seiner Seite. „Zusammenfassung“ kommt nach dem Heizen und nennt Dauer, offene Fenster und was der Gast erledigt hat.")}</div>`;
     const invite = rkTourSeen() ? "" : `<div class="ginvite"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${t("Neu hier? Die Führung zeigt dir in einer Minute, was du wo einstellst.")}</span><button class="btn" data-guesttour style="--c:var(--rk-air)">${t("Führung starten")}</button><button class="btn" data-guestskip style="--c:var(--rk-off)">${t("Nein danke")}</button></div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
@@ -276,6 +277,12 @@ export const BindGuestMethods = {
     on("change", "[data-guestbase]", (el) => async () => {
       const r = await ask({ type: "raumklima/guest/address", url: el.value.trim() || null });
       if (r) this._flash(t("Gespeichert"));
+      this._loadGuests();
+    });
+    on("click", "[data-guestreply]", (el) => async () => {
+      const f = this.shadowRoot.getElementById(`reply-${el.dataset.guestreply}`);
+      if (!f.value.trim()) { f.focus(); return; }
+      if (await ask({ type: "raumklima/guest/reply", guest: el.dataset.guestreply, text: f.value.trim() })) { f.value = ""; this._flash(t("Der Gast liest es, wenn er seine Seite öffnet")); }
       this._loadGuests();
     });
     on("change", "[data-guesthint]", (el) => async () => {

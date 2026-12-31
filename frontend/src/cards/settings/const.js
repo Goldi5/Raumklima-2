@@ -8,6 +8,8 @@ export const RK_GROUP_META = {
   room: { label: "Raum", icon: "mdi:door-open" },
   heating: { label: "Heizung", icon: "mdi:radiator" },
   health: { label: "Gesundheit", icon: "mdi:heart-pulse" },
+  batteries: { label: "Batterien", icon: "mdi:battery-alert-variant-outline" },
+  devices: { label: "Thermostate", icon: "mdi:wrench-outline" },
   energy: { label: "Energie & Tarife", icon: "mdi:lightning-bolt" },
   weather: { label: "Wetter", icon: "mdi:weather-partly-cloudy" },
   air: { label: "Lüften", icon: "mdi:weather-windy" },
@@ -31,7 +33,7 @@ export const RK_IMPLICIT = {
   solar_gain: false, presence_off: false, presence_source: "both", learn_shift: false, frost_night: false,
 };
 export const RK_LAYOUT_COLORS = ["#1eb6a6", "#34a86e", "#e8982e", "#e2643c", "#7c6adc", "#3c8cdc", "#c94f8a", "#7a8288"];
-export const RK_GROUP_ORDER = ["home", "room", "heating", "health", "air", "shade", "presence", "night", "notify", "reports", "learn", "layout", "advanced"];
+export const RK_GROUP_ORDER = ["home", "room", "heating", "health", "batteries", "devices", "air", "shade", "presence", "night", "notify", "reports", "learn", "layout", "advanced"];
 // Einstellungen 2.0: Hauptbereiche und Raum-Unterseiten.
 // Phase 1 nutzt die Bereiche als Navigation; die Zeilen bleiben zunächst in
 // ihren heutigen Gruppen und werden erst in Phase 2/3 verschoben.
@@ -43,7 +45,7 @@ export const SETTINGS_SECTIONS = [
   { id: "energy", label: "Heizung & Energie", icon: "mdi:radiator", groups: ["energy", "weather", "heating", "reports"] },
   { id: "notify", label: "Benachrichtigungen", icon: "mdi:bell-outline", groups: ["notify"] },
   { id: "display", label: "Darstellung", icon: "mdi:view-dashboard-outline", groups: ["layout"] },
-  { id: "system", label: "System & Diagnose", icon: "mdi:cog-outline", groups: ["health", "advanced"] },
+  { id: "system", label: "System & Diagnose", icon: "mdi:cog-outline", groups: ["health", "batteries", "devices", "advanced"] },
 ];
 export const SETTINGS_ROOM_GROUPS = ["room", "heating", "air", "shade", "presence", "notify", "learn"];
 

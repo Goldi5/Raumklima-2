@@ -265,7 +265,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "fixed", "page", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "fixed", "version", "page", "extend", "replies", "chat", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "contact", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -1164,7 +1164,7 @@ async def test_da_ohne_heizen(hass, home, hass_client_no_auth, pushes, freezer):
     assert status == 200 and data["here"] is True and data["visit_until"] is None
     assert hub.active_visits() == {} and not hub.whole_visit and ctrl.peek_plan() == before  # nichts verstellt
     await here()
-    assert len(pushes) == 1 and "heizt nicht" in pushes[0]
+    assert len(pushes) == 1 and "in der Wohnung" in pushes[0]
     assert guest.list_grants(hass, hub.entry.entry_id)[0]["seen"][0]["what"] == "here"
     freezer.tick(timedelta(hours=12, minutes=1))
     assert (await (await client.get(DATA, headers=_head(token))).json())["here"] is False
@@ -1231,3 +1231,112 @@ async def test_ortsangabe_nur_fuer_eigene_raeume(hass, home, hass_ws_client):
     assert (await ws.receive_json())["result"]["rooms"][0]["hint"] == "Regal"
     await ws.send_json({"id": 3, "type": "raumklima/guest/hint", "room": "fremd", "text": "x"})
     assert not (await ws.receive_json())["success"]
+
+
+async def test_verlaengern_nur_waehrend_des_besuchs(hass, home, hass_client_no_auth, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+
+    async def act(**body):
+        guest._RATE.clear()
+        return await (await client.post(ACTION, headers=_head(token), json=body)).json()
+
+    data = await act(action="extend")
+    assert data["extend"] is False and hub.active_visits() == {}  # Verlängern startet nie von selbst das Heizen
+    data = await act(action="temperature", room=ctrl.entry.entry_id, value=20)
+    assert data["extend"] is True
+    before = hub.active_visits()[gid]
+    data = await act(action="extend")
+    assert hub.active_visits()[gid] == before + timedelta(hours=2)
+    assert data["visit_whole"] is False  # weiter nur dieser Raum
+    for _ in range(80):
+        data = await act(action="extend")
+    assert data["extend"] is False and data["visit_until"] == guest._grants(hass)[gid]["until"]
+
+
+async def test_warm_gegen_und_lueften(hass, home):
+    hub, ctrl, *_ = home
+    gid, _token = await _grant(hass, hub)
+    grant = guest._grants(hass)[gid]
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=2))
+
+    def room():
+        return guest.payload(gid, grant, hub)["rooms"][0]
+
+    with patch.object(type(ctrl), "hvac_action", "heating"), patch.object(type(ctrl), "peek_plan", lambda self: (True, 23.0, "guest")):
+        with patch.object(ctrl.heatup, "minutes_needed", lambda deficit, outdoor: None):
+            assert "warm_at" not in room()  # noch nichts gelernt: lieber keine Angabe
+        with patch.object(ctrl.heatup, "minutes_needed", lambda deficit, outdoor: 40):
+            left = dt_util.parse_datetime(room()["warm_at"]) - dt_util.utcnow()
+            assert timedelta(minutes=39) < left <= timedelta(minutes=40)
+    assert "air" not in room()
+    ctrl.vent.state = "please_open"
+    assert room()["air"] == ctrl.vent.duration
+    grant["show"] = "little"
+    assert "air" not in room()
+
+
+async def test_antwort_an_den_gast(hass, home, hass_client_no_auth, hass_ws_client):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")
+    ws = await hass_ws_client(hass)
+
+    async def reply(num, text):
+        await ws.send_json({"id": num, "type": "raumklima/guest/reply", "guest": gid, "text": text})
+        return (await ws.receive_json())["success"]
+
+    assert not await reply(1, "hallo")  # Schreiben ist aus
+    await guest.async_update(hass, hub.entry.entry_id, gid, write=True)
+    await client.post(ACTION, headers=_head(token), json={"action": "message", "text": "Wo sind Batterien?"})
+    assert await reply(2, "Im Flur <links>")
+    data = await (await client.get(DATA, headers=_head(token))).json()
+    assert data["replies"] == ["Im Flur (links)"] and [m["me"] for m in data["chat"]] == [False, True]
+    data = await (await client.post(ACTION, headers=_head(token), json={"action": "read"})).json()
+    assert data["replies"] == [] and len(data["chat"]) == 2
+    assert guest.list_grants(hass, hub.entry.entry_id)[0]["inbox"][0]["read"] is True
+
+
+async def test_zusammenfassung_statt_heizen_aus(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, gid, push=["stop", "summary"], tasks=True)
+
+    async def act(**body):
+        guest._RATE.clear()
+        await client.post(ACTION, headers=_head(token), json=body)
+        await hass.async_block_till_done()
+
+    await act(action="arrive", **{"for": "morning"})
+    hass.states.async_set(SENSOR, "unavailable")
+    freezer.tick(timedelta(minutes=70))
+    await act(action="done", task=guest_tasks.open_tasks(hub)[0]["id"])
+    pushes.clear()
+    freezer.tick(timedelta(minutes=5))
+    await act(action="leave")
+    assert len(pushes) == 1 and "1:15" in pushes[0] and "Temperaturfühler" in pushes[0] and "beendet" in pushes[0]
+    # von selbst abgelaufen
+    await act(action="arrive", **{"for": "hours"})
+    freezer.tick(timedelta(hours=2, minutes=1))
+    hub.expire_visits()
+    await hass.async_block_till_done()
+    assert len(pushes) == 2 and "2:01" in pushes[1] and "Erledigt" not in pushes[1]
+    assert hub.visit_since == {}
+
+
+async def test_symbol_ohne_anmeldung(hass, home, hass_client_no_auth):
+    client = await hass_client_no_auth()
+    resp = await client.get("/api/rk/icon.png")
+    assert resp.status == 200 and resp.content_type == "image/png" and (await resp.read())[:4] == b"\x89PNG"
+
+
+async def test_version_nur_mit_link(hass, home, hass_client_no_auth):
+    from custom_components.raumklima.const import VERSION
+
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    assert (await (await client.get(DATA, headers=_head(token))).json())["version"] == VERSION
+    assert VERSION not in await (await client.get(PAGE)).text()

@@ -42,11 +42,12 @@ from homeassistant.util import dt as dt_util
 from yarl import URL
 
 from . import guest_devices, guest_events, guest_history, guest_tasks
-from .const import DOMAIN, KIND_HEALTH
+from .const import DOMAIN, KIND_HEALTH, VERSION
 from .msg import tr
 from .planning import AWAY_STAGES
 from .room_const import REASON_EMPTY, REASON_MANUAL, REASON_SCHEDULE_FALLBACK, REASON_SEASON, REASON_SLEEP
 from .shared import iso, parse_dt
+from .ventilation import VENT_PLEASE_OPEN
 
 STORAGE_KEY = f"{DOMAIN}.guests"
 STORAGE_VERSION = 1
@@ -74,6 +75,7 @@ RATE_COUNT = 30
 RATE_WINDOW = 300.0
 NOTE_MAX = 300
 HINT_MAX = 160
+WARM_MAX = 720  # Minuten; darüber ist die Schätzung nichts wert
 PLAN_DAYS = 1  # Ankunft anmelden: heute und morgen
 
 _KEY = "guest_grants"
@@ -82,6 +84,7 @@ _PAGE = "guest_page"
 _BASE = "guest_base"
 _HINTS = "guest_hints"
 _PAGE_ID = "guest_page_id"
+_ICON = "guest_icon"
 # Gründe, aus denen ein Raum bewusst kühler ist
 LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
@@ -111,6 +114,7 @@ async def async_setup(hass: HomeAssistant) -> None:
     data[_HINTS] = {str(k): str(v) for k, v in (raw.get("hints") or {}).items() if v}
     page = Path(__file__).parent / "www" / "guest.html"
     data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
+    data[_ICON] = await hass.async_add_executor_job(page.with_name("guest-icon.png").read_bytes)
     data[_PAGE_ID] = _hash(data[_PAGE])[:12]  # ändert sich mit der Seite: offene Tabs laden dann neu
 
 
@@ -304,6 +308,14 @@ async def async_update(
     return True
 
 
+async def async_reply(hass: HomeAssistant, home: str, gid: str, text: str) -> bool:
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home or not grant.get("write") or not guest_events.reply(grant, text):
+        return False
+    await _save(hass)
+    return True
+
+
 async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
     """Zugang endgültig löschen; ein laufender Besuch endet."""
     grant = _grants(hass).get(gid)
@@ -437,9 +449,15 @@ def _allowed(gid: str) -> bool:
     return True
 
 
-async def _note(hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, what: str) -> None:
+def _summary(gid: str, grant: dict[str, Any], hub: Any) -> str:
+    """Vor dem Beenden aufrufen: danach ist der Beginn des Besuchs vergessen."""
+    rooms = [r for eid, r in hub.rooms.items() if allows(grant, eid)]
+    return guest_events.summary_of(grant, hub, hub.visit_since.get(gid), rooms, hub.insights.short_names(), _what)
+
+
+async def _note(hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, what: str, summary: str = "") -> None:
     """Zugriff festhalten und melden – nur was für diesen Gast eingeschaltet ist."""
-    if guest_events.record(gid, grant, hub, what, hub.active_visits().get(gid)):
+    if guest_events.record(gid, grant, hub, what, hub.active_visits().get(gid), summary):
         await _save(hass)
 
 
@@ -452,7 +470,7 @@ def visit_started(hass: HomeAssistant, gid: str, hub: Any) -> None:
 def visit_expired(hass: HomeAssistant, gid: str, hub: Any) -> None:
     """Besuch von selbst zu Ende gegangen."""
     if (grant := _grants(hass).get(gid)) is not None:
-        hass.async_create_task(_note(hass, gid, grant, hub, guest_events.STOP))
+        hass.async_create_task(_note(hass, gid, grant, hub, guest_events.STOP, _summary(gid, grant, hub)))
 
 
 def early(grant: dict[str, Any]) -> bool:
@@ -559,10 +577,18 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             temp = room.room_temperature
             item["fits"] = temp >= planned - FITS_WITHIN if on and planned is not None and temp is not None and not room.monitor else None
             item["dryer"] = room.dehumidifier.run_info()
+            if room.vent.shown_state == VENT_PLEASE_OPEN and not room.window_open:
+                item["air"] = room.vent.duration  # Minuten
             if item["dryer"]:
                 item["dryer"]["adjust"] = control
         if show == SHOW_ALL or visiting or (show == SHOW_MEDIUM and status in ("heating", "window")):
             item["status"] = status
+        # Wann ist es warm? Nur mit gelernter Aufheizzeit und nur, wo der Gast das Ziel ohnehin sieht
+        if (visiting or show == SHOW_ALL) and status == "heating" and planned is not None and room.room_temperature is not None:
+            missing = planned - room.room_temperature
+            minutes = room.heatup.minutes_needed(missing, hub.outdoor_temp()) if missing > FITS_WITHIN else None
+            if minutes and minutes <= WARM_MAX:
+                item["warm_at"] = iso(dt_util.utcnow() + timedelta(minutes=minutes))
         if show == SHOW_ALL:
             item["next"] = _next_window(room, hub, eid)
         if not room.monitor and room.hvac_on and not room.hvac_auto:
@@ -599,6 +625,9 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "here": guest_events.is_here(grant),
         "until": grant["until"],
         "visit_until": iso(until),
+        "extend": control and until is not None and until < parse_dt(grant["until"]),
+        "replies": guest_events.unread(grant) if grant.get("write") else [],
+        "chat": [{"at": m["at"], "text": m["text"], "me": bool(m.get("me"))} for m in (grant.get("inbox") or [])[-10:]] if grant.get("write") else [],
         "visit_whole": until is not None and gid not in hub.visit_rooms,
         "outdoor": None if show == SHOW_LITTLE else hub.outdoor_temp(),
         "tasks_on": bool(grant.get("tasks")),
@@ -612,6 +641,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             for task in guest_tasks.open_tasks(hub, grant.get("rooms"))
         ] if grant.get("tasks") else [],
         "fixed": guest_tasks.fixed_now(grant, hub, set(where)) if grant.get("tasks") else [],
+        "version": VERSION,  # nur mit gültigem Link: Fremde sollen die Version nicht ablesen können
         "page": hub.hass.data[DOMAIN].get(_PAGE_ID),
         "rooms": rooms,
     }
@@ -653,9 +683,20 @@ class GuestPageView(HomeAssistantView):
         html = request.app["hass"].data[DOMAIN][_PAGE].replace("__NONCE__", nonce)
         csp = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
-            "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         )
         return web.Response(text=html, content_type="text/html", headers=_headers({"Content-Security-Policy": csp}))
+
+
+class GuestIconView(HomeAssistantView):
+    """Symbol für den Startbildschirm."""
+
+    url = f"{PAGE_URL}/icon.png"
+    name = "api:raumklima:guest:icon"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        return web.Response(body=request.app["hass"].data[DOMAIN][_ICON], content_type="image/png", headers=_headers({"Cache-Control": "public, max-age=86400"}))
 
 
 class GuestDataView(HomeAssistantView):
@@ -751,6 +792,10 @@ class GuestActionView(HomeAssistantView):
             return await self._done(request.app["hass"], gid, grant, hub, body.get("task"))
         if action == "stuck":
             return await self._stuck(request.app["hass"], gid, grant, hub, body.get("task"), body.get("text"))
+        if action == "read":
+            if guest_events.mark_read(grant):
+                await _save(request.app["hass"])
+            return _json(payload(gid, grant, hub))
         if action == "message":
             if not grant.get("write"):
                 return _json({"error": "view_only"}, 403)
@@ -780,8 +825,14 @@ class GuestActionView(HomeAssistantView):
         elif action == "leave":
             if gid not in hub.active_visits():
                 return _json(payload(gid, grant, hub))
+            summary = _summary(gid, grant, hub)
             hub.end_visit(gid)
-            await _note(request.app["hass"], gid, grant, hub, "stop")
+            await _note(request.app["hass"], gid, grant, hub, "stop", summary)
+        elif action == "extend":
+            current = hub.active_visits().get(gid)
+            if current is not None:
+                hub.extend_visit(gid, min(current + timedelta(hours=2), parse_dt(grant["until"])))
+                await _note(request.app["hass"], gid, grant, hub, "heat")
         elif action == "dryer":
             room = hub.rooms.get(body["room"]) if isinstance(body.get("room"), str) else None
             on = body.get("on")
@@ -848,4 +899,4 @@ class GuestActionView(HomeAssistantView):
         return _json(payload(gid, grant, hub))
 
 
-VIEWS = (GuestPageView, GuestDataView, GuestHistoryView, GuestActionView)
+VIEWS = (GuestPageView, GuestIconView, GuestDataView, GuestHistoryView, GuestActionView)

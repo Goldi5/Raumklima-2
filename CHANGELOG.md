@@ -1,3 +1,26 @@
+## 2.0.6b15 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu für den Gast
+- **Eigene Ansicht für Handy und PC:** Am PC stehen links die Bedienung und rechts die Räume. Auf dem Handy sind die Räume knapper, und unten gibt es eine Schnellwahl für Heizen, Räume und Nachricht.
+- **Version:** Unten auf der Seite steht die installierte Version, nur für Gäste mit gültigem Link.
+- **Auf den Startbildschirm:** Die Gastseite hat ein eigenes Symbol. Wie man sie aufs Handy legt, steht hinter dem Fragezeichen.
+- **Warm gegen …:** Heizt ein Raum, steht dort die geschätzte Uhrzeit. Dafür muss Raumklima die Aufheizzeit des Raums schon gelernt haben.
+- **2 Stunden länger:** Der Knopf erscheint in der letzten halben Stunde.
+- **Bitte lüften:** Rät Raumklima in einem Raum zum Lüften, liest es auch der Gast, mit Dauer.
+
+### Geändert
+- **Ich bin da, ohne Heizen:** So heißt der Knopf „Ohne Heizen“ jetzt. Auch die Nachricht dazu sagt klarer, dass der Gast in der Wohnung ist und das selbst gemeldet hat.
+
+### Behoben
+- Die Übersicht „Wartung: Thermostate“ war in der neuen Einstellungsseite unsichtbar. Sie steht jetzt unter System & Diagnose.
+
+### Neu in den Einstellungen
+- **Antworten:** Schreibt der Gast dir, antwortest du direkt darunter. Er liest es beim nächsten Öffnen seiner Seite, und du siehst, ob er auf „Gelesen“ getippt hat.
+- **Zusammenfassung:** Unter „Meldet“ wählbar. Nach dem Heizen kommt eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt die Meldung „Heizen aus“.
+- **Batterien:** Unter System & Diagnose stehen alle schwachen und auffälligen Geräte aus allen Wohnungen. Trägst du den Batterietyp ein, wird daraus eine Einkaufsliste.
+
 ## 2.0.6b14 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

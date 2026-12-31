@@ -19,7 +19,7 @@ from .shared import parse_dt
 
 OPEN, HEAT, STOP, DRY_ON, DRY_OFF, HERE = "open", "heat", "stop", "dry_on", "dry_off", "here"
 # Wählbar je Gast; beide Richtungen des Entfeuchters gehören zusammen
-PUSH_KINDS = (HEAT, STOP, "dryer", OPEN, "device")
+PUSH_KINDS = (HEAT, STOP, "dryer", OPEN, "device", "summary")
 # Zugriffe: die Seite fragt alle 30 s nach – erst nach dieser Pause zählt es als neues Öffnen
 LOG_GAP = 900.0
 LOG_MAX = 50
@@ -42,14 +42,16 @@ def forget(gid: str) -> None:
     _TEXTS.pop(gid, None)
 
 
-def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime | None = None) -> bool:
+def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime | None = None, summary: str = "") -> bool:
     """Ereignis festhalten und melden, je nachdem was für diesen Gast eingeschaltet ist. True = speichern."""
     if what == OPEN:
         now = time.monotonic()
         last, _SEEN[gid] = _SEEN.get(gid), now
         if last is not None and now - last < LOG_GAP:
             return False
-    if ("dryer" if what in (DRY_ON, DRY_OFF) else what) in (grant.get("push") or ()):
+    if what == STOP and summary and "summary" in (grant.get("push") or ()):
+        _send(hub, summary)  # enthält das Ende schon, eine zweite Nachricht wäre doppelt
+    elif ("dryer" if what in (DRY_ON, DRY_OFF) else what) in (grant.get("push") or ()):
         _send(hub, _text(grant["name"], what, until))
     if not grant.get("log"):
         return False
@@ -84,7 +86,7 @@ def is_here(grant: dict[str, Any]) -> bool:
 def arrive_cold(grant: dict[str, Any], hub: Any) -> None:
     """„Ohne Heizen“: nur Bescheid geben. Der Gast tippt genau dafür, deshalb hängt es nicht an „Meldet“."""
     grant["here_at"] = dt_util.utcnow().isoformat()
-    _send(hub, tr("{name} ist da und heizt nicht.", name=grant["name"]))
+    _send(hub, tr("{name} meldet über die Gastseite: Ich bin in der Wohnung. Die Heizung bleibt, wie sie ist.", name=grant["name"]))
 
 
 def new_device(grant: dict[str, Any], hub: Any, label: str) -> None:
@@ -110,6 +112,48 @@ def may_write(gid: str) -> bool:
         return False
     sent.append(now)
     return True
+
+
+def summary_of(grant: dict[str, Any], hub: Any, since: datetime | None, rooms: list[Any], names: dict[str, str], what: Any) -> str:
+    """Nach dem Besuch in einem Text: wie lange geheizt, welches Fenster offen, was erledigt oder liegen blieb."""
+    parts = [tr("Das Heizen von {name} ist beendet.", name=grant["name"])]
+    if since is not None:
+        minutes = max(1, round((dt_util.utcnow() - since).total_seconds() / 60))
+        parts.append(tr("Dauer: {h}:{m} Std.", h=minutes // 60, m=f"{minutes % 60:02d}"))
+    opened = [names.get(r.entry.entry_id) or r.name for r in rooms if r.window_open]
+    if opened:
+        parts.append(tr("Fenster noch offen: {r}.", r=", ".join(sorted(opened))))
+    begin = since.isoformat() if since is not None else ""
+
+    def items(key: str) -> str:
+        return ", ".join(f"{d['room']} ({what(d)})" for d in grant.get(key) or [] if begin and str(d.get("at")) >= begin)
+
+    if done := items("done"):
+        parts.append(tr("Erledigt: {x}.", x=done))
+    if stuck := items("stuck"):
+        parts.append(tr("Ging nicht: {x}.", x=stuck))
+    return " ".join(parts)
+
+
+def reply(grant: dict[str, Any], raw: Any) -> bool:
+    """Antwort der Bewohner; der Gast liest sie, wenn er seine Seite öffnet."""
+    text = clean(raw)
+    if not text:
+        return False
+    grant["inbox"] = [*(grant.get("inbox") or []), {"at": dt_util.utcnow().isoformat(), "text": text, "me": True, "read": False}][-INBOX_MAX:]
+    return True
+
+
+def unread(grant: dict[str, Any]) -> list[str]:
+    return [m["text"] for m in grant.get("inbox") or [] if m.get("me") and not m.get("read")]
+
+
+def mark_read(grant: dict[str, Any]) -> bool:
+    """„Gelesen“ angetippt. True = es gab etwas Neues."""
+    new = [m for m in grant.get("inbox") or [] if m.get("me") and not m.get("read")]
+    for m in new:
+        m["read"] = True
+    return bool(new)
 
 
 def write(gid: str, grant: dict[str, Any], hub: Any, raw: Any) -> str:
