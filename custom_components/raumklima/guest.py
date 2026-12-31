@@ -57,6 +57,7 @@ TOKEN_BYTES = 16  # 128 Bit = 22 Zeichen: nicht zu erraten und noch gut lesbar
 TOKEN_LENGTH = 22
 MAX_DAYS = 92
 MAX_GRANTS = 20
+FITS_WITHIN = 0.5  # so weit unter dem Soll gilt die Temperatur noch als in Ordnung
 MODE_VIEW = "view"
 MODE_CONTROL = "control"
 MODES = (MODE_VIEW, MODE_CONTROL)
@@ -418,6 +419,9 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         status = _room_status(room, hub, on, reason)
         if show != SHOW_LITTLE:
             item["humidity"] = room.current_humidity
+            # Passt die Temperatur zum Soll? Ohne den Sollwert selbst, den sieht nur „alles“
+            temp = room.room_temperature
+            item["fits"] = temp >= planned - FITS_WITHIN if on and planned is not None and temp is not None and not room.monitor else None
             item["dryer"] = room.dehumidifier.run_info()
             if item["dryer"]:
                 item["dryer"]["adjust"] = control
@@ -425,7 +429,6 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             item["status"] = status
         if show == SHOW_ALL:
             item["next"] = _next_window(room, hub, eid)
-            item["lowered"] = on and reason in LOWERED
         if not room.monitor and room.hvac_on and not room.hvac_auto:
             if show == SHOW_ALL:
                 item["target"] = planned if on else None

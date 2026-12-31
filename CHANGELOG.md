@@ -1,3 +1,10 @@
+## 2.0.6b10 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Soll auf der Gastseite:** Unter der Temperatur steht jetzt der Sollwert, mit grünem Haken, wenn sie passt (höchstens 0,5 °C darunter). Bei „mittel“ steht dort nur „Temperatur passt“, weil der Sollwert verraten würde, dass die Wohnung abgesenkt ist.
+
 ## 2.0.6b9 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

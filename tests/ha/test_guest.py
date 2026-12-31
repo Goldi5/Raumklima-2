@@ -265,7 +265,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
     assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "outdoor", "tasks_on", "tasks", "rooms"}
-    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "status", "next", "lowered", "target", "min", "max", "adjust"}
+    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
 
@@ -517,6 +517,20 @@ async def test_entfeuchter_schalten(hass, home, hass_client_no_auth, freezer):
         assert calls == [True, False]
 
 
+@pytest.mark.parametrize(("temp", "fits"), [(18.0, True), (15.6, True), (15.4, False), (None, None)])
+async def test_temperatur_passt_zum_soll(hass, home, temp, fits):
+    hub, ctrl, *_ = home
+    gid, _ = await _grant(hass, hub, "view")
+    with patch.object(ctrl, "peek_plan", return_value=(True, 16.0, "away_long")), patch.object(type(ctrl), "room_temperature", temp):
+        def look(show):
+            return guest.payload(gid, {**guest._grants(hass)[gid], "show": show}, hub)["rooms"][0]
+        assert look("all")["fits"] is fits and look("all")["target"] == 16.0
+        assert look("medium")["fits"] is fits and "target" not in look("medium")
+        assert "fits" not in look("little")
+    with patch.object(ctrl, "peek_plan", return_value=(False, 5.0, "off")):
+        assert look("all")["fits"] is None
+
+
 async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_no_auth):
     """Anfrage offen halten, gesperrt werden, dann erst abschicken: es darf kein Besuch beginnen."""
     hub, *_ = home
@@ -753,12 +767,12 @@ async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
     base = {"id", "name", "temperature", "window"} | knobs
     with patch("custom_components.raumklima.guest._room_status", return_value="lowered"):
         assert guest.list_grants(hass, hub.entry.entry_id)[0]["show"] == "medium"
-        assert set((await look())["rooms"][0]) == base | {"humidity", "dryer"}
+        assert set((await look())["rooms"][0]) == base | {"humidity", "dryer", "fits"}
         little = await look("little")
         assert little["rooms"][0]["start"] == ctrl.comfort_temp
         assert set(little["rooms"][0]) == base and little["outdoor"] is None
         full = (await look("all"))["rooms"][0]
-        assert full["status"] == "lowered" and set(full) == base | {"humidity", "dryer", "status", "next", "target", "lowered"}
+        assert full["status"] == "lowered" and set(full) == base | {"humidity", "dryer", "status", "next", "target", "fits"}
     with patch("custom_components.raumklima.guest._room_status", return_value="heating"):
         assert (await look("medium"))["rooms"][0]["status"] == "heating"
         assert "status" not in (await look("little"))["rooms"][0]
