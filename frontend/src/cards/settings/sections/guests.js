@@ -117,11 +117,12 @@ export const GuestSectionMethods = {
     const recipients = (to, attr) => people.length < 2 ? "" : line(t("An"), `<div class="chips">${people.map((p) => { const on = (to || usual).includes(p.id); return `<button class="chip2 ${on ? "" : "off"}" ${attr} data-gto="${esc(p.id)}" aria-pressed="${on}" style="--c:var(--rk-air)"><i></i>${esc(p.name)}</button>`; }).join("")}</div>`);
     const newPush = this._guestPush || GUEST_PUSH, newWrite = this._guestWrite ?? true;
     const what = { open: "geöffnet", heat: "Heizen gestartet", here: "da, ohne Heizen", stop: "Heizen beendet", dry_on: "Entfeuchter eingeschaltet", dry_off: "Entfeuchter ausgeschaltet" };
-    const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
-      : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}</span>`).join("")}</details>`;
     const gear = { iphone: ["iPhone", "cellphone"], ipad: ["iPad", "tablet"], phone: ["Android-Handy", "cellphone"], tablet: ["Android-Tablet", "tablet"], windows: ["Windows-PC", "laptop"], mac: ["Mac", "laptop"], linux: ["Linux-PC", "laptop"] };
     const browsers = { home: t("Startbildschirm"), edge: "Edge", samsung: "Samsung Internet", opera: "Opera", firefox: "Firefox", chrome: "Chrome", safari: "Safari" };
-    const devices = (g) => !g.track ? "" : `<div class="gdevs"><b>${t("Geräte")}</b>${!(g.devices || []).length ? `<p>${t("noch nicht geöffnet")}</p>` : g.devices.map((d) => {
+    const named = (d) => `${t((gear[d.kind] || ["unbekanntes Gerät"])[0])}${browsers[d.browser] ? `, ${browsers[d.browser]}` : ""}`;
+    const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
+      : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}${x.device ? ` · ${named(x.device)}` : ""}</span>`).join("")}</details>`;
+    const devices = (g) => !g.track ? "" : `<div class="gdevs"><b>${t("Geräte")}</b>${!(g.devices || []).length ? `<p>${(g.seen || []).length ? t("Noch kein Gerät festgehalten. Es zählt ab dem nächsten Öffnen der Seite, frühere Aufrufe haben kein Gerät.") : t("noch nicht geöffnet")}</p>` : g.devices.map((d) => {
       const [name, icon] = gear[d.kind] || ["unbekanntes Gerät", "help-circle-outline"];
       return `<p><ha-icon icon="mdi:${icon}"></ha-icon><span>${t(name)}${browsers[d.browser] ? `, ${browsers[d.browser]}` : ""}<small>${[Number(d.count) === 1 ? t("einmal geöffnet") : t("{n}-mal geöffnet", { n: Number(d.count) }), t("zuletzt {d}", { d: rkGuestStamp(d.last) }), Number(d.count) > 1 ? t("zuerst {d}", { d: rkGuestStamp(d.first) }) : ""].filter(Boolean).join(" · ")}</small></span></p>`;
     }).join("")}</div>`;

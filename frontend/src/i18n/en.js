@@ -843,6 +843,7 @@ export const EN = {
   "Noch nichts passiert.": "Nothing has happened yet.",
   "Mindestens ein Empfänger muss gewählt sein": "At least one recipient must be selected",
   "Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht. Schreibt der Gast dir oder kann er etwas nicht erledigen, erfährst du es immer sofort.": "Whatever happens within ninety seconds arrives as one message. If the guest writes to you or cannot do something, you always hear about it right away.",
+  "Noch kein Gerät festgehalten. Es zählt ab dem nächsten Öffnen der Seite, frühere Aufrufe haben kein Gerät.": "No device recorded yet. Recording starts the next time the page is opened; earlier visits have no device.",
   "Kurzname": "Short name",
   "Kacheln, Reihenfolge, Farben": "Tiles, order, colours",
   "Selbsttest und Diagnose": "Self-test and diagnostics",

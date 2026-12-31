@@ -572,10 +572,14 @@ def _summary(gid: str, grant: dict[str, Any], hub: Any) -> str:
     return guest_events.summary_of(grant, hub, hub.visit_since.get(gid), rooms, hub.insights.short_names(), _what)
 
 
-async def _note(hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, what: str, summary: str = "") -> None:
+async def _note(
+    hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, what: str, summary: str = "", device: dict[str, str] | None = None,
+) -> bool:
     """Zugriff festhalten und melden – nur was für diesen Gast eingeschaltet ist."""
-    if guest_events.record(gid, grant, hub, what, hub.active_visits().get(gid), summary):
+    if guest_events.record(gid, grant, hub, what, hub.active_visits().get(gid), summary, device):
         await _save(hass)
+        return True
+    return False
 
 
 def visit_started(hass: HomeAssistant, gid: str, hub: Any) -> None:
@@ -794,6 +798,10 @@ def _gone() -> web.Response:
     return _json({"error": "gone"}, 404)
 
 
+def _device(request: web.Request, grant: dict[str, Any]) -> dict[str, str] | None:
+    return guest_devices.describe(grant, request.headers.get(guest_devices.HEADER), request.headers.get("User-Agent", ""))
+
+
 class GuestPageView(HomeAssistantView):
     """Die leere Seite. Sie enthält keine Daten und braucht deshalb keinen Nachweis."""
 
@@ -838,8 +846,11 @@ class GuestDataView(HomeAssistantView):
         if early(access[1]):
             return _early(access[1])
         gid, grant, hub = access
-        await _note(request.app["hass"], gid, grant, hub, guest_events.OPEN)
+        device = _device(request, grant)
+        logged = await _note(request.app["hass"], gid, grant, hub, guest_events.OPEN, device=device)
         changed, new = guest_devices.record(gid, grant, request.headers.get(guest_devices.HEADER), request.headers.get("User-Agent", ""))
+        if changed and not logged:
+            guest_events.opened_with(grant, device)
         if new is not None:
             guest_events.new_device(gid, grant, hub, guest_devices.label(new))
         if changed:
@@ -966,11 +977,11 @@ class GuestActionView(HomeAssistantView):
             return _json({"error": "view_only"}, 403)
         if action == "arrive" and body.get("for") in STAYS:
             hub.start_visit(gid, visit_end(body["for"], parse_dt(grant["until"])))
-            await _note(request.app["hass"], gid, grant, hub, "heat")
+            await _note(request.app["hass"], gid, grant, hub, "heat", device=_device(request, grant))
         elif action == "here":
             if not guest_events.is_here(grant):
                 guest_events.arrive_cold(grant, hub)
-                await _note(request.app["hass"], gid, grant, hub, guest_events.HERE)
+                await _note(request.app["hass"], gid, grant, hub, guest_events.HERE, device=_device(request, grant))
                 await _save(request.app["hass"])
         elif action == "plan":
             times = plan_times(body.get("day"), body.get("time"), body.get("for"), parse_dt(grant["until"]))
@@ -986,12 +997,12 @@ class GuestActionView(HomeAssistantView):
                 return _json(payload(gid, grant, hub))
             summary = _summary(gid, grant, hub)
             hub.end_visit(gid)
-            await _note(request.app["hass"], gid, grant, hub, "stop", summary)
+            await _note(request.app["hass"], gid, grant, hub, "stop", summary, device=_device(request, grant))
         elif action == "extend":
             current = hub.active_visits().get(gid)
             if current is not None:
                 hub.extend_visit(gid, min(current + timedelta(hours=2), parse_dt(grant["until"])))
-                await _note(request.app["hass"], gid, grant, hub, "heat")
+                await _note(request.app["hass"], gid, grant, hub, "heat", device=_device(request, grant))
         elif action == "dryer":
             room = hub.rooms.get(body["room"]) if isinstance(body.get("room"), str) else None
             on = body.get("on")
@@ -1000,7 +1011,7 @@ class GuestActionView(HomeAssistantView):
                 return _json({"error": "invalid"}, 400)
             if not room.dehumidifier.switch_by_hand(on):
                 return _json({"error": "wait"}, 409)
-            await _note(request.app["hass"], gid, grant, hub, "dry_on" if on else "dry_off")
+            await _note(request.app["hass"], gid, grant, hub, "dry_on" if on else "dry_off", device=_device(request, grant))
         elif action == "temperature":
             value, eid = body.get("value"), body.get("room")
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):
@@ -1012,7 +1023,7 @@ class GuestActionView(HomeAssistantView):
             if not low <= value <= high:  # fängt auch NaN ab
                 return _json({"error": "invalid"}, 400)
             if hub.visit_room(gid, eid, round(float(value) * 2) / 2, visit_end("hours", parse_dt(grant["until"]))):
-                await _note(request.app["hass"], gid, grant, hub, "heat")
+                await _note(request.app["hass"], gid, grant, hub, "heat", device=_device(request, grant))
         else:
             return _json({"error": "invalid"}, 400)
         return _json(payload(gid, grant, hub))

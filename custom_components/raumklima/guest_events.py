@@ -49,7 +49,7 @@ def forget(gid: str) -> None:
         waiting[1]()
 
 
-def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime | None = None, summary: str = "") -> bool:
+def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime | None = None, summary: str = "", device: dict[str, str] | None = None) -> bool:
     """Ereignis festhalten und melden, je nachdem was für diesen Gast eingeschaltet ist. True = speichern."""
     if what == OPEN:
         now = time.monotonic()
@@ -62,10 +62,31 @@ def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime
         later(gid, hub, grant, _text(grant["name"], what, until))
     if not grant.get("log"):
         return False
+    _log(grant, what, device)
+    return True
+
+
+def _log(grant: dict[str, Any], what: str, device: dict[str, str] | None) -> None:
     oldest = (dt_util.utcnow() - timedelta(days=LOG_DAYS)).isoformat()
     kept = [x for x in grant.get("seen") or [] if str(x.get("at")) >= oldest]
-    grant["seen"] = [*kept, {"at": dt_util.utcnow().isoformat(), "what": what}][-LOG_MAX:]
-    return True
+    entry = {"at": dt_util.utcnow().isoformat(), "what": what, **({"device": device} if device else {})}
+    grant["seen"] = [*kept, entry][-LOG_MAX:]
+
+
+def opened_with(grant: dict[str, Any], device: dict[str, str] | None) -> None:
+    """Ein Gerät wurde neu gezählt, ohne dass gerade eine Zeile entstand.
+
+    Beim allerersten Abruf hat der Browser noch keine Kennung; die Zeile von eben bekommt dann die genaue
+    Geräteart. Sonst ist es ein zweites Gerät kurz nach dem ersten – das bekommt eine eigene Zeile.
+    """
+    if not grant.get("log") or device is None:
+        return
+    last = (grant.get("seen") or [None])[-1]
+    at = parse_dt(last.get("at")) if last else None
+    if last and last["what"] == OPEN and at is not None and dt_util.utcnow() - at < timedelta(minutes=1) and (last.get("device") or device)["browser"] in (device["browser"], "safari"):
+        last["device"] = device
+    else:
+        _log(grant, OPEN, device)
 
 
 def _text(name: str, what: str, until: datetime | None) -> str:

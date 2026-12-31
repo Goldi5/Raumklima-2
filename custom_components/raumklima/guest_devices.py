@@ -54,6 +54,14 @@ def browser_of(agent: str) -> str:
     return next((name for name, marks in _BROWSERS if any(m in agent for m in marks)), "")
 
 
+def describe(grant: dict[str, Any], raw: str | None, agent: str) -> dict[str, str] | None:
+    """Geräteart und Browser für eine Zeile im Verlauf, nur wenn „Geräte festhalten“ an ist."""
+    if not grant.get("track"):
+        return None
+    match = _ID.fullmatch(raw or "")
+    return {"kind": kind_of(agent, bool(match and match[2])), "browser": "home" if match and match[3] else browser_of(agent)}
+
+
 def forget(gid: str) -> None:
     _NEW.pop(gid, None)
     for key in [k for k in _SEEN if k[0] == gid]:
@@ -63,6 +71,8 @@ def forget(gid: str) -> None:
 def clear(gid: str, grant: dict[str, Any]) -> None:
     """Liste leeren: ausgeschaltet oder neuer Link."""
     grant.pop("devices", None)
+    if grant.get("seen"):
+        grant["seen"] = [{k: v for k, v in x.items() if k != "device"} for x in grant["seen"]]
     forget(gid)
 
 

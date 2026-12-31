@@ -1,3 +1,13 @@
+## 2.0.6b18 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Geändert
+- **Gerät im Verlauf:** Sind „Zugriffe festhalten“ und „Geräte festhalten“ an, steht bei jedem Eintrag, mit welchem Gerät es war, zum Beispiel „geöffnet · iPhone, Safari“. Öffnen zwei Geräte die Seite kurz nacheinander, bekommt jedes eine eigene Zeile.
+
+### Behoben
+- Bei „Geräte“ stand „noch nicht geöffnet“, obwohl der Gast die Seite schon offen hatte. Jetzt steht dort, dass die Geräteliste erst ab dem Einschalten zählt.
+
 ## 2.0.6b17 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

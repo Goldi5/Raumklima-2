@@ -396,7 +396,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
   async function call(body, path) {
     const r = await fetch(`${base}/${path || (body ? "action" : "data")}`, {
       method: body ? "POST" : "GET", cache: "no-store", credentials: "omit",
-      headers: { "X-Raumklima-Guest": key(), ...(body || path ? {} : device()), ...(body ? { "Content-Type": "application/json" } : {}) },
+      headers: { "X-Raumklima-Guest": key(), ...(path ? {} : device()), ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     if (r.status === 404) { dead = true; blank(t("gone")); return null; }

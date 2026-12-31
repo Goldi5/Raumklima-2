@@ -843,6 +843,7 @@ export const FR = {
   "Noch nichts passiert.": "Rien ne s'est encore passé.",
   "Mindestens ein Empfänger muss gewählt sein": "Au moins un destinataire doit être choisi",
   "Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht. Schreibt der Gast dir oder kann er etwas nicht erledigen, erfährst du es immer sofort.": "Ce qui se passe en une minute et demie arrive en un seul message. Si l'invité vous écrit ou ne peut pas faire quelque chose, vous le savez toujours aussitôt.",
+  "Noch kein Gerät festgehalten. Es zählt ab dem nächsten Öffnen der Seite, frühere Aufrufe haben kein Gerät.": "Aucun appareil enregistré. L'enregistrement commence à la prochaine ouverture ; les visites précédentes n'ont pas d'appareil.",
   "Kurzname": "Nom court",
   "Kacheln, Reihenfolge, Farben": "Tuiles, ordre, couleurs",
   "Selbsttest und Diagnose": "Autotest et diagnostic",

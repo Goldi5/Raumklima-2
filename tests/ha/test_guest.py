@@ -1596,3 +1596,33 @@ async def test_verlaengern_aus_der_handymeldung(hass, home, hass_client_no_auth,
     await ask()
     await tap(0)
     assert "wants" not in grant and grant["refused"] is True
+
+
+async def test_geraet_steht_im_verlauf(hass, home, hass_client_no_auth, freezer):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    eid = hub.entry.entry_id
+    ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15"
+
+    async def look(device, agent):
+        await client.get(DATA, headers={**_head(token), "User-Agent": agent, **({guest.guest_devices.HEADER: device} if device else {})})
+
+    def rows():
+        return [(x["what"], (x.get("device") or {}).get("kind")) for x in guest.list_grants(hass, eid)[0]["seen"]]
+
+    await guest.async_update(hass, eid, gid, log=True)
+    await look("", IPHONE)
+    assert rows() == [("open", None)]  # „Geräte festhalten“ ist aus
+    await guest.async_update(hass, eid, gid, track=True)
+    freezer.tick(guest.guest_events.LOG_GAP + 1)
+    await look("", ipad)  # erster Abruf, der Browser hat noch keine Kennung
+    await look("a" * 32 + "t", ipad)
+    assert rows() == [("open", "ipad"), ("open", None)]
+    freezer.tick(120)
+    await look("b" * 32, WINDOWS)  # zweites Gerät kurz danach: eigene Zeile
+    await look("b" * 32, WINDOWS)
+    await client.post(ACTION, headers={**_head(token), "User-Agent": WINDOWS}, json={"action": "here"})
+    assert rows()[:2] == [("here", "windows"), ("open", "windows")] and len(rows()) == 4
+    await guest.async_update(hass, eid, gid, track=False)
+    assert {kind for _what, kind in rows()} == {None}  # ausgeschaltet: auch im Verlauf weg

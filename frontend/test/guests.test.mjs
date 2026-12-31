@@ -95,6 +95,12 @@ test("Empfänger: ohne Auswahl gelten die mit Gesundheits-Meldungen", () => {
   const own = card({ _guests: [{ ...g, to: ["notify.b"] }], _guestOpen: "1", _guestTab: "alerts", _guestPeople: people })._groupGuests();
   assert.match(own, /chip2 off" data-guestto="1" data-gto="notify.a"/);
 });
+test("Verlauf nennt das Gerät; leere Geräteliste behauptet nicht „nicht geöffnet“", () => {
+  const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00", log: true, track: true, devices: [], seen: [{ at: "2026-12-31T19:12:00+00:00", what: "open", device: { kind: "iphone", browser: "safari" } }, { at: "2026-12-31T18:12:00+00:00", what: "open" }] };
+  const html = card({ _guests: [g], _guestOpen: "1", _guestTab: "history" })._groupGuests();
+  assert.ok(html.includes("geöffnet · iPhone, Safari</span>") && html.includes("geöffnet</span>"));
+  assert.ok(html.includes("Noch kein Gerät festgehalten") && !html.includes("noch nicht geöffnet"));
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');
