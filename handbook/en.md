@@ -301,8 +301,8 @@ If you come home early and it's too cool: just turn it up – the setback then p
 ## Guest access: a link for visitors
 
 For neighbours, family or holiday guests who should not get an account in Home Assistant. Under
-*Settings → People & presence → Guest access* enter a name and an end date and tap **Create link**. Then pass on the
-link or the QR code.
+*Settings → People & presence → Guest access* enter a name and an end date and tap **Create link**. Raumklima first shows
+what you are giving access to. After you confirm, pass on the link or the QR code.
 
 - The guest sees only the rooms of this home: temperature, humidity and open windows.
 - They choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
@@ -312,7 +312,7 @@ link or the QR code.
 
 :::tip
 The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Revoke** ends the access
-at once. For the link to work away from home, Home Assistant needs a secure external address, for example through
+at any time and at once, **Revoke all** ends all of them. For the link to work away from home, Home Assistant needs a secure external address, for example through
 Home Assistant Cloud.
 :::
 

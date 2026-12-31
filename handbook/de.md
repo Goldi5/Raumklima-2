@@ -303,7 +303,8 @@ Kommst du früher heim und es ist dir zu kühl: einfach hochdrehen – die Absen
 
 Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekommen sollen. Unter
 *Einstellungen → Personen & Anwesenheit → Gastzugang* trägst du einen Namen und ein Ende ein und tippst auf
-**Link erzeugen**. Den Link oder den QR-Code gibst du weiter.
+**Link erzeugen**. Raumklima zeigt dir zuerst, worauf du Zugriff gibst. Nach der Bestätigung gibst du den Link oder den
+QR-Code weiter.
 
 - Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Feuchte und offene Fenster.
 - Er wählt **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
@@ -313,7 +314,7 @@ Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekom
 
 :::tip
 Der Link wird nur einmal angezeigt. Ist er weg, tippe auf **Neuer Link**, der alte gilt dann nicht mehr. **Sperren** beendet
-den Zugang sofort. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen, zum Beispiel
+den Zugang jederzeit und sofort, **Alle sperren** alle auf einmal. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen, zum Beispiel
 über Home Assistant Cloud.
 :::
 

@@ -327,3 +327,16 @@ async def test_ende_in_ortszeit(hass, freezer, clock, kind, hour):
     assert dt_util.as_local(guest.visit_end(kind, far)).hour == hour
     near = dt_util.utcnow() + timedelta(minutes=10)
     assert guest.visit_end(kind, near) == near  # nie länger als der Zugang
+
+
+async def test_alle_sperren_nur_diese_wohnung(hass, home, hass_ws_client):
+    hub, ctrl, other, _foreign = home
+    first, _ = await _grant(hass, hub)
+    await _grant(hass, hub, "view")
+    foreign_gid, _ = await _grant(hass, other)
+    hub.start_visit(first, dt_util.utcnow() + timedelta(hours=2))
+    ws = await hass_ws_client(hass)
+    await ws.send_json_auto_id({"type": "raumklima/guest/delete", "home": hub.entry.entry_id, "guest": "all"})
+    assert (await ws.receive_json())["success"]
+    assert list(guest._grants(hass)) == [foreign_gid]
+    assert ctrl.plan()[2] != "guest"

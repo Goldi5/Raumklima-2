@@ -92,5 +92,8 @@ async def ws_guest_delete(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    await guest.async_delete(hass, hub.entry.entry_id, msg["guest"])
+    home = hub.entry.entry_id
+    ids = [g["id"] for g in guest.list_grants(hass, home)] if msg["guest"] == "all" else [msg["guest"]]
+    for gid in ids:
+        await guest.async_delete(hass, home, gid)
     connection.send_result(msg["id"], {"ok": True})

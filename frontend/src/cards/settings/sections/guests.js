@@ -36,14 +36,21 @@ export const GuestSectionMethods = {
       `<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div>`,
       [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }),
         g.visit_until ? `<b>${t("gerade da, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · "))).join("");
+    const ask = this._guestAsk;
+    const stopAll = list.length > 1 ? this._row(t("Alle Zugänge"), `<button class="btn" data-guestdel="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Alle sperren")}</button>`, t("{n} Links sind offen", { n: list.length })) : "";
+    // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
+    const warn = !ask ? "" : `<div class="gwarn" role="alert"><b><ha-icon icon="mdi:alert-outline"></ha-icon>${t("Du gibst jetzt Zugriff auf deine Heizung")}</b>
+      <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}</p>
+      <p>${t("Du kannst den Zugang hier jederzeit sperren. Das wirkt sofort.")}</p>
+      <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
     const form = `<div class="guestnew"><b>${t("Neuer Gast-Link")}</b>
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${mode === v ? "on" : ""}" data-guestmode="${v}">${l}</button>`).join("")}</div>
-      <button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button></div></div>`;
+      ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Der Gast wählt, wie lange er bleibt: So lange wird es warm, danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", rows + form + hint);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", rows + stopAll + form + hint);
   },
 
   async _loadGuests() {
@@ -70,20 +77,39 @@ export const GuestSectionMethods = {
     });
   },
 
+  // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
+  _armed(el, text) {
+    const id = el.dataset.guestdel ? `d${el.dataset.guestdel}` : `r${el.dataset.guestrenew}`;
+    if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
+    this._guestArm = { id, at: Date.now() };
+    this._flash(text);
+    return false;
+  },
+};
+
+export const BindGuestMethods = {
   _bindGuests(on) {
     const ask = (msg) => this._hass.callWS({ ...msg, ...this._homeMsg() }).catch((e) => { this._flash(t("Fehler: {e}", { e: e.message || e })); return null; });
-    on("click", "[data-guestmode]", (el) => () => { this._guestMode = el.dataset.guestmode; this._sig = null; this._render(); });
-    on("click", "[data-guestadd]", (el) => async () => {
+    on("click", "[data-guestmode]", (el) => () => { this._guestMode = el.dataset.guestmode; this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestadd]", () => () => {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
+      this._guestAsk = { name: name.value.trim(), mode: this._guestMode || "control", until: until.value };
+      this._sig = null;
+      this._render();
+    });
+    on("click", "[data-guestno]", () => () => { this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestok]", (el) => async () => {
+      const want = this._guestAsk;
+      if (!want) return;
       el.disabled = true;
-      const who = name.value.trim();
-      const r = await ask({ type: "raumklima/guest/create", name: who, mode: this._guestMode || "control", until: until.value });
-      el.disabled = false;
-      if (!r) return;
-      name.value = until.value = "";
-      this._showGuestLink(who, r);
+      const r = await ask({ type: "raumklima/guest/create", ...want });
+      this._guestAsk = null;
+      if (r) {
+        for (const id of ["guestName", "guestUntil"]) { const f = this.shadowRoot.getElementById(id); if (f) f.value = ""; }
+        this._showGuestLink(want.name, r);
+      }
       this._loadGuests();
     });
     on("click", "[data-guestrenew]", (el) => async () => {
@@ -93,17 +119,8 @@ export const GuestSectionMethods = {
     });
     on("click", "[data-guestdel]", (el) => async () => {
       if (!this._armed(el, t("Wirklich sperren? Nochmal tippen"))) return;
-      if (await ask({ type: "raumklima/guest/delete", guest: el.dataset.guestdel })) this._flash(t("Gast-Link gesperrt"));
+      if (await ask({ type: "raumklima/guest/delete", guest: el.dataset.guestdel })) this._flash(t(el.dataset.guestdel === "all" ? "Alle Gast-Links gesperrt" : "Gast-Link gesperrt"));
       this._loadGuests();
     });
-  },
-
-  // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
-  _armed(el, text) {
-    const id = el.dataset.guestdel ? `d${el.dataset.guestdel}` : `r${el.dataset.guestrenew}`;
-    if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
-    this._guestArm = { id, at: Date.now() };
-    this._flash(text);
-    return false;
   },
 };

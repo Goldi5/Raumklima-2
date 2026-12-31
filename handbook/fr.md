@@ -301,7 +301,7 @@ Si vous rentrez plus tôt et qu’il fait trop frais : montez simplement la temp
 
 Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevoir de compte dans Home Assistant. Sous
 *Réglages → Personnes et présence → Accès invité*, saisissez un nom et une date de fin, puis touchez **Créer le lien**.
-Transmettez ensuite le lien ou le QR code.
+Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, transmettez le lien ou le QR code.
 
 - L’invité ne voit que les pièces de ce logement : température, humidité et fenêtres ouvertes.
 - Il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
@@ -311,7 +311,7 @@ Transmettez ensuite le lien ou le QR code.
 
 :::tip
 Le lien n’est affiché qu’une seule fois. S’il est perdu, touchez **Nouveau lien** ; l’ancien ne fonctionne alors plus.
-**Révoquer** met fin à l’accès immédiatement. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
+**Révoquer** met fin à l’accès à tout moment et immédiatement, **Tout révoquer** à tous. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
 externe sécurisée, par exemple via Home Assistant Cloud.
 :::
 

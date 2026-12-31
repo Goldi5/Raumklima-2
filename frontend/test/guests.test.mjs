@@ -27,3 +27,15 @@ test("QR-Code entsteht lokal", () => {
   assert.match(svg, /^<svg/);
   assert.ok(!/href|https?:/.test(svg));
 });
+test("Warnung vor dem Anlegen, danach erst der Link", () => {
+  const c = card({ _guestAsk: { name: "<i>X</i>", mode: "control", until: "2027-02-28" } });
+  const html = c._groupGuests();
+  assert.ok(html.includes("data-guestok") && html.includes("data-guestno") && !html.includes("data-guestadd"));
+  assert.ok(!html.includes("<i>X") && html.includes("28. Feb. 2027"));
+  assert.ok(!card()._groupGuests().includes("data-guestok"));
+});
+test("Alle sperren ab zwei offenen Links", () => {
+  const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
+  assert.ok(!card({ _guests: [{ ...g, id: "1" }] })._groupGuests().includes('data-guestdel="all"'));
+  assert.ok(card({ _guests: [{ ...g, id: "1" }, { ...g, id: "2" }] })._groupGuests().includes('data-guestdel="all"'));
+});
