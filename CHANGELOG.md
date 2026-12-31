@@ -1,3 +1,11 @@
+## 2.0.6b7 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Entfeuchter auf der Gastseite:** Nach einem Neustart meldet sich die Steckdose oft vor dem Leistungssensor. Das zählte als kurzer Lauf, obwohl das Gerät gar nicht arbeitete.
+- Zum Entfeuchter steht jetzt nur noch eine Zeile je Raum.
+
 ## 2.0.6b6 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

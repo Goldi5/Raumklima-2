@@ -505,6 +505,10 @@ async def test_dehumidifier_last_run(hass: HomeAssistant, trv: FakeTrv, sensors,
         assert tick(10, "on", "175")["since"] == begun
         done = tick(30, "on", "0.1")  # Tank voll: Steckdose bleibt an
         assert done["idle"] and not done["on"] and done["minutes"] == 60
+        # Neustart: Steckdose meldet sich vor dem Leistungssensor – das ist noch kein Lauf
+        early = tick(1, "on", "unavailable")
+        assert early["on"] and early["since"] is None and not early["idle"]
+        assert tick(5, "on", "0.1")["minutes"] == 60
         assert tick(300, "off", "0")["minutes"] == 60
         # Ein uralter Beginn wird nach langer Pause nicht weitergezählt
         tick(1, "on", "180")

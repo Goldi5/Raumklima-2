@@ -175,15 +175,23 @@ class DehumidifierManager:
         return self.available and self.state == "on"
 
     @property
-    def working(self) -> bool:
-        """Arbeitet er wirklich? Mit Leistungssensor zählt die Leistung, sonst der Schalter."""
-        return self.active and ((power := self.power) is None or power >= IDLE_WATT)
+    def working(self) -> bool | None:
+        """Arbeitet er wirklich? Mit Leistungssensor zählt die Leistung, sonst der Schalter.
+
+        None: eingeschaltet, aber der Leistungssensor hat (nach einem Neustart) noch keinen Wert.
+        """
+        if not self.active or not self.power_entity:
+            return self.active
+        return None if self.power is None else self.power >= IDLE_WATT
 
     def _track_run(self, state: Any, now: datetime) -> None:
         """Beginn und Ende des letzten Laufs merken; ein Neustart von Home Assistant unterbricht ihn nicht."""
         if self._run_since is not None and now - self._run_since > RESUME_MAX and self._last_seen is None:
             self._run_since = None
-        if self.working:
+        working = self.working
+        if working is None:
+            return
+        if working:
             if self._run_since is None:
                 self._run_since = now if self.power is not None else min(now, state.last_changed)
                 self._save_stats()
@@ -197,11 +205,11 @@ class DehumidifierManager:
         """Für die Gastseite: läuft seit … oder letzter Lauf mit Ende und Dauer."""
         if not self.available:
             return None
-        last = self._last_run
+        last, working = self._last_run, self.working
         return {
-            "on": self.working,
-            "idle": self.active and not self.working,
-            "since": iso(self._run_since) if self.working else None,
+            "on": working is not False,
+            "idle": self.active and working is False,
+            "since": iso(self._run_since) if working is not False else None,
             "last": iso(last[1]) if last else None,
             "minutes": round((last[1] - last[0]).total_seconds() / 60) if last else None,
         }
