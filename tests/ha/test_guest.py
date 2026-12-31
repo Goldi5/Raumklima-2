@@ -35,6 +35,8 @@ def _fresh_rate():
 async def home(hass: HomeAssistant, setup):
     """Zwei Wohnungen; das Bad gehört zur ersten, ein Messraum zur zweiten."""
     hub, room = setup
+    # Vor dem ersten HTTP-Client: danach nimmt der Router keine neuen Adressen mehr an
+    assert await async_setup_component(hass, "websocket_api", {})
     other = MockConfigEntry(
         domain=DOMAIN, title="Zweite", unique_id="hub_zweite", data={CONF_ENTRY_TYPE: ENTRY_HUB},
         options={**HUB_DEFAULTS, "name": "Zweite", "season_mode": "always"},
@@ -225,7 +227,6 @@ async def test_schluessel_oeffnet_home_assistant_nicht(hass, home, hass_client_n
     """Der Gast-Schlüssel ist keine Anmeldung: REST, WebSocket und Pfad-Tricks bleiben zu."""
     hub, *_ = home
     await async_setup_component(hass, "api", {})
-    await async_setup_component(hass, "websocket_api", {})
     client = await hass_client_no_auth()
     _gid, token = await _grant(hass, hub)
     head = {**_head(token), "Authorization": f"Bearer {token}"}
