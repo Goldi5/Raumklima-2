@@ -123,8 +123,10 @@ def _expired(grant: dict[str, Any]) -> bool:
     return until is None or dt_util.utcnow() >= until
 
 
-def exists(hass: HomeAssistant, gid: str) -> bool:
-    return gid in _grants(hass)
+def usable(hass: HomeAssistant, gid: str) -> bool:
+    """Zugang vorhanden und nicht gesperrt."""
+    grant = _grants(hass).get(gid)
+    return grant is not None and not grant.get("blocked")
 
 
 def has_expired(hass: HomeAssistant) -> bool:
@@ -161,6 +163,7 @@ async def async_create(
         "tasks": tasks,  # Störungen zeigen, bei denen der Gast helfen kann
         "until": iso(until),
         "hash": _hash(token),
+        "created": iso(now),
     }
     await _save(hass)
     return gid, token
@@ -179,7 +182,7 @@ async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
 
 async def async_update(
     hass: HomeAssistant, home: str, gid: str, mode: str | None = None, tasks: bool | None = None,
-    show: str | None = None, log: bool | None = None,
+    show: str | None = None, log: bool | None = None, blocked: bool | None = None,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
@@ -193,6 +196,10 @@ async def async_update(
         grant["tasks"] = tasks
     if show is not None:
         grant["show"] = show
+    if blocked is not None:
+        grant["blocked"] = blocked
+        if blocked and (hub := _hub(hass, home)) is not None:
+            hub.end_visit(gid)
     if log is not None:
         grant["log"] = log
         if not log:
@@ -203,7 +210,7 @@ async def async_update(
 
 
 async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
-    """Zugang sperren und löschen; ein laufender Besuch endet."""
+    """Zugang endgültig löschen; ein laufender Besuch endet."""
     grant = _grants(hass).get(gid)
     if grant is None or grant["home"] != home:
         return False
@@ -238,6 +245,8 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "until": g["until"],
             "visit_until": iso(visits.get(gid)),
             "show": g.get("show") or SHOW_MEDIUM,
+            "blocked": bool(g.get("blocked")),
+            "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
             "log": bool(g.get("log")),
             "seen": list(reversed(g.get("seen") or [])),
@@ -304,7 +313,7 @@ def _resolve(hass: HomeAssistant, token: str | None) -> tuple[str, dict[str, Any
     for gid, grant in _grants(hass).items():
         if hmac.compare_digest(str(grant["hash"]), want):
             found = (gid, grant)
-    if found is None or _expired(found[1]):
+    if found is None or found[1].get("blocked") or _expired(found[1]):
         return None
     hub = _hub(hass, found[1]["home"])
     return (*found, hub) if hub is not None else None
@@ -381,12 +390,13 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
     until = hub.active_visits().get(gid)
     control = grant["mode"] == MODE_CONTROL
     show = grant.get("show") or SHOW_MEDIUM
+    names = hub.insights.short_names()  # „Bad“ statt „Ferienwohnung Bad“: die Wohnung steht schon oben
     rooms = []
     for eid, room in hub.rooms.items():
         on, planned, reason = room.peek_plan()
         item: dict[str, Any] = {
             "id": eid,
-            "name": room.name,
+            "name": names.get(eid) or room.name,
             "temperature": room.room_temperature,
             "window": bool(room.window_open),
         }
@@ -399,6 +409,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             item["status"] = status
         if show == SHOW_ALL:
             item["next"] = _next_window(room, hub, eid)
+            item["lowered"] = on and reason in LOWERED
         if not room.monitor and room.hvac_on and not room.hvac_auto:
             if show == SHOW_ALL:
                 item["target"] = planned if on else None
@@ -416,6 +427,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "until": grant["until"],
         "visit_until": iso(until),
         "outdoor": None if show == SHOW_LITTLE else hub.outdoor_temp(),
+        "tasks_on": bool(grant.get("tasks")),
         "tasks": [
             {**task, "done": guest_tasks.is_done(grant, task["id"])} for task in guest_tasks.open_tasks(hub)
         ] if grant.get("tasks") else [],

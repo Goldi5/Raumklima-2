@@ -311,11 +311,11 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - If you set a room yourself in the meantime, your value applies.
 - You set the heading of the guest page for each link yourself. If left empty, it shows the name of the home.
 - With **view only** the guest cannot change anything. You can change the mode at any time, the link you sent stays the same.
-- With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped.
+- With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped. If nothing is wrong, the guest page says that all devices are working.
 
 :::tip
-The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Revoke** ends the access
-at any time and at once, **Revoke all** ends all of them. For the link to work away from home, Home Assistant needs a secure external address. Raumklima detects
+The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Block** closes the access
+at once; with **Allow again** the same link works again. **Delete** removes the guest for good. Tap the guest's name first to see these buttons. For the link to work away from home, Home Assistant needs a secure external address. Raumklima detects
 Nabu Casa by itself. If you use something else, enter your https address under *Address for the links*.
 If you do not want your Nabu Casa address in the link, enter a domain of your own there that points to your Home Assistant.
 :::

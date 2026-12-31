@@ -262,8 +262,8 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "outdoor", "tasks", "rooms"}
-    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "window", "status", "next", "target", "min", "max", "adjust"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "outdoor", "tasks_on", "tasks", "rooms"}
+    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "window", "status", "next", "lowered", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
 
@@ -346,6 +346,36 @@ async def test_alle_sperren_nur_diese_wohnung(hass, home, hass_ws_client):
     await ws.send_json_auto_id({"type": "raumklima/guest/delete", "home": hub.entry.entry_id, "guest": "all"})
     assert (await ws.receive_json())["success"]
     assert list(guest._grants(hass)) == [foreign_gid]
+    assert ctrl.plan()[2] != "guest"
+
+
+async def test_sperren_ist_umkehrbar(hass, home, hass_client_no_auth, hass_ws_client):
+    """Sperren wirkt sofort und beendet das Heizen; nach dem Freigeben gilt derselbe Link wieder, ohne dass es weiterheizt."""
+    hub, ctrl, other, _foreign = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    second, _ = await _grant(hass, hub, "view")
+    foreign, _ = await _grant(hass, other)
+    await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
+    assert ctrl.plan()[2] == "guest"
+    stored = json.loads(json.dumps(hub._stored()["visits"]))
+    ws = await hass_ws_client(hass)
+
+    async def block(which, value):
+        await ws.send_json_auto_id({"type": "raumklima/guest/update", "home": hub.entry.entry_id, "guest": which, "blocked": value})
+        assert (await ws.receive_json())["success"]
+
+    await block("all", True)
+    assert (await client.get(DATA, headers=_head(token))).status == 404
+    assert (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})).status == 404
+    assert ctrl.plan()[2] != "guest"
+    hub._load_visits(stored)  # auch nach einem Absturz kommt der Besuch nicht wieder
+    assert not hub.active_visits()
+    state = {g["id"]: g["blocked"] for g in guest.list_grants(hass, hub.entry.entry_id)}
+    assert state == {gid: True, second: True}
+    assert not guest._grants(hass)[foreign].get("blocked")
+    await block(gid, False)
+    assert (await client.get(DATA, headers=_head(token))).status == 200
     assert ctrl.plan()[2] != "guest"
 
 
@@ -588,7 +618,7 @@ async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
         little = await look("little")
         assert set(little["rooms"][0]) == base and little["outdoor"] is None
         full = (await look("all"))["rooms"][0]
-        assert full["status"] == "lowered" and set(full) == base | {"humidity", "status", "next", "target"}
+        assert full["status"] == "lowered" and set(full) == base | {"humidity", "status", "next", "target", "lowered"}
     with patch("custom_components.raumklima.guest._room_status", return_value="heating"):
         assert (await look("medium"))["rooms"][0]["status"] == "heating"
         assert "status" not in (await look("little"))["rooms"][0]

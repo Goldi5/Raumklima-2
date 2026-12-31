@@ -310,11 +310,11 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
 - Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.
 - Avec **consultation seule**, l’invité ne peut rien modifier. Vous pouvez changer de mode à tout moment, le lien envoyé reste le même.
-- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé.
+- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent.
 
 :::tip
 Le lien n’est affiché qu’une seule fois. S’il est perdu, touchez **Nouveau lien** ; l’ancien ne fonctionne alors plus.
-**Révoquer** met fin à l’accès à tout moment et immédiatement, **Tout révoquer** à tous. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
+**Bloquer** ferme l’accès immédiatement ; avec **Réautoriser**, le même lien fonctionne de nouveau. **Supprimer** retire l’invité définitivement. Touchez d’abord son nom pour voir ces boutons. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
 externe sécurisée. Raumklima détecte seul Nabu Casa. Sinon, saisissez votre adresse https sous
 *Adresse des liens*. Si votre adresse Nabu Casa ne doit pas figurer dans le lien, saisissez-y votre propre domaine
 qui pointe vers votre Home Assistant.

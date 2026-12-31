@@ -4,6 +4,12 @@
 
 ### Behoben
 - **Gast-Link verschicken:** Der Knopf „Teilen“ hat ohne sichere Verbindung (http) nur kopiert. Jetzt gibt es feste Knöpfe für WhatsApp, E-Mail, SMS und Kopieren, am PC und am Handy gleich. Die Nachricht ist schon fertig geschrieben.
+- **Störungen zeigen:** Lag nichts an, stand auf der Gastseite gar nichts dazu. Jetzt steht dort, dass die Technik läuft.
+
+### Geändert am Gastzugang
+- **Gastseite:** Jeder Raum hat eine eigene Kachel, farbig je nachdem, ob geheizt wird oder ein Fenster offen ist. Der Name der Wohnung steht nicht mehr vor jedem Raum.
+- **Liste der Gäste:** Pro Gast eine Zeile, die Schalter erscheinen beim Antippen.
+- **Sperren und Löschen sind getrennt:** Ein gesperrter Link lässt sich wieder freigeben und bleibt gleich. Löschen ist endgültig und braucht zwei Tipper.
 
 ## 2.0.6b4 – 2026-12-31
 

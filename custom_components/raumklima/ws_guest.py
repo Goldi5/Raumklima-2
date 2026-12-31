@@ -102,6 +102,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("tasks"): bool,
         vol.Optional("show"): vol.In(guest.SHOWS),
         vol.Optional("log"): bool,
+        vol.Optional("blocked"): bool,
     }
 )
 @websocket_api.require_admin
@@ -111,8 +112,10 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log") if k in msg}
-    if not await guest.async_update(hass, hub.entry.entry_id, msg["guest"], **changes):
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked") if k in msg}
+    home = hub.entry.entry_id
+    ids = [g["id"] for g in guest.list_grants(hass, home)] if msg["guest"] == "all" else [msg["guest"]]
+    if not all([await guest.async_update(hass, home, gid, **changes) for gid in ids]):
         connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
         return
     connection.send_result(msg["id"], {"ok": True})

@@ -35,6 +35,7 @@ def open_tasks(hub: Any) -> list[dict[str, Any]]:
     """Aktuelle Störungen der Wohnung, jede nur einmal."""
     found: dict[str, dict[str, Any]] = {}
     rooms = hub.rooms
+    names = hub.insights.short_names()
     for entry_id, issues in hub.insights.issues.items():
         room = rooms.get(entry_id)
         if room is None:
@@ -45,7 +46,7 @@ def open_tasks(hub: Any) -> list[dict[str, Any]]:
                 continue
             device = detail if kind == BATTERY else ""
             tid = hashlib.sha256(f"{entry_id}|{kind}|{device}".encode()).hexdigest()[:12]
-            found[tid] = {"id": tid, "room": room.name, "type": kind, "device": device}
+            found[tid] = {"id": tid, "room": names.get(entry_id) or room.name, "type": kind, "device": device}
     return sorted(found.values(), key=lambda x: (str(x["room"]).casefold(), x["type"], x["device"]))
 
 

@@ -6,30 +6,35 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Raumklima</title>
 <style nonce="__NONCE__">
-:root { color-scheme: light dark; --bg:#f3f2ef; --card:#fff; --ink:#23262a; --mute:#666c73; --line:#e2e0da; --warm:#c2410c; --on:#fff; --cool:#1d6fa5; }
-@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --card:#212429; --ink:#eceae6; --mute:#a3a8ae; --line:#34383e; --warm:#fb8c4c; --on:#1b1206; --cool:#7cc0ea; } }
+:root { color-scheme: light dark; --bg:#f3f2ef; --card:#fff; --ink:#23262a; --mute:#666c73; --line:#e2e0da; --warm:#c2410c; --on:#fff; --cool:#1d6fa5; --good:#1f7a55; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --card:#212429; --ink:#eceae6; --mute:#a3a8ae; --line:#34383e; --warm:#fb8c4c; --on:#1b1206; --cool:#7cc0ea; --good:#5cc79a; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
-main { max-width:520px; margin:0 auto; }
+main { max-width:760px; margin:0 auto; }
 h1 { font-size:1.6rem; line-height:1.2; margin:0; letter-spacing:-.01em; overflow-wrap:anywhere; }
 p { margin:0; } .mute { color:var(--mute); font-size:.92rem; }
 header { margin-bottom:18px; }
 .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
 .box h2 { font-size:1.05rem; margin:0 0 4px; }
-.stays { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+.stays { max-width:480px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
 button { font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid var(--line); border-radius:12px; min-height:48px; padding:8px 10px; cursor:pointer; }
 button:focus-visible { outline:3px solid var(--cool); outline-offset:2px; }
 .stays button { border-color:var(--warm); color:var(--warm); }
 button:disabled { opacity:.45; cursor:default; }
-.task { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .task p { margin:2px 0 10px; } .task button { width:100%; } .task .ok { color:var(--cool); font-weight:600; margin-bottom:0; }
-.leave { width:100%; margin-top:14px; }
-.room { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:start; padding:14px 0; border-top:1px solid var(--line); }
-.room:first-child { border-top:0; padding-top:0; } .room:last-child { padding-bottom:0; }
-.room b { font-size:1.02rem; overflow-wrap:anywhere; } .now { font-size:1.45rem; font-variant-numeric:tabular-nums; }
-.warm { color:var(--warm); font-weight:600; } .room p { font-size:.92rem; }
+.task { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .task p { margin:2px 0 10px; } .task button { width:100%; max-width:480px; } .task .ok { color:var(--cool); font-weight:600; margin-bottom:0; }
+.leave { width:100%; max-width:480px; margin-top:14px; }
+.rooms { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap:12px; }
+.rooms[hidden] { display:none; }
+.room { --t:var(--mute); display:flex; flex-direction:column; background:linear-gradient(160deg, color-mix(in srgb, var(--t) 14%, var(--card)), var(--card) 62%); border:1px solid color-mix(in srgb, var(--t) 34%, var(--line)); border-radius:18px; padding:14px 16px; }
+.room.heating { --t:var(--warm); } .room.window { --t:var(--cool); } .room.ok { --t:var(--good); }
+.room .top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.room b { font-size:1.05rem; overflow-wrap:anywhere; } .now { font-size:1.9rem; font-weight:300; line-height:1.1; font-variant-numeric:tabular-nums; }
+.room p { font-size:.92rem; } .state { color:color-mix(in srgb, var(--t) 82%, var(--ink)); font-weight:600; }
+.state::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--t); margin-right:7px; }
 .open { color:var(--cool); font-weight:600; }
-.set { grid-column:1 / -1; display:flex; align-items:center; gap:10px; margin-top:8px; }
-.set button { width:52px; font-size:1.3rem; padding:0; } .set output { min-width:4.6em; text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
+.set { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+.set button { width:52px; font-size:1.3rem; padding:0; background:var(--card); } .set output { text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
+.fine { display:flex; align-items:center; gap:10px; font-weight:600; } .fine::before { content:"✓"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--good); color:var(--card); font-size:.9rem; flex:none; }
 #note { color:var(--warm); font-size:.92rem; margin-bottom:14px; } #note:empty { margin:0; }
 footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 </style>
@@ -40,7 +45,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 <p id="note" role="status" aria-live="polite"></p>
 <section id="visit" class="box" hidden></section>
 <section id="tasks" class="box" hidden></section>
-<section id="rooms" class="box" hidden></section>
+<section id="rooms" class="rooms" hidden></section>
 <footer id="foot"></footer>
 </main>
 <noscript><p>Diese Seite braucht JavaScript. This page needs JavaScript.</p></noscript>
@@ -49,21 +54,21 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 (() => {
   const T = {
     de: { hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Nur kurz da? Dann brauchst du nichts zu tun. Bleibst du länger, wähle, wie lange geheizt werden soll. Danach senkt die Wohnung von selbst wieder ab.", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", target: "Ziel {v}°", warmer: "{r}: wärmer", cooler: "{r}: kühler",
-      lowered: "abgesenkt", outside: "Draußen {v}°", next: "Nächste Heizzeit: {d}, {v}°", nextOff: "Zeitplan: {d}, {v}° (pausiert, solange niemand da ist)",
+      lowered: "abgesenkt", loweredTo: "abgesenkt auf {v}°", fine: "Die Technik läuft, es ist nichts zu tun.", outside: "Draußen {v}°", next: "Nächste Heizzeit: {d}, {v}°", nextOff: "Zeitplan: {d}, {v}° (pausiert)",
       heating: "heizt", ok: "warm genug", window: "Fenster offen, heizt nicht", season: "Heizpause, draußen ist es mild", off: "Heizung im Raum ist aus", auto: "läuft nach eigenem Programm", monitor: "nur Messwert", open: "Fenster offen", hum: "{v} % Feuchte",
       gone: "Dieser Link gilt nicht mehr. Bitte frag nach einem neuen.", net: "Keine Verbindung. Ich versuche es gleich noch einmal.", slow: "Das waren viele Änderungen. Bitte warte ein paar Minuten.", fail: "Das hat nicht geklappt.",
       foot: "Diese Seite zeigt nur die Räume dieser Wohnung.", footNoLog: "Wann du sie öffnest, wird nicht gespeichert.", footLog: "Wer sie dir freigegeben hat, sieht auch, wann du sie öffnest und heizt.", footHeat: "Wer sie dir freigegeben hat, sieht, ob und bis wann du heizt.", footTasks: "Tippst du auf „Erledigt“, wird das mitgeteilt.",
       look: "Kannst du dir das ansehen?", lookWhy: "Hier meldet die Technik ein Problem. Nur wenn es dir passt.", done: "Erledigt", thanks: "Danke! Raumklima prüft, ob es wieder geht.",
       t_battery: "Die Batterie ist fast leer: {d}. Bitte wechseln, wenn eine passende da ist.", t_sensor: "Der Temperaturfühler meldet sich nicht. Liegt er noch an seinem Platz? Bitte die Batterie wechseln.", t_trv: "Das Thermostat am Heizkörper meldet sich nicht. Bitte die Batterien wechseln.", t_window_sensor: "Der Fensterkontakt meldet sich nicht. Sitzt er noch fest? Bitte die Batterie wechseln.", t_window_open: "Das Fenster gilt seit über einem Tag als offen. Bitte schau, ob es zu ist." },
     en: { hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "Only dropping by? Then there is nothing to do. If you stay longer, choose how long to heat. After that the home turns itself down again.", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", target: "Target {v}°", warmer: "{r}: warmer", cooler: "{r}: cooler",
-      lowered: "turned down", outside: "Outside {v}°", next: "Next heating time: {d}, {v}°", nextOff: "Schedule: {d}, {v}° (paused while nobody is home)",
+      lowered: "turned down", loweredTo: "turned down to {v}°", fine: "All devices are working, nothing to do.", outside: "Outside {v}°", next: "Next heating time: {d}, {v}°", nextOff: "Schedule: {d}, {v}° (paused)",
       heating: "heating", ok: "warm enough", window: "window open, not heating", season: "heating paused, it is mild outside", off: "heating is off in this room", auto: "runs its own programme", monitor: "reading only", open: "window open", hum: "{v} % humidity",
       gone: "This link is no longer valid. Please ask for a new one.", net: "No connection. Trying again shortly.", slow: "That was a lot of changes. Please wait a few minutes.", fail: "That did not work.",
       foot: "This page shows only the rooms of this home.", footNoLog: "When you open it is not stored.", footLog: "Whoever shared it can also see when you open it and heat.", footHeat: "Whoever shared it can see whether and until when you are heating.", footTasks: "If you tap “Done”, that is passed on.",
       look: "Could you take a look?", lookWhy: "The devices report a problem here. Only if it suits you.", done: "Done", thanks: "Thank you! Raumklima is checking whether it works again.",
       t_battery: "The battery is almost empty: {d}. Please replace it if you have a matching one.", t_sensor: "The temperature sensor is not responding. Is it still in its place? Please replace the battery.", t_trv: "The thermostat on the radiator is not responding. Please replace the batteries.", t_window_sensor: "The window contact is not responding. Is it still attached? Please replace the battery.", t_window_open: "The window has been reported open for more than a day. Please check whether it is closed." },
     fr: { hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Vous ne faites que passer ? Alors il n'y a rien à faire. Si vous restez plus longtemps, choisissez la durée du chauffage. Ensuite, le logement repasse seul en mode réduit.", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", target: "Consigne {v}°", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
-      lowered: "réduit", outside: "Dehors {v}°", next: "Prochain chauffage : {d}, {v}°", nextOff: "Planning : {d}, {v}° (en pause tant que personne n'est là)",
+      lowered: "réduit", loweredTo: "réduit à {v}°", fine: "Tous les appareils fonctionnent, rien à faire.", outside: "Dehors {v}°", next: "Prochain chauffage : {d}, {v}°", nextOff: "Planning : {d}, {v}° (en pause)",
       heating: "chauffe", ok: "assez chaud", window: "fenêtre ouverte, ne chauffe pas", season: "pause de chauffage, il fait doux dehors", off: "le chauffage de la pièce est éteint", auto: "suit son propre programme", monitor: "mesure seule", open: "fenêtre ouverte", hum: "{v} % d'humidité",
       gone: "Ce lien n'est plus valable. Demandez-en un nouveau.", net: "Pas de connexion. Nouvel essai dans un instant.", slow: "Beaucoup de changements. Attendez quelques minutes.", fail: "Cela n'a pas fonctionné.",
       foot: "Cette page ne montre que les pièces de ce logement.", footNoLog: "Son ouverture n'est pas enregistrée.", footLog: "La personne qui l'a partagée voit aussi quand vous l'ouvrez et chauffez.", footHeat: "La personne qui l'a partagée voit si vous chauffez et jusqu'à quand.", footTasks: "Si vous touchez « Fait », c'est transmis.",
@@ -131,8 +136,9 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     $("hello").textContent = `${t("hello", { n: s.name })}. ${t("valid", { d: when(new Date(new Date(s.until) - 1000), false) })}`;
     $("foot").textContent = [t("foot"), t(s.logged ? "footLog" : "footNoLog"), s.control && !s.logged ? t("footHeat") : "", s.tasks.length ? t("footTasks") : ""].filter(Boolean).join(" ");
     const k = $("tasks");
-    k.hidden = !s.tasks.length;
-    k.replaceChildren(el("h2", t("look")), el("p", t("lookWhy"), "mute"), ...s.tasks.map((x) => {
+    k.hidden = !s.tasks_on;
+    if (!s.tasks.length) k.replaceChildren(el("p", t("fine"), "fine"));
+    else k.replaceChildren(el("h2", t("look")), el("p", t("lookWhy"), "mute"), ...s.tasks.map((x) => {
       const box = el("div", null, "task");
       box.append(el("b", x.room), el("p", t(`t_${x.type}`, { d: x.device })), x.done ? el("p", t("thanks"), "ok") : btn(t("done"), () => act({ action: "done", task: x.id })));
       return box;
@@ -150,14 +156,14 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     const list = $("rooms");
     list.hidden = !s.rooms.length;
     list.replaceChildren(...s.rooms.map((r) => {
-      const box = el("div", null, "room"), left = el("div");
-      left.append(el("b", r.name));
-      const more = [r.target != null && !r.adjust ? t("target", { v: num(r.target) }) : "", r.humidity == null ? "" : t("hum", { v: num(r.humidity, 0) })].filter(Boolean).join(", ");
-      if (r.status) left.append(el("p", t(r.status), r.status === "heating" ? "warm" : r.status === "window" ? "open" : "mute"));
-      if (r.window && r.status !== "window") left.append(el("p", t("open"), "open"));
-      if (more) left.append(el("p", more, "mute"));
-      if (r.next) left.append(el("p", t(r.next.paused ? "nextOff" : "next", { d: soon(r.next.at), v: num(r.next.target) }), "mute"));
-      box.append(left, el("span", `${num(r.temperature)}°`, "now"));
+      const box = el("div", null, `room ${r.status || ""}`), top = el("div", null, "top");
+      top.append(el("b", r.name), el("span", `${num(r.temperature)}°`, "now"));
+      box.append(top);
+      if (r.status) box.append(el("p", t(r.status), "state"));
+      if (r.window && r.status !== "window") box.append(el("p", t("open"), "open"));
+      const more = [r.target != null && !r.adjust ? t(r.lowered && r.status === "heating" ? "loweredTo" : "target", { v: num(r.target) }) : "", r.humidity == null ? "" : t("hum", { v: num(r.humidity, 0) })].filter(Boolean).join(", ");
+      if (more) box.append(el("p", more, "mute"));
+      if (r.next) box.append(el("p", t(r.next.paused ? "nextOff" : "next", { d: soon(r.next.at), v: num(r.next.target) }), "mute"));
       if (r.adjust && r.status !== "off" && r.status !== "auto") {
         const set = el("div", null, "set");
         const mk = (d, label, sign) => { const b = btn(sign, () => step(r, d)); b.setAttribute("aria-label", t(label, { r: r.name })); b.dataset.f = r.id + label; b.disabled = d > 0 ? r.target >= r.max : r.target <= r.min; return b; };

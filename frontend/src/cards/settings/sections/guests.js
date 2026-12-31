@@ -46,6 +46,7 @@ export const GuestSectionMethods = {
     if (!this._admin) return "";
     const home = this._homeId();
     if (this._guestsFor !== home) { this._guestsFor = home; this._guests = null; this._loadGuests(); }
+    if (this._rowFilter) return ""; // „Nur geänderte“: Gäste sind keine Einstellung
     const list = this._guests || [];
     const max = this._guestMaxDays || 92;
     const mode = this._guestMode || "control";
@@ -56,19 +57,33 @@ export const GuestSectionMethods = {
     const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
       : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}</span>`).join("")}</details>`;
     const levels = [["little", t("wenig")], ["medium", t("mittel")], ["all", t("alles")]];
-    const show = (cur, attr) => `<div class="gshow"><span>${t("Zeigt")}</span><div class="segs">${levels.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div></div>`;
+    const show = (cur, attr) => `<div class="segs">${levels.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div>`;
     const kinds = { battery: "Batterie", sensor: "Temperaturfühler", trv: "Thermostat", window_sensor: "Fensterkontakt", window_open: "Fenster offen" };
     const done = (g) => (g.done || []).map((d) => `<br><ha-icon class="gdone" icon="${d.fixed ? "mdi:check-circle-outline" : "mdi:progress-clock"}"></ha-icon>${esc(d.room)}, ${t(kinds[d.type] || "Störung")}${d.device ? ` (${esc(d.device)})` : ""}: ${t("vom Gast erledigt, {d}", { d: rkGuestDate(d.at, true) })} · ${d.fixed ? t("geht wieder") : t("Störung besteht noch")}`).join("");
-    const rows = list.map((g) => this._row(esc(g.name),
-      `<div class="gctl">${segs(g.mode, (v) => `data-guestset="${esc(g.id)}" data-gmode="${v}"`)}${show(g.show || "medium", (v) => `data-guestshow="${esc(g.id)}" data-show="${v}"`)}${tech(g.tasks, `data-guesttasks="${esc(g.id)}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${esc(g.id)}" data-on="${g.log ? 1 : ""}"`)}<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div></div>`,
-      [g.title ? `„${esc(g.title)}“` : "", t("gültig bis {d}", { d: rkGuestDate(g.until) }),
-        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · ") + done(g) + seen(g))).join("");
+    // Ein Gast = eine Zeile; erst Antippen zeigt die Schalter. Sonst wird die Liste bei drei Gästen unübersichtlich.
+    const line = (label, html) => `<div class="gline"><span>${label}</span><div>${html}</div></div>`;
+    const cards = list.map((g) => {
+      const id = esc(g.id), open = this._guestOpen === g.id;
+      const state = g.blocked ? `<em class="gbad">${t("gesperrt")}</em>` : g.visit_until ? `<em class="gwarm">${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</em>` : "";
+      const facts = [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }), g.log && (g.seen || []).length ? t("zuletzt da {d}", { d: rkGuestStamp(g.seen[0].at) }) : ""].filter(Boolean).join(" · ");
+      const body = !open ? "" : `<div class="gbody">
+        ${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
+        ${line(t("Sieht"), show(g.show || "medium", (v) => `data-guestshow="${id}" data-show="${v}"`))}
+        ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}</div>`)}
+        ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
+        <small>${done(g).replace(/^<br>/, "")}${seen(g).replace(/^<br>/, "")}</small>
+        <div class="chips gacts">${g.blocked ? "" : `<button class="btn" data-guestrenew="${id}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button>`}
+          <button class="btn" data-guestblock="${id}" data-on="${g.blocked ? 1 : ""}" style="--c:${g.blocked ? "var(--rk-ok)" : "var(--rk-warn)"}"><ha-icon icon="${g.blocked ? "mdi:lock-open-variant-outline" : "mdi:lock-outline"}"></ha-icon>${g.blocked ? t("Freigeben") : t("Sperren")}</button>
+          <button class="btn" data-guestdel="${id}" style="--c:var(--rk-bad, #c0392b)"><ha-icon icon="mdi:delete-outline"></ha-icon>${t("Löschen")}</button></div></div>`;
+      return `<div class="gcard ${open ? "on" : ""} ${g.blocked ? "off" : ""}"><button class="ghead" data-guestopen="${id}" aria-expanded="${open}"><span><b>${esc(g.name)}</b> ${state}<small>${facts}</small></span><ha-icon icon="${open ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon></button>${body}</div>`;
+    }).join("");
+    const free = list.filter((g) => !g.blocked).length;
+    const rows = !list.length ? "" : `<div class="glist">${cards}${free > 1 ? `<button class="btn" data-guestblock="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:lock-outline"></ha-icon>${t("Alle {n} sperren", { n: free })}</button>` : ""}</div>`;
     const ask = this._guestAsk;
-    const stopAll = list.length > 1 ? this._row(t("Alle Zugänge"), `<button class="btn" data-guestdel="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Alle sperren")}</button>`, t("{n} Links sind offen", { n: list.length })) : "";
     // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
     const warn = !ask ? "" : `<div class="gwarn" role="alert"><b><ha-icon icon="mdi:alert-outline"></ha-icon>${t("Du gibst jetzt Zugriff auf deine Heizung")}</b>
       <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}${ask.show === "all" ? ` ${t("Bei „Alles“ sieht man es sofort.")}` : ""}</p>
-      <p>${t("Du kannst den Zugang hier jederzeit sperren. Das wirkt sofort.")}</p>
+      <p>${t("Du kannst den Zugang hier jederzeit sperren oder löschen. Das wirkt sofort.")}</p>
       <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
     const adr = this._guestAddress || {};
     const far = ["own", "cloud", "external"].includes(adr.source);
@@ -81,14 +96,16 @@ export const GuestSectionMethods = {
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
-      <div class="addrow">${segs(mode, (v) => `data-guestmode="${v}"`)}${show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`)}${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}
-      ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
+      ${line(t("Darf"), segs(mode, (v) => `data-guestmode="${v}"`))}
+      ${line(t("Sieht"), show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`))}
+      ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}</div>`)}
+      ${this._guestAsk ? "" : `<div class="chips gacts"><button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button></div>`}${warn}</div>`;
     const showHint = `<div class="hint">${t("<b>Wenig:</b> Temperatur und offene Fenster. <b>Mittel:</b> dazu Feuchte, Außentemperatur und ob gerade geheizt wird. <b>Alles:</b> dazu Ziel, „abgesenkt“ und die nächste Heizzeit. An „Alles“ erkennt man leicht, ob die Wohnung leer steht.")}</div>`;
     const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
     const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + showHint + techHint + logHint + hint);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", rows + form + address + `<button class="ghelp" data-guesthelp aria-expanded="${!!this._guestHelp}"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${t("Was bedeuten die Einstellungen?")}</button>${this._guestHelp ? showHint + techHint + logHint + hint : ""}`);
   },
 
   _guestHomeName() {
@@ -183,9 +200,12 @@ export const BindGuestMethods = {
       const g = (this._guests || []).find((x) => x.id === el.dataset.guestrenew);
       if (r) this._showGuestLink(el.dataset.gname, r, g && new Date(new Date(g.until) - 1000).toISOString());
     });
+    on("click", "[data-guestopen]", (el) => () => { this._guestOpen = this._guestOpen === el.dataset.guestopen ? null : el.dataset.guestopen; this._sig = null; this._render(); });
+    on("click", "[data-guesthelp]", () => () => { this._guestHelp = !this._guestHelp; this._sig = null; this._render(); });
+    on("click", "[data-guestblock]", (el) => () => update(el.dataset.guestblock, { blocked: !el.dataset.on }));
     on("click", "[data-guestdel]", (el) => async () => {
-      if (!this._armed(el, t("Wirklich sperren? Nochmal tippen"))) return;
-      if (await ask({ type: "raumklima/guest/delete", guest: el.dataset.guestdel })) this._flash(t(el.dataset.guestdel === "all" ? "Alle Gast-Links gesperrt" : "Gast-Link gesperrt"));
+      if (!this._armed(el, t("Endgültig löschen? Nochmal tippen"))) return;
+      if (await ask({ type: "raumklima/guest/delete", guest: el.dataset.guestdel })) this._flash(t("Gast gelöscht"));
       this._loadGuests();
     });
   },

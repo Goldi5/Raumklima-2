@@ -15,7 +15,7 @@ test("Namen werden maskiert", () => {
   assert.ok(!html.includes("<img") && html.includes("&lt;img"));
   assert.ok(html.includes("darf heizen"));
 });
-test("Sperren braucht zwei Tipper", () => {
+test("Löschen braucht zwei Tipper", () => {
   const c = card({ _flash() {} }), el = { dataset: { guestdel: "a" } };
   assert.equal(c._armed(el, "x"), false);
   assert.equal(c._armed({ dataset: { guestrenew: "a" } }, "x"), false);
@@ -36,8 +36,19 @@ test("Warnung vor dem Anlegen, danach erst der Link", () => {
 });
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
-  assert.ok(!card({ _guests: [{ ...g, id: "1" }] })._groupGuests().includes('data-guestdel="all"'));
-  assert.ok(card({ _guests: [{ ...g, id: "1" }, { ...g, id: "2" }] })._groupGuests().includes('data-guestdel="all"'));
+  const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');
+  assert.ok(!all({ ...g, id: "1" }));
+  assert.ok(all({ ...g, id: "1" }, { ...g, id: "2" }));
+  assert.ok(!all({ ...g, id: "1" }, { ...g, id: "2", blocked: true }));
+});
+test("Schalter erst nach dem Aufklappen, Sperren und Löschen getrennt", () => {
+  const g = { id: "1", name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
+  const shut = card({ _guests: [g] })._groupGuests();
+  assert.ok(shut.includes('data-guestopen="1"') && !shut.includes("data-guestdel") && !shut.includes("data-guestset"));
+  const open = card({ _guests: [g], _guestOpen: "1" })._groupGuests();
+  for (const k of ["guestblock", "guestdel", "guestset", "guestshow", "guestrenew"]) assert.ok(open.includes(`data-${k}="1"`), k);
+  const off = card({ _guests: [{ ...g, blocked: true }], _guestOpen: "1" })._groupGuests();
+  assert.ok(off.includes("Freigeben") && off.includes("gesperrt") && !off.includes("data-guestrenew"));
 });
 test("Ohne Adresse von außen steht ein Hinweis da", () => {
   assert.ok(card({ _guestAddress: { url: "http://192.168.1.5:8123", source: "local" } })._groupGuests().includes("von außen noch nicht erreichbar"));

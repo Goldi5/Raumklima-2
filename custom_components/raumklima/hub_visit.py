@@ -29,9 +29,9 @@ class VisitMixin:
         stored = stored if isinstance(stored, dict) else {}
         from . import guest
 
-        # Nur Besuche mit bestehendem Zugang: nach einem Absturz kann hier noch ein gesperrter stehen
+        # Nur Besuche mit offenem Zugang: nach einem Absturz kann hier noch ein gesperrter stehen
         self.visits = {
-            k: t for k, v in (stored.get("until") or {}).items() if guest.exists(self.hass, k) and (t := parse_dt(v))
+            k: t for k, v in (stored.get("until") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))
         }
         self.visit_targets = {k: float(v) for k, v in (stored.get("targets") or {}).items()}
         self.visit_changed = {k: t for k, v in (stored.get("changed") or {}).items() if (t := parse_dt(v))}
