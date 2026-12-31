@@ -1,3 +1,22 @@
+## 2.0.6b12 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu für den Gast
+- **Führung:** Beim ersten Öffnen zeigt die Gastseite Schritt für Schritt, was man wo macht. Über das Fragezeichen lässt sie sich wiederholen, dort steht auch alles zum Nachlesen.
+- **Vorheizen:** Wer heute oder morgen kommt, meldet Uhrzeit und Dauer an. Raumklima beginnt nach der gelernten Aufheizzeit rechtzeitig vorher.
+- **Ich gehe jetzt:** Beendet das Heizen und zeigt, ob noch ein Fenster offen ist. Räume ohne Fensterkontakt nennt die Seite, damit der Gast dort selbst nachsieht.
+- **Nachricht schreiben:** Ein kurzer Text an die Bewohner, höchstens fünf pro Stunde.
+- **Verlauf:** Eine Kurve der letzten 24 Stunden je Raum, nur in der Stufe „alles“.
+
+### Neu in den Einstellungen
+- **Nachricht aufs Handy:** Je Gast wählbar für Heizen an, Heizen aus, Entfeuchter und Seite geöffnet. Bei bestehenden Gästen ist alles aus.
+- **Hinweis für den Gast:** Ein Text, der oben auf seiner Seite steht.
+- **Gültig ab und Ende verschieben:** Beides lässt sich auch später ändern, der Link bleibt gleich.
+- **Führung** durch den Gastzugang, dazu eine Übersicht unter „So geht es“.
+
+Name und Texte des Gastes stehen nicht im Protokoll und nicht in der Diagnose-Datei.
+
 ## 2.0.6b11 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

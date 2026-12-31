@@ -45,6 +45,22 @@ test("Räume wählbar, beim Anlegen und später", () => {
   const ask = card({ _guestRooms: rooms, _guestAsk: { name: "X", mode: "view", until: "2027-02-28", rooms: ["r1"] } })._groupGuests();
   assert.ok(ask.includes("Nur: Bad."));
 });
+test("Texte des Gastes werden maskiert, Hinweis und Beginn stehen beim Gast", () => {
+  const bad = "<img src=x>";
+  const g = { id: "1", name: "A", mode: "view", write: true, push: ["heat"], note: bad, inbox: [{ at: "2026-12-31T12:00:00+00:00", text: bad }], from: "2099-01-01T00:00:00+00:00", until: "2099-01-05T23:00:00+00:00" };
+  const html = card({ _guests: [g], _guestOpen: "1" })._groupGuests();
+  assert.ok(!html.includes("<img") && html.split("&lt;img").length === 3);
+  assert.ok(html.includes("gilt ab") && html.includes('data-guestfrom="1"') && html.includes('data-guesttill="1"'));
+  assert.match(html, /chip2 " data-guestpush="1" data-gpush="heat"/);
+  assert.match(html, /chip2 off" data-guestpush="1" data-gpush="open"/);
+});
+test("Führung: jeder Schritt hat Text und zeigt auf etwas, das es im Formular gibt", async () => {
+  const { rkGuestSteps } = await import("../src/cards/settings/sections/guests.js");
+  const asked = [], steps = rkGuestSteps({ querySelector: (sel) => { asked.push(sel); return null; } });
+  steps.forEach((x) => { assert.ok(x.title && x.text); x.find(); });
+  const html = card({ _guestRooms: [{ id: "r1", name: "Bad" }, { id: "r2", name: "Flur" }], _guests: [{ id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00" }] })._groupGuests();
+  for (const sel of asked.filter((x) => x !== "[data-guestbase]")) for (const part of sel.split(" ")) assert.ok(html.includes(part.replace(/[[\].#]/g, "")), sel);
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');

@@ -40,7 +40,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from yarl import URL
 
-from . import guest_tasks
+from . import guest_events, guest_history, guest_tasks
 from .const import DOMAIN, KIND_HEALTH
 from .msg import tr
 from .planning import AWAY_STAGES
@@ -66,15 +66,13 @@ MODES = (MODE_VIEW, MODE_CONTROL)
 # deshalb gibt es sie nur in der höchsten Stufe, und die mittlere ist Standard.
 SHOW_LITTLE, SHOW_MEDIUM, SHOW_ALL = "little", "medium", "all"
 SHOWS = (SHOW_LITTLE, SHOW_MEDIUM, SHOW_ALL)
-MAX_BODY = 512
+MAX_BODY = 2048
 READ_TIMEOUT = 10
 # Bremse je Zugang: jede Änderung ist ein Funkbefehl an ein Batterie-Thermostat
 RATE_COUNT = 30
 RATE_WINDOW = 300.0
-# Zugriffe: die Seite fragt alle 30 s nach – erst nach dieser Pause zählt es als neues Öffnen
-LOG_GAP = 900.0
-LOG_MAX = 50
-LOG_DAYS = 30
+NOTE_MAX = 300
+PLAN_DAYS = 1  # Ankunft anmelden: heute und morgen
 
 _KEY = "guest_grants"
 _STORE = "guest_store"
@@ -84,8 +82,6 @@ _BASE = "guest_base"
 LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
 
-
-_SEEN: dict[str, float] = {}
 
 
 def _hash(token: str) -> str:
@@ -167,12 +163,13 @@ def room_choices(hub: Any) -> list[dict[str, str]]:
 async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
     show: str = SHOW_MEDIUM, log: bool = False, rooms: list[str] | None = None,
+    start: datetime | None = None, note: str = "", push: list[str] | None = None, write: bool = False,
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
         raise ValueError("mode")
     now = dt_util.utcnow()
-    if until <= now or until > now + timedelta(days=MAX_DAYS + 1):
+    if not _valid_span(start, until):
         raise ValueError("until")
     if sum(g["home"] == home for g in _grants(hass).values()) >= MAX_GRANTS:
         raise ValueError("count")
@@ -186,6 +183,10 @@ async def async_create(
         "log": log,  # festhalten, wann der Gast die Seite öffnet und heizt
         "rooms": rooms,  # nur diese Räume, None = alle (auch später angelegte)
         "tasks": tasks,  # Störungen zeigen, bei denen der Gast helfen kann
+        "from": iso(start),  # None = sofort
+        "note": guest_events.clean(note, NOTE_MAX),  # steht oben auf der Gastseite
+        "push": [k for k in guest_events.PUSH_KINDS if k in (push or [])],  # wann die Bewohner eine Nachricht bekommen
+        "write": write,  # der Gast darf den Bewohnern schreiben
         "until": iso(until),
         "hash": _hash(token),
         "key": token,
@@ -193,6 +194,11 @@ async def async_create(
     }
     await _save(hass)
     return gid, token
+
+
+def _valid_span(start: datetime | None, until: datetime) -> bool:
+    now = dt_util.utcnow()
+    return now < until <= now + timedelta(days=MAX_DAYS + 1) and (start is None or start < until)
 
 
 async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
@@ -218,33 +224,52 @@ def key_of(hass: HomeAssistant, home: str, gid: str) -> str | None:
 async def async_update(
     hass: HomeAssistant, home: str, gid: str, mode: str | None = None, tasks: bool | None = None,
     show: str | None = None, log: bool | None = None, blocked: bool | None = None,
-    rooms: list[str] | None | object = _KEEP,
+    rooms: list[str] | None | object = _KEEP, until: datetime | None = None, start: datetime | None | object = _KEEP,
+    note: str | None = None, push: list[str] | None = None, write: bool | None = None,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
     if grant is None or grant["home"] != home or _expired(grant) or mode not in (None, *MODES) or show not in (None, *SHOWS):
         return False
+    hub = _hub(hass, home)
+    if until is not None or start is not _KEEP:
+        new_until = until or parse_dt(grant["until"])
+        new_start = parse_dt(grant.get("from")) if start is _KEEP else start
+        if not _valid_span(new_start, new_until):
+            raise ValueError("until")
+        grant.update({"until": iso(new_until), "from": iso(new_start)})
+        if hub is not None:
+            hub.limit_visit(gid, new_until, new_start)
+    if note is not None:
+        grant["note"] = guest_events.clean(note, NOTE_MAX)
+    if log or push is not None:
+        guest_events.seen_anew(gid)  # neu eingeschaltet: das nächste Öffnen zählt sofort
+    if push is not None:
+        grant["push"] = [k for k in guest_events.PUSH_KINDS if k in push]
+    if write is not None:
+        grant["write"] = write
+        if not write:
+            grant.pop("inbox", None)  # ausgeschaltet heißt auch: Bisheriges weg
     if mode is not None:
         grant["mode"] = mode
-        if mode == MODE_VIEW and (hub := _hub(hass, home)) is not None:
-            hub.end_visit(gid)  # nicht weiterheizen, was der Gast nicht mehr beenden darf
+        if mode == MODE_VIEW and hub is not None:
+            hub.end_visit(gid, plans=True)  # nicht weiterheizen, was der Gast nicht mehr beenden darf
     if tasks is not None:
         grant["tasks"] = tasks
     if show is not None:
         grant["show"] = show
     if rooms is not _KEEP:
         grant["rooms"] = rooms  # gilt sofort, auch für einen laufenden Besuch
-        if (hub := _hub(hass, home)) is not None:
+        if hub is not None:
             hub.visits_recheck()
     if blocked is not None:
         grant["blocked"] = blocked
-        if blocked and (hub := _hub(hass, home)) is not None:
-            hub.end_visit(gid)
+        if blocked and hub is not None:
+            hub.end_visit(gid, plans=True)
     if log is not None:
         grant["log"] = log
         if not log:
             grant.pop("seen", None)  # ausgeschaltet heißt auch: Bisheriges weg
-            _SEEN.pop(gid, None)
     await _save(hass)
     return True
 
@@ -256,9 +281,9 @@ async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
         return False
     _grants(hass).pop(gid)
     _RATE.pop(gid, None)
-    _SEEN.pop(gid, None)
+    guest_events.forget(gid)
     if (hub := _hub(hass, home)) is not None:
-        hub.end_visit(gid)
+        hub.end_visit(gid, plans=True)
     await _save(hass)
     return True
 
@@ -283,6 +308,12 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "title": g.get("title") or "",
             "mode": g["mode"],
             "until": g["until"],
+            "from": g.get("from"),
+            "note": g.get("note") or "",
+            "push": g.get("push") or [],
+            "write": bool(g.get("write")),
+            "inbox": list(reversed(g.get("inbox") or [])),
+            "plan_at": iso(hub.visit_plans[gid][0]) if hub is not None and gid in hub.visit_plans else None,
             "visit_until": iso(visits.get(gid)),
             "show": g.get("show") or SHOW_MEDIUM,
             "blocked": bool(g.get("blocked")),
@@ -372,23 +403,54 @@ def _allowed(gid: str) -> bool:
     return True
 
 
-async def _note(hass: HomeAssistant, gid: str, grant: dict[str, Any], what: str) -> None:
-    """Zugriff festhalten – nur wenn eingeschaltet, nur Zeitpunkt und Art."""
-    if not grant.get("log"):
-        return
-    now = time.monotonic()
-    last, _SEEN[gid] = _SEEN.get(gid), now
-    if what == "open" and last is not None and now - last < LOG_GAP:
-        return
-    oldest = (dt_util.utcnow() - timedelta(days=LOG_DAYS)).isoformat()
-    kept = [x for x in grant.get("seen") or [] if str(x.get("at")) >= oldest]
-    grant["seen"] = [*kept, {"at": dt_util.utcnow().isoformat(), "what": what}][-LOG_MAX:]
-    await _save(hass)
+async def _note(hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, what: str) -> None:
+    """Zugriff festhalten und melden – nur was für diesen Gast eingeschaltet ist."""
+    if guest_events.record(gid, grant, hub, what, hub.active_visits().get(gid)):
+        await _save(hass)
 
 
-def visit_end(kind: str, grant_until: datetime) -> datetime:
-    """Ende des Besuchs in Ortszeit, nie nach dem Ablauf des Zugangs."""
+def visit_started(hass: HomeAssistant, gid: str, hub: Any) -> None:
+    """Angemeldete Ankunft: das Vorheizen hat begonnen."""
+    if (grant := _grants(hass).get(gid)) is not None:
+        hass.async_create_task(_note(hass, gid, grant, hub, guest_events.HEAT))
+
+
+def visit_expired(hass: HomeAssistant, gid: str, hub: Any) -> None:
+    """Besuch von selbst zu Ende gegangen."""
+    if (grant := _grants(hass).get(gid)) is not None:
+        hass.async_create_task(_note(hass, gid, grant, hub, guest_events.STOP))
+
+
+def early(grant: dict[str, Any]) -> bool:
+    """Gilt der Link erst später?"""
+    start = parse_dt(grant.get("from"))
+    return start is not None and dt_util.utcnow() < start
+
+
+def plan_times(day: Any, clock: Any, stay: Any, grant_until: datetime) -> tuple[datetime, datetime] | None:
+    """„heute 18:00, bis morgen“ → (Ankunft, warm bis) in UTC; None, wenn es nicht geht."""
+    if day not in ("today", "tomorrow") or stay not in STAYS or not isinstance(clock, str):
+        return None
+    try:
+        at_time = dtime.fromisoformat(clock)
+    except ValueError:
+        return None
+    if at_time.tzinfo is not None:
+        return None
     now = dt_util.now()
+    date = now.date() + timedelta(days=PLAN_DAYS if day == "tomorrow" else 0)
+    at = datetime.combine(date, at_time, tzinfo=now.tzinfo)
+    until = visit_end(stay, grant_until, at)
+    at = dt_util.as_utc(at)
+    return (at, until) if dt_util.utcnow() < at < until else None
+
+
+STAYS = ("hours", "evening", "morning")
+
+
+def visit_end(kind: str, grant_until: datetime, start: datetime | None = None) -> datetime:
+    """Ende des Besuchs in Ortszeit, nie nach dem Ablauf des Zugangs. ``start``: gerechnet ab der Ankunft."""
+    now = start or dt_util.now()
     if kind == "hours":
         end = now + timedelta(hours=2)
     elif kind == "evening":
@@ -427,6 +489,13 @@ def _next_window(room: Any, hub: Any, eid: str) -> dict[str, Any] | None:
     return {"at": iso(nxt[0]), "target": float(nxt[1]), "paused": hub.stage_for_room(eid) in AWAY_STAGES}
 
 
+def _plan(gid: str, hub: Any) -> dict[str, Any] | None:
+    if gid not in hub.visit_plans:
+        return None
+    at, until = hub.visit_plans[gid]
+    return {"at": iso(at), "until": iso(until), "start": iso(hub.plan_start(gid))}
+
+
 def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
     """Alles, was die Gastseite erfährt – eine feste Liste, nie die Attribute der Entität."""
     until = hub.active_visits().get(gid)
@@ -444,6 +513,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             "name": names.get(eid) or room.name,
             "temperature": room.room_temperature,
             "window": bool(room.window_open),
+            "contact": bool(room.windows),  # ohne Kontakt weiß die Seite nicht, ob das Fenster zu ist
             "silent": silent.get(eid, []),
         }
         # Während der Gast selbst heizt, sieht er, was seine Knöpfe bewirken
@@ -481,6 +551,11 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "name": grant["name"],
         "control": control,
         "logged": bool(grant.get("log")),
+        "told": guest_events.OPEN in (grant.get("push") or ()),
+        "write": bool(grant.get("write")),
+        "note": grant.get("note") or "",
+        "history": show == SHOW_ALL,
+        "plan": _plan(gid, hub),
         "until": grant["until"],
         "visit_until": iso(until),
         "visit_whole": until is not None and gid not in hub.visit_rooms,
@@ -506,6 +581,10 @@ def _headers(extra: dict[str, str] | None = None) -> dict[str, str]:
 
 def _json(data: Any, status: int = 200) -> web.Response:
     return web.json_response(data, status=status, headers=_headers())
+
+
+def _early(grant: dict[str, Any]) -> web.Response:
+    return _json({"error": "early", "from": grant["from"]}, 403)
 
 
 def _gone() -> web.Response:
@@ -541,8 +620,29 @@ class GuestDataView(HomeAssistantView):
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None:
             return _gone()
-        await _note(request.app["hass"], access[0], access[1], "open")
+        if early(access[1]):
+            return _early(access[1])
+        await _note(request.app["hass"], *access, guest_events.OPEN)
         return _json(payload(*access))
+
+
+class GuestHistoryView(HomeAssistantView):
+    """Temperaturen der letzten 24 Stunden, nur in der Stufe „alles“."""
+
+    url = f"{PAGE_URL}/history"
+    name = "api:raumklima:guest:history"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        access = _resolve(request.app["hass"], request.headers.get(HEADER))
+        if access is None:
+            return _gone()
+        _gid, grant, hub = access
+        if early(grant):
+            return _early(grant)
+        if grant.get("show") != SHOW_ALL:
+            return _json({"error": "view_only"}, 403)
+        return _json({"rooms": guest_history.curves(hub, lambda eid: allows(grant, eid), dt_util.utcnow())})
 
 
 class GuestActionView(HomeAssistantView):
@@ -571,6 +671,8 @@ class GuestActionView(HomeAssistantView):
         if access is None or access[0] != gid:
             return _gone()
         _gid, grant, hub = access
+        if early(grant):
+            return _early(grant)
         try:
             body = json.loads(raw)
         except (ValueError, RecursionError):
@@ -582,14 +684,32 @@ class GuestActionView(HomeAssistantView):
         action = body.get("action")
         if action == "done":
             return await self._done(request.app["hass"], gid, grant, hub, body.get("task"))
+        if action == "message":
+            if not grant.get("write"):
+                return _json({"error": "view_only"}, 403)
+            result = guest_events.write(gid, grant, hub, body.get("text"))
+            if result != "ok":
+                return _json({"error": result}, 429 if result == "slow" else 400)
+            await _save(request.app["hass"])
+            return _json(payload(gid, grant, hub))
         if grant["mode"] != MODE_CONTROL:
             return _json({"error": "view_only"}, 403)
-        if action == "arrive" and body.get("for") in ("hours", "evening", "morning"):
+        if action == "arrive" and body.get("for") in STAYS:
             hub.start_visit(gid, visit_end(body["for"], parse_dt(grant["until"])))
-            await _note(request.app["hass"], gid, grant, "heat")
+            await _note(request.app["hass"], gid, grant, hub, "heat")
+        elif action == "plan":
+            times = plan_times(body.get("day"), body.get("time"), body.get("for"), parse_dt(grant["until"]))
+            if times is None:
+                return _json({"error": "invalid"}, 400)
+            hub.plan_visit(gid, *times)
+            hub.run_plans()  # vielleicht muss es schon jetzt losgehen
+        elif action == "unplan":
+            hub.cancel_plan(gid)
         elif action == "leave":
+            if gid not in hub.active_visits():
+                return _json(payload(gid, grant, hub))
             hub.end_visit(gid)
-            await _note(request.app["hass"], gid, grant, "stop")
+            await _note(request.app["hass"], gid, grant, hub, "stop")
         elif action == "dryer":
             room = hub.rooms.get(body["room"]) if isinstance(body.get("room"), str) else None
             on = body.get("on")
@@ -598,7 +718,7 @@ class GuestActionView(HomeAssistantView):
                 return _json({"error": "invalid"}, 400)
             if not room.dehumidifier.switch_by_hand(on):
                 return _json({"error": "wait"}, 409)
-            await _note(request.app["hass"], gid, grant, "dry_on" if on else "dry_off")
+            await _note(request.app["hass"], gid, grant, hub, "dry_on" if on else "dry_off")
         elif action == "temperature":
             value, eid = body.get("value"), body.get("room")
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):
@@ -610,7 +730,7 @@ class GuestActionView(HomeAssistantView):
             if not low <= value <= high:  # fängt auch NaN ab
                 return _json({"error": "invalid"}, 400)
             if hub.visit_room(gid, eid, round(float(value) * 2) / 2, visit_end("hours", parse_dt(grant["until"]))):
-                await _note(request.app["hass"], gid, grant, "heat")
+                await _note(request.app["hass"], gid, grant, hub, "heat")
         else:
             return _json({"error": "invalid"}, 400)
         return _json(payload(gid, grant, hub))
@@ -641,4 +761,4 @@ class GuestActionView(HomeAssistantView):
         return _json(payload(gid, grant, hub))
 
 
-VIEWS = (GuestPageView, GuestDataView, GuestActionView)
+VIEWS = (GuestPageView, GuestDataView, GuestHistoryView, GuestActionView)

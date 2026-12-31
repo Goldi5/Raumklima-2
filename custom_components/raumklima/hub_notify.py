@@ -96,8 +96,9 @@ class NotifyMixin:
         data: dict[str, Any] | None = None,
         speak: bool = True,
         room: Any = None,
+        private: bool = False,
     ) -> None:
-        self.hass.async_create_task(self.async_notify(kind, title, message, data, speak, room=room))
+        self.hass.async_create_task(self.async_notify(kind, title, message, data, speak, room=room, private=private))
 
     async def async_notify(
         self,
@@ -108,8 +109,13 @@ class NotifyMixin:
         speak: bool = True,
         only: str | None = None,
         room: Any = None,
+        private: bool = False,
     ) -> None:
-        """An alle Empfänger senden, die diese Nachrichtenart gewählt haben."""
+        """An alle Empfänger senden, die diese Nachrichtenart gewählt haben.
+
+        ``private``: Der Text enthält Namen oder Worte eines Gastes und bleibt aus dem Protokoll heraus.
+        """
+        shown = tr("Inhalt nicht im Protokoll") if private else message
         quiet = self.quiet_now()
         data = dict(data or {})
         if quiet and kind not in URGENT_KINDS:
@@ -141,7 +147,7 @@ class NotifyMixin:
             self.log.add(
                 CAT_NOTIFY,
                 f"{title}",
-                f"{message} → " + ", ".join([_who(t) for t in push] + [tr("{who} (Sprache)", who=_who(t)) for t in tts])
+                f"{shown} → " + ", ".join([_who(t) for t in push] + [tr("{who} (Sprache)", who=_who(t)) for t in tts])
                 + f"; {how}" + (tr(" – Ruhezeit") if quiet else ""),
                 kind=kind,
                 room=getattr(room, "name", None),

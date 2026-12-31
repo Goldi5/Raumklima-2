@@ -9,7 +9,7 @@ gestellt hat; die anderen bleiben dann abgesenkt.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.util import dt as dt_util
@@ -19,12 +19,17 @@ from .decision_log import CAT_PRESENCE
 from .msg import tr
 from .shared import iso, parse_dt
 
+# Ohne gelernte Aufheizzeit so früh beginnen, und nie früher als nötig
+LEAD_DEFAULT = 90
+LEAD_MAX = 240
+
 
 class VisitMixin:
     """Laufende Besuche: Beginn, Ende und Temperaturen je Raum."""
 
     def _init_visits(self) -> None:
         self.visits: dict[str, datetime] = {}  # Zugang → Ende (UTC)
+        self.visit_plans: dict[str, tuple[datetime, datetime]] = {}  # Zugang → (Ankunft, warm bis)
         self.visit_rooms: dict[str, list[str]] = {}  # Zugang → nur diese Räume; fehlt er, gilt die ganze Wohnung
         self.visit_targets: dict[str, float] = {}  # Raum → Temperatur des Gastes
         self.visit_changed: dict[str, datetime] = {}  # Raum ("" = alle) → zuletzt vom Gast gestellt
@@ -38,12 +43,18 @@ class VisitMixin:
             k: t for k, v in (stored.get("until") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))
         }
         self.visit_rooms = {k: list(v) for k, v in (stored.get("rooms") or {}).items() if k in self.visits}
+        self.visit_plans = {
+            k: (at, until)
+            for k, v in (stored.get("plans") or {}).items()
+            if guest.usable(self.hass, k) and (at := parse_dt(v[0])) and (until := parse_dt(v[1]))
+        }
         self.visit_targets = {k: float(v) for k, v in (stored.get("targets") or {}).items()}
         self.visit_changed = {k: t for k, v in (stored.get("changed") or {}).items() if (t := parse_dt(v))}
 
     def _dump_visits(self) -> dict[str, Any]:
         return {
             "until": {k: iso(v) for k, v in self.visits.items()},
+            "plans": {k: [iso(at), iso(until)] for k, (at, until) in self.visit_plans.items()},
             "rooms": {k: list(v) for k, v in self.visit_rooms.items()},
             "targets": dict(self.visit_targets),
             "changed": {k: iso(v) for k, v in self.visit_changed.items()},
@@ -83,6 +94,48 @@ class VisitMixin:
         chosen = [r for r in (self.opt(CONF_GUESTS_ROOMS) or []) if r and r not in ("undefined", "null")]
         return not chosen or entry_id in chosen
 
+    def plan_visit(self, gid: str, at: datetime, until: datetime) -> None:
+        """Gast kommt später: rechtzeitig vorher heizen."""
+        self.visit_plans[gid] = (at, until)
+        self.log.add(
+            CAT_PRESENCE,
+            tr("Gastzugang: Ankunft {t} angemeldet", t=dt_util.as_local(at).strftime("%d.%m. %H:%M")),
+            tr("vorgeheizt wird rechtzeitig vorher"),
+        )
+        self._save()
+
+    def cancel_plan(self, gid: str) -> None:
+        if self.visit_plans.pop(gid, None) is not None:
+            self._save()
+
+    def plan_start(self, gid: str) -> datetime | None:
+        """Wann das Vorheizen beginnt: nach der gelernten Aufheizzeit des langsamsten Raums."""
+        from . import guest
+
+        if (plan := self.visit_plans.get(gid)) is None:
+            return None
+        lead = 0
+        for eid, room in self.rooms.items():
+            temp = room.room_temperature
+            if room.monitor or temp is None or not self.visit_applies(eid) or not guest.visit_allows(self.hass, gid, eid):
+                continue
+            need = room.heatup.minutes_needed(room.comfort_temp - temp, self.outdoor_temp())
+            lead = max(lead, LEAD_DEFAULT if need is None else need)
+        return plan[0] - timedelta(minutes=min(lead, LEAD_MAX))
+
+    def run_plans(self) -> None:
+        """Jede Minute: fällige Anmeldungen starten, verpasste verwerfen."""
+        from . import guest
+
+        now = dt_util.utcnow()
+        for gid, (_at, until) in list(self.visit_plans.items()):
+            if now >= until:
+                self.cancel_plan(gid)
+            elif now >= (self.plan_start(gid) or now):
+                self.visit_plans.pop(gid)
+                self.start_visit(gid, max(until, self.active_visits().get(gid, until)))
+                guest.visit_started(self.hass, gid, self)
+
     def visit_room(self, gid: str, entry_id: str, value: float, until: datetime) -> bool:
         """Gast stellt einen Raum. Ohne laufenden Besuch beginnt einer nur für diesen Raum (True)."""
         new = gid not in self.active_visits()
@@ -119,20 +172,26 @@ class VisitMixin:
         )
         self._visits_changed()
 
-    def end_visit(self, gid: str) -> None:
+    def end_visit(self, gid: str, plans: bool = False) -> None:
+        """Besuch beenden; ``plans``: auch eine angemeldete Ankunft (gesperrt, gelöscht, nur ansehen)."""
+        if plans:
+            self.cancel_plan(gid)
         self.visit_rooms.pop(gid, None)
         if self.visits.pop(gid, None) is not None:
             self._visit_over()
 
     def expire_visits(self) -> None:
         """Jede Minute: abgelaufene Besuche beenden – die Räume müssen es sofort erfahren."""
+        self.run_plans()
+        from . import guest
+
         active = self.active_visits()
         if len(active) != len(self.visits):
+            for gid in set(self.visits) - set(active):
+                guest.visit_expired(self.hass, gid, self)
             self.visits = active
             self.visit_rooms = {k: v for k, v in self.visit_rooms.items() if k in active}
             self._visit_over()
-        from . import guest
-
         if guest.has_expired(self.hass):
             self.hass.async_create_task(guest.async_prune(self.hass))
 
@@ -148,6 +207,21 @@ class VisitMixin:
         self.visit_targets[entry_id] = value
         self.visit_changed[entry_id] = dt_util.utcnow()
         self._visits_changed()
+
+    def limit_visit(self, gid: str, until: datetime, start: datetime | None) -> None:
+        """Gültigkeit geändert: nichts darf über das neue Ende oder vor dem neuen Beginn laufen."""
+        if (start is not None and dt_util.utcnow() < start) or until <= dt_util.utcnow():
+            self.end_visit(gid, plans=True)
+            return
+        if gid in self.visit_plans:
+            at, end = self.visit_plans[gid]
+            if at >= until:
+                self.cancel_plan(gid)
+            else:
+                self.visit_plans[gid] = (at, min(end, until))
+        if gid in self.visits and self.visits[gid] > until:
+            self.visits[gid] = until
+            self._visits_changed()
 
     def visits_recheck(self) -> None:
         """Freigegebene Räume geändert: laufende Besuche sofort neu bewerten."""

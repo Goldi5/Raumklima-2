@@ -29,7 +29,8 @@ ACTION = f"{PAGE}/action"
 @pytest.fixture(autouse=True)
 def _fresh_rate():
     guest._RATE.clear()
-    guest._SEEN.clear()
+    guest.guest_events._SEEN.clear()
+    guest.guest_events._TEXTS.clear()
 
 
 @pytest.fixture
@@ -255,7 +256,7 @@ async def test_kopfzeilen_und_keine_fehlanmeldung(hass, home, hass_client_no_aut
     assert resp.headers["Referrer-Policy"] == "no-referrer" and resp.headers["Cache-Control"] == "no-store"
     assert "Access-Control-Allow-Origin" not in resp.headers
     html = await resp.text()
-    assert "__NONCE__" not in html and "innerHTML" not in html and "http" not in html.replace("https", "http").split("<main>")[1]
+    assert "__NONCE__" not in html and "innerHTML" not in html and "http" not in html.replace("http://www.w3.org/2000/svg", "").split("<main>")[1]  # nur der SVG-Namensraum, keine fremde Adresse
 
 
 async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
@@ -264,8 +265,8 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "outdoor", "tasks_on", "tasks", "rooms"}
-    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "rooms"}
+    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "contact", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
 
@@ -655,6 +656,193 @@ async def test_stoerungen_nur_mit_erlaubnis(hass, home, hass_client_no_auth):
     assert "climate." not in json.dumps(tasks)
 
 
+@pytest.fixture
+def pushes(home):
+    """Was bei den Bewohnern ankäme, und was davon im Protokoll steht."""
+    hub, *_ = home
+    sent = []
+
+    async def fake(self, target, title, message, data=None):
+        sent.append(message)
+
+    with patch.object(type(hub), "_async_send", fake), patch.object(type(hub), "targets", lambda self, kind, channel="push": ["notify.x"] if channel == "push" else []):
+        yield sent
+
+
+async def test_nachrichten_je_gast(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    guest._grants(hass)[gid]["name"] = "Geheimname"
+
+    async def act(**body):
+        guest._RATE.clear()
+        assert (await client.post(ACTION, headers=_head(token), json=body)).status == 200
+        await hass.async_block_till_done()
+
+    await client.get(DATA, headers=_head(token))
+    await act(action="arrive", **{"for": "hours"})
+    await act(action="leave")
+    assert pushes == []  # ohne Auswahl keine Nachricht
+    await guest.async_update(hass, hub.entry.entry_id, gid, push=["heat", "stop", "open", "quatsch"])
+    assert guest._grants(hass)[gid]["push"] == ["heat", "stop", "open"]
+    guest.guest_events.forget(gid)
+    for _ in range(3):
+        await client.get(DATA, headers=_head(token))
+    await hass.async_block_till_done()
+    assert len(pushes) == 1 and "geöffnet" in pushes[0]
+    await act(action="arrive", **{"for": "hours"})
+    await act(action="temperature", room=ctrl.entry.entry_id, value=20)  # gehört zum selben Besuch
+    assert len(pushes) == 2 and "Geheimname heizt bis" in pushes[1]
+    await act(action="leave")
+    await act(action="leave")
+    assert len(pushes) == 3
+    # von selbst abgelaufen
+    await act(action="arrive", **{"for": "hours"})
+    freezer.tick(timedelta(hours=2, minutes=1))
+    hub.expire_visits()
+    await hass.async_block_till_done()
+    assert len(pushes) == 5 and "beendet" in pushes[-1]
+    assert "Geheimname" not in json.dumps(hub.log.entries, default=str)
+    assert not guest._grants(hass)[gid].get("seen")  # Nachricht heißt nicht „festhalten“
+
+
+async def test_gast_schreibt(hass, home, hass_client_no_auth, pushes):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")
+
+    async def write(text):
+        guest._RATE.clear()
+        resp = await client.post(ACTION, headers=_head(token), json={"action": "message", "text": text})
+        await hass.async_block_till_done()
+        return resp.status
+
+    assert await write("Hallo") == 403
+    await guest.async_update(hass, hub.entry.entry_id, gid, write=True)
+    for bad in ("", "   ", None, 5, ["x"], "\u0000\n"):
+        assert await write(bad) == 400
+    assert await write("Heizkörper\n{{ states('x') }} <b>gluckert</b>") == 200
+    assert not set("{}<>\n") & set(pushes[0]) and "gluckert" in pushes[0]
+    assert "gluckert" not in json.dumps(hub.log.entries, default=str)
+    assert "gluckert" not in json.dumps(hub.diagnostics(), default=str)
+    assert await write("x" * 1500) == 200
+    assert len(guest._grants(hass)[gid]["inbox"][-1]["text"]) == 300
+    assert await write("x" * 5000) == 400
+    assert [await write("noch eine") for _ in range(4)] == [200, 200, 200, 429]
+    assert guest.list_grants(hass, hub.entry.entry_id)[0]["inbox"][0]["text"] == "noch eine"
+    await guest.async_update(hass, hub.entry.entry_id, gid, write=False)
+    assert "inbox" not in guest._grants(hass)[gid]
+
+
+async def test_gueltig_ab_und_ende_verschieben(hass, home, hass_client_no_auth, hass_ws_client, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    ws = await hass_ws_client(hass)
+
+    def day(n):
+        return (dt_util.now() + timedelta(days=n)).date().isoformat()
+
+    async def send(kind, **msg):
+        await ws.send_json_auto_id({"type": f"raumklima/guest/{kind}", "home": hub.entry.entry_id, **msg})
+        return await ws.receive_json()
+
+    assert not (await send("create", name="A", mode="control", until=day(3), **{"from": day(4)}))["success"]
+    made = (await send("create", name="A", mode="control", until=day(5), note=" Batterien im {Flur} ", **{"from": day(2)}))["result"]
+    gid = made["id"]
+    head = _head(guest._grants(hass)[gid]["key"])
+    resp = await client.get(DATA, headers=head)
+    assert resp.status == 403 and set(await resp.json()) == {"error", "from"}
+    assert (await client.get(guest.PAGE_URL + "/history", headers=head)).status == 403
+    assert (await client.post(ACTION, headers=head, json={"action": "arrive", "for": "hours"})).status == 403
+    assert not hub.visits
+    assert (await send("update", guest=gid, **{"from": None}))["success"]
+    data = await (await client.get(DATA, headers=head)).json()
+    assert data["note"] == "Batterien im (Flur)"
+    # Ende vorziehen kürzt auch den laufenden Besuch
+    assert (await client.post(ACTION, headers=head, json={"action": "arrive", "for": "morning"})).status == 200
+    assert (await send("update", guest=gid, until=day(0)))["success"]
+    assert hub.visits[gid] <= dt_util.as_utc(dt_util.start_of_local_day(dt_util.now() + timedelta(days=1)))
+    for bad in (day(-1), day(200), "quatsch"):
+        assert not (await send("update", guest=gid, until=bad))["success"]
+    assert (await send("update", guest=gid, until=day(30)))["success"]
+    # Beginn nach hinten: laufender Besuch endet
+    assert (await send("update", guest=gid, **{"from": day(3)}))["success"]
+    assert not hub.visits and ctrl.plan()[2] != "guest"
+
+
+async def test_ankunft_anmelden(hass, home, hass_client_no_auth, freezer, pushes):
+    hub, ctrl, *_ = home
+    freezer.move_to(dt_util.as_utc(dt_util.start_of_local_day() + timedelta(days=1, hours=10)))
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, gid, push=["heat"])
+
+    async def act(status=200, **body):
+        guest._RATE.clear()
+        resp = await client.post(ACTION, headers=_head(token), json=body)
+        assert resp.status == status, body
+        return await resp.json()
+
+    plan = {"action": "plan", "day": "today", "time": "18:00", "for": "evening"}
+    for bad in ({"time": "09:00"}, {"time": "25:00"}, {"time": 18}, {"time": "18:00+05:00"}, {"day": "monday"}, {"for": "ever"}):
+        await act(400, **{**plan, **bad})
+    data = await act(**plan)
+    assert data["plan"] and not data["visit_until"] and ctrl.plan()[2] != "guest"
+    at, until = hub.visit_plans[gid]
+    assert dt_util.as_local(at).hour == 18 and dt_util.as_local(until).hour == 22
+    with patch.object(type(ctrl), "room_temperature", 16.0), patch.object(ctrl.heatup, "minutes_needed", return_value=60):
+        assert hub.plan_start(gid) == at - timedelta(minutes=60)
+        hub._load_visits(json.loads(json.dumps(hub._stored()["visits"])))  # Neustart
+        freezer.move_to(at - timedelta(minutes=61))
+        hub.expire_visits()
+        assert not hub.visits
+        freezer.move_to(at - timedelta(minutes=59))
+        hub.expire_visits()
+    assert ctrl.plan()[2] == "guest" and hub.visits[gid] == until and not hub.visit_plans
+    await hass.async_block_till_done()
+    assert len([p for p in pushes if "Gast heizt" in p]) == 1
+    # morgen, dann abgesagt; gesperrt nimmt die Anmeldung mit
+    tomorrow = {**plan, "day": "tomorrow", "time": "00:30", "for": "hours"}
+    assert (await act(**tomorrow))["plan"]
+    assert (await act(action="unplan"))["plan"] is None
+    await act(**tomorrow)
+    await guest.async_update(hass, hub.entry.entry_id, gid, mode="view")
+    assert not hub.visit_plans and not hub.visits
+    await act(403, **tomorrow)
+
+
+async def test_verpasste_ankunft(hass, home, freezer):
+    """Home Assistant war aus: kommt es noch während des Besuchs zurück, wird geheizt, sonst verworfen."""
+    hub, *_ = home
+    gid, _ = await _grant(hass, hub)
+    now = dt_util.utcnow()
+    hub.visit_plans[gid] = (now - timedelta(hours=1), now + timedelta(hours=1))
+    hub.expire_visits()
+    assert hub.visits[gid] == now + timedelta(hours=1)
+    hub.end_visit(gid)
+    hub.visit_plans[gid] = (now - timedelta(hours=3), now - timedelta(hours=1))
+    hub.expire_visits()
+    assert not hub.visits and not hub.visit_plans
+
+
+async def test_verlauf_nur_bei_alles(hass, home, hass_client_no_auth):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")
+    url, now = guest.PAGE_URL + "/history", dt_util.utcnow()
+    assert (await client.get(url, headers=_head("x" * 22))).status == 404
+    assert (await client.get(url, headers=_head(token))).status == 403
+    await guest.async_update(hass, hub.entry.entry_id, gid, show="all")
+    ctrl.series.clear()
+    for minutes, value in ((1600, 10.0), (120, 18.0), (60, 19.0), (1, 20.0)):
+        ctrl.series.maybe_add(now - timedelta(minutes=minutes), current=value, target=21, setpoint=21, valve=0, action="i")
+    data = (await (await client.get(url, headers=_head(token))).json())["rooms"]
+    assert data == {ctrl.entry.entry_id: {"t": [120, 60, 1], "v": [18.0, 19.0, 20.0]}}  # älter als 24 h fehlt
+    await guest.async_update(hass, hub.entry.entry_id, gid, rooms=["anderer"])
+    assert (await (await client.get(url, headers=_head(token))).json())["rooms"] == {}
+
+
 async def test_nur_ausgewaehlte_raeume(hass, home, hass_client_no_auth, hass_ws_client):
     """Ein Zugang für einen anderen Raum sieht und stellt das Bad nicht – auch nicht über einen Besuch mit Dauer."""
     hub, ctrl, _other, foreign = home
@@ -838,7 +1026,7 @@ async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
         return await (await client.get(DATA, headers=_head(token))).json()
 
     knobs = {"start", "min", "max", "adjust"}
-    base = {"id", "name", "temperature", "window", "silent"} | knobs
+    base = {"id", "name", "temperature", "window", "contact", "silent"} | knobs
     with patch("custom_components.raumklima.guest._room_status", return_value="lowered"):
         assert guest.list_grants(hass, hub.entry.entry_id)[0]["show"] == "medium"
         assert set((await look())["rooms"][0]) == base | {"humidity", "dryer", "fits"}
@@ -878,11 +1066,11 @@ async def test_zugriffe_nur_wenn_eingeschaltet(hass, home, hass_client_no_auth, 
     await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
     await client.post(ACTION, headers=_head(token), json={"action": "leave"})
     assert seen() == ["stop", "heat", "open"]
-    freezer.tick(guest.LOG_GAP + 1)
+    freezer.tick(guest.guest_events.LOG_GAP + 1)
     await look()
     assert seen()[0] == "open" and len(seen()) == 4
     assert set(guest._grants(hass)[gid]["seen"][0]) == {"at", "what"}  # keine Adresse, kein Gerät
-    freezer.tick(timedelta(days=guest.LOG_DAYS, hours=1))
+    freezer.tick(timedelta(days=guest.guest_events.LOG_DAYS, hours=1))
     guest._grants(hass)[gid]["until"] = (dt_util.utcnow() + timedelta(days=1)).isoformat()
     await look()
     assert seen() == ["open"]  # Älteres ist weg

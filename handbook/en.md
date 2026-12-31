@@ -309,6 +309,13 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - It heats only if they want it to. Someone who just drops by does not have to tap anything.
 - To heat, they choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
 - For a single room, they tap **+** or **−** there. That lasts 2 hours from the last tap; the other rooms stay as they are.
+- **Preheating:** if the guest arrives today or tomorrow, they announce arrival and duration. Raumklima starts heating in time. If it has not learned the heat-up time yet, it starts 90 minutes early.
+- **I am leaving now** stops the heating and shows open windows. Rooms without a window contact are listed so the guest can check them.
+- With **Write a message** they reach your phone, at most five times an hour. The latest messages are also shown with the guest in the settings.
+- At level *everything* there is a chart of the last 24 hours for each room.
+- A short tour starts the first time the page is opened. The question mark brings it back, along with everything to read.
+- **Notifies** sets when you get a message: heating on, heating off, dehumidifier or page opened. It goes to everyone who receives health alerts.
+- Under **Note on the guest page** you leave the guest a note, for example where the batteries are. You can change **Valid from** and **Valid until** later; the link stays the same.
 - If a room has a dehumidifier, the guest can switch it on and off there. That lasts 2 hours, then humidity takes over again.
 - With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
 - If you set a room yourself in the meantime, your value applies.

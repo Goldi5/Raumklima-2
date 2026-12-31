@@ -308,6 +308,13 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
 - Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
 - Pour une seule pièce, il y touche **+** ou **−**. Cela dure 2 heures après le dernier appui ; les autres pièces restent inchangées.
+- **Préchauffage :** si l’invité arrive aujourd’hui ou demain, il annonce son arrivée et la durée. Raumklima chauffe à temps. Sans temps de chauffe appris, il commence 90 minutes avant.
+- **Je pars maintenant** arrête le chauffage et montre les fenêtres ouvertes. Les pièces sans contact de fenêtre sont citées pour que l’invité vérifie lui-même.
+- Avec **Écrire un message**, il vous joint sur votre téléphone, cinq fois par heure au plus. Les derniers messages figurent aussi chez l’invité dans les réglages.
+- Au niveau *tout*, une courbe des dernières 24 heures s’affiche par pièce.
+- Une courte visite guidée démarre à la première ouverture. Le point d’interrogation permet de la relancer et de tout relire.
+- **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Il va à tous ceux qui reçoivent les alertes Santé.
+- Sous **Note sur la page invité**, laissez un mot à l’invité, par exemple où sont les piles. **Valable à partir du** et **Valable jusqu'au** peuvent être modifiés plus tard ; le lien reste le même.
 - Si une pièce a un déshumidificateur, l’invité peut l’y allumer et l’éteindre. Cela dure 2 heures, puis l’humidité reprend la main.
 - Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.

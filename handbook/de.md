@@ -311,6 +311,13 @@ QR-Code weiter.
 - Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
 - Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
 - Für einen einzelnen Raum tippt er dort auf **+** oder **−**. Das gilt 2 Stunden ab dem letzten Tippen, die anderen Räume bleiben, wie sie sind.
+- **Vorheizen:** Kommt der Gast heute oder morgen, meldet er Ankunft und Dauer an. Raumklima heizt rechtzeitig vorher. Kennt es die Aufheizzeit noch nicht, beginnt es 90 Minuten früher.
+- **Ich gehe jetzt** beendet das Heizen und zeigt offene Fenster. Räume ohne Fensterkontakt nennt die Seite, dort sieht der Gast selbst nach.
+- Mit **Nachricht schreiben** erreicht er dich auf dem Handy, höchstens fünfmal pro Stunde. Die letzten Nachrichten stehen auch beim Gast in den Einstellungen.
+- In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
+- Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
+- **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Sie geht an alle, die Gesundheits-Meldungen bekommen.
+- Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
 - Steht im Raum ein Entfeuchter, schaltet der Gast ihn dort ein und aus. Das gilt 2 Stunden, danach regelt wieder die Feuchte.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.

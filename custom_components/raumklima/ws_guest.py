@@ -23,6 +23,17 @@ def _rooms_known(hub: Any, rooms: list[str] | None) -> bool:
     return rooms is None or all(eid in hub.rooms for eid in rooms)
 
 
+PUSH = vol.All([vol.In(guest.guest_events.PUSH_KINDS)], vol.Length(max=10))
+NOTE = vol.All(str, vol.Length(max=guest.NOTE_MAX))
+
+
+def _start_of(day: str | None) -> datetime | None:
+    """Erster Tag → Beginn dieses Tages in Ortszeit; heute oder früher heißt „sofort“."""
+    if not day or (parsed := date.fromisoformat(day)) <= dt_util.now().date():
+        return None
+    return dt_util.as_utc(datetime.combine(parsed, dtime(0, 0), tzinfo=dt_util.now().tzinfo))
+
+
 def _end_of(day: str) -> datetime | None:
     """Letzter Tag → Ende dieses Tages in Ortszeit."""
     try:
@@ -76,6 +87,10 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
         vol.Optional("show", default=guest.SHOW_MEDIUM): vol.In(guest.SHOWS),
         vol.Optional("log", default=False): bool,
         vol.Optional("rooms", default=None): ROOMS,
+        vol.Optional("from", default=None): vol.Any(None, str),
+        vol.Optional("note", default=""): NOTE,
+        vol.Optional("push", default=list): PUSH,
+        vol.Optional("write", default=False): bool,
         vol.Required("until"): str,
     }
 )
@@ -93,7 +108,10 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         if until is None:
             raise ValueError("until")
-        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"])
+        gid, token = await guest.async_create(
+            hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"],
+            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"],
+        )
     except ValueError as err:
         text = (
             tr("Höchstens {n} Gastzugänge je Wohnung", n=guest.MAX_GRANTS)
@@ -116,6 +134,11 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("log"): bool,
         vol.Optional("blocked"): bool,
         vol.Optional("rooms"): ROOMS,
+        vol.Optional("until"): str,
+        vol.Optional("from"): vol.Any(None, str),
+        vol.Optional("note"): NOTE,
+        vol.Optional("push"): PUSH,
+        vol.Optional("write"): bool,
     }
 )
 @websocket_api.require_admin
@@ -125,13 +148,24 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms") if k in msg}
-    if not _rooms_known(hub, msg.get("rooms")):
-        connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write") if k in msg}
+    try:
+        if "until" in msg:
+            changes["until"] = _end_of(msg["until"])
+            if changes["until"] is None or changes["until"] <= dt_util.utcnow():
+                raise ValueError
+        if "from" in msg:
+            changes["start"] = _start_of(msg["from"])
+        if not _rooms_known(hub, msg.get("rooms")):
+            connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+            return
+        home = hub.entry.entry_id
+        ids = [g["id"] for g in guest.list_grants(hass, home)] if msg["guest"] == "all" else [msg["guest"]]
+        found = all([await guest.async_update(hass, home, gid, **changes) for gid in ids])
+    except ValueError:
+        connection.send_error(msg["id"], "invalid", tr("Das Ende muss in den nächsten {n} Tagen liegen", n=guest.MAX_DAYS))
         return
-    home = hub.entry.entry_id
-    ids = [g["id"] for g in guest.list_grants(hass, home)] if msg["guest"] == "all" else [msg["guest"]]
-    if not all([await guest.async_update(hass, home, gid, **changes) for gid in ids]):
+    if not found:
         connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
         return
     connection.send_result(msg["id"], {"ok": True})
