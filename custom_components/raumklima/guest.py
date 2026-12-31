@@ -419,6 +419,8 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         if show != SHOW_LITTLE:
             item["humidity"] = room.current_humidity
             item["dryer"] = room.dehumidifier.run_info()
+            if item["dryer"]:
+                item["dryer"]["adjust"] = control
         if show == SHOW_ALL or visiting or (show == SHOW_MEDIUM and status in ("heating", "window")):
             item["status"] = status
         if show == SHOW_ALL:
@@ -553,6 +555,15 @@ class GuestActionView(HomeAssistantView):
         elif action == "leave":
             hub.end_visit(gid)
             await _note(request.app["hass"], gid, grant, "stop")
+        elif action == "dryer":
+            room = hub.rooms.get(body["room"]) if isinstance(body.get("room"), str) else None
+            on = body.get("on")
+            # Wer den Entfeuchter nicht sieht („wenig“), schaltet ihn auch nicht
+            if room is None or not isinstance(on, bool) or not room.dehumidifier.available or grant.get("show") == SHOW_LITTLE:
+                return _json({"error": "invalid"}, 400)
+            if not room.dehumidifier.switch_by_hand(on):
+                return _json({"error": "wait"}, 409)
+            await _note(request.app["hass"], gid, grant, "dry_on" if on else "dry_off")
         elif action == "temperature":
             value, eid = body.get("value"), body.get("room")
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):

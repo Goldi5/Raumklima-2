@@ -1,3 +1,15 @@
+## 2.0.6b9 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Entfeuchter auf der Gastseite schalten:** Wer heizen darf, schaltet auch den Entfeuchter ein und aus. Das gilt 2 Stunden, danach regelt wieder die Feuchte. Bei offenem Fenster und in den ersten 10 Minuten nach dem Ausschalten geht das Einschalten nicht.
+- **Entfeuchter auf der Raumkarte:** Er steht jetzt auch dort, wenn er aus ist. Antippen schaltet ihn.
+
+### Behoben
+- **„Arbeitet gerade nicht“ stimmte nicht immer:** Ist beim Entfeuchter ein unpassender Leistungssensor gewählt, galt er als untätig. Der Sensor zählt jetzt erst, wenn er bei laufendem Gerät schon einmal Leistung gezeigt hat.
+- **Laufzeit auf den Karten:** Nach einem Neustart von Home Assistant begann die Zeit beim Entfeuchter wieder bei null.
+
 ## 2.0.6b8 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

@@ -468,6 +468,55 @@ async def test_einzelner_raum_ohne_dauer(hass, home, hass_client_no_auth, freeze
     assert "adjust" not in (await (await client.get(DATA, headers=_head(token))).json())["rooms"][0]
 
 
+async def test_entfeuchter_schalten(hass, home, hass_client_no_auth, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    eid = ctrl.entry.entry_id
+    calls = []
+
+    async def fake(self, entity, on):
+        calls.append(on)
+        hass.states.async_set(entity, "on" if on else "off")
+
+    async def post(on, status=200, room=eid):
+        guest._RATE.clear()
+        resp = await client.post(ACTION, headers=_head(token), json={"action": "dryer", "room": room, "on": on})
+        assert resp.status == status
+        await hass.async_block_till_done()
+        return (await resp.json()).get("rooms", [{}])[0].get("dryer")
+
+    await post(True, 400)  # keiner gewählt
+    ctrl.config["dehumidifier_entity"] = "switch.trockner"
+    hass.states.async_set("switch.trockner", "off")
+    ctrl.dehumidifier.update()
+    dry = "custom_components.raumklima.room_dehumidify.DehumidifierManager"
+    with patch(f"{dry}._call", fake), patch(f"{dry}.humidity", 45.0):
+        assert (await post(True))["switched"]
+        assert calls == [True] and ctrl.dehumidifier.active and not hub.visits  # heizt dabei nicht
+        await post(False, 409)  # nicht hin und her
+        for _ in range(3):  # trockene Luft: die Automatik schaltet nicht gleich wieder aus
+            freezer.tick(timedelta(minutes=20))
+            ctrl.dehumidifier.update()
+            await hass.async_block_till_done()
+        assert calls == [True]
+        assert not (await post(False))["switched"]
+        freezer.tick(timedelta(minutes=2))
+        await post(True, 409)  # Kompressorschutz
+        freezer.tick(timedelta(minutes=9))
+        with patch.object(type(ctrl.dehumidifier), "window_open", True):
+            await post(True, 409)
+        for bad in ("ja", 1, None):
+            await post(bad, 400)
+        await post(True, 400, room="anderer")
+        assert calls == [True, False]
+        await guest.async_update(hass, hub.entry.entry_id, gid, show="little")
+        await post(True, 400)
+        await guest.async_update(hass, hub.entry.entry_id, gid, show="all", mode="view")
+        await post(True, 403)
+        assert calls == [True, False]
+
+
 async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_no_auth):
     """Anfrage offen halten, gesperrt werden, dann erst abschicken: es darf kein Besuch beginnen."""
     hub, *_ = home

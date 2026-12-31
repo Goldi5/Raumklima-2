@@ -116,6 +116,7 @@ export const STYLES = `
   .mflags { display:flex; align-items:center; gap:4px; flex:none; }
   .micon { display:inline-flex; align-items:center; gap:3px; color:var(--secondary-text-color); font-size:.75rem; font-weight:600; font-variant-numeric:tabular-nums; }
   .micon ha-icon { --mdc-icon-size:18px; }
+  .dehumbtn { font:inherit; border:0; cursor:pointer; } .dehumbtn.chip { font-size:.82rem; font-weight:600; min-height:34px; } .dehumbtn.micon { background:transparent; padding:6px; margin:-6px; } .dehumbtn:disabled { cursor:default; opacity:.6; } .dehumbtn:focus-visible { outline:2px solid var(--rk-air); outline-offset:2px; }
   .micon.open, .micon.dehum { color:var(--rk-air); }
   .micon.warn { color:var(--rk-warn); }
   /* Boost-Knopf der mittleren Karte wie bei der großen: grau ohne Boost, rot mit (#88) */

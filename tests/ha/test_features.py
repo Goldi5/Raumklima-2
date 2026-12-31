@@ -494,7 +494,7 @@ async def test_dehumidifier_last_run(hass: HomeAssistant, trv: FakeTrv, sensors,
 
     with patch.object(DehumidifierManager, "_command"):
         first = tick(0, "off", "0")
-        assert first == {"on": False, "idle": False, "since": None, "last": None, "minutes": None}
+        assert not first["on"] and not first["idle"] and first["last"] is None and not first["switched"]
         begun = tick(1, "on", "180")["since"]
         assert begun
         # Neustart mitten im Lauf
@@ -516,6 +516,25 @@ async def test_dehumidifier_last_run(hass: HomeAssistant, trv: FakeTrv, sensors,
         late.load(dry.dump())
         dry = late
         assert tick(3 * 24 * 60, "off", "0")["minutes"] == 60
+
+
+async def test_dehumidifier_wrong_power_sensor(hass: HomeAssistant, trv: FakeTrv, sensors, freezer) -> None:
+    """Ein Leistungssensor, der nie Leistung zeigt, macht aus einem laufenden Gerät kein untätiges."""
+    _hub, room = await _setup(hass, dehumidifier_entity="switch.dehumidifier", dehumidifier_power="sensor.falsch")
+    dry = room.runtime_data.dehumidifier
+    hass.states.async_set("sensor.falsch", "0.13", {"unit_of_measurement": "W"})
+    with patch.object(DehumidifierManager, "_command"):
+        hass.states.async_set("switch.dehumidifier", "off")
+        dry.update()
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set("switch.dehumidifier", "on")
+        dry.update()
+        info = dry.run_info()
+        assert info["on"] and info["since"] and not info["idle"]
+        freezer.tick(timedelta(minutes=50))
+        hass.states.async_set("switch.dehumidifier", "off")
+        dry.update()
+        assert dry.run_info()["minutes"] == 50
 
 
 async def test_dehumidifier_uses_own_on_and_off_thresholds(

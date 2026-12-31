@@ -66,6 +66,8 @@ class DehumidifierManager:
         # Tatsächlicher Lauf, nur zum Anzeigen – die Steuerung oben hängt nicht daran
         self._run_since: datetime | None = None
         self._last_run: tuple[datetime, datetime] | None = None
+        # Leistungssensor, der diesen Entfeuchter nachweislich schon einmal arbeiten sah
+        self._power_proven: str | None = None
 
     @property
     def entity_id(self) -> str | None:
@@ -179,8 +181,10 @@ class DehumidifierManager:
         """Arbeitet er wirklich? Mit Leistungssensor zählt die Leistung, sonst der Schalter.
 
         None: eingeschaltet, aber der Leistungssensor hat (nach einem Neustart) noch keinen Wert.
+        Der Sensor zählt erst, wenn er bei eingeschaltetem Gerät schon einmal Leistung gezeigt hat:
+        ein falsch gewählter Sensor meldete sonst dauerhaft „arbeitet nicht“.
         """
-        if not self.active or not self.power_entity:
+        if not self.active or not self.power_entity or self._power_proven != self.power_entity:
             return self.active
         return None if self.power is None else self.power >= IDLE_WATT
 
@@ -188,12 +192,14 @@ class DehumidifierManager:
         """Beginn und Ende des letzten Laufs merken; ein Neustart von Home Assistant unterbricht ihn nicht."""
         if self._run_since is not None and now - self._run_since > RESUME_MAX and self._last_seen is None:
             self._run_since = None
+        if self.active and self.power_entity and (self.power or 0.0) >= IDLE_WATT:
+            self._power_proven = self.power_entity
         working = self.working
         if working is None:
             return
         if working:
             if self._run_since is None:
-                self._run_since = now if self.power is not None else min(now, state.last_changed)
+                self._run_since = now if self._power_proven == self.power_entity and self.power is not None else min(now, state.last_changed)
                 self._save_stats()
         elif self._run_since is not None:
             end = min(now, state.last_changed) if state.state != "on" else now
@@ -209,10 +215,39 @@ class DehumidifierManager:
         return {
             "on": working is not False,
             "idle": self.active and working is False,
+            "switched": self._target_state() == "on",
+            "pending": self._target_state() != self.state,
+            "free_at": iso(self.free_at()),
             "since": iso(self._run_since) if working is not False else None,
             "last": iso(last[1]) if last else None,
             "minutes": round((last[1] - last[0]).total_seconds() / 60) if last else None,
         }
+
+    def _target_state(self) -> str | None:
+        """Schalterstellung; kurz nach einem Befehl schon die erwartete."""
+        if self._expecting and self._expect_at and dt_util.utcnow() < self._expect_at:
+            return self._expecting
+        return self.state
+
+    def free_at(self) -> datetime | None:
+        """Ab wann von Hand geschaltet werden darf (Kompressorschutz), None = sofort."""
+        now = dt_util.utcnow()
+        times = [self._last_cmd_at + timedelta(seconds=60)] if self._last_cmd_at else []
+        if self._target_state() != "on" and self._off_since:
+            times.append(self._off_since + timedelta(minutes=MIN_OFF))
+        latest = max(times, default=now)
+        return latest if latest > now else None
+
+    def switch_by_hand(self, on: bool) -> bool:
+        """Vom Gast geschaltet: gilt zwei Stunden wie eine Bedienung am Gerät, danach regelt die Feuchte."""
+        now = dt_util.utcnow()
+        if not self.available or self.free_at() is not None or (on and self.window_open):
+            return False
+        if (self._target_state() == "on") != on:
+            self._command(on, now, "guest")
+        self._manual_until = now + timedelta(minutes=MANUAL_OVERRIDE_MIN)
+        self._maxed = False
+        return True
 
     @property
     def maxed(self) -> bool:
@@ -347,6 +382,7 @@ class DehumidifierManager:
             "energy_kwh": round(self._energy_kwh, 4),
             "energy_last": self._energy_last,
             "run_since": iso(self._run_since),
+            "power_proven": self._power_proven,
             "last_run": [iso(t) for t in self._last_run] if self._last_run else None,
         }
 
@@ -363,6 +399,7 @@ class DehumidifierManager:
             last = to_float(data.get("energy_last"))
             self._energy_last = last
             self._run_since = parse_dt(data.get("run_since"))
+            self._power_proven = data.get("power_proven")
             start, end = (parse_dt(t) for t in data.get("last_run") or (None, None))
             self._last_run = (start, end) if start and end else None
         except (TypeError, ValueError):
@@ -435,7 +472,8 @@ class DehumidifierManager:
             "state": self.state,
             "available": self.available,
             "active": self.active,
-            "since": self._on_since.isoformat() if self._on_since else None,
+            # Der gespeicherte Beginn übersteht einen Neustart, _on_since nicht
+            "since": iso((self._run_since if self.active else None) or self._on_since),
             "maxed": self._maxed,
             "manual_until": self._manual_until.isoformat() if self._manual_until else None,
             "room_limit": self.room_limit,

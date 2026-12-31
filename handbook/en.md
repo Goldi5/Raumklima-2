@@ -308,6 +308,7 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - It heats only if they want it to. Someone who just drops by does not have to tap anything.
 - To heat, they choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
 - For a single room, they tap **+** or **−** there. That lasts 2 hours from the last tap; the other rooms stay as they are.
+- If a room has a dehumidifier, the guest can switch it on and off there. That lasts 2 hours, then humidity takes over again.
 - With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
 - If you set a room yourself in the meantime, your value applies.
 - You set the heading of the guest page for each link yourself. If left empty, it shows the name of the home.

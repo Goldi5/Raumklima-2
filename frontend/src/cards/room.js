@@ -79,6 +79,17 @@ export class RaumklimaCard extends HTMLElement {
     this._render();
   }
 
+  // Entfeuchter: immer sichtbar, sobald einer gewählt ist; Antippen schaltet ihn (gilt 2 Stunden, dann regelt die Feuchte)
+  _dehumBtn(a, cls) {
+    if (!a.dehumidifier_entity) return "";
+    const on = a.dehumidifier_active, gone = !on && a.dehumidifier_state !== "off";
+    const since = on && a.dehumidifier_since ? rkDuration(Date.now() - Date.parse(a.dehumidifier_since)) : "";
+    const text = gone ? t("Entfeuchter nicht erreichbar") : on ? (a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft")) : t("Entfeuchter aus");
+    const tip = gone ? text : `${text}. ${on ? t("Antippen schaltet ihn aus") : t("Antippen schaltet ihn ein")}`;
+    const tone = a.dehumidifier_maxed && on ? "var(--rk-warn)" : on ? "var(--rk-air)" : "var(--rk-off)";
+    return `<button class="${cls} dehumbtn ${on ? "dehum" : ""}" ${gone ? "disabled" : `data-dehum="${esc(a.dehumidifier_entity)}"`} aria-pressed="${!!on}" style="--tone:${tone}" title="${esc(tip)}" aria-label="${esc(tip)}"><ha-icon icon="${on ? "mdi:air-humidifier" : "mdi:air-humidifier-off"}"></ha-icon>${cls === "chip" ? `${text}${since ? ` · ${since}` : ""}` : since ? `<span>${since}</span>` : ""}</button>`;
+  }
+
   _siblings() {
     const reg = this._hass.entities || {};
     const me = reg[this._config.entity];
@@ -378,7 +389,7 @@ export class RaumklimaCard extends HTMLElement {
         </div>
         <div class="mstatus">
           <span class="chip"><ha-icon icon="${status.icon}"></ha-icon>${status.label}${mon ? "" : moldBadge(a)}</span>
-          ${a.dehumidifier_active ? `<span class="micon dehum" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
+          ${this._dehumBtn(a, "micon")}
           ${batt ? `<span class="micon ${batt.low ? "warn" : ""}" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${fmt(batt.level, 0)} %</span>` : ""}
           ${boostOn ? `<span class="chip" style="--tone:var(--rk-heat)"><ha-icon icon="mdi:fire"></ha-icon>${t("Boost")} ${a.boost_open ? "∞" : t("bis {t}", { t: rkClock(Date.parse(a.boost_until)) })}</span>` : ""}
         </div>
@@ -580,7 +591,7 @@ export class RaumklimaCard extends HTMLElement {
         ${this._boostOpen ? this._boostSheet(a) : ""}
         <div class="chips">
           <span class="chip"><ha-icon icon="${status.icon}"></ha-icon>${status.label}${mon ? "" : moldBadge(a)}</span>
-          ${a.dehumidifier_active ? `<span class="chip" style="--tone:${a.dehumidifier_maxed ? "var(--rk-warn)" : "var(--rk-air)"}" title="${esc(a.dehumidifier_entity || "")}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft")}${a.dehumidifier_since ? ` · ${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}` : ""}</span>` : ""}
+          ${this._dehumBtn(a, "chip")}
           ${batt ? `<span class="chip" style="--tone:var(--rk-${batt.low ? "warn" : "ok"})" title="${esc(batt.tip)}"><ha-icon icon="${batt.icon}"></ha-icon>${t("Batterie {p} %", { p: batt.level })}</span>` : ""}
           ${a.notify_paused_until ? `<span class="chip" style="--tone:var(--rk-warn)" title="${t("Hinweise für diesen Raum pausiert")}"><ha-icon icon="mdi:bell-off-outline"></ha-icon>${t("Pause bis {time}", { time: new Date(a.notify_paused_until).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) })}</span>` : ""}
         </div>
@@ -632,6 +643,7 @@ export class RaumklimaCard extends HTMLElement {
       this._call("climate", st && st.state === "off" ? "turn_on" : "turn_off", { entity_id: this._config.entity });
     });
     this.shadowRoot.querySelectorAll("[data-toggle]").forEach((b) => rkBind(this, b, "click", () => this._call("switch", "toggle", { entity_id: b.dataset.toggle })));
+    this.shadowRoot.querySelectorAll("[data-dehum]").forEach((b) => rkBind(this, b, "click", (ev) => { ev.stopPropagation(); this._call("homeassistant", "toggle", { entity_id: b.dataset.dehum }); }));
     const resume = this.shadowRoot.querySelector("[data-resume]");
     if (resume) rkBind(this, resume, "click", (ev) => { ev.stopPropagation(); this._resume(); });
     this.shadowRoot.querySelectorAll("[data-boostmain]").forEach((b) => rkBind(this, b, "click", (ev) => {
