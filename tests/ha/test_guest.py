@@ -142,7 +142,7 @@ async def test_ungueltige_schluessel(hass, home, hass_client_no_auth):
     gid, token = await _grant(hass, hub)
     stored = guest._grants(hass)[gid]["hash"]
     # auch der gespeicherte Hash selbst öffnet nichts
-    for bad in ("", "x", token[:-1], token + "A", token.swapcase(), stored, "A" * 43, "A" * 5000, "' OR 1=1 --" + "a" * 32):
+    for bad in ("", "x", token[:-1], token + "A", token.swapcase(), stored, "A" * 22, "A" * 5000, "' OR 1=1 --" + "a" * 11):
         assert (await client.get(DATA, headers=_head(bad))).status == 404
         assert (await client.post(ACTION, headers=_head(bad), json={"action": "arrive", "for": "hours"})).status == 404
     assert (await client.get(DATA)).status == 404
@@ -242,7 +242,7 @@ async def test_kopfzeilen_und_keine_fehlanmeldung(hass, home, hass_client_no_aut
     client = await hass_client_no_auth()
     with patch("homeassistant.components.http.ban.process_wrong_login") as wrong:
         for _ in range(12):
-            await client.get(DATA, headers=_head("A" * 43))
+            await client.get(DATA, headers=_head("A" * 22))
         wrong.assert_not_called()  # sonst könnte ein Fremder die Nabu-Casa-Adresse sperren lassen
     resp = await client.get(PAGE)
     csp = resp.headers["Content-Security-Policy"]
@@ -302,7 +302,7 @@ async def test_anlegen_ueber_die_karte(hass, home, hass_ws_client):
         assert not (await ask(type="raumklima/guest/create", name="Gast", mode="control", until=bad))["success"]
     with patch("custom_components.raumklima.guest.get_url", return_value="https://beispiel.ui.nabu.casa"):
         made = (await ask(type="raumklima/guest/create", name=" Gast ", mode="control", until=day(guest.MAX_DAYS)))["result"]
-    assert made["url"].startswith("https://beispiel.ui.nabu.casa/api/raumklima/guest#") and made["local"] is False
+    assert made["url"].startswith("https://beispiel.ui.nabu.casa/api/rk#") and made["local"] is False
     listed = (await ask(type="raumklima/guest/list"))["result"]["guests"]
     assert listed[0]["name"] == "Gast" and "hash" not in listed[0]
     # aus einer anderen Wohnung heraus nicht löschbar

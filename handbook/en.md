@@ -315,7 +315,8 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 :::tip
 The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Revoke** ends the access
 at any time and at once, **Revoke all** ends all of them. For the link to work away from home, Home Assistant needs a secure external address. Raumklima detects
-Home Assistant Cloud (Nabu Casa) by itself. If you use something else, enter your https address under *Address for the links*.
+Nabu Casa by itself. If you use something else, enter your https address under *Address for the links*.
+If you do not want your Nabu Casa address in the link, enter a domain of your own there that points to your Home Assistant.
 :::
 
 Anyone who has the link can use it. It gives no access to other devices in Home Assistant. An access is valid for at most

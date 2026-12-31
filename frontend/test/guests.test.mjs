@@ -23,7 +23,7 @@ test("Sperren braucht zwei Tipper", () => {
   assert.equal(c._armed(el, "x"), true);
 });
 test("QR-Code entsteht lokal", () => {
-  const svg = rkQrSvg(`https://beispiel.ui.nabu.casa/api/raumklima/guest#${"A".repeat(43)}`);
+  const svg = rkQrSvg(`https://beispiel.ui.nabu.casa/api/rk#${"A".repeat(22)}`);
   assert.match(svg, /^<svg/);
   assert.ok(!/href|https?:/.test(svg));
 });
@@ -48,7 +48,7 @@ test("Name und Link landen nicht in der Diagnose-Spur", async () => {
   const { SheetMethods } = await import("../src/cards/settings/sheet.js");
   const seen = [];
   const c = card({ ...SheetMethods, _render() {}, _trace: (...a) => seen.push(JSON.stringify(a)) });
-  c._showGuestLink("Geheimname", { url: "https://x.example/api/raumklima/guest#SCHLUESSEL", local: false });
+  c._showGuestLink("Geheimname", { url: "https://x.example/api/rk#SCHLUESSEL", local: false });
   assert.equal(seen.length, 1);
   assert.ok(!/Geheimname|SCHLUESSEL|x\.example/.test(seen.join()));
   assert.ok(c._sheet.intro.includes("Geheimname"));

@@ -45,11 +45,11 @@ export const GuestSectionMethods = {
       <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
     const adr = this._guestAddress || {};
     const far = ["own", "cloud", "external"].includes(adr.source);
-    const from = { own: "deine eigene Adresse", cloud: "Home Assistant Cloud (Nabu Casa), automatisch erkannt", external: "aus den Netzwerk-Einstellungen von Home Assistant" }[adr.source];
+    const from = { own: "deine eigene Adresse", cloud: "Nabu Casa, automatisch erkannt", external: "aus den Netzwerk-Einstellungen von Home Assistant" }[adr.source];
     const address = this._row(t("Adresse für die Links"),
       `<input class="inp" data-guestbase inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="${t("Eigene Adresse")}" placeholder="${far && adr.source !== "own" ? esc(adr.url) : "https://"}" value="${adr.source === "own" ? esc(adr.url) : ""}">`,
       !adr.source ? "" : far ? `${t(from)} · ${t("leer = automatisch")}`
-        : `<b>${t("Dein Home Assistant ist von außen noch nicht erreichbar.")}</b> ${t("Gast-Links gehen so nur im WLAN zu Hause. Schalte Home Assistant Cloud (Nabu Casa) ein oder trage hier deine eigene Adresse mit https ein, zum Beispiel von einem Reverse Proxy oder Cloudflare Tunnel.")}`);
+        : `<b>${t("Dein Home Assistant ist von außen noch nicht erreichbar.")}</b> ${t("Gast-Links gehen so nur im WLAN zu Hause. Schalte Nabu Casa ein oder trage hier deine eigene Adresse mit https ein, zum Beispiel von einem Reverse Proxy oder Cloudflare Tunnel.")}`);
     const form = `<div class="guestnew"><b>${t("Neuer Gast-Link")}</b>
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>

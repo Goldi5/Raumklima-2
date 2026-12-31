@@ -5,7 +5,7 @@ für die Dauer eines Besuchs warm stellen. Er gibt keine Anmeldung bei Home Assi
 Token und keine Entitäts-Kennungen heraus.
 
 Sicherheit:
-- Schlüssel mit 256 Bit Zufall, gespeichert wird nur sein SHA-256 (steht so auch in Sicherungen).
+- Schlüssel mit 128 Bit Zufall, gespeichert wird nur sein SHA-256 (steht so auch in Sicherungen).
 - Er steht im Link hinter „#“: Browser schicken diesen Teil nie mit, er landet also weder in
   Zugriffsprotokollen noch in der Link-Vorschau von Messengern. Die Seite sendet ihn als Kopfzeile.
 - Abrufen ändert nie etwas, Aktionen gehen nur per POST und sind gebremst.
@@ -42,8 +42,12 @@ from .shared import iso, parse_dt
 
 STORAGE_KEY = f"{DOMAIN}.guests"
 STORAGE_VERSION = 1
-PAGE_URL = "/api/raumklima/guest"
+# Kurz, damit der Link handlich bleibt. Unter /api, weil der Service-Worker von Home Assistant
+# andere Pfade in angemeldeten Browsern mit der eigenen Oberfläche beantwortet.
+PAGE_URL = "/api/rk"
 HEADER = "X-Raumklima-Guest"
+TOKEN_BYTES = 16  # 128 Bit = 22 Zeichen: nicht zu erraten und noch gut lesbar
+TOKEN_LENGTH = 22
 MAX_DAYS = 92
 MAX_GRANTS = 20
 MODE_VIEW = "view"
@@ -127,7 +131,7 @@ async def async_create(
         raise ValueError("until")
     if sum(g["home"] == home for g in _grants(hass).values()) >= MAX_GRANTS:
         raise ValueError("count")
-    gid, token = secrets.token_hex(8), secrets.token_urlsafe(32)
+    gid, token = secrets.token_hex(8), secrets.token_urlsafe(TOKEN_BYTES)
     _grants(hass)[gid] = {
         "home": home,
         "name": name.strip()[:40],
@@ -145,7 +149,7 @@ async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
     grant = _grants(hass).get(gid)
     if grant is None or grant["home"] != home or _expired(grant):
         return None
-    token = secrets.token_urlsafe(32)
+    token = secrets.token_urlsafe(TOKEN_BYTES)
     grant["hash"] = _hash(token)
     await _save(hass)
     return token
@@ -240,7 +244,7 @@ def link_for(hass: HomeAssistant, token: str) -> dict[str, Any]:
 
 def _resolve(hass: HomeAssistant, token: str | None) -> tuple[str, dict[str, Any], Any] | None:
     """Schlüssel → (Kennung, Zugang, Wohnung) oder None (unbekannt, abgelaufen, gesperrt)."""
-    if not token or not 40 <= len(token) <= 64 or not token.isascii():
+    if not token or len(token) != TOKEN_LENGTH or not token.isascii():
         return None
     want = _hash(token)
     found: tuple[str, dict[str, Any]] | None = None
