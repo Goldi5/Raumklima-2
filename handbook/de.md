@@ -325,6 +325,8 @@ QR-Code weiter.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.
 - Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.
 - Mit **nur ansehen** kann der Gast nichts verstellen. Den Modus kannst du jederzeit ändern, der verschickte Link bleibt gleich.
+- Kann der Gast eine Störung nicht beheben, tippt er auf **Geht gerade nicht** und schreibt dazu, was fehlt. Du bekommst es aufs Handy. Geht ein Gerät nach **Erledigt** wieder, liest er das auf seiner Seite.
+- Unter **Wo liegen die Geräte?** beschreibst du je Raum, wo Fühler und Kontakte liegen und welche Batterie hineingehört. Der Gast liest es, sobald dort etwas ausfällt.
 - Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft. Meldet sich ein Gerät nicht, steht es sofort im Raum, nach 15 Minuten bittet die Seite ihn nachzusehen.
 
 :::tip

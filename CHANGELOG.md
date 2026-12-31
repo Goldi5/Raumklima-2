@@ -1,3 +1,18 @@
+## 2.0.6b14 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Geräte, die immer wieder ausfallen:** Ist ein Raumfühler oder Fensterkontakt innerhalb von 24 Stunden dreimal weg, bekommst du eine Meldung. Bisher kam sie erst, wenn er eine Stunde am Stück fehlte. Ausfälle durch einen Neustart oder von mehreren Geräten im selben Moment zählen nicht.
+- **Geht gerade nicht:** Kann ein Gast eine Störung nicht beheben, gibt er das mit einem kurzen Text weiter.
+- **Wo liegen die Geräte?** Beschreibe je Raum, wo Fühler und Kontakte liegen und welche Batterie hineingehört. Der Gast liest es, wenn dort etwas ausfällt.
+- **Geht wieder:** Nach „Erledigt“ zeigt die Gastseite, wenn das Gerät wieder Werte liefert.
+- Eine offene Gastseite lädt sich nach einem Update selbst neu.
+
+### Geändert
+- **Stumme Geräte auf der Gastseite:** Fällt ein Fühler, Thermostat oder Fensterkontakt aus, erscheint sofort der rote Kasten mit der Bitte, nach dem Gerät zu sehen und die Batterie zu wechseln. Vorher stand dort zuerst nur ein grauer Hinweis.
+- Zum Abhaken mit „Erledigt“ steht die Störung jetzt nach fünf statt nach fünfzehn Minuten da.
+
 ## 2.0.6b13 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

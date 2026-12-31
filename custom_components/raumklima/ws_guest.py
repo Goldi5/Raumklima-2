@@ -78,6 +78,28 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/guest/hint",
+        vol.Optional("home"): vol.Any(None, str),
+        vol.Required("room"): str,
+        vol.Required("text"): vol.All(str, vol.Length(max=guest.HINT_MAX)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_hint(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Beschreiben, wo die Geräte eines Raums liegen (gilt für alle Gäste der Wohnung)."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    if msg["room"] not in hub.rooms:
+        connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+        return
+    await guest.async_set_hint(hass, msg["room"], msg["text"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/guest/create",
         vol.Optional("home"): vol.Any(None, str),
         vol.Required("name"): vol.All(str, vol.Strip, vol.Length(min=1, max=40)),

@@ -73,12 +73,15 @@ READ_TIMEOUT = 10
 RATE_COUNT = 30
 RATE_WINDOW = 300.0
 NOTE_MAX = 300
+HINT_MAX = 160
 PLAN_DAYS = 1  # Ankunft anmelden: heute und morgen
 
 _KEY = "guest_grants"
 _STORE = "guest_store"
 _PAGE = "guest_page"
 _BASE = "guest_base"
+_HINTS = "guest_hints"
+_PAGE_ID = "guest_page_id"
 # Gründe, aus denen ein Raum bewusst kühler ist
 LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
@@ -105,14 +108,29 @@ async def async_setup(hass: HomeAssistant) -> None:
         if isinstance(v, dict) and v.get("hash") and v.get("home") and parse_dt(v.get("until"))
     }
     data[_BASE] = raw.get("base") or None
+    data[_HINTS] = {str(k): str(v) for k, v in (raw.get("hints") or {}).items() if v}
     page = Path(__file__).parent / "www" / "guest.html"
     data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
+    data[_PAGE_ID] = _hash(data[_PAGE])[:12]  # ändert sich mit der Seite: offene Tabs laden dann neu
 
 
 async def _save(hass: HomeAssistant) -> None:
     store: Store | None = hass.data[DOMAIN].get(_STORE)
     if store is not None:
-        await store.async_save({"grants": _grants(hass), "base": hass.data[DOMAIN].get(_BASE)})
+        await store.async_save({"grants": _grants(hass), "base": hass.data[DOMAIN].get(_BASE), "hints": hints(hass)})
+
+
+def hints(hass: HomeAssistant) -> dict[str, str]:
+    """Raum → wo seine Geräte liegen; steht auf der Gastseite, wenn dort etwas ausfällt."""
+    return hass.data.setdefault(DOMAIN, {}).setdefault(_HINTS, {})
+
+
+async def async_set_hint(hass: HomeAssistant, entry_id: str, text: str) -> None:
+    if cleaned := guest_events.clean(text, HINT_MAX):
+        hints(hass)[entry_id] = cleaned
+    else:
+        hints(hass).pop(entry_id, None)
+    await _save(hass)
 
 
 def _hub(hass: HomeAssistant, home: str) -> Any:
@@ -158,7 +176,7 @@ def limited(hass: HomeAssistant, gid: str) -> bool:
 
 def room_choices(hub: Any) -> list[dict[str, str]]:
     names = hub.insights.short_names()
-    return sorted(({"id": eid, "name": names.get(eid) or r.name} for eid, r in hub.rooms.items()), key=lambda x: x["name"].casefold())
+    return sorted(({"id": eid, "name": names.get(eid) or r.name, "hint": hints(hub.hass).get(eid, "")} for eid, r in hub.rooms.items()), key=lambda x: x["name"].casefold())
 
 
 async def async_create(
@@ -339,6 +357,7 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "devices": guest_devices.listed(g),
             "seen": list(reversed(g.get("seen") or [])),
             "done": guest_tasks.done_list(g, hub),
+            "stuck": guest_tasks.stuck_list(g, hub),
         }
         for gid, g in _grants(hass).items()
         if g["home"] == home and not _expired(g)
@@ -561,6 +580,11 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
                 item.update(start=max(low, min(high, room.comfort_temp if start is None else start)), min=low, max=high, adjust=True)
         rooms.append(item)
     rooms.sort(key=lambda r: str(r["name"]).casefold())
+    where = {r["name"]: hints(hub.hass).get(r["id"], "") for r in rooms}
+    if grant.get("tasks"):
+        for item in rooms:
+            if item["silent"]:
+                item["hint"] = where[item["name"]]
     return {
         "home": grant.get("title") or hub.name,
         "name": grant["name"],
@@ -579,8 +603,16 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "outdoor": None if show == SHOW_LITTLE else hub.outdoor_temp(),
         "tasks_on": bool(grant.get("tasks")),
         "tasks": [
-            {**task, "done": guest_tasks.is_done(grant, task["id"])} for task in guest_tasks.open_tasks(hub, grant.get("rooms"))
+            {
+                **task,
+                "done": guest_tasks.is_done(grant, task["id"]),
+                "stuck": guest_tasks.is_stuck(grant, task["id"]),
+                "hint": where.get(task["room"], ""),
+            }
+            for task in guest_tasks.open_tasks(hub, grant.get("rooms"))
         ] if grant.get("tasks") else [],
+        "fixed": guest_tasks.fixed_now(grant, hub, set(where)) if grant.get("tasks") else [],
+        "page": hub.hass.data[DOMAIN].get(_PAGE_ID),
         "rooms": rooms,
     }
 
@@ -668,6 +700,16 @@ class GuestHistoryView(HomeAssistantView):
         return _json({"rooms": guest_history.curves(hub, lambda eid: allows(grant, eid), dt_util.utcnow())})
 
 
+def _what(task: dict[str, Any]) -> str:
+    return {
+        guest_tasks.BATTERY: tr("Batterie {name}", name=task["device"]),
+        guest_tasks.SENSOR: tr("Temperaturfühler"),
+        guest_tasks.TRV: tr("Thermostat"),
+        guest_tasks.WINDOW_SENSOR: tr("Fensterkontakt"),
+        guest_tasks.WINDOW_OPEN: tr("Fenster offen"),
+    }[task["type"]]
+
+
 class GuestActionView(HomeAssistantView):
     """„Ich bin da“, „Ich gehe“ und Temperatur je Raum."""
 
@@ -707,6 +749,8 @@ class GuestActionView(HomeAssistantView):
         action = body.get("action")
         if action == "done":
             return await self._done(request.app["hass"], gid, grant, hub, body.get("task"))
+        if action == "stuck":
+            return await self._stuck(request.app["hass"], gid, grant, hub, body.get("task"), body.get("text"))
         if action == "message":
             if not grant.get("write"):
                 return _json({"error": "view_only"}, 403)
@@ -763,6 +807,27 @@ class GuestActionView(HomeAssistantView):
             return _json({"error": "invalid"}, 400)
         return _json(payload(gid, grant, hub))
 
+    async def _stuck(self, hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, tid: Any, raw: Any) -> web.Response:
+        """Gast kann eine Störung gerade nicht beheben: den Bewohnern sagen, warum."""
+        if not grant.get("tasks"):
+            return _json({"error": "view_only"}, 403)
+        task = next((t for t in guest_tasks.open_tasks(hub, grant.get("rooms")) if t["id"] == tid), None)
+        if task is None:
+            return _json(payload(gid, grant, hub))  # inzwischen behoben
+        if not guest_events.may_write(gid):
+            return _json({"error": "slow"}, 429)
+        text = guest_events.clean(raw)
+        guest_tasks.mark_stuck(grant, task, text)
+        await _save(hass)
+        hub.notify(
+            KIND_HEALTH,
+            tr("🔧 {room}: geht gerade nicht", room=task["room"]),
+            f"{_what(task)}: {text}" if text else tr("{what}: Der Gast kann es gerade nicht erledigen.", what=_what(task)),
+            speak=False,
+            private=True,
+        )
+        return _json(payload(gid, grant, hub))
+
     async def _done(self, hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, tid: Any) -> web.Response:
         """Gast meldet eine Störung als erledigt: merken und den Bewohnern sagen."""
         if not grant.get("tasks"):
@@ -773,13 +838,7 @@ class GuestActionView(HomeAssistantView):
         if not guest_tasks.is_done(grant, task["id"]):
             guest_tasks.mark_done(grant, task)
             await _save(hass)
-            what = {
-                guest_tasks.BATTERY: tr("Batterie {name}", name=task["device"]),
-                guest_tasks.SENSOR: tr("Temperaturfühler"),
-                guest_tasks.TRV: tr("Thermostat"),
-                guest_tasks.WINDOW_SENSOR: tr("Fensterkontakt"),
-                guest_tasks.WINDOW_OPEN: tr("Fenster offen"),
-            }[task["type"]]
+            what = _what(task)
             hub.notify(
                 KIND_HEALTH,
                 tr("🔧 {room}: vom Gast erledigt", room=task["room"]),

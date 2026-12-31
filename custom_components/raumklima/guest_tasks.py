@@ -33,7 +33,7 @@ _CODES = {
 }
 REOPEN = timedelta(hours=24)  # so lange darf eine erledigte Störung noch nachlaufen
 MAX_DONE = 20
-SILENT_AFTER = timedelta(minutes=15)  # so lange darf ein Gerät kurz weg sein, ohne dass der Gast nachsehen soll
+SILENT_AFTER = timedelta(minutes=5)  # nach einem Neustart melden sich Funkgeräte erst nach und nach
 
 
 def _silent(room: Any) -> dict[str, datetime]:
@@ -94,6 +94,39 @@ def is_done(grant: dict[str, Any], task_id: str) -> bool:
 def mark_done(grant: dict[str, Any], task: dict[str, Any]) -> None:
     rest = [d for d in grant.get("done") or [] if d["id"] != task["id"]]
     grant["done"] = [*rest, {**task, "at": dt_util.utcnow().isoformat()}][-MAX_DONE:]
+    grant["stuck"] = [d for d in grant.get("stuck") or [] if d["id"] != task["id"]]
+
+
+def is_stuck(grant: dict[str, Any], task_id: str) -> bool:
+    """Hat der Gast gemeldet, dass er es gerade nicht erledigen kann?"""
+    now = dt_util.utcnow()
+    return any(
+        d["id"] == task_id and (at := parse_dt(d.get("at"))) is not None and now - at < REOPEN
+        for d in grant.get("stuck") or []
+    )
+
+
+def mark_stuck(grant: dict[str, Any], task: dict[str, Any], text: str) -> None:
+    rest = [d for d in grant.get("stuck") or [] if d["id"] != task["id"]]
+    grant["stuck"] = [*rest, {**task, "at": dt_util.utcnow().isoformat(), "text": text}][-MAX_DONE:]
+
+
+def stuck_list(grant: dict[str, Any], hub: Any) -> list[dict[str, Any]]:
+    """Für die Einstellungen: was offen blieb, weil es der Gast nicht erledigen konnte."""
+    if hub is None:
+        return []
+    still = {t["id"] for t in open_tasks(hub)}
+    return [d for d in reversed(grant.get("stuck") or []) if d["id"] in still]
+
+
+def fixed_now(grant: dict[str, Any], hub: Any, rooms: set[str]) -> list[dict[str, str]]:
+    """Für die Gastseite: was nach seinem „Erledigt“ in den letzten 24 Stunden wieder geht."""
+    now = dt_util.utcnow()
+    return [
+        {"room": d["room"], "type": d["type"]}
+        for d in done_list(grant, hub)
+        if d["fixed"] and d.get("room") in rooms and (at := parse_dt(d.get("at"))) is not None and now - at < REOPEN
+    ]
 
 
 def done_list(grant: dict[str, Any], hub: Any) -> list[dict[str, Any]]:

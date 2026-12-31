@@ -101,17 +101,24 @@ def clean(raw: Any, limit: int = TEXT_MAX) -> str:
     return " ".join(text.split())[:limit]
 
 
+def may_write(gid: str) -> bool:
+    """Bremse für Texte an die Bewohner; ein erlaubter zählt sofort mit."""
+    sent, now = _TEXTS.setdefault(gid, deque()), time.monotonic()
+    while sent and now - sent[0] > 3600:
+        sent.popleft()
+    if len(sent) >= TEXTS_PER_HOUR:
+        return False
+    sent.append(now)
+    return True
+
+
 def write(gid: str, grant: dict[str, Any], hub: Any, raw: Any) -> str:
     """Nachricht des Gastes annehmen: ``ok``, ``invalid`` oder ``slow``."""
     text = clean(raw)
     if not text:
         return "invalid"
-    sent, now = _TEXTS.setdefault(gid, deque()), time.monotonic()
-    while sent and now - sent[0] > 3600:
-        sent.popleft()
-    if len(sent) >= TEXTS_PER_HOUR:
+    if not may_write(gid):
         return "slow"
-    sent.append(now)
     grant["inbox"] = [*(grant.get("inbox") or []), {"at": dt_util.utcnow().isoformat(), "text": text}][-INBOX_MAX:]
     _send(hub, tr("{name} schreibt: {text}", name=grant["name"], text=text))
     return "ok"

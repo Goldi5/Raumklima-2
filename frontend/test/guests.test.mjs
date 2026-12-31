@@ -69,6 +69,12 @@ test("Geräteliste nur, wenn sie eingeschaltet ist", () => {
   assert.ok(on.includes("unbekanntes Gerät") && !on.includes("<i>x") && !on.includes("<u>"));
   assert.ok(!card({ _guests: [g], _guestOpen: "1" })._groupGuests().includes("iPhone"));
 });
+test("Geht gerade nicht: Text des Gastes maskiert, Ortsangaben je Raum", () => {
+  const bad = "<img src=x>";
+  const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00", stuck: [{ id: "t", room: bad, type: "sensor", device: "", at: "2026-12-31T19:12:00+00:00", text: bad }] };
+  const html = card({ _guests: [g], _guestOpen: "1", _guestRooms: [{ id: "r1", name: "Bad", hint: bad }] })._groupGuests();
+  assert.ok(html.includes("geht gerade nicht") && html.includes('data-guesthint="r1"') && !html.includes("<img"));
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');

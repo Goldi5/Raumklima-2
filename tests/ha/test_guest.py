@@ -265,7 +265,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "fixed", "page", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "contact", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -905,7 +905,7 @@ async def test_stummer_fuehler_sofort_sichtbar(hass, home, freezer):
     assert look() == ([], [])
     hass.states.async_set(SENSOR, "unavailable")
     assert look() == (["sensor"], [])
-    freezer.tick(timedelta(minutes=16))
+    freezer.tick(timedelta(minutes=6))
     assert look() == (["sensor"], ["sensor"])
     guest_tasks.mark_done(guest._grants(hass)[gid], guest_tasks.open_tasks(hub)[0])
     assert guest.list_grants(hass, hub.entry.entry_id)[0]["done"][0]["fixed"] is False
@@ -1170,3 +1170,64 @@ async def test_da_ohne_heizen(hass, home, hass_client_no_auth, pushes, freezer):
     assert (await (await client.get(DATA, headers=_head(token))).json())["here"] is False
     _gid, viewer = await _grant(hass, hub, "view")
     assert (await client.post(ACTION, headers=_head(viewer), json={"action": "here"})).status == 403
+
+
+async def test_geht_gerade_nicht_ortsangabe_und_geht_wieder(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")  # auch ohne Heizrecht
+    room = ctrl.entry.entry_id
+
+    async def act(**body):
+        guest._RATE.clear()
+        resp = await client.post(ACTION, headers=_head(token), json=body)
+        await hass.async_block_till_done()
+        return resp.status, await resp.json()
+
+    hass.states.async_set(SENSOR, "unavailable")
+    await guest.async_set_hint(hass, room, " Auf dem <Kühlschrank>, 2× AAA ")
+    data = guest.payload(gid, guest._grants(hass)[gid], hub)
+    assert "hint" not in data["rooms"][0] and data["fixed"] == []  # ohne „Störungen zeigen“ keine Ortsangabe
+    assert (await act(action="stuck", task="x", text="y"))[0] == 403
+    await guest.async_update(hass, hub.entry.entry_id, gid, tasks=True)
+    assert guest.payload(gid, guest._grants(hass)[gid], hub)["rooms"][0]["hint"] == "Auf dem (Kühlschrank), 2× AAA"
+    freezer.tick(timedelta(minutes=6))
+    task = guest.payload(gid, guest._grants(hass)[gid], hub)["tasks"][0]
+    assert task["type"] == "sensor" and task["hint"].startswith("Auf dem") and task["stuck"] is False
+
+    status, data = await act(action="stuck", task=task["id"], text="Keine  Batterie {{ x }}")
+    assert status == 200 and data["tasks"][0]["stuck"] is True and data["tasks"][0]["done"] is False
+    assert len(pushes) == 1 and "Keine Batterie (( x ))" in pushes[0]
+    assert "Keine Batterie" not in json.dumps(hub.log.entries, default=str)
+    assert guest.list_grants(hass, hub.entry.entry_id)[0]["stuck"][0]["text"] == "Keine Batterie (( x ))"
+    codes = [(await act(action="stuck", task=task["id"], text=str(n)))[0] for n in range(6)]
+    assert codes.count(200) == guest.guest_events.TEXTS_PER_HOUR - 1 and codes[-1] == 429
+
+    _, data = await act(action="done", task=task["id"])
+    assert data["tasks"][0]["done"] is True and data["tasks"][0]["stuck"] is False and data["fixed"] == []
+    hass.states.async_set(SENSOR, "19.5")
+    data = guest.payload(gid, guest._grants(hass)[gid], hub)
+    assert data["tasks"] == [] and data["fixed"] == [{"room": data["rooms"][0]["name"], "type": "sensor"}]
+    freezer.tick(timedelta(hours=25))
+    assert guest.payload(gid, guest._grants(hass)[gid], hub)["fixed"] == []
+    await guest.async_set_hint(hass, room, "")
+    assert guest.hints(hass) == {}
+
+
+async def test_seitenkennung_steht_in_den_daten(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    data = await (await client.get(DATA, headers=_head(token))).json()
+    assert len(data["page"]) == 12
+
+
+async def test_ortsangabe_nur_fuer_eigene_raeume(hass, home, hass_ws_client):
+    _hub, ctrl, *_ = home
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "raumklima/guest/hint", "room": ctrl.entry.entry_id, "text": "Regal"})
+    assert (await ws.receive_json())["success"]
+    await ws.send_json({"id": 2, "type": "raumklima/guest/list"})
+    assert (await ws.receive_json())["result"]["rooms"][0]["hint"] == "Regal"
+    await ws.send_json({"id": 3, "type": "raumklima/guest/hint", "room": "fremd", "text": "x"})
+    assert not (await ws.receive_json())["success"]

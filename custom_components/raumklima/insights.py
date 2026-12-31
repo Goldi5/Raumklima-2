@@ -22,6 +22,7 @@ from .const import (
     KIND_REPORT,
     REPORT_METRIC_DEFAULT,
 )
+from .dropouts import Dropouts
 from .health import SEV_INFO, Issue, check_connection, check_notify_targets, check_presence_residents
 from .insights_energy import EnergyInsightsMixin
 from .msg import tr
@@ -67,6 +68,7 @@ class Insights(EnergyInsightsMixin):
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.stats{hub.store_suffix}")
         self.data: dict[str, Any] = {"rooms": {}, "names": {}, "home": {}, "notified": {}}
         self.issues: dict[str, list[Issue]] = {}
+        self.dropouts: Dropouts | None = None
         self._last_tick: datetime | None = None
         self._pruned: date | None = None
         self._unsubs: list[Callable[[], None]] = []
@@ -76,6 +78,7 @@ class Insights(EnergyInsightsMixin):
         self._loaded = True
         if stored:
             self.data.update(stored)
+        self.dropouts = Dropouts(self.hass, self.data.setdefault("dropouts", {}), dt_util.utcnow())
         self._unsubs.append(async_track_time_interval(self.hass, self._on_tick, TICK))
         self._unsubs.append(async_track_time_interval(self.hass, self._on_health, HEALTH_EVERY))
         self._unsubs.append(
@@ -121,6 +124,8 @@ class Insights(EnergyInsightsMixin):
             add_room_sample(day, sample, dt)
             self.data["names"][entry_id] = room.name
         self._rf_seen = seen
+        if self.dropouts is not None:
+            self.dropouts.tick(list(self.hub.rooms.values()), now)
         home = self.data["home"].setdefault(today, {})
         add_home_sample(home, self.hub.away, self.hub.outdoor_temp(), dt)
         if self._pruned != dt_util.now().date():
@@ -194,6 +199,8 @@ class Insights(EnergyInsightsMixin):
         for entry_id, room in list(self.hub.rooms.items()):
             try:
                 issues = room.health_issues(now)
+                if self.dropouts is not None:
+                    issues += self.dropouts.issues(room)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Gesundheit %s: %s", entry_id, err)
                 continue
