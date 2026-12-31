@@ -326,6 +326,11 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - Sous **Où sont les appareils ?**, décrivez pour chaque pièce où se trouvent capteurs et contacts et quelle pile il faut. L’invité le lit dès qu’un appareil y tombe en panne.
 - L’invité peut ajouter la page à l’**écran d’accueil** ; le point d’interrogation explique comment. Sur iPhone, elle compte comme un appareil distinct (« iPhone, écran d’accueil »).
 - Quand une pièce chauffe, l’invité lit vers quelle heure elle sera **chaude**, dès que Raumklima connaît le temps de chauffe. Dans la dernière demi-heure, il peut prolonger de **2 heures**. Si Raumklima conseille d’**aérer**, sa page l’affiche aussi.
+- **Voir comme l’invité** vous montre la page exactement comme chez lui. Cela ne compte pas comme une visite et ne déclenche rien.
+- Sous **Où sont les appareils ?**, ajoutez une **photo** par pièce. L’invité ne la voit qu’en cas de panne. Raumklima supprime le lieu et les données de l’appareil photo.
+- La **liste de départ** s’écrit une fois par logement et s’active pour chaque invité. Il coche les points sous *Je pars maintenant* ; après 24 heures, la liste est de nouveau vide.
+- Si le lien expire dans les sept jours, l’invité peut **demander plus de temps**. Vous recevez un message et une notification dans Home Assistant et répondez chez l’invité avec *+ 7 jours*, *+ 30 jours* ou *Non*.
+- **Fenêtre ouverte après la visite** sous *Signale* envoie un message si une fenêtre est encore ouverte une heure après la visite ou le chauffage.
 - Vous **répondez** aux messages directement chez l’invité. Il ne reçoit pas de notification mais le lit en ouvrant sa page.
 - **Résumé** sous *Signale* envoie après le chauffage un message avec la durée, les fenêtres ouvertes et ce que l’invité a fait. Il remplace « Chauffage arrêté ».
 - Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent. Si un appareil ne répond plus, la pièce l’indique aussitôt ; après 15 minutes, la page demande à l’invité d’aller voir.

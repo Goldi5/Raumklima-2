@@ -19,7 +19,7 @@ from .shared import parse_dt
 
 OPEN, HEAT, STOP, DRY_ON, DRY_OFF, HERE = "open", "heat", "stop", "dry_on", "dry_off", "here"
 # Wählbar je Gast; beide Richtungen des Entfeuchters gehören zusammen
-PUSH_KINDS = (HEAT, STOP, "dryer", OPEN, "device", "summary")
+PUSH_KINDS = (HEAT, STOP, "dryer", OPEN, "device", "summary", "window")
 # Zugriffe: die Seite fragt alle 30 s nach – erst nach dieser Pause zählt es als neues Öffnen
 LOG_GAP = 900.0
 LOG_MAX = 50
@@ -50,9 +50,9 @@ def record(gid: str, grant: dict[str, Any], hub: Any, what: str, until: datetime
         if last is not None and now - last < LOG_GAP:
             return False
     if what == STOP and summary and "summary" in (grant.get("push") or ()):
-        _send(hub, summary)  # enthält das Ende schon, eine zweite Nachricht wäre doppelt
+        send(hub, summary)  # enthält das Ende schon, eine zweite Nachricht wäre doppelt
     elif ("dryer" if what in (DRY_ON, DRY_OFF) else what) in (grant.get("push") or ()):
-        _send(hub, _text(grant["name"], what, until))
+        send(hub, _text(grant["name"], what, until))
     if not grant.get("log"):
         return False
     oldest = (dt_util.utcnow() - timedelta(days=LOG_DAYS)).isoformat()
@@ -73,7 +73,7 @@ def _text(name: str, what: str, until: datetime | None) -> str:
     }[what]
 
 
-def _send(hub: Any, text: str) -> None:
+def send(hub: Any, text: str) -> None:
     hub.notify(KIND_HEALTH, tr("🔑 Gastzugang {home}", home=hub.name), text, speak=False, private=True)
 
 
@@ -86,13 +86,13 @@ def is_here(grant: dict[str, Any]) -> bool:
 def arrive_cold(grant: dict[str, Any], hub: Any) -> None:
     """„Ohne Heizen“: nur Bescheid geben. Der Gast tippt genau dafür, deshalb hängt es nicht an „Meldet“."""
     grant["here_at"] = dt_util.utcnow().isoformat()
-    _send(hub, tr("{name} meldet über die Gastseite: Ich bin in der Wohnung. Die Heizung bleibt, wie sie ist.", name=grant["name"]))
+    send(hub, tr("{name} meldet über die Gastseite: Ich bin in der Wohnung. Die Heizung bleibt, wie sie ist.", name=grant["name"]))
 
 
 def new_device(grant: dict[str, Any], hub: Any, label: str) -> None:
     """Der Link wurde auf einem weiteren Gerät geöffnet."""
     if "device" in (grant.get("push") or ()):
-        _send(hub, tr("Neues Gerät beim Link von {name}: {device}.", name=grant["name"], device=label))
+        send(hub, tr("Neues Gerät beim Link von {name}: {device}.", name=grant["name"], device=label))
 
 
 def clean(raw: Any, limit: int = TEXT_MAX) -> str:
@@ -135,6 +135,11 @@ def summary_of(grant: dict[str, Any], hub: Any, since: datetime | None, rooms: l
     return " ".join(parts)
 
 
+def windows_open(grant: dict[str, Any], hub: Any, names: list[str]) -> None:
+    if names and "window" in (grant.get("push") or ()):
+        send(hub, tr("{name} ist seit einer Stunde weg oder heizt nicht mehr. Noch offen: {r}.", name=grant["name"], r=", ".join(sorted(names))))
+
+
 def reply(grant: dict[str, Any], raw: Any) -> bool:
     """Antwort der Bewohner; der Gast liest sie, wenn er seine Seite öffnet."""
     text = clean(raw)
@@ -164,5 +169,5 @@ def write(gid: str, grant: dict[str, Any], hub: Any, raw: Any) -> str:
     if not may_write(gid):
         return "slow"
     grant["inbox"] = [*(grant.get("inbox") or []), {"at": dt_util.utcnow().isoformat(), "text": text}][-INBOX_MAX:]
-    _send(hub, tr("{name} schreibt: {text}", name=grant["name"], text=text))
+    send(hub, tr("{name} schreibt: {text}", name=grant["name"], text=text))
     return "ok"

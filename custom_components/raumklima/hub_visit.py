@@ -22,6 +22,7 @@ from .shared import iso, parse_dt
 # Ohne gelernte Aufheizzeit so früh beginnen, und nie früher als nötig
 LEAD_DEFAULT = 90
 LEAD_MAX = 240
+WINDOW_AFTER = timedelta(hours=1)  # so lange nach dem Besuch darf ein Fenster offen stehen
 
 
 class VisitMixin:
@@ -32,6 +33,7 @@ class VisitMixin:
         self.visit_plans: dict[str, tuple[datetime, datetime]] = {}  # Zugang → (Ankunft, warm bis)
         self.visit_rooms: dict[str, list[str]] = {}  # Zugang → nur diese Räume; fehlt er, gilt die ganze Wohnung
         self.visit_since: dict[str, datetime] = {}  # Zugang → Beginn, für die Zusammenfassung
+        self.visit_left: dict[str, datetime] = {}  # Zugang → gegangen; danach einmal nach den Fenstern sehen
         self.visit_targets: dict[str, float] = {}  # Raum → Temperatur des Gastes
         self.visit_changed: dict[str, datetime] = {}  # Raum ("" = alle) → zuletzt vom Gast gestellt
 
@@ -44,6 +46,7 @@ class VisitMixin:
             k: t for k, v in (stored.get("until") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))
         }
         self.visit_since = {k: t for k, v in (stored.get("since") or {}).items() if k in self.visits and (t := parse_dt(v))}
+        self.visit_left = {k: t for k, v in (stored.get("left") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))}
         self.visit_rooms = {k: list(v) for k, v in (stored.get("rooms") or {}).items() if k in self.visits}
         self.visit_plans = {
             k: (at, until)
@@ -57,6 +60,7 @@ class VisitMixin:
         return {
             "until": {k: iso(v) for k, v in self.visits.items()},
             "since": {k: iso(v) for k, v in self.visit_since.items()},
+            "left": {k: iso(v) for k, v in self.visit_left.items()},
             "plans": {k: [iso(at), iso(until)] for k, (at, until) in self.visit_plans.items()},
             "rooms": {k: list(v) for k, v in self.visit_rooms.items()},
             "targets": dict(self.visit_targets),
@@ -200,15 +204,34 @@ class VisitMixin:
         if self.visits.pop(gid, None) is not None:
             self._visit_over()
 
+    def mark_left(self, gid: str) -> None:
+        """Gast ist gegangen: nach einer Stunde nachsehen, ob noch ein Fenster offen steht."""
+        self.visit_left[gid] = dt_util.utcnow()
+        self._save()
+
+    def check_left(self) -> None:
+        from . import guest
+
+        now, active = dt_util.utcnow(), self.active_visits()
+        for gid, left in list(self.visit_left.items()):
+            if gid in active or not guest.usable(self.hass, gid):
+                self.visit_left.pop(gid)  # wieder da oder gesperrt
+            elif now - left >= WINDOW_AFTER:
+                self.visit_left.pop(gid)
+                self._save()
+                guest.windows_after(self.hass, gid, self)
+
     def expire_visits(self) -> None:
         """Jede Minute: abgelaufene Besuche beenden – die Räume müssen es sofort erfahren."""
         self.run_plans()
+        self.check_left()
         from . import guest
 
         active = self.active_visits()
         if len(active) != len(self.visits):
             for gid in set(self.visits) - set(active):
                 guest.visit_expired(self.hass, gid, self)
+                self.visit_left[gid] = dt_util.utcnow()
             self.visits = active
             self.visit_rooms = {k: v for k, v in self.visit_rooms.items() if k in active}
             self.visit_since = {k: v for k, v in self.visit_since.items() if k in active}

@@ -49,6 +49,7 @@ button:disabled { opacity:.45; cursor:default; }
 .fine { display:flex; align-items:center; gap:10px; font-weight:600; } .fine::before { content:"✓"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--good); color:var(--card); font-size:.9rem; flex:none; }
 summary { cursor:pointer; font-weight:600; min-height:28px; } details[open] > summary { margin-bottom:8px; } summary:focus-visible { outline:3px solid var(--cool); outline-offset:4px; border-radius:6px; }
 header { display:flex; justify-content:space-between; gap:12px; } #help { flex:none; align-self:flex-start; width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; background:var(--card); font-size:1.1rem; }
+#longer b { display:block; } #longer button { width:100%; margin-top:10px; } #longer .ok { color:var(--good); font-weight:600; margin-top:4px; }
 #reply { border-color:color-mix(in srgb, var(--good) 50%, var(--line)); background:color-mix(in srgb, var(--good) 9%, var(--card)); overflow-wrap:anywhere; } #reply p { margin-bottom:8px; } .more { border-color:color-mix(in srgb, var(--warm) 60%, var(--line)); background:color-mix(in srgb, var(--warm) 9%, var(--card)); border-style:solid; border-width:1px; border-radius:12px; padding:12px; margin-top:12px; max-width:480px; } .more button { width:100%; margin-top:8px; background:var(--card); }
 .chat { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px; } .chat li { max-width:85%; padding:7px 11px; border-radius:12px; background:var(--bg); overflow-wrap:anywhere; } .chat .mine { justify-self:end; background:color-mix(in srgb, var(--cool) 14%, var(--card)); } .chat small { display:block; color:var(--mute); font-size:.78rem; }
 .airtip { color:var(--cool); font-weight:600; } .warmat { font-variant-numeric:tabular-nums; }
@@ -68,10 +69,12 @@ select, input, textarea { font:inherit; color:var(--ink); background:var(--bg); 
 footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty) { margin-top:8px; font-variant-numeric:tabular-nums; }
 .facts { display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:4px; } .facts:empty { display:none; } .facts .state { margin-top:0; } .room > .facts + .gap, .room > .facts + .airtip { margin-top:8px; }
 #quick { display:none; }
+#sample { border:2px dashed var(--cool); font-weight:600; } .photo { display:block; max-width:min(100%, 420px); max-height:320px; border-radius:12px; margin:0 0 10px; border:1px solid var(--line); }
+.todo-list { list-style:none; margin:14px 0 0; padding:0; } .todo-list label { display:flex; gap:12px; align-items:center; min-height:44px; cursor:pointer; overflow-wrap:anywhere; } .todo-list input { width:22px; height:22px; min-height:0; flex:none; margin:0; accent-color:var(--good); } .todo-list input:checked + span { color:var(--mute); text-decoration:line-through; }
 /* Rechner: links, was man tut, rechts die Räume */
 @media (min-width:1000px) {
   body { padding-top:36px; } main { max-width:1200px; display:grid; grid-template-columns:372px minmax(0, 1fr); grid-template-rows:auto auto auto 1fr auto; column-gap:28px; }
-  header, #note, footer { grid-column:1 / -1; } header { grid-row:1; } #note { grid-row:2; } footer { grid-row:5; } h1 { font-size:2.1rem; } header { margin-bottom:26px; }
+  header, #note, footer { grid-column:1 / -1; } header { grid-row:1; } #sample, #note { grid-row:2; } footer { grid-row:5; } h1 { font-size:2.1rem; } header { margin-bottom:26px; }
   .now-col { grid-column:1; grid-row:3; } .end-col { grid-column:1; grid-row:4; } .room-col { grid-column:2; grid-row:3 / span 2; }
   .rooms { grid-template-columns:repeat(auto-fill, minmax(236px, 1fr)); gap:16px; } .room { padding:16px 18px; min-height:208px; } .now { font-size:2.05rem; }
   button { transition:background-color .15s, border-color .15s; } button:hover:not(:disabled) { background:color-mix(in srgb, currentColor 8%, var(--card)); }
@@ -95,9 +98,11 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
 <header><div><h1 id="home">Raumklima</h1><p id="hello" class="mute"></p><p id="out" class="mute"></p></div><button id="help" type="button" hidden>?</button></header>
 <div class="now-col">
 <section id="guide" class="box" hidden></section>
+<p id="sample" class="box" hidden></p>
 <p id="note" role="status" aria-live="polite"></p>
 <section id="reply" class="box" hidden></section>
 <section id="memo" class="box" hidden></section>
+<section id="longer" class="box" hidden></section>
 <section id="visit" class="box" hidden></section>
 <details id="plan" class="box" hidden></details>
 </div>
@@ -121,6 +126,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     de: { 
       early: "Dieser Link gilt noch nicht. Los geht es hier: {d}",
       memo: "Hinweis für dich",
+      sample: "So sieht {n} die Seite. Die Knöpfe sind hier ohne Wirkung.", sampleNo: "Das ist nur die Ansicht, deshalb passiert nichts.", photo: "Foto: hier findest du das Gerät", ends: "Dein Zugang endet am {d}", longerAsk: "Länger bitte", longerAsked: "Ist angefragt. Sobald jemand zustimmt, steht hier das neue Datum.", byeTodo: "Bitte noch erledigen:",
       quick: "Schnellwahl", q_heat: "Heizen", q_rooms: "Räume", q_tasks: "Störung", q_write: "Nachricht",
       answer: "Antwort für dich", read: "Gelesen", extend: "2 Stunden länger", ending: "Geheizt wird nur noch bis {d}", warmAt: "warm gegen {d}", airTip: "Bitte {n} Minuten lüften", home: "Auf den Startbildschirm legen", homeApple: "Tippe unten oder oben auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. So findest du die Seite wie eine App wieder.", homeAndroid: "Tippe oben auf die drei Punkte und dann auf „Zum Startbildschirm hinzufügen“. So findest du die Seite wie eine App wieder.",
       stuck: "Geht gerade nicht", stuckWhy: "Was fehlt? (freiwillig)", stuckNo: "Abbrechen", stuckOk: "Ist weitergegeben, danke. Klappt es doch noch, tippe auf „Erledigt“.", where: "Hier findest du es: {h}", fixed: "{r}, {w}: geht wieder. Danke!", k_battery: "Batterie", k_sensor: "Temperaturfühler", k_trv: "Thermostat", k_window_sensor: "Fensterkontakt", k_window_open: "Fenster",
@@ -196,6 +202,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     en: { 
       early: "This link is not valid yet. It starts on: {d}",
       memo: "A note for you",
+      sample: "This is how {n} sees the page. Buttons do nothing here.", sampleNo: "This is only a preview, so nothing happens.", photo: "Photo: this is where the device is", ends: "Your access ends on {d}", longerAsk: "Ask for more time", longerAsked: "Request sent. Once someone agrees, the new date appears here.", byeTodo: "Please still do:",
       quick: "Shortcuts", q_heat: "Heating", q_rooms: "Rooms", q_tasks: "Problem", q_write: "Message",
       answer: "Reply for you", read: "Got it", extend: "2 hours longer", ending: "Heating only until {d}", warmAt: "warm around {d}", airTip: "Please air for {n} minutes", home: "Put it on your home screen", homeApple: "Tap the share icon and then “Add to Home Screen”. You will find this page again like an app.", homeAndroid: "Tap the three dots at the top and then “Add to Home screen”. You will find this page again like an app.",
       stuck: "Not possible now", stuckWhy: "What is missing? (optional)", stuckNo: "Cancel", stuckOk: "Passed on, thank you. If it works out after all, tap “Done”.", where: "Where to find it: {h}", fixed: "{r}, {w}: working again. Thank you!", k_battery: "battery", k_sensor: "temperature sensor", k_trv: "thermostat", k_window_sensor: "window contact", k_window_open: "window",
@@ -271,6 +278,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     fr: { 
       early: "Ce lien n’est pas encore valable. Il commence le : {d}",
       memo: "Une note pour vous",
+      sample: "Voici la page vue par {n}. Les boutons sont sans effet ici.", sampleNo: "Ce n’est qu’un aperçu, rien ne se passe.", photo: "Photo : l’appareil se trouve ici", ends: "Votre accès se termine le {d}", longerAsk: "Demander plus de temps", longerAsked: "Demande envoyée. Dès que quelqu’un accepte, la nouvelle date s’affiche ici.", byeTodo: "Encore à faire :",
       quick: "Raccourcis", q_heat: "Chauffer", q_rooms: "Pièces", q_tasks: "Panne", q_write: "Message",
       answer: "Réponse pour vous", read: "Lu", extend: "2 heures de plus", ending: "Chauffage seulement jusqu’à {d}", warmAt: "chaud vers {d}", airTip: "Aérez {n} minutes, s’il vous plaît", home: "Ajouter à l’écran d’accueil", homeApple: "Touchez l’icône de partage puis « Sur l’écran d’accueil ». Vous retrouverez la page comme une application.", homeAndroid: "Touchez les trois points en haut puis « Ajouter à l’écran d’accueil ». Vous retrouverez la page comme une application.",
       stuck: "Pas possible", stuckWhy: "Que manque-t-il ? (facultatif)", stuckNo: "Annuler", stuckOk: "C’est transmis, merci. Si cela marche finalement, touchez « Fait ».", where: "Où le trouver : {h}", fixed: "{r}, {w} : fonctionne à nouveau. Merci !", k_battery: "pile", k_sensor: "capteur de température", k_trv: "thermostat", k_window_sensor: "contact de fenêtre", k_window_open: "fenêtre",
@@ -359,7 +367,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
   const pending = new Map();
   const key = () => location.hash.slice(1);
 
-  const SECTIONS = ["guide", "reply", "memo", "visit", "plan", "tasks", "histbar", "rooms", "write", "bye", "help"];
+  const SECTIONS = ["guide", "sample", "reply", "memo", "longer", "visit", "plan", "tasks", "histbar", "rooms", "write", "bye", "help"];
   const blank = (text) => {
     SECTIONS.forEach((id) => { $(id).hidden = true; });
     $("hello").textContent = $("out").textContent = $("foot").textContent = $("ver").textContent = "";
@@ -394,12 +402,13 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     if (r.status === 404) { dead = true; blank(t("gone")); return null; }
     if (r.status === 403) {
       const why = await r.json().catch(() => ({}));
+      if (why.error === "preview") { $("note").textContent = t("sampleNo"); draw(); return null; }
       if (why.error === "early") { state = null; blank(t("early", { d: when(why.from, false) })); return null; }
     }
     if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
     const next = await r.json();
     if (path) return next;
-    if (track(next.track)) setTimeout(load, 0);
+    if (!next.preview && track(next.track)) setTimeout(load, 0);
     // Nach einem Update lädt sich eine offene Seite neu, aber nie, während jemand etwas eingibt oder die Führung läuft
     if (!pageId) pageId = next.page;
     else if (next.page && next.page !== pageId && !body && !pending.size && !stuck && !$("bubble") && ![...document.querySelectorAll("textarea")].some((x) => x.value) && !/^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement || {}).tagName || "")) { location.reload(); return next; }
@@ -425,7 +434,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
   async function run(body) {
     if (dead) return false;
     busy = true;
-    document.querySelectorAll("#visit button, #tasks button, #plan button, #write button, #bye button, #reply button").forEach((b) => { b.disabled = true; });
+    document.querySelectorAll("#visit button, #tasks button, #plan button, #write button, #bye button, #reply button, #longer button").forEach((b) => { b.disabled = true; });
     let ok = false;
     try { ok = !!(await call(body)); } catch (e) {
       if (state) draw();
@@ -492,6 +501,15 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     }, "go"));
     box.append(el("summary", t("write")), el("p", t("writeWhy"), "mute"), el("ul", null, "chat"), form, done);
   }
+  // Der Schlüssel darf nicht in die Adresse, deshalb wird das Bild geholt und als Blob gezeigt
+  const photos = new Map();
+  function photo(room, tag) {
+    const img = el("img", null, "photo"), id = `${room}/${tag}`;
+    img.alt = t("photo");
+    if (!photos.has(id)) photos.set(id, fetch(`${base}/photo/${encodeURIComponent(room)}`, { cache: "no-store", credentials: "omit", headers: { "X-Raumklima-Guest": key() } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)));
+    photos.get(id).then((url) => { img.src = url; }).catch(() => { photos.delete(id); img.remove(); });
+    return img;
+  }
   let stuck = null; // offenes Feld „Geht gerade nicht“: { id, text }
   function drawTasks(s, k) {
     const quiet = s.tasks.length ? [] : s.rooms.filter((r) => r.silent.length);
@@ -501,16 +519,19 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     const good = (s.fixed || []).map((x) => el("p", t("fixed", { r: x.room, w: t(kinds[x.type]) }), "fine"));
     // „Läuft“ nur, wenn wirklich jedes Gerät einen Wert liefert
     if (!s.tasks.length && !quiet.length) { k.replaceChildren(...good, el("p", t("fine"), good.length ? "mute" : "fine")); return; }
-    const where = (box, hint) => { if (hint) box.append(el("p", t("where", { h: hint }), "where")); };
+    const where = (box, hint, room, tag) => {
+      if (hint) box.append(el("p", t("where", { h: hint }), "where"));
+      if (tag) box.append(photo(room, tag));
+    };
     k.replaceChildren(...good, el("h2", t("look")), el("p", t("lookWhy"), "mute"), ...quiet.map((r) => {
       const box = el("div", null, "task");
       box.append(el("b", r.name), el("p", t("quiet")));
-      where(box, r.hint);
+      where(box, r.hint, r.id, r.photo);
       return box;
     }), ...s.tasks.map((x) => {
       const box = el("div", null, "task"), row = el("div", null, "pair");
       box.append(el("b", x.room), el("p", t(`t_${x.type}`, { d: x.device })));
-      where(box, x.hint);
+      where(box, x.hint, x.at, x.photo);
       if (x.done) { box.append(el("p", t("thanks"), "ok")); return box; }
       if (x.stuck) box.append(el("p", t("stuckOk"), "ok"));
       const ok = btn(t("done"), () => { stuck = null; act({ action: "done", task: x.id }); });
@@ -540,7 +561,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     const box = $("bye"), names = (f) => s.rooms.filter(f).map((r) => r.name).join(", ");
     box.hidden = !s.rooms.length;
     if (!leaving) {
-      box.replaceChildren(el("h2", t("bye")), el("p", t(s.control ? "byeWhy" : "byeWhyView"), "mute"), btn(t("byeGo"), () => { leaving = true; if (s.control && state.visit_until || pending.size) stopHeating(); else draw(); }, "leave"));
+      box.replaceChildren(el("h2", t("bye")), el("p", t(s.control ? "byeWhy" : "byeWhyView"), "mute"), btn(t("byeGo"), () => { leaving = true; if (s.control) stopHeating(); else draw(); }, "leave"));
       return;
     }
     // Nur behaupten, was die Seite weiß: ohne (oder mit stummem) Kontakt muss der Gast selbst nachsehen
@@ -553,7 +574,15 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     else if (s.control) list.append(el("li", t("byeHeat")));
     if (s.plan) list.append(el("li", t("byePlan", { d: soon(s.plan.at) })));
     if (dry) list.append(el("li", t("byeDry", { r: dry })));
-    box.replaceChildren(el("h2", open || look ? t("bye") : t("byeDone")), list, btn(t("byeBack"), () => { leaving = false; draw(); }, "leave"));
+    const todo = el("ul", null, "todo-list");
+    (s.checks || []).forEach((c) => {
+      const li = el("li"), l = el("label"), i = el("input");
+      i.type = "checkbox"; i.checked = c.done; i.dataset.f = `c${c.text}`;
+      i.addEventListener("change", () => act({ action: "check", item: c.text, on: i.checked }));
+      l.append(i, el("span", c.text)); li.append(l); todo.append(li);
+    });
+    if (todo.firstChild) list.append(el("li", t("byeTodo"), "todo"));
+    box.replaceChildren(el("h2", open || look || (s.checks || []).some((c) => !c.done) ? t("bye") : t("byeDone")), list, todo, btn(t("byeBack"), () => { leaving = false; draw(); }, "leave"));
   }
   const NS = "http://www.w3.org/2000/svg";
   function chart(data) {
@@ -635,6 +664,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
   addEventListener("resize", place);
   let asked = false;
   function maybeTour() {
+    if (state && state.preview) return; // in der Ansicht des Bewohners nichts merken und nichts starten
     if (asked) return;
     asked = true;
     // Nur einmal je Gerät. Lässt sich das nicht merken, startet sie nicht von selbst.
@@ -682,12 +712,16 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; } #ver:not(:empty
     $("out").textContent = s.outdoor == null ? "" : t("outside", { v: num(s.outdoor) });
     $("hello").textContent = `${t("hello", { n: s.name })}. ${t("valid", { d: when(new Date(new Date(s.until) - 1000), false) })}`;
     $("foot").textContent = [t("foot"), s.logged ? t("footLog") : s.told ? t("footTold") : t("footNoLog"), s.track ? t("footTrack") : "", s.control && !s.logged ? t("footHeat") : "", s.tasks.length ? t("footTasks") : ""].filter(Boolean).join(" ");
+    $("sample").hidden = !s.preview;
+    $("sample").textContent = s.preview ? t("sample", { n: s.name }) : "";
     $("ver").textContent = s.version ? `Raumklima ${s.version}` : "";
     $("help").hidden = false;
     $("help").setAttribute("aria-label", t("help"));
     const answers = s.replies || [];
     $("reply").hidden = !answers.length;
     if (answers.length) $("reply").replaceChildren(el("h2", t("answer")), ...answers.map((x) => el("p", x)), btn(t("read"), () => act({ action: "read" })));
+    $("longer").hidden = !s.longer;
+    if (s.longer) $("longer").replaceChildren(el("b", t("ends", { d: when(new Date(new Date(s.until) - 1000), false) })), s.longer === "ask" ? btn(t("longerAsk"), () => act({ action: "longer" })) : el("p", t("longerAsked"), "ok"));
     $("memo").hidden = !s.note;
     $("memo").replaceChildren(el("h2", t("memo")), el("p", s.note));
     drawPlan(s);

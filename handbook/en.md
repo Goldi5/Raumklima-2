@@ -327,6 +327,11 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - Under **Where are the devices?** you describe for each room where sensors and contacts are and which battery they take. The guest reads it as soon as something fails there.
 - The guest can put the page on their **home screen**; the question mark explains how. On an iPhone it counts as a separate device in the list (“iPhone, home screen”).
 - While a room heats, the guest reads roughly when it will be **warm**, once Raumklima has learned the heat-up time. In the last half hour they can extend by **2 hours**. If Raumklima suggests **airing**, their page shows it too.
+- **View as guest** shows you the page exactly as the guest sees it. It does not count as a visit and triggers nothing.
+- Under **Where are the devices?** you can add a **photo** for each room. The guest sees it only when something fails there. Raumklima removes location and camera data.
+- You write the **departure checklist** once per home and switch it on for each guest. They tick items off under *I am leaving now*; after 24 hours the list is empty again.
+- If the link expires within seven days, the guest can **ask for more time**. You get a message and a notification in Home Assistant and answer next to the guest with *+ 7 days*, *+ 30 days* or *No*.
+- **Window open after visit** under *Notifies* sends a message if a window is still open one hour after the visit or the heating.
 - You **reply** to messages right next to the guest. They get no notification but read it when they open their page.
 - **Summary** under *Notifies* sends a message after heating with the duration, open windows and what the guest has done. It replaces “Heating off”.
 - With **Show problems** you ask the guest for help, for example when a sensor stops responding or a battery is empty. When they tap **Done**, you get a message. The settings show whether it helped. If nothing is wrong, the guest page says that all devices are working. If a device stops responding, the room shows it at once, and after 15 minutes the page asks the guest to have a look.

@@ -24,8 +24,15 @@ export const BatterySectionMethods = {
     const bad = rows.filter((r) => r.why.length), buy = rkShopping(rows), open = bad.filter((r) => !r.type).length;
     const many = new Set(rows.map((r) => r.home)).size > 1;
     const show = this._batAll ? rows : bad;
+    // Empfang nur, wo er etwas erklärt: bei auffälligen Geräten
+    const radio = { good: "Funk gut", fair: "Funk mittel", weak: "Funk schwach" };
+    const signal = (r) => {
+      if (!r.why.some((w) => w === "silent" || w === "flaky")) return "";
+      if (!r.signal) return t("Funk: meldet das Gerät nicht");
+      return r.signal.off ? t("Funkwert ist in Home Assistant ausgeschaltet") : `${t(radio[r.signal.level] || "Funk mittel")} (${Number(r.signal.value)} ${r.signal.unit === "LQI" ? "LQI" : "dBm"})`;
+    };
     const line = (r) => `<div class="batrow"><span><b>${esc(r.room)}</b><small>${[many ? esc(r.home) : "", esc(r.name)].filter(Boolean).join(" · ")}</small></span>
-      <span>${r.level == null ? "–" : `${Number(r.level)} %`}${r.why.length ? `<small class="batwhy">${r.why.map((w) => t(WHY[w] || w)).join(", ")}</small>` : r.days != null ? `<small>${t("ca. {d} Tage", { d: Number(r.days) })}</small>` : ""}</span>
+      <span>${r.level == null ? "–" : `${Number(r.level)} %`}${r.why.length ? `<small class="batwhy">${r.why.map((w) => t(WHY[w] || w)).join(", ")}</small>${signal(r) ? `<small>${signal(r)}</small>` : ""}` : r.days != null ? `<small>${t("ca. {d} Tage", { d: Number(r.days) })}</small>` : ""}</span>
       <input class="inp" list="battypes" data-battype="${esc(r.entity)}" maxlength="40" autocomplete="off" value="${esc(r.type)}" aria-label="${t("Batterietyp")}" placeholder="${t("Typ, z. B. 2× AAA")}"></div>`;
     const list = !bad.length ? `<p class="batok">${t("Alle Batterien sind in Ordnung.")}</p>`
       : `<div class="batbuy"><b>${t("Einkaufen")}</b><span>${buy.length ? buy.map(esc).join(", ") : t("Trage unten den Batterietyp ein.")}${buy.length && open ? ` · ${t("bei {n} fehlt der Typ", { n: open })}` : ""}</span>${buy.length ? `<button class="btn" data-batcopy style="--c:var(--rk-air)"><ha-icon icon="mdi:share-variant-outline"></ha-icon>${t("Liste zeigen")}</button>` : ""}</div>`;

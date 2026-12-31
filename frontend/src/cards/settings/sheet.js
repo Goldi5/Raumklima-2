@@ -83,6 +83,7 @@ export const SheetMethods = {
     const s = this._sheet;
     if (!s) return "";
     const buttons = [];
+    if (s.open) buttons.push(`<a class="btn" href="${esc(s.open)}" target="_blank" rel="noopener noreferrer" style="--c:var(--rk-ok)"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("Öffnen")}</a>`);
     if (s.url) {
       buttons.push(
         `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="--c:var(--rk-warn)"><ha-icon icon="mdi:github"></ha-icon>${t("GitHub öffnen")}</a>`,

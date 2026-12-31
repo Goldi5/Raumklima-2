@@ -75,6 +75,14 @@ test("Geht gerade nicht: Text des Gastes maskiert, Ortsangaben je Raum", () => {
   const html = card({ _guests: [g], _guestOpen: "1", _guestRooms: [{ id: "r1", name: "Bad", hint: bad }] })._groupGuests();
   assert.ok(html.includes("geht gerade nicht") && html.includes('data-guesthint="r1"') && !html.includes("<img"));
 });
+test("Bitte um Verlängerung und Checkliste stehen maskiert beim Gast", () => {
+  const bad = "<img src=x>";
+  const g = { id: "1", name: bad, mode: "view", until: "2099-01-05T23:00:00+00:00", wants: "2026-12-31T19:12:00+00:00", check: true, checked: [{ text: "Müll", done: true }, { text: bad, done: false }] };
+  const shut = card({ _guests: [g] })._groupGuests();
+  assert.ok(shut.includes("möchte verlängern") && !shut.includes("data-guestlonger"));
+  const html = card({ _guests: [g], _guestOpen: "1", _guestChecks: [bad], _guestRooms: [{ id: "r1", name: "Bad", photo: true }] })._groupGuests();
+  assert.ok(!html.includes("<img") && html.includes("Checkliste: 1 von 2 erledigt") && html.includes('data-days="30"') && html.includes('data-guestphotodel="r1"'));
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');

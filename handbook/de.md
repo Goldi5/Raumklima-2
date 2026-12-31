@@ -329,6 +329,11 @@ QR-Code weiter.
 - Unter **Wo liegen die Geräte?** beschreibst du je Raum, wo Fühler und Kontakte liegen und welche Batterie hineingehört. Der Gast liest es, sobald dort etwas ausfällt.
 - Der Gast kann die Seite auf den **Startbildschirm** legen, eine Anleitung steht hinter dem Fragezeichen. Auf dem iPhone zählt sie in der Geräteliste als eigenes Gerät („iPhone, Startbildschirm“).
 - Heizt ein Raum, liest der Gast, wann er ungefähr **warm** ist, sobald Raumklima die Aufheizzeit gelernt hat. In der letzten halben Stunde kann er um **2 Stunden** verlängern. Rät Raumklima zum **Lüften**, steht es auch auf seiner Seite.
+- **Als Gast ansehen** zeigt dir die Seite genau wie beim Gast. Es zählt nicht als Besuch und löst nichts aus.
+- Zu **Wo liegen die Geräte?** kannst du je Raum ein **Foto** hinterlegen. Der Gast sieht es nur, wenn dort etwas ausfällt. Aufnahmeort und Kameradaten entfernt Raumklima.
+- Die **Abreise-Checkliste** schreibst du einmal für die Wohnung und schaltest sie je Gast ein. Er hakt die Punkte unter *Ich gehe jetzt* ab, nach 24 Stunden ist die Liste wieder leer.
+- Läuft der Link in den nächsten sieben Tagen ab, kann der Gast mit **Länger bitte** um Verlängerung bitten. Du bekommst eine Nachricht und eine Mitteilung in Home Assistant und antwortest beim Gast mit *+ 7 Tage*, *+ 30 Tage* oder *Nein*.
+- **Fenster nach Besuch offen** unter *Meldet* schickt eine Nachricht, wenn eine Stunde nach dem Besuch oder dem Heizen noch ein Fenster offen steht.
 - Auf Nachrichten **antwortest** du direkt beim Gast. Er bekommt keine Meldung aufs Handy, sondern liest es, wenn er seine Seite öffnet.
 - **Zusammenfassung** unter *Meldet* schickt nach dem Heizen eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt „Heizen aus“.
 - Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft. Meldet sich ein Gerät nicht, steht es sofort im Raum, nach 15 Minuten bittet die Seite ihn nachzusehen.

@@ -9,6 +9,20 @@ from custom_components.raumklima import batteries
 from custom_components.raumklima.const import DOMAIN
 
 
+async def test_funk_soweit_gemeldet(hass):
+    entry = MockConfigEntry(domain="test")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "x")})
+    ents = er.async_get(hass)
+    assert batteries.signal_of(hass, ents, device.id) is None and batteries.signal_of(hass, ents, None) is None
+    lqi = ents.async_get_or_create("sensor", "test", "q", suggested_object_id="x_linkquality", device_id=device.id, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+    assert batteries.signal_of(hass, ents, device.id) == {"off": True}
+    ents.async_update_entity(lqi.entity_id, disabled_by=None)
+    for value, level in (("180", "good"), ("60", "fair"), ("12", "weak")):
+        hass.states.async_set(lqi.entity_id, value)
+        assert batteries.signal_of(hass, ents, device.id) == {"value": int(value), "unit": "LQI", "level": level}
+
+
 async def test_liste_nennt_schwache_und_stumme_geraete(hass):
     entry = MockConfigEntry(domain="test")
     entry.add_to_hass(hass)

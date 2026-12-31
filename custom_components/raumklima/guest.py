@@ -34,6 +34,7 @@ import time
 from typing import Any
 
 from aiohttp import web
+from homeassistant.components import persistent_notification
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
@@ -41,7 +42,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from yarl import URL
 
-from . import guest_devices, guest_events, guest_history, guest_tasks
+from . import guest_devices, guest_events, guest_history, guest_photos, guest_tasks
 from .const import DOMAIN, KIND_HEALTH, VERSION
 from .msg import tr
 from .planning import AWAY_STAGES
@@ -75,6 +76,10 @@ RATE_COUNT = 30
 RATE_WINDOW = 300.0
 NOTE_MAX = 300
 HINT_MAX = 160
+PREVIEW_MINUTES = 30
+LONGER_WITHIN = timedelta(days=7)  # ab dann darf der Gast um Verlängerung bitten
+CHECK_ITEMS, CHECK_LENGTH = 12, 80
+CHECK_KEEP = timedelta(hours=24)  # danach ist die Checkliste wieder leer, für den nächsten Besuch
 WARM_MAX = 720  # Minuten; darüber ist die Schätzung nichts wert
 PLAN_DAYS = 1  # Ankunft anmelden: heute und morgen
 
@@ -85,6 +90,8 @@ _BASE = "guest_base"
 _HINTS = "guest_hints"
 _PAGE_ID = "guest_page_id"
 _ICON = "guest_icon"
+_CHECKS = "guest_checks"
+_PREVIEW = "guest_preview"
 # Gründe, aus denen ein Raum bewusst kühler ist
 LOWERED = frozenset({*AWAY_STAGES, REASON_SLEEP, REASON_SCHEDULE_FALLBACK, REASON_EMPTY})
 _RATE: dict[str, deque[float]] = {}
@@ -114,6 +121,7 @@ async def async_setup(hass: HomeAssistant) -> None:
     data[_HINTS] = {str(k): str(v) for k, v in (raw.get("hints") or {}).items() if v}
     page = Path(__file__).parent / "www" / "guest.html"
     data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
+    data[_CHECKS] = {str(k): list(v) for k, v in (raw.get("checks") or {}).items() if isinstance(v, list) and v}
     data[_ICON] = await hass.async_add_executor_job(page.with_name("guest-icon.png").read_bytes)
     data[_PAGE_ID] = _hash(data[_PAGE])[:12]  # ändert sich mit der Seite: offene Tabs laden dann neu
 
@@ -121,7 +129,7 @@ async def async_setup(hass: HomeAssistant) -> None:
 async def _save(hass: HomeAssistant) -> None:
     store: Store | None = hass.data[DOMAIN].get(_STORE)
     if store is not None:
-        await store.async_save({"grants": _grants(hass), "base": hass.data[DOMAIN].get(_BASE), "hints": hints(hass)})
+        await store.async_save({"grants": _grants(hass), "base": hass.data[DOMAIN].get(_BASE), "hints": hints(hass), "checks": hass.data[DOMAIN].get(_CHECKS) or {}})
 
 
 def hints(hass: HomeAssistant) -> dict[str, str]:
@@ -135,6 +143,73 @@ async def async_set_hint(hass: HomeAssistant, entry_id: str, text: str) -> None:
     else:
         hints(hass).pop(entry_id, None)
     await _save(hass)
+
+
+def checklist(hass: HomeAssistant, home: str) -> list[str]:
+    """Abreise-Checkliste der Wohnung."""
+    return list(((hass.data.get(DOMAIN) or {}).get(_CHECKS) or {}).get(home) or [])
+
+
+async def async_set_checklist(hass: HomeAssistant, home: str, items: list[str]) -> None:
+    cleaned = list(dict.fromkeys(x for item in items if (x := guest_events.clean(item, CHECK_LENGTH))))[:CHECK_ITEMS]
+    lists = hass.data[DOMAIN].setdefault(_CHECKS, {})
+    if cleaned:
+        lists[home] = cleaned
+    else:
+        lists.pop(home, None)
+    await _save(hass)
+
+
+def checked(hass: HomeAssistant, grant: dict[str, Any]) -> list[dict[str, Any]]:
+    """Punkte mit Haken – nur wenn die Liste für diesen Gast eingeschaltet ist."""
+    if not grant.get("check"):
+        return []
+    done, now = grant.get("checked") or {}, dt_util.utcnow()
+    return [
+        {"text": x, "done": (at := parse_dt(done.get(x))) is not None and now - at < CHECK_KEEP}
+        for x in checklist(hass, grant["home"])
+    ]
+
+
+def _notice_id(gid: str) -> str:
+    return f"raumklima_guest_{gid}"
+
+
+def _answered(hass: HomeAssistant, gid: str, grant: dict[str, Any]) -> None:
+    """Bitte um Verlängerung ist beantwortet: auch aus den Mitteilungen nehmen."""
+    if grant.pop("wants", None):
+        persistent_notification.async_dismiss(hass, _notice_id(gid))
+
+
+def preview_token(hass: HomeAssistant, home: str, gid: str) -> str | None:
+    """Schlüssel nur zum Ansehen: gilt kurz, zählt nicht als Besuch und kann nichts auslösen."""
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home or _expired(grant):
+        return None
+    now = dt_util.utcnow()
+    keep = {k: v for k, v in (hass.data[DOMAIN].get(_PREVIEW) or {}).items() if v[1] > now}
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    hass.data[DOMAIN][_PREVIEW] = {**dict(list(keep.items())[-9:]), _hash(token): (gid, now + timedelta(minutes=PREVIEW_MINUTES))}
+    return token
+
+
+def _preview(hass: HomeAssistant, token: str | None) -> tuple[str, dict[str, Any], Any] | None:
+    """Ansicht für den Bewohner – auch wenn der Zugang gesperrt ist oder erst später gilt."""
+    if not token or len(token) != TOKEN_LENGTH or not token.isascii():
+        return None
+    gid, until = (hass.data[DOMAIN].get(_PREVIEW) or {}).get(_hash(token)) or (None, None)
+    grant = _grants(hass).get(gid) if gid and dt_util.utcnow() < until else None
+    if grant is None or _expired(grant) or (hub := _hub(hass, grant["home"])) is None:
+        return None
+    return gid, grant, hub
+
+
+def windows_after(hass: HomeAssistant, gid: str, hub: Any) -> None:
+    """Eine Stunde nach dem Besuch: steht in den Räumen des Gastes noch ein Fenster offen?"""
+    if (grant := _grants(hass).get(gid)) is None:
+        return
+    names = hub.insights.short_names()
+    guest_events.windows_open(grant, hub, [names.get(eid) or r.name for eid, r in hub.rooms.items() if allows(grant, eid) and r.window_open])
 
 
 def _hub(hass: HomeAssistant, home: str) -> Any:
@@ -180,14 +255,14 @@ def limited(hass: HomeAssistant, gid: str) -> bool:
 
 def room_choices(hub: Any) -> list[dict[str, str]]:
     names = hub.insights.short_names()
-    return sorted(({"id": eid, "name": names.get(eid) or r.name, "hint": hints(hub.hass).get(eid, "")} for eid, r in hub.rooms.items()), key=lambda x: x["name"].casefold())
+    return sorted(({"id": eid, "name": names.get(eid) or r.name, "hint": hints(hub.hass).get(eid, ""), "photo": bool(guest_photos.tag(hub.hass, eid))} for eid, r in hub.rooms.items()), key=lambda x: x["name"].casefold())
 
 
 async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
     show: str = SHOW_MEDIUM, log: bool = False, rooms: list[str] | None = None,
     start: datetime | None = None, note: str = "", push: list[str] | None = None, write: bool = False,
-    track: bool = False,
+    track: bool = False, check: bool = False,
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
@@ -211,6 +286,7 @@ async def async_create(
         "note": guest_events.clean(note, NOTE_MAX),  # steht oben auf der Gastseite
         "push": [k for k in guest_events.PUSH_KINDS if k in (push or [])],  # wann die Bewohner eine Nachricht bekommen
         "write": write,  # der Gast darf den Bewohnern schreiben
+        "check": check,  # Abreise-Checkliste zeigen
         "track": track or guest_devices.PUSH in (push or []),  # Geräte festhalten, mit denen der Link geöffnet wird
         "until": iso(until),
         "hash": _hash(token),
@@ -252,7 +328,7 @@ async def async_update(
     show: str | None = None, log: bool | None = None, blocked: bool | None = None,
     rooms: list[str] | None | object = _KEEP, until: datetime | None = None, start: datetime | None | object = _KEEP,
     note: str | None = None, push: list[str] | None = None, write: bool | None = None,
-    track: bool | None = None,
+    track: bool | None = None, check: bool | None = None, longer: bool | None = None,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
@@ -265,6 +341,9 @@ async def async_update(
         if not _valid_span(new_start, new_until):
             raise ValueError("until")
         grant.update({"until": iso(new_until), "from": iso(new_start)})
+        if until is not None:
+            _answered(hass, gid, grant)
+            grant.pop("refused", None)
         if hub is not None:
             hub.limit_visit(gid, new_until, new_start)
     if note is not None:
@@ -275,6 +354,11 @@ async def async_update(
         grant["push"] = [k for k in guest_events.PUSH_KINDS if k in push]
         if guest_devices.PUSH in push:
             grant["track"] = True  # ohne Liste wüsste niemand, welches Gerät neu ist
+    if longer is False:
+        _answered(hass, gid, grant)
+        grant["refused"] = True  # nicht noch einmal fragen lassen, bis sich das Ende ändert
+    if check is not None:
+        grant["check"] = check
     if track is not None:
         grant["track"] = track
         if not track:
@@ -321,7 +405,7 @@ async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
     grant = _grants(hass).get(gid)
     if grant is None or grant["home"] != home:
         return False
-    _grants(hass).pop(gid)
+    _answered(hass, gid, _grants(hass).pop(gid))
     _RATE.pop(gid, None)
     guest_events.forget(gid)
     guest_devices.forget(gid)
@@ -365,6 +449,9 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
             "log": bool(g.get("log")),
+            "check": bool(g.get("check")),
+            "checked": checked(hass, g),
+            "wants": g.get("wants"),
             "track": bool(g.get("track")),
             "devices": guest_devices.listed(g),
             "seen": list(reversed(g.get("seen") or [])),
@@ -611,6 +698,8 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         for item in rooms:
             if item["silent"]:
                 item["hint"] = where[item["name"]]
+                item["photo"] = guest_photos.tag(hub.hass, item["id"])
+    ids = {r["name"]: r["id"] for r in rooms}
     return {
         "home": grant.get("title") or hub.name,
         "name": grant["name"],
@@ -637,10 +726,14 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
                 "done": guest_tasks.is_done(grant, task["id"]),
                 "stuck": guest_tasks.is_stuck(grant, task["id"]),
                 "hint": where.get(task["room"], ""),
+                "at": ids.get(task["room"], ""),
+                "photo": guest_photos.tag(hub.hass, ids.get(task["room"], "")),
             }
             for task in guest_tasks.open_tasks(hub, grant.get("rooms"))
         ] if grant.get("tasks") else [],
         "fixed": guest_tasks.fixed_now(grant, hub, set(where)) if grant.get("tasks") else [],
+        "checks": checked(hub.hass, grant),
+        "longer": None if grant.get("refused") or parse_dt(grant["until"]) - dt_util.utcnow() > LONGER_WITHIN else "asked" if grant.get("wants") else "ask",
         "version": VERSION,  # nur mit gültigem Link: Fremde sollen die Version nicht ablesen können
         "page": hub.hass.data[DOMAIN].get(_PAGE_ID),
         "rooms": rooms,
@@ -683,7 +776,7 @@ class GuestPageView(HomeAssistantView):
         html = request.app["hass"].data[DOMAIN][_PAGE].replace("__NONCE__", nonce)
         csp = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
-            "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            "connect-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         )
         return web.Response(text=html, content_type="text/html", headers=_headers({"Content-Security-Policy": csp}))
 
@@ -707,6 +800,8 @@ class GuestDataView(HomeAssistantView):
     requires_auth = False
 
     async def get(self, request: web.Request) -> web.Response:
+        if (shown := _preview(request.app["hass"], request.headers.get(HEADER))) is not None:
+            return _json({**payload(*shown), "preview": True, "track": False})
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None:
             return _gone()
@@ -720,6 +815,26 @@ class GuestDataView(HomeAssistantView):
         if changed:
             await _save(request.app["hass"])
         return _json(payload(*access))
+
+
+class GuestPhotoView(HomeAssistantView):
+    """Foto zu einem ausgefallenen Gerät."""
+
+    url = f"{PAGE_URL}/photo/{{room}}"
+    name = "api:raumklima:guest:photo"
+    requires_auth = False
+
+    async def get(self, request: web.Request, room: str) -> web.Response:
+        hass, token = request.app["hass"], request.headers.get(HEADER)
+        access = _preview(hass, token) or _resolve(hass, token)
+        if access is None:
+            return _gone()
+        _gid, grant, hub = access
+        data = payload(*access) if grant.get("tasks") and not (early(grant) and _preview(hass, token) is None) else {"rooms": [], "tasks": []}
+        item = next((r for r in data["rooms"] if r["id"] == room), None)
+        if item is None or not guest_photos.needed(item, data["tasks"]) or (raw := guest_photos.image(hass, room)) is None:
+            return _gone()
+        return web.Response(body=raw, content_type="image/jpeg", headers=_headers())
 
 
 class GuestHistoryView(HomeAssistantView):
@@ -759,6 +874,8 @@ class GuestActionView(HomeAssistantView):
     requires_auth = False
 
     async def post(self, request: web.Request) -> web.Response:
+        if _preview(request.app["hass"], request.headers.get(HEADER)) is not None:
+            return _json({"error": "preview"}, 403)
         access = _resolve(request.app["hass"], request.headers.get(HEADER))
         if access is None:
             return _gone()
@@ -792,6 +909,17 @@ class GuestActionView(HomeAssistantView):
             return await self._done(request.app["hass"], gid, grant, hub, body.get("task"))
         if action == "stuck":
             return await self._stuck(request.app["hass"], gid, grant, hub, body.get("task"), body.get("text"))
+        if action == "check":
+            item, on = body.get("item"), body.get("on")
+            if not isinstance(on, bool) or item not in [x["text"] for x in checked(request.app["hass"], grant)]:
+                return _json({"error": "invalid"}, 400)
+            known = {x["text"]: (grant.get("checked") or {}).get(x["text"]) for x in checked(request.app["hass"], grant) if x["done"]}
+            known.pop(item, None)
+            grant["checked"] = {**known, **({item: iso(dt_util.utcnow())} if on else {})}
+            await _save(request.app["hass"])
+            return _json(payload(gid, grant, hub))
+        if action == "longer":
+            return await self._longer(request.app["hass"], gid, grant, hub)
         if action == "read":
             if guest_events.mark_read(grant):
                 await _save(request.app["hass"])
@@ -823,6 +951,7 @@ class GuestActionView(HomeAssistantView):
         elif action == "unplan":
             hub.cancel_plan(gid)
         elif action == "leave":
+            hub.mark_left(gid)
             if gid not in hub.active_visits():
                 return _json(payload(gid, grant, hub))
             summary = _summary(gid, grant, hub)
@@ -856,6 +985,22 @@ class GuestActionView(HomeAssistantView):
                 await _note(request.app["hass"], gid, grant, hub, "heat")
         else:
             return _json({"error": "invalid"}, 400)
+        return _json(payload(gid, grant, hub))
+
+    async def _longer(self, hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any) -> web.Response:
+        """Gast bittet um Verlängerung: aufs Handy und in die Mitteilungen von Home Assistant."""
+        if payload(gid, grant, hub)["longer"] == "ask":
+            grant["wants"] = iso(dt_util.utcnow())
+            await _save(hass)
+            last = dt_util.as_local(parse_dt(grant["until"]) - timedelta(seconds=1)).strftime("%d.%m.")
+            text = tr("{name} möchte den Gast-Link länger nutzen. Er gilt bis {t}.", name=grant["name"], t=last)
+            guest_events.send(hub, text)
+            persistent_notification.async_create(
+                hass,
+                f"{text}\n\n{tr('Antworten: Raumklima → Einstellungen → Personen & Anwesenheit → Gastzugang.')}",
+                tr("🔑 Gastzugang {home}", home=hub.name),
+                _notice_id(gid),
+            )
         return _json(payload(gid, grant, hub))
 
     async def _stuck(self, hass: HomeAssistant, gid: str, grant: dict[str, Any], hub: Any, tid: Any, raw: Any) -> web.Response:
@@ -899,4 +1044,4 @@ class GuestActionView(HomeAssistantView):
         return _json(payload(gid, grant, hub))
 
 
-VIEWS = (GuestPageView, GuestIconView, GuestDataView, GuestHistoryView, GuestActionView)
+VIEWS = (GuestPageView, GuestIconView, GuestDataView, GuestPhotoView, GuestHistoryView, GuestActionView)

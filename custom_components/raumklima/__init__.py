@@ -69,9 +69,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     from . import guest
 
     await guest.async_setup(hass)
-    from . import batteries
+    from . import batteries, guest_photos
 
     await batteries.async_setup(hass)
+    await guest_photos.async_setup(hass)
     await _async_register_card(hass)
     async_register_websocket(hass)
     async_register_backup(hass)

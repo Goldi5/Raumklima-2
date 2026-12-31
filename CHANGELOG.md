@@ -1,3 +1,17 @@
+## 2.0.6b16 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Als Gast ansehen:** Zeigt dir die Seite genau wie beim Gast. Das zählt nicht als Besuch, löst keine Nachricht aus, und die Knöpfe sind ohne Wirkung.
+- **Fenster nach Besuch offen:** Unter „Meldet“ wählbar. Steht eine Stunde, nachdem der Gast gegangen ist oder das Heizen endete, noch ein Fenster offen, bekommst du eine Nachricht.
+- **Fotos zu den Geräten:** Hinterlege je Raum ein Foto, zum Beispiel vom Fühler auf dem Kühlschrank. Der Gast sieht es nur, wenn dort etwas ausfällt. Raumklima verkleinert das Bild und entfernt Aufnahmeort und Kameradaten.
+- **Abreise-Checkliste:** Eigene Punkte, die der Gast unter „Ich gehe jetzt“ abhakt. Du siehst beim Gast, was offen blieb.
+- **Länger bitte:** In der letzten Woche kann der Gast um Verlängerung bitten. Die Anfrage kommt aufs Handy und in die Mitteilungen von Home Assistant, du antwortest mit einem Tipp.
+- **Funkqualität:** Bei Geräten, die sich nicht melden oder immer wieder ausfallen, steht in der Batterieliste der Empfang, sofern das Gerät ihn meldet.
+
+Alles ist zunächst aus oder leer, bis du es einrichtest. „Länger bitte“ sieht der Gast von selbst.
+
 ## 2.0.6b15 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

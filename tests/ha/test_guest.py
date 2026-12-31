@@ -265,7 +265,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "fixed", "version", "page", "extend", "replies", "chat", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "fixed", "checks", "longer", "version", "page", "extend", "replies", "chat", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "contact", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -1340,3 +1340,165 @@ async def test_version_nur_mit_link(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     assert (await (await client.get(DATA, headers=_head(token))).json())["version"] == VERSION
     assert VERSION not in await (await client.get(PAGE)).text()
+
+
+async def test_ansicht_als_gast_loest_nichts_aus(hass, home, hass_client_no_auth, pushes):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, _token = await _grant(hass, hub)
+    eid = hub.entry.entry_id
+    await guest.async_update(hass, eid, gid, push=["open", "device"], log=True, write=True, blocked=True)
+    head = {**_head(guest.preview_token(hass, eid, gid)), guest.guest_devices.HEADER: "a" * 32}
+    data = await (await client.get(DATA, headers=head)).json()  # auch gesperrt ansehbar
+    assert data["preview"] is True and data["track"] is False
+    for body in ({"action": "arrive", "for": "hours"}, {"action": "message", "text": "x"}, {"action": "here"}):
+        resp = await client.post(ACTION, headers=head, json=body)
+        assert resp.status == 403 and (await resp.json())["error"] == "preview"
+    await hass.async_block_till_done()
+    row = guest.list_grants(hass, eid)[0]
+    assert pushes == [] and row["seen"] == [] and row["devices"] == [] and row["inbox"] == [] and hub.active_visits() == {}
+    assert guest.preview_token(hass, "fremd", gid) is None
+
+
+async def test_ansicht_laeuft_ab(hass, home, hass_client_no_auth, freezer):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, _token = await _grant(hass, hub)
+    head = _head(guest.preview_token(hass, hub.entry.entry_id, gid))
+    assert (await client.get(DATA, headers=head)).status == 200
+    freezer.tick(timedelta(minutes=guest.PREVIEW_MINUTES, seconds=1))
+    assert (await client.get(DATA, headers=head)).status == 404
+
+
+async def test_fenster_nach_dem_besuch(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, gid, push=["window"])
+    hass.services.async_register("notify", "x", lambda call: None)  # beim Vorspulen nimmt der Raum alte Hinweise zurück
+
+    async def act(**body):
+        guest._RATE.clear()
+        await client.post(ACTION, headers=_head(token), json=body)
+
+    def sent():  # die Gesundheitsprüfung darf währenddessen eigenes melden
+        return [p for p in pushes if "Noch offen" in p]
+
+    async def later(minutes):
+        freezer.tick(timedelta(minutes=minutes))
+        hub.expire_visits()
+        await hass.async_block_till_done()
+
+    with patch.object(type(ctrl), "window_open", True):
+        await act(action="leave")
+        await later(50)
+        assert sent() == []
+        await later(11)
+        assert len(sent()) == 1
+        await later(120)
+        assert len(sent()) == 1  # nur einmal
+        await act(action="leave")
+        await act(action="arrive", **{"for": "morning"})  # wieder da: keine Meldung
+        await later(61)
+        assert len(sent()) == 1
+    await act(action="leave")
+    await later(61)
+    assert len(sent()) == 1  # alles zu
+
+
+async def test_checkliste(hass, home, hass_client_no_auth, freezer):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")
+    eid = hub.entry.entry_id
+    await guest.async_set_checklist(hass, eid, ["Müll", " Müll ", "", "Wasser <ab>"])
+    assert guest.checklist(hass, eid) == ["Müll", "Wasser (ab)"]
+
+    async def act(**body):
+        resp = await client.post(ACTION, headers=_head(token), json=body)
+        return resp.status, await resp.json()
+
+    assert (await act(action="check", item="Müll", on=True))[0] == 400  # für diesen Gast nicht eingeschaltet
+    await guest.async_update(hass, eid, gid, check=True)
+    status, data = await act(action="check", item="Müll", on=True)
+    assert status == 200 and data["checks"] == [{"text": "Müll", "done": True}, {"text": "Wasser (ab)", "done": False}]
+    for bad in ({"item": "fremd", "on": True}, {"item": ["Müll"], "on": True}, {"item": "Müll", "on": 1}):
+        assert (await act(action="check", **bad))[0] == 400
+    assert (await act(action="check", item="Müll", on=False))[1]["checks"][0]["done"] is False
+    await act(action="check", item="Müll", on=True)
+    freezer.tick(timedelta(hours=25))
+    assert not guest.list_grants(hass, eid)[0]["checked"][0]["done"]
+
+
+async def test_laenger_bitte(hass, home, hass_client_no_auth, pushes):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    eid = hub.entry.entry_id
+    gid, token = await _grant(hass, hub, "view", days=30)
+    grant = guest._grants(hass)[gid]
+    from homeassistant.components.persistent_notification import _async_get_or_create_notifications
+
+    notes = _async_get_or_create_notifications(hass)
+
+    async def ask():
+        guest._RATE.clear()
+        data = await (await client.post(ACTION, headers=_head(token), json={"action": "longer"})).json()
+        await hass.async_block_till_done()
+        return data["longer"]
+
+    assert await ask() is None and pushes == []  # noch lange gültig
+    await guest.async_update(hass, eid, gid, until=dt_util.utcnow() + timedelta(days=3))
+    assert await ask() == "asked" and await ask() == "asked"
+    assert len(pushes) == 1 and len(notes) == 1 and guest.list_grants(hass, eid)[0]["wants"]
+    await guest.async_update(hass, eid, gid, until=dt_util.utcnow() + timedelta(days=5))
+    assert notes == {} and "wants" not in grant
+    assert await ask() == "asked"
+    await guest.async_update(hass, eid, gid, longer=False)
+    assert notes == {} and await ask() is None and len(pushes) == 2  # abgelehnt: nicht noch einmal
+    await guest.async_update(hass, eid, gid, until=dt_util.utcnow() + timedelta(days=6))
+    assert await ask() == "asked" and len(notes) == 1
+    await guest.async_delete(hass, eid, gid)
+    assert notes == {}
+
+
+async def test_foto_nur_bei_stoerung_und_ohne_aufnahmedaten(hass, home, hass_client_no_auth, hass_ws_client):
+    import base64
+    import io
+
+    from PIL import Image
+
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub, "view")
+    room = ctrl.entry.entry_id
+    exif = Image.Exif()
+    exif[0x010E] = "GEHEIMER ORT"
+    raw = io.BytesIO()
+    Image.new("RGB", (2400, 1200), "red").save(raw, "JPEG", exif=exif)
+    assert b"GEHEIMER ORT" in raw.getvalue()
+    ws = await hass_ws_client(hass)
+
+    async def upload(num, data):
+        await ws.send_json({"id": num, "type": "raumklima/guest/photo", "room": room, "data": data})
+        return (await ws.receive_json())["success"]
+
+    for num, bad in enumerate(("kein base64", base64.b64encode(b"<svg onload=x>").decode()), 1):
+        assert not await upload(num, bad)
+    assert await upload(3, base64.b64encode(raw.getvalue()).decode())
+
+    async def photo():
+        return await client.get(f"/api/rk/photo/{room}", headers=_head(token))
+
+    hass.states.async_set(SENSOR, "unavailable")
+    assert (await photo()).status == 404  # „Störungen zeigen“ ist aus
+    await guest.async_update(hass, hub.entry.entry_id, gid, tasks=True)
+    assert guest.payload(gid, guest._grants(hass)[gid], hub)["rooms"][0]["photo"]
+    resp = await photo()
+    body = await resp.read()
+    assert resp.status == 200 and resp.content_type == "image/jpeg" and b"GEHEIMER ORT" not in body
+    assert max(Image.open(io.BytesIO(body)).size) == 1000
+    assert (await client.get(f"/api/rk/photo/{room}", headers=_head("A" * 22))).status == 404
+    hass.states.async_set(SENSOR, "20")
+    assert (await photo()).status == 404  # nichts ausgefallen
+    assert await upload(4, "")
+    assert guest.guest_photos.tag(hass, room) == ""

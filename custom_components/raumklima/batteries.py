@@ -47,6 +47,26 @@ async def async_set_type(hass: HomeAssistant, entity: str, text: str) -> None:
         await store.async_save(types(hass))
 
 
+def signal_of(hass: HomeAssistant, registry: er.EntityRegistry, device_id: str | None) -> dict[str, Any] | None:
+    """Empfang des Geräts, wenn es ihn meldet: {"value", "unit", "level"} oder {"off": True}, wenn der Wert in HA aus ist."""
+    off = False
+    for entry in er.async_entries_for_device(registry, device_id, include_disabled_entities=True) if device_id else ():
+        dclass = entry.device_class or entry.original_device_class
+        lqi = entry.entity_id.endswith(("_linkquality", "_lqi"))
+        if entry.domain != "sensor" or not (lqi or dclass == "signal_strength" or entry.entity_id.endswith("_rssi")):
+            continue
+        if entry.disabled_by:
+            off = True
+            continue
+        state = hass.states.get(entry.entity_id)
+        value = to_float(state.state) if state is not None and is_valid(state.state) else None
+        if value is None:
+            continue
+        good, fair = (100, 50) if lqi else (-70, -85)
+        return {"value": round(value), "unit": "LQI" if lqi else "dBm", "level": "good" if value >= good else "fair" if value >= fair else "weak"}
+    return {"off": True} if off else None
+
+
 def rows(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Ein Eintrag je Batterie; ein Gerät, das in zwei Räumen vorkommt, steht nur einmal da."""
     registry = er.async_get(hass)
@@ -87,6 +107,7 @@ def rows(hass: HomeAssistant) -> list[dict[str, Any]]:
                     "days": days.get(entity),
                     "type": types(hass).get(entity, ""),
                     "why": why,
+                    "signal": signal_of(hass, registry, did),
                 }
     return sorted(found.values(), key=lambda r: (not r["why"], r["home"].casefold(), r["room"].casefold(), r["name"].casefold()))
 

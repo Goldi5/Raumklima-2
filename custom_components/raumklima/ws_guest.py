@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from . import guest
+from . import guest, guest_photos
 from .const import DOMAIN
 from .msg import tr
 from .ws_common import _hub_or_error
@@ -53,7 +53,7 @@ async def ws_guest_list(hass: HomeAssistant, connection: websocket_api.ActiveCon
     await guest.async_prune(hass)
     connection.send_result(
         msg["id"],
-        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass), "rooms": guest.room_choices(hub)},
+        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass), "rooms": guest.room_choices(hub), "checks": guest.checklist(hass, hub.entry.entry_id)},
     )
 
 
@@ -100,6 +100,67 @@ async def ws_guest_hint(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/guest/checklist",
+        vol.Optional("home"): vol.Any(None, str),
+        vol.Required("items"): vol.All([vol.All(str, vol.Length(max=300))], vol.Length(max=50)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_checklist(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Abreise-Checkliste der Wohnung (gilt für Gäste, bei denen sie eingeschaltet ist)."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    await guest.async_set_checklist(hass, hub.entry.entry_id, msg["items"])
+    connection.send_result(msg["id"], {"checks": guest.checklist(hass, hub.entry.entry_id)})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/guest/photo",
+        vol.Optional("home"): vol.Any(None, str),
+        vol.Required("room"): str,
+        vol.Required("data"): vol.All(str, vol.Length(max=guest_photos.MAX_UPLOAD)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_photo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Foto zu den Geräten eines Raums hinterlegen, leer = entfernen."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    if msg["room"] not in hub.rooms:
+        connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+        return
+    try:
+        await guest_photos.async_set(hass, msg["room"], msg["data"])
+    except ValueError:
+        connection.send_error(msg["id"], "invalid", tr("Das ist kein Bild, das Raumklima lesen kann"))
+        return
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/guest/preview", vol.Optional("home"): vol.Any(None, str), vol.Required("guest"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_guest_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Die Seite so zeigen, wie der Gast sie sieht."""
+    hub = _hub_or_error(hass, connection, msg)
+    if hub is None:
+        return
+    token = guest.preview_token(hass, hub.entry.entry_id, msg["guest"])
+    if token is None:
+        connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
+        return
+    connection.send_result(msg["id"], {"path": f"{guest.PAGE_URL}#{token}"})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/guest/reply",
         vol.Optional("home"): vol.Any(None, str),
         vol.Required("guest"): str,
@@ -135,6 +196,7 @@ async def ws_guest_reply(hass: HomeAssistant, connection: websocket_api.ActiveCo
         vol.Optional("push", default=list): PUSH,
         vol.Optional("write", default=False): bool,
         vol.Optional("track", default=False): bool,
+        vol.Optional("check", default=False): bool,
         vol.Required("until"): str,
     }
 )
@@ -154,7 +216,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
             raise ValueError("until")
         gid, token = await guest.async_create(
             hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"],
-            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"], msg["track"],
+            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"], msg["track"], msg["check"],
         )
     except ValueError as err:
         text = (
@@ -184,6 +246,8 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("push"): PUSH,
         vol.Optional("write"): bool,
         vol.Optional("track"): bool,
+        vol.Optional("check"): bool,
+        vol.Optional("longer"): vol.Equal(False),
     }
 )
 @websocket_api.require_admin
@@ -193,7 +257,7 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write", "track") if k in msg}
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write", "track", "check", "longer") if k in msg}
     try:
         if "until" in msg:
             changes["until"] = _end_of(msg["until"])
