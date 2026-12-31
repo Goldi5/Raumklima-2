@@ -25,10 +25,11 @@ STORAGE_VERSION = 1
 SIZES = ("big", "medium", "tile", "off")
 MAX_COLUMNS = 6
 SHORT_MAX = 24
+SHORT_MODES = ("fit", "always", "off")
 
 
 def _empty() -> dict[str, Any]:
-    return {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
+    return {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "short_mode": "fit", "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
 
 
 def sanitize(raw: Any) -> dict[str, Any]:
@@ -52,6 +53,9 @@ def sanitize(raw: Any) -> dict[str, Any]:
     short = raw.get("short")
     if isinstance(short, dict):
         out["short"] = {str(k): v.strip()[:SHORT_MAX] for k, v in short.items() if isinstance(v, str) and v.strip()}
+    # Kurznamen zeigen: nur wenn der volle Name nicht passt, immer oder nie
+    if raw.get("short_mode") in SHORT_MODES:
+        out["short_mode"] = raw["short_mode"]
     # Kacheln nebeneinander: 0 = automatisch nach Breite
     columns = raw.get("columns")
     if isinstance(columns, int) and not isinstance(columns, bool) and 1 <= columns <= MAX_COLUMNS:

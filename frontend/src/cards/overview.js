@@ -8,6 +8,13 @@ export function rkTargetLines(text) {
   return parts.filter(Boolean).map((p) => `<span class="tl1">${p}</span>`).join("");
 }
 
+/** Raumname der Kachel: Kurzname je nach Einstellung nie, immer oder nur, wenn der volle nicht in eine Zeile passt. */
+export function rkTileName(name, short, mode) {
+  if (!short || mode === "off") return `<div class="rn">${esc(name)}</div>`;
+  if (mode === "always") return `<div class="rn" title="${esc(name)}">${esc(short)}</div>`;
+  return `<div class="rn fit" title="${esc(name)}"><span class="voll">${esc(name)}</span><span class="kurz">${esc(short)}</span></div>`;
+}
+
 // Kacheln nebeneinander (1–6): zuerst die Angabe an der Karte, dann die der Wohnung, sonst 0 = automatisch
 export function rkColumns(config, layout) {
   for (const src of [config, layout]) {
@@ -69,12 +76,32 @@ export class RaumklimaOverviewCard extends HTMLElement {
     if (rkScrolling()) { rkLater(this, () => this._render()); return; }
     this._render();
   }
+  // Passt der volle Name in eine Zeile? Nach jedem Zeichnen und bei jeder Breitenänderung.
+  _fitNames() {
+    const names = [...this.shadowRoot.querySelectorAll(".rn.fit")];
+    names.forEach((n) => { n.classList.remove("eng"); n.classList.add("mess"); });
+    const tight = names.map((n) => n.clientWidth > 0 && n.firstElementChild.getBoundingClientRect().width > n.clientWidth + 0.5);
+    names.forEach((n, i) => { n.classList.remove("mess"); n.classList.toggle("eng", tight[i]); });
+    // Beobachtet wird die ha-card: das Element selbst ist inline und meldet keine Breite
+    const card = this.shadowRoot.querySelector("ha-card");
+    if (!card || card === this._roCard || !this.isConnected || typeof ResizeObserver !== "function") return;
+    if (this._ro) this._ro.disconnect();
+    this._roCard = card;
+    let last = 0;
+    this._ro = new ResizeObserver(([x]) => {
+      const w = Math.round(x.contentRect.width);
+      if (w && w !== last) { last = w; this._fitNames(); }
+    });
+    this._ro.observe(card);
+  }
   connectedCallback() {
+    if (this._hass && this.shadowRoot && this.shadowRoot.firstChild) this._fitNames(); // wieder eingehängt (Pop-up)
     this._timer = setInterval(() => (rkScrolling() ? null : this._render()), 30000);
     this._layoutUnsub = rkOnLayoutChanged(() => this._reloadLayout());
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    if (this._ro) { this._ro.disconnect(); this._ro = null; this._roCard = null; }
     if (this._layoutUnsub) this._layoutUnsub();
   }
   _reloadLayout() {
@@ -188,7 +215,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
           })()}
           ${a.dehumidifier_active ? `<span class="dehum${a.dehumidifier_maxed ? " maxed" : ""}" title="${esc(a.dehumidifier_maxed ? t("Entfeuchter läuft ohne Besserung") : t("Entfeuchter läuft"))}"><ha-icon icon="mdi:air-humidifier"></ha-icon>${a.dehumidifier_since ? `<span>${rkDuration(Date.now() - Date.parse(a.dehumidifier_since))}</span>` : ""}</span>` : ""}
           ${a.window_open ? `<span class="wopen${a.window_virtual && a.room ? " tap" : ""}" ${a.window_virtual && a.room ? `data-winclose="${esc(a.room)}" title="${esc(t("Fenster ist zu – antippen, dann heizt der Raum gleich weiter"))}" role="button"` : ""}><ha-icon class="win" icon="mdi:window-open-variant"></ha-icon>${(() => { const s = rkOpenSince(this._hass, a); return s ? `<span title="${t("offen seit {c}", { c: rkClock(s) })}">${rkDuration(Date.now() - s)}</span>` : ""; })()}</span>` : ""}</div>
-        <div class="rn"${short ? ` title="${esc(name)}"` : ""}>${esc(short || name)}</div>
+        ${rkTileName(name, short, this._layout && this._layout.short_mode)}
         <div class="rs">${label}${mon ? "" : moldBadge(a)}${trvNote}</div>
         <div class="rbottom">
           <div class="rt">${fmt(a.current_temperature)}°</div>
@@ -251,6 +278,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
       .wopen.tap { cursor:pointer; padding:2px 8px; border-radius:999px; border:1px dashed currentColor; }
       .wopen.tap:hover { background:color-mix(in srgb, currentColor 12%, transparent); }
       .rn { font-weight:650; color:var(--primary-text-color); }
+      .rn.fit .kurz, .rn.eng .voll { display:none; } .rn.eng .kurz { display:inline; } .rn.mess .voll { white-space:nowrap; }
       .rs { font-size:.78rem; color: var(--tone); font-weight:600; }
       .homes { display:flex; gap:6px; margin:-4px 0 14px; flex-wrap:wrap; }
       .hm { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; font-weight:650; font-size:.95rem;
@@ -304,6 +332,7 @@ export class RaumklimaOverviewCard extends HTMLElement {
         return groups.map((g) => `<div class="floor"><div class="fhead"><ha-icon icon="${esc(g.icon)}"></ha-icon>${esc(g.name)}<span>${g.rooms.length}</span></div>${grid}${g.rooms.map(row).join("")}</div></div>`).join("");
       })()}
     </ha-card>`;
+    this._fitNames();
     this.shadowRoot.querySelectorAll("[data-winclose]").forEach((b) =>
       rkBind(this, b, "click", (ev) => {
         // #124: geschätztes Fenster (ohne Kontakt) als geschlossen bestätigen

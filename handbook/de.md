@@ -411,7 +411,7 @@ es dort über **⋮ → Neue Ansicht**. Umschalten können Administratoren, die 
 Unter *Darstellung* legst du fest, wie die Räume auf der Übersicht erscheinen:
 
 - **Kacheln nebeneinander**: automatisch oder 1 bis 6; reicht der Platz nicht, sind es weniger
-- **Kurzname**: steht nur auf den Kacheln der Übersicht, etwa „Arbeitsz.“
+- **Kurzname**: für die Kacheln der Übersicht, etwa „Arbeitsz.“; *Kurznamen zeigen* legt fest, ob er nur bei Platzmangel, immer oder nie erscheint
 - **Reihenfolge** mit ▲▼ – die erste Karte steht oben
 - **Größe**: große Karte, Kachel oder ausgeblendet
 - **Farbe**: acht Töne, sichtbar als Kante am Kartenkopf

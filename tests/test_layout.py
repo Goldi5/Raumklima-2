@@ -6,7 +6,7 @@ from custom_components.raumklima.layout import sanitize
 
 
 def test_leeres_layout() -> None:
-    leer = {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
+    leer = {"order": [], "hidden": [], "size": {}, "color": {}, "short": {}, "short_mode": "fit", "columns": 0, "beta_floors": False, "beta_panel": False, "old_settings": False}
     assert sanitize(None) == leer
     assert sanitize("kaputt") == leer
 
@@ -58,3 +58,6 @@ def test_kurznamen_und_kachelzahl() -> None:
     assert out["columns"] == 4
     for bad in (0, -1, 7, "4", 2.5, True, None):
         assert sanitize({"columns": bad})["columns"] == 0
+    assert sanitize({"short_mode": "always"})["short_mode"] == "always"
+    for bad in ("egal", None, 1, ["off"]):
+        assert sanitize({"short_mode": bad})["short_mode"] == "fit"

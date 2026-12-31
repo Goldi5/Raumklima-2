@@ -396,7 +396,7 @@ The page looked different up to version 2.0.3. If you prefer the old one: **⋮ 
 Under *Appearance* you decide how the rooms show up in the overview:
 
 - **Tiles side by side**: automatic or 1 to 6; fewer are shown if there is not enough room
-- **Short name**: appears only on the overview tiles, for example “Bedrm”
+- **Short name**: for the overview tiles, for example “Bedrm”; *Show short names* decides whether it appears only when space is tight, always or never
 - **Order** with ▲▼ – the first card is on top
 - **Size**: large card, tile or hidden
 - **Colour**: eight tones, shown as an edge on the card header

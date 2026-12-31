@@ -1,3 +1,16 @@
+## 2.0.6b2 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Der Anstoß kam wieder von Andreas.
+
+### Neu
+- **Darstellung** ist in den Einstellungen jetzt ein eigener Hauptpunkt. Bisher lag sie unter System & Diagnose.
+- **Kacheln nebeneinander:** Für die Übersicht lassen sich 1 bis 6 Kacheln pro Reihe wählen. „Auto“ ist voreingestellt und verteilt sie wie bisher. Reicht der Platz nicht, sind es weniger. Mit `columns: 4` gilt die Zahl nur für eine einzelne Karte, zum Beispiel in einem Pop-up.
+- **Kurznamen:** Für lange Raumnamen lässt sich eine Abkürzung eintragen. Sie erscheint auf den Kacheln der Übersicht nur, wenn der volle Name nicht passt. Umstellen lässt sich das auf „immer“ oder „aus“.
+
+### Behoben
+- Zeitplan und Wunsch stehen in den Kacheln genau untereinander. Bisher schob ein Trennpunkt die obere Zahl nach links.
+- In selbst gebauten Dashboards kamen Änderungen an der Darstellung erst nach dem Neuladen der Seite an.
+
 ## 2.0.6b1 – 2026-12-29
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Die Ideen kommen von Andreas.

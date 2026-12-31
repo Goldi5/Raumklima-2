@@ -139,6 +139,12 @@ export const BindGeneralMethods = {
       this._sig = null;
       this._render();
     });
+    on("click", "[data-lshortmode]", (el) => () => {
+      this._layout = { ...this._layout, short_mode: el.dataset.lshortmode };
+      this._layoutSave();
+      this._sig = null;
+      this._render();
+    });
     on("change", "[data-lshort]", (el) => () => {
       const short = { ...(this._layout.short || {}) };
       const v = el.value.trim();

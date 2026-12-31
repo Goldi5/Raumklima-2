@@ -395,7 +395,7 @@ Jusqu'à la version 2.0.3, la page était différente. Si vous préférez l'anci
 Sous *Apparence* vous décidez de l'affichage des pièces dans la vue d'ensemble :
 
 - **Tuiles côte à côte** : automatique ou 1 à 6 ; moins si la place manque
-- **Nom court** : n'apparaît que sur les tuiles de la vue d'ensemble, par exemple « Chbre »
+- **Nom court** : pour les tuiles de la vue d'ensemble, par exemple « Chbre » ; *Afficher les noms courts* choisit s'il apparaît seulement si la place manque, toujours ou jamais
 - **Ordre** avec ▲▼ – la première carte est en haut
 - **Taille** : grande carte, tuile ou masquée
 - **Couleur** : huit teintes, visibles comme liseré sur l'en-tête de la carte
