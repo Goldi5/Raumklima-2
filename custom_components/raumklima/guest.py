@@ -15,7 +15,8 @@ Sicherheit:
 
 Datenschutz: Zugänge laufen spätestens nach ``MAX_DAYS`` ab und werden dann gelöscht. Wann
 jemand die Seite öffnet, wird nur festgehalten, wenn es für den Zugang eingeschaltet ist – dann steht
-es auch auf der Gastseite. Gespeichert wird allein der Zeitpunkt, keine Adresse und kein Gerät. Das
+es auch auf der Gastseite. Gespeichert wird der Zeitpunkt, keine Adresse. Geräteart und Browser nur, wenn
+„Geräte festhalten“ eingeschaltet ist (siehe ``guest_devices``); auch das liest der Gast auf seiner Seite. Das
 Protokoll der Heizung nennt keinen Namen.
 """
 
@@ -40,7 +41,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from yarl import URL
 
-from . import guest_events, guest_history, guest_tasks
+from . import guest_devices, guest_events, guest_history, guest_tasks
 from .const import DOMAIN, KIND_HEALTH
 from .msg import tr
 from .planning import AWAY_STAGES
@@ -164,6 +165,7 @@ async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
     show: str = SHOW_MEDIUM, log: bool = False, rooms: list[str] | None = None,
     start: datetime | None = None, note: str = "", push: list[str] | None = None, write: bool = False,
+    track: bool = False,
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
@@ -187,6 +189,7 @@ async def async_create(
         "note": guest_events.clean(note, NOTE_MAX),  # steht oben auf der Gastseite
         "push": [k for k in guest_events.PUSH_KINDS if k in (push or [])],  # wann die Bewohner eine Nachricht bekommen
         "write": write,  # der Gast darf den Bewohnern schreiben
+        "track": track or guest_devices.PUSH in (push or []),  # Geräte festhalten, mit denen der Link geöffnet wird
         "until": iso(until),
         "hash": _hash(token),
         "key": token,
@@ -209,6 +212,7 @@ async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
     token = secrets.token_urlsafe(TOKEN_BYTES)
     grant["hash"] = _hash(token)
     grant["key"] = token
+    guest_devices.clear(gid, grant)  # die alten Geräte gehörten zum alten Link
     await _save(hass)
     return token
 
@@ -226,6 +230,7 @@ async def async_update(
     show: str | None = None, log: bool | None = None, blocked: bool | None = None,
     rooms: list[str] | None | object = _KEEP, until: datetime | None = None, start: datetime | None | object = _KEEP,
     note: str | None = None, push: list[str] | None = None, write: bool | None = None,
+    track: bool | None = None,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
@@ -246,6 +251,13 @@ async def async_update(
         guest_events.seen_anew(gid)  # neu eingeschaltet: das nächste Öffnen zählt sofort
     if push is not None:
         grant["push"] = [k for k in guest_events.PUSH_KINDS if k in push]
+        if guest_devices.PUSH in push:
+            grant["track"] = True  # ohne Liste wüsste niemand, welches Gerät neu ist
+    if track is not None:
+        grant["track"] = track
+        if not track:
+            guest_devices.clear(gid, grant)  # ausgeschaltet heißt auch: Bisheriges weg
+            grant["push"] = [k for k in grant.get("push") or [] if k != guest_devices.PUSH]
     if write is not None:
         grant["write"] = write
         if not write:
@@ -282,6 +294,7 @@ async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
     _grants(hass).pop(gid)
     _RATE.pop(gid, None)
     guest_events.forget(gid)
+    guest_devices.forget(gid)
     if (hub := _hub(hass, home)) is not None:
         hub.end_visit(gid, plans=True)
     await _save(hass)
@@ -322,6 +335,8 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
             "log": bool(g.get("log")),
+            "track": bool(g.get("track")),
+            "devices": guest_devices.listed(g),
             "seen": list(reversed(g.get("seen") or [])),
             "done": guest_tasks.done_list(g, hub),
         }
@@ -552,10 +567,12 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "control": control,
         "logged": bool(grant.get("log")),
         "told": guest_events.OPEN in (grant.get("push") or ()),
+        "track": bool(grant.get("track")),
         "write": bool(grant.get("write")),
         "note": grant.get("note") or "",
         "history": show == SHOW_ALL,
         "plan": _plan(gid, hub),
+        "here": guest_events.is_here(grant),
         "until": grant["until"],
         "visit_until": iso(until),
         "visit_whole": until is not None and gid not in hub.visit_rooms,
@@ -622,7 +639,13 @@ class GuestDataView(HomeAssistantView):
             return _gone()
         if early(access[1]):
             return _early(access[1])
-        await _note(request.app["hass"], *access, guest_events.OPEN)
+        gid, grant, hub = access
+        await _note(request.app["hass"], gid, grant, hub, guest_events.OPEN)
+        changed, new = guest_devices.record(gid, grant, request.headers.get(guest_devices.HEADER), request.headers.get("User-Agent", ""))
+        if new is not None:
+            guest_events.new_device(grant, hub, guest_devices.label(new))
+        if changed:
+            await _save(request.app["hass"])
         return _json(payload(*access))
 
 
@@ -697,6 +720,11 @@ class GuestActionView(HomeAssistantView):
         if action == "arrive" and body.get("for") in STAYS:
             hub.start_visit(gid, visit_end(body["for"], parse_dt(grant["until"])))
             await _note(request.app["hass"], gid, grant, hub, "heat")
+        elif action == "here":
+            if not guest_events.is_here(grant):
+                guest_events.arrive_cold(grant, hub)
+                await _note(request.app["hass"], gid, grant, hub, guest_events.HERE)
+                await _save(request.app["hass"])
         elif action == "plan":
             times = plan_times(body.get("day"), body.get("time"), body.get("for"), parse_dt(grant["until"]))
             if times is None:

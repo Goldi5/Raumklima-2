@@ -317,6 +317,8 @@ QR-Code weiter.
 - In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
 - Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
 - **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Sie geht an alle, die Gesundheits-Meldungen bekommen.
+- **Ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast da ist. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
+- **Geräte festhalten** zeigt beim Gast, auf welchen Geräten der Link geöffnet wurde, zum Beispiel „iPhone, Safari“, wie oft und wann zuletzt. Mit **Neues Gerät** unter *Meldet* bekommst du eine Nachricht, sobald ein weiteres dazukommt. So merkst du, ob der Link weitergegeben wurde. Ein anderer Browser auf demselben Handy zählt als neues Gerät.
 - Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
 - Steht im Raum ein Entfeuchter, schaltet der Gast ihn dort ein und aus. Das gilt 2 Stunden, danach regelt wieder die Feuchte.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.

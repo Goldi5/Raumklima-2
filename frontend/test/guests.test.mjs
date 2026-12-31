@@ -61,6 +61,14 @@ test("Führung: jeder Schritt hat Text und zeigt auf etwas, das es im Formular g
   const html = card({ _guestRooms: [{ id: "r1", name: "Bad" }, { id: "r2", name: "Flur" }], _guests: [{ id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00" }] })._groupGuests();
   for (const sel of asked.filter((x) => x !== "[data-guestbase]")) for (const part of sel.split(" ")) assert.ok(html.includes(part.replace(/[[\].#]/g, "")), sel);
 });
+test("Geräteliste nur, wenn sie eingeschaltet ist", () => {
+  const devices = [{ kind: "iphone", browser: "safari", count: 12, first: "2026-12-30T10:00:00+00:00", last: "2026-12-31T19:12:00+00:00" }, { kind: "<b>", browser: "<i>x", count: "<u>", first: "", last: "" }];
+  const g = { id: "1", name: "A", mode: "view", until: "2099-01-05T23:00:00+00:00", devices };
+  const on = card({ _guests: [{ ...g, track: true }], _guestOpen: "1" })._groupGuests();
+  assert.match(on, /iPhone, Safari<small>12-mal geöffnet · zuletzt /);
+  assert.ok(on.includes("unbekanntes Gerät") && !on.includes("<i>x") && !on.includes("<u>"));
+  assert.ok(!card({ _guests: [g], _guestOpen: "1" })._groupGuests().includes("iPhone"));
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');

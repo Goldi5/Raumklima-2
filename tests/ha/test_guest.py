@@ -265,7 +265,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "told", "track", "here", "write", "note", "history", "plan", "outdoor", "tasks_on", "tasks", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "contact", "silent", "status", "next", "fits", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -1076,3 +1076,97 @@ async def test_zugriffe_nur_wenn_eingeschaltet(hass, home, hass_client_no_auth, 
     assert seen() == ["open"]  # Älteres ist weg
     await guest.async_update(hass, hub.entry.entry_id, gid, log=False)
     assert seen() == [] and "seen" not in guest._grants(hass)[gid]
+
+
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1"
+WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0"
+
+
+async def test_geraeteliste_und_meldung_bei_neuem_geraet(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    eid = hub.entry.entry_id
+
+    async def look(device, agent=IPHONE):
+        resp = await client.get(DATA, headers={**_head(token), guest.guest_devices.HEADER: device, "User-Agent": agent})
+        await hass.async_block_till_done()
+        return await resp.json()
+
+    def row():
+        return guest.list_grants(hass, eid)[0]
+
+    # Aus: nichts wird gespeichert, auch wenn eine Kennung mitkommt
+    assert (await look("a" * 32))["track"] is False
+    assert row()["devices"] == [] and "devices" not in guest._grants(hass)[gid]
+
+    await guest.async_update(hass, eid, gid, push=["device"])
+    assert row()["track"] is True  # die Meldung braucht die Liste
+    for _ in range(3):
+        assert (await look("a" * 32 + "t"))["track"] is True
+    assert pushes == []  # das erste Gerät ist der Gast selbst
+    freezer.tick(guest.guest_events.LOG_GAP + 1)
+    await look("a" * 32 + "t")
+    assert [(d["kind"], d["browser"], d["count"]) for d in row()["devices"]] == [("iphone", "safari", 2)]
+
+    freezer.tick(60)
+    await look("b" * 32, WINDOWS)
+    assert len(pushes) == 1 and "Edge" in pushes[0]
+    assert [d["kind"] for d in row()["devices"]] == ["windows", "iphone"]
+    raw = json.dumps(guest._grants(hass)[gid]["devices"])
+    assert "Mozilla" not in raw and "a" * 32 not in raw and "127.0.0.1" not in raw
+    assert "id" not in row()["devices"][0]
+
+    # Unsinn und Flut: keine Einträge, kein endloses Melden
+    for bad in ("", "x" * 32, "A" * 32, "a" * 500, "<b>"):
+        await look(bad)
+    for n in range(30):
+        await look(f"{n:032x}")
+    assert len(row()["devices"]) == guest.guest_devices.NEW_PER_HOUR
+    assert len(pushes) == guest.guest_devices.NEW_PER_HOUR - 1
+
+    await guest.async_renew(hass, eid, gid)
+    assert row()["devices"] == [] and row()["track"] is True
+    await guest.async_update(hass, eid, gid, track=False)
+    assert row()["track"] is False and row()["push"] == [] and "devices" not in guest._grants(hass)[gid]
+
+
+@pytest.mark.parametrize(
+    ("agent", "touch", "kind", "browser"),
+    [
+        (IPHONE, True, "iphone", "safari"),
+        (WINDOWS, False, "windows", "edge"),
+        ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15", True, "ipad", "safari"),
+        ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15", False, "mac", "safari"),
+        ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36", True, "phone", "samsung"),
+        ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36", True, "tablet", "chrome"),
+        ("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0", False, "linux", "firefox"),
+        ("", False, "other", ""),
+    ],
+)
+def test_geraeteart(agent, touch, kind, browser):
+    assert (guest.guest_devices.kind_of(agent, touch), guest.guest_devices.browser_of(agent)) == (kind, browser)
+
+
+async def test_da_ohne_heizen(hass, home, hass_client_no_auth, pushes, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, gid, log=True)
+
+    async def here():
+        resp = await client.post(ACTION, headers=_head(token), json={"action": "here"})
+        await hass.async_block_till_done()
+        return resp.status, await resp.json()
+
+    before = ctrl.peek_plan()
+    status, data = await here()
+    assert status == 200 and data["here"] is True and data["visit_until"] is None
+    assert hub.active_visits() == {} and not hub.whole_visit and ctrl.peek_plan() == before  # nichts verstellt
+    await here()
+    assert len(pushes) == 1 and "heizt nicht" in pushes[0]
+    assert guest.list_grants(hass, hub.entry.entry_id)[0]["seen"][0]["what"] == "here"
+    freezer.tick(timedelta(hours=12, minutes=1))
+    assert (await (await client.get(DATA, headers=_head(token))).json())["here"] is False
+    _gid, viewer = await _grant(hass, hub, "view")
+    assert (await client.post(ACTION, headers=_head(viewer), json={"action": "here"})).status == 403

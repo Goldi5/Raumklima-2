@@ -15,10 +15,11 @@ from homeassistant.util import dt as dt_util
 
 from .const import KIND_HEALTH
 from .msg import tr
+from .shared import parse_dt
 
-OPEN, HEAT, STOP, DRY_ON, DRY_OFF = "open", "heat", "stop", "dry_on", "dry_off"
+OPEN, HEAT, STOP, DRY_ON, DRY_OFF, HERE = "open", "heat", "stop", "dry_on", "dry_off", "here"
 # Wählbar je Gast; beide Richtungen des Entfeuchters gehören zusammen
-PUSH_KINDS = (HEAT, STOP, "dryer", OPEN)
+PUSH_KINDS = (HEAT, STOP, "dryer", OPEN, "device")
 # Zugriffe: die Seite fragt alle 30 s nach – erst nach dieser Pause zählt es als neues Öffnen
 LOG_GAP = 900.0
 LOG_MAX = 50
@@ -26,6 +27,7 @@ LOG_DAYS = 30
 TEXT_MAX = 300
 INBOX_MAX = 20
 TEXTS_PER_HOUR = 5
+HERE_HOURS = 12  # so lange bleibt „da, ohne Heizen“ stehen und wird nicht noch einmal gemeldet
 
 _SEEN: dict[str, float] = {}
 _TEXTS: dict[str, deque[float]] = {}
@@ -71,6 +73,24 @@ def _text(name: str, what: str, until: datetime | None) -> str:
 
 def _send(hub: Any, text: str) -> None:
     hub.notify(KIND_HEALTH, tr("🔑 Gastzugang {home}", home=hub.name), text, speak=False, private=True)
+
+
+def is_here(grant: dict[str, Any]) -> bool:
+    """Hat sich der Gast vor Kurzem „ohne Heizen“ gemeldet?"""
+    at = parse_dt(grant.get("here_at"))
+    return at is not None and dt_util.utcnow() - at < timedelta(hours=HERE_HOURS)
+
+
+def arrive_cold(grant: dict[str, Any], hub: Any) -> None:
+    """„Ohne Heizen“: nur Bescheid geben. Der Gast tippt genau dafür, deshalb hängt es nicht an „Meldet“."""
+    grant["here_at"] = dt_util.utcnow().isoformat()
+    _send(hub, tr("{name} ist da und heizt nicht.", name=grant["name"]))
+
+
+def new_device(grant: dict[str, Any], hub: Any, label: str) -> None:
+    """Der Link wurde auf einem weiteren Gerät geöffnet."""
+    if "device" in (grant.get("push") or ()):
+        _send(hub, tr("Neues Gerät beim Link von {name}: {device}.", name=grant["name"], device=label))
 
 
 def clean(raw: Any, limit: int = TEXT_MAX) -> str:

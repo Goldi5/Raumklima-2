@@ -91,6 +91,7 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
         vol.Optional("note", default=""): NOTE,
         vol.Optional("push", default=list): PUSH,
         vol.Optional("write", default=False): bool,
+        vol.Optional("track", default=False): bool,
         vol.Required("until"): str,
     }
 )
@@ -110,7 +111,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
             raise ValueError("until")
         gid, token = await guest.async_create(
             hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"],
-            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"],
+            _start_of(msg["from"]), msg["note"], msg["push"], msg["write"], msg["track"],
         )
     except ValueError as err:
         text = (
@@ -139,6 +140,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("note"): NOTE,
         vol.Optional("push"): PUSH,
         vol.Optional("write"): bool,
+        vol.Optional("track"): bool,
     }
 )
 @websocket_api.require_admin
@@ -148,7 +150,7 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write") if k in msg}
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms", "note", "push", "write", "track") if k in msg}
     try:
         if "until" in msg:
             changes["until"] = _end_of(msg["until"])

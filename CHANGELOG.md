@@ -1,3 +1,15 @@
+## 2.0.6b13 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Ohne Heizen:** Auf der Gastseite kann der Gast jetzt Bescheid geben, dass er da ist, ohne zu heizen. Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht.
+- **Störungen fallen auf:** Auf der Gastseite ist der Kasten mit der Bitte um Hilfe leicht rot hinterlegt, und die Kachel des betroffenen Raums ist rot umrandet.
+- **Geräteliste je Gast:** Mit „Geräte festhalten“ siehst du, auf welchen Geräten ein Gast-Link geöffnet wurde, wie oft und wann zuletzt, zum Beispiel „iPhone, Safari“.
+- **Nachricht bei neuem Gerät:** Unter „Meldet“ einschalten. Sie kommt, sobald ein weiteres Gerät den Link öffnet, nicht schon beim ersten.
+
+Geräteliste und Meldung sind zunächst aus. Der Gast liest auf seiner Seite einen Hinweis, sobald die Liste eingeschaltet ist. Internet-Adresse und Ort speichert Raumklima nicht. Ein anderer Browser oder gelöschte Browserdaten zählen als neues Gerät.
+
 ## 2.0.6b12 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

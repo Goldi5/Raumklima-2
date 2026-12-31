@@ -60,7 +60,7 @@ export function rkGuestSteps(root) {
     { find: row("[data-guestroomnew]"), title: t("Räume"), text: t("Tippe die Räume ab, die der Gast nicht sehen soll. Sind alle an, gehören auch später angelegte dazu.") },
     { find: row("[data-guestmode]"), title: t("Was er darf"), text: t("„darf heizen“ heißt: Räume stellen, vorheizen und den Entfeuchter schalten. Bei „nur ansehen“ sieht er nur.") },
     { find: row("[data-guestshownew]"), title: t("Was er sieht"), text: t("„wenig“ zeigt Temperatur und Fenster, „alles“ auch Soll, Zeitplan und Verlauf. An „alles“ erkennt man, ob jemand zu Hause ist.") },
-    { find: row("[data-guesttasksnew]"), title: t("Was dazukommt"), text: t("„Störungen zeigen“ bittet ihn um Hilfe, wenn ein Gerät ausfällt. „Zugriffe festhalten“ merkt sich, wann er da war. „Nachricht schreiben“ gibt ihm ein Textfeld.") },
+    { find: row("[data-guesttasksnew]"), title: t("Was dazukommt"), text: t("„Störungen zeigen“ bittet ihn um Hilfe, wenn ein Gerät ausfällt. „Zugriffe festhalten“ merkt sich, wann er da war, „Geräte festhalten“, womit. „Nachricht schreiben“ gibt ihm ein Textfeld.") },
     { find: row("[data-guestpushnew]"), title: t("Wann du eine Nachricht bekommst"), text: t("Wähle, was dir gemeldet wird. Die Nachricht kommt aufs Handy.") },
     { find: q(".gmore"), title: t("Hinweis und Beginn"), text: t("Der Hinweis steht oben auf seiner Seite, zum Beispiel wo die Batterien liegen. Mit „Gültig ab“ kannst du den Link schon vorher verschicken.") },
     { find: q("[data-guestadd]"), title: t("Link erzeugen"), text: t("Raumklima zeigt dir erst, worauf du Zugriff gibst. Danach verschickst du den Link per WhatsApp, E-Mail oder SMS oder zeigst den QR-Code.") },
@@ -82,12 +82,19 @@ export const GuestSectionMethods = {
     const tech = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Störungen zeigen")}</button>`;
     const logChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Zugriffe festhalten")}</button>`;
     const writeChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Nachricht schreiben")}</button>`;
+    const trackChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Geräte festhalten")}</button>`;
     // Wann die Bewohner eine Nachricht aufs Handy bekommen
-    const pushes = (on, attr) => line(t("Meldet"), `<div class="chips">${[["heat", t("Heizen an")], ["stop", t("Heizen aus")], ["dryer", t("Entfeuchter")], ["open", t("Seite geöffnet")]].map(([v, l]) => `<button class="chip2 ${on.includes(v) ? "" : "off"}" ${attr} data-gpush="${v}" aria-pressed="${on.includes(v)}" style="--c:var(--rk-warn)"><i></i>${l}</button>`).join("")}</div>`);
+    const pushes = (on, attr) => line(t("Meldet"), `<div class="chips">${[["heat", t("Heizen an")], ["stop", t("Heizen aus")], ["dryer", t("Entfeuchter")], ["open", t("Seite geöffnet")], ["device", t("Neues Gerät")]].map(([v, l]) => `<button class="chip2 ${on.includes(v) ? "" : "off"}" ${attr} data-gpush="${v}" aria-pressed="${on.includes(v)}" style="--c:var(--rk-warn)"><i></i>${l}</button>`).join("")}</div>`);
     const newPush = this._guestPush || GUEST_PUSH, newWrite = this._guestWrite ?? true;
-    const what = { open: "geöffnet", heat: "Heizen gestartet", stop: "Heizen beendet", dry_on: "Entfeuchter eingeschaltet", dry_off: "Entfeuchter ausgeschaltet" };
+    const what = { open: "geöffnet", heat: "Heizen gestartet", here: "da, ohne Heizen", stop: "Heizen beendet", dry_on: "Entfeuchter eingeschaltet", dry_off: "Entfeuchter ausgeschaltet" };
     const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
       : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}</span>`).join("")}</details>`;
+    const gear = { iphone: ["iPhone", "cellphone"], ipad: ["iPad", "tablet"], phone: ["Android-Handy", "cellphone"], tablet: ["Android-Tablet", "tablet"], windows: ["Windows-PC", "laptop"], mac: ["Mac", "laptop"], linux: ["Linux-PC", "laptop"] };
+    const browsers = { edge: "Edge", samsung: "Samsung Internet", opera: "Opera", firefox: "Firefox", chrome: "Chrome", safari: "Safari" };
+    const devices = (g) => !g.track ? "" : `<div class="gdevs"><b>${t("Geräte")}</b>${!(g.devices || []).length ? `<p>${t("noch nicht geöffnet")}</p>` : g.devices.map((d) => {
+      const [name, icon] = gear[d.kind] || ["unbekanntes Gerät", "help-circle-outline"];
+      return `<p><ha-icon icon="mdi:${icon}"></ha-icon><span>${t(name)}${browsers[d.browser] ? `, ${browsers[d.browser]}` : ""}<small>${[Number(d.count) === 1 ? t("einmal geöffnet") : t("{n}-mal geöffnet", { n: Number(d.count) }), t("zuletzt {d}", { d: rkGuestStamp(d.last) }), Number(d.count) > 1 ? t("zuerst {d}", { d: rkGuestStamp(d.first) }) : ""].filter(Boolean).join(" · ")}</small></span></p>`;
+    }).join("")}</div>`;
     const levels = [["little", t("wenig")], ["medium", t("mittel")], ["all", t("alles")]];
     const show = (cur, attr) => `<div class="segs">${levels.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div>`;
     const kinds = { battery: "Batterie", sensor: "Temperaturfühler", trv: "Thermostat", window_sensor: "Fensterkontakt", window_open: "Fenster offen" };
@@ -110,12 +117,13 @@ export const GuestSectionMethods = {
         ${picker(g.rooms, `data-guestrooms="${id}"`)}
         <div class="gopts">${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
         ${line(t("Sieht"), show(g.show || "medium", (v) => `data-guestshow="${id}" data-show="${v}"`))}
-        ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}${writeChip(g.write, `data-guestwrite="${id}" data-on="${g.write ? 1 : ""}"`)}</div>`)}</div>
+        ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}${trackChip(g.track, `data-guesttrack="${id}" data-on="${g.track ? 1 : ""}"`)}${writeChip(g.write, `data-guestwrite="${id}" data-on="${g.write ? 1 : ""}"`)}</div>`)}</div>
         ${pushes(g.push || [], `data-guestpush="${id}"`)}
         <div class="addrow"><label class="gf"><span>${t("Gültig ab")}</span><input class="inp" type="date" data-guestfrom="${id}" value="${g.from ? isoDay(Date.parse(g.from)) : ""}" max="${isoDay(Date.parse(g.until) - 1000)}"></label>
         <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" type="date" data-guesttill="${id}" value="${isoDay(Date.parse(g.until) - 1000)}" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
         <label class="gf"><span>${t("Hinweis auf der Gastseite")}</span><textarea class="inp gnote" data-guestnote="${id}" maxlength="300" placeholder="${t("z. B. Ersatzbatterien liegen im Flurschrank")}">${esc(g.note || "")}</textarea></label>
         ${(g.inbox || []).length ? `<div class="ginbox"><b>${t("Nachrichten von {n}", { n: esc(g.name) })}</b>${g.inbox.slice(0, 5).map((m) => `<p>${esc(m.text)}<small>${rkGuestStamp(m.at)}</small></p>`).join("")}</div>` : ""}
+        ${devices(g)}
         ${g.title || g.created ? `<small>${[g.title ? t("Name auf der Gastseite: {n}", { n: esc(g.title) }) : "", g.created ? t("angelegt {d}", { d: rkGuestStamp(g.created) }) : ""].filter(Boolean).join(" · ")}</small>` : ""}
         <small>${done(g).replace(/^<br>/, "")}${seen(g).replace(/^<br>/, "")}</small>
         ${g.blocked || g.shown ? "" : `<small>${t("Dieser Link stammt aus einer älteren Version und lässt sich nicht mehr anzeigen. Mit „Neuer Link“ geht es wieder.")}</small>`}
@@ -146,7 +154,7 @@ export const GuestSectionMethods = {
       ${picker(this._guestPick, "data-guestroomnew")}
       <div class="gopts">${line(t("Darf"), segs(mode, (v) => `data-guestmode="${v}"`))}
       ${line(t("Sieht"), show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`))}
-      ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}${writeChip(newWrite, "data-guestwritenew")}</div>`)}</div>
+      ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}${trackChip(this._guestTrack, "data-guesttracknew")}${writeChip(newWrite, "data-guestwritenew")}</div>`)}</div>
       ${pushes(newPush, "data-guestpushnew")}
       <details class="gmore" data-keep="gmore"><summary>${t("Hinweis und Beginn")}</summary>
         <label class="gf"><span>${t("Hinweis auf der Gastseite")}</span><textarea class="inp gnote" id="guestNote" data-draft="guestNote" maxlength="300" placeholder="${t("z. B. Ersatzbatterien liegen im Flurschrank")}"></textarea></label>
@@ -154,12 +162,13 @@ export const GuestSectionMethods = {
       ${this._guestAsk ? "" : `<div class="chips gacts"><button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button></div>`}${warn}</div>`;
     const showHint = `<div class="hint">${t("<b>Wenig:</b> Temperatur und offene Fenster. <b>Mittel:</b> dazu Feuchte, Außentemperatur und ob gerade geheizt wird. <b>Alles:</b> dazu Ziel, „abgesenkt“ und die nächste Heizzeit. An „Alles“ erkennt man leicht, ob die Wohnung leer steht.")}</div>`;
     const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
+    const trackHint = `<div class="hint">${t("„Geräte festhalten“ zeigt, auf welchen Geräten der Link geöffnet wurde und wie oft. So fällt auf, wenn ihn jemand weitergegeben hat. Dasselbe Handy kann doppelt auftauchen, etwa mit einem anderen Browser oder nach dem Löschen der Browserdaten. Der Gast liest auf seiner Seite einen Hinweis darauf. Beim Ausschalten und bei „Neuer Link“ wird die Liste gelöscht. Ort und Internet-Anbieter sieht Raumklima nicht.")}</div>`;
     const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
     const pushHint = `<div class="hint">${t("„Meldet“ schickt dir eine Nachricht aufs Handy, zum Beispiel wenn der Gast heizt. Sie geht an alle, die Gesundheits-Meldungen bekommen. Bei „Seite geöffnet“ höchstens alle 15 Minuten, und der Gast liest es auf seiner Seite.")}</div>`;
     const invite = rkTourSeen() ? "" : `<div class="ginvite"><ha-icon icon="mdi:map-marker-path"></ha-icon><span>${t("Neu hier? Die Führung zeigt dir in einer Minute, was du wo einstellst.")}</span><button class="btn" data-guesttour style="--c:var(--rk-air)">${t("Führung starten")}</button><button class="btn" data-guestskip style="--c:var(--rk-off)">${t("Nein danke")}</button></div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", invite + rows + form + address + `<button class="ghelp" data-guesthelp aria-expanded="${!!this._guestHelp}"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${t("So geht es")}</button>${this._guestHelp ? `<div class="gguide"><button class="btn" data-guesttour style="--c:var(--rk-air)"><ha-icon icon="mdi:map-marker-path"></ha-icon>${t("Führung starten")}</button><dl>${rkGuestSteps(this.shadowRoot).map((x) => `<dt>${x.title}</dt><dd>${x.text}</dd>`).join("")}</dl></div>${showHint + techHint + logHint + pushHint + hint}` : ""}`);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", invite + rows + form + address + `<button class="ghelp" data-guesthelp aria-expanded="${!!this._guestHelp}"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${t("So geht es")}</button>${this._guestHelp ? `<div class="gguide"><button class="btn" data-guesttour style="--c:var(--rk-air)"><ha-icon icon="mdi:map-marker-path"></ha-icon>${t("Führung starten")}</button><dl>${rkGuestSteps(this.shadowRoot).map((x) => `<dt>${x.title}</dt><dd>${x.text}</dd>`).join("")}</dl></div>${showHint + techHint + logHint + trackHint + pushHint + hint}` : ""}`);
   },
 
   _guestHomeName() {
@@ -196,7 +205,7 @@ export const GuestSectionMethods = {
   // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
   _armed(el, text) {
     const d = el.dataset;
-    const id = d.guestdel ? `d${d.guestdel}` : d.guestwrite ? `w${d.guestwrite}` : d.guestset ? `m${d.guestset}` : d.guestlog ? `l${d.guestlog}` : `r${d.guestrenew}`;
+    const id = d.guestdel ? `d${d.guestdel}` : d.guestwrite ? `w${d.guestwrite}` : d.guesttrack ? `t${d.guesttrack}` : d.guestset ? `m${d.guestset}` : d.guestlog ? `l${d.guestlog}` : `r${d.guestrenew}`;
     if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
     this._guestArm = { id, at: Date.now() };
     this._flash(text);
@@ -236,6 +245,15 @@ export const BindGuestMethods = {
       if (el.dataset.on && !this._armed(el, t("Der Verlauf wird gelöscht – nochmal tippen"))) return;
       update(el.dataset.guestlog, { log: !el.dataset.on });
     });
+    on("click", "[data-guesttracknew]", () => () => {
+      this._guestTrack = !this._guestTrack;
+      if (!this._guestTrack) this._guestPush = (this._guestPush || GUEST_PUSH).filter((x) => x !== "device");
+      this._guestAsk = null; this._sig = null; this._render();
+    });
+    on("click", "[data-guesttrack]", (el) => () => {
+      if (el.dataset.on && (((this._guests || []).find((x) => x.id === el.dataset.guesttrack) || {}).devices || []).length && !this._armed(el, t("Die Geräteliste wird gelöscht – nochmal tippen"))) return;
+      update(el.dataset.guesttrack, { track: !el.dataset.on });
+    });
     on("click", "[data-guesttasks]", (el) => () => update(el.dataset.guesttasks, { tasks: !el.dataset.on }));
     on("click", "[data-guestset]", (el) => () => {
       if (el.classList.contains("on")) return;
@@ -246,7 +264,7 @@ export const BindGuestMethods = {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, write: this._guestWrite ?? true, push: this._guestPush || GUEST_PUSH, note: root.getElementById("guestNote").value.trim(), from: root.getElementById("guestFrom").value || null, rooms: this._guestPick || null, until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, track: !!this._guestTrack, write: this._guestWrite ?? true, push: this._guestPush || GUEST_PUSH, note: root.getElementById("guestNote").value.trim(), from: root.getElementById("guestFrom").value || null, rooms: this._guestPick || null, until: until.value };
       this._sig = null;
       this._render();
     });
@@ -287,11 +305,12 @@ export const BindGuestMethods = {
       update(el.dataset.guestwrite, { write: !el.dataset.on });
     });
     const flip = (list, x) => list.includes(x) ? list.filter((y) => y !== x) : [...list, x];
-    on("click", "[data-guestpushnew]", (el) => () => { this._guestPush = flip(this._guestPush || GUEST_PUSH, el.dataset.gpush); this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestpushnew]", (el) => () => { this._guestPush = flip(this._guestPush || GUEST_PUSH, el.dataset.gpush); if (this._guestPush.includes("device")) this._guestTrack = true; this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guestpush]", (el) => () => {
       const g = (this._guests || []).find((x) => x.id === el.dataset.guestpush);
       if (!g) return;
       g.push = flip(g.push || [], el.dataset.gpush);
+      if (g.push.includes("device")) g.track = true; // der Server schaltet es mit ein
       this._sig = null; this._render();
       update(g.id, { push: g.push });
     });

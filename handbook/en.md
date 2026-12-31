@@ -315,6 +315,8 @@ what you are giving access to. After you confirm, pass on the link or the QR cod
 - At level *everything* there is a chart of the last 24 hours for each room.
 - A short tour starts the first time the page is opened. The question mark brings it back, along with everything to read.
 - **Notifies** sets when you get a message: heating on, heating off, dehumidifier or page opened. It goes to everyone who receives health alerts.
+- **No heating** is for short visits: the heating stays as it is and you get a message that the guest is there. It comes at most every twelve hours and does not depend on *Notifies*.
+- **Record devices** shows which devices opened the link, for example “iPhone, Safari”, how often and when last. With **New device** under *Notifies* you get a message as soon as another one appears. That tells you if the link was passed on. A different browser on the same phone counts as a new device.
 - Under **Note on the guest page** you leave the guest a note, for example where the batteries are. You can change **Valid from** and **Valid until** later; the link stays the same.
 - If a room has a dehumidifier, the guest can switch it on and off there. That lasts 2 hours, then humidity takes over again.
 - With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.

@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Raumklima</title>
 <style nonce="__NONCE__">
-:root { color-scheme: light dark; --bg:#f3f2ef; --card:#fff; --ink:#23262a; --mute:#666c73; --line:#e2e0da; --warm:#c2410c; --on:#fff; --cool:#1d6fa5; --good:#1f7a55; }
-@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --card:#212429; --ink:#eceae6; --mute:#a3a8ae; --line:#34383e; --warm:#fb8c4c; --on:#1b1206; --cool:#7cc0ea; --good:#5cc79a; } }
+:root { color-scheme: light dark; --bg:#f3f2ef; --card:#fff; --ink:#23262a; --mute:#666c73; --line:#e2e0da; --warm:#c2410c; --on:#fff; --cool:#1d6fa5; --good:#1f7a55; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --card:#212429; --ink:#eceae6; --mute:#a3a8ae; --line:#34383e; --warm:#fb8c4c; --on:#1b1206; --cool:#7cc0ea; --good:#5cc79a; --bad:#f59a90; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
 main { max-width:760px; margin:0 auto; }
@@ -19,6 +19,7 @@ header { margin-bottom:18px; } header > div { min-width:0; }
 .stays { max-width:480px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
 button { font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid var(--line); border-radius:12px; min-height:48px; padding:8px 10px; cursor:pointer; }
 button:focus-visible { outline:3px solid var(--cool); outline-offset:2px; }
+.cold { width:100%; max-width:480px; margin-top:8px; }
 .stays button { border-color:var(--warm); color:var(--warm); }
 button:disabled { opacity:.45; cursor:default; }
 .task { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .task p { margin:2px 0 10px; } .task button { width:100%; max-width:480px; } .task .ok { color:var(--cool); font-weight:600; margin-bottom:0; }
@@ -36,7 +37,11 @@ button:disabled { opacity:.45; cursor:default; }
 .dry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; } .dry p { flex:1 1 170px; } .dry .dryon { color:var(--cool); font-weight:600; } .dry button { flex:none; background:var(--card); padding:6px 14px; }
 .set { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:12px; }
 .set button { width:52px; font-size:1.3rem; padding:0; background:var(--card); } .set output { text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
-.gap { color:var(--warm); font-weight:600; } .wait { display:flex; align-items:center; gap:10px; font-weight:600; } .wait::before { content:"…"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--mute); color:var(--card); flex:none; }
+.alert { border-color:color-mix(in srgb, var(--bad) 45%, var(--line)); background:color-mix(in srgb, var(--bad) 8%, var(--card)); }
+.alert h2 { display:flex; align-items:center; gap:10px; } .alert h2::before { content:"!"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--bad); color:var(--card); flex:none; }
+.alert .task { border-color:color-mix(in srgb, var(--bad) 28%, var(--line)); } .alert button { background:var(--card); }
+.room.sick { border-color:color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.gap { color:var(--bad); font-weight:600; background:color-mix(in srgb, var(--bad) 9%, var(--card)); border-radius:8px; padding:5px 9px; margin-top:6px; } .wait { display:flex; align-items:center; gap:10px; font-weight:600; } .wait::before { content:"…"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--mute); color:var(--card); flex:none; }
 .fine { display:flex; align-items:center; gap:10px; font-weight:600; } .fine::before { content:"✓"; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--good); color:var(--card); font-size:.9rem; flex:none; }
 summary { cursor:pointer; font-weight:600; min-height:28px; } details[open] > summary { margin-bottom:8px; } summary:focus-visible { outline:3px solid var(--cool); outline-offset:4px; border-radius:6px; }
 header { display:flex; justify-content:space-between; gap:12px; } #help { flex:none; align-self:flex-start; width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; background:var(--card); font-size:1.1rem; }
@@ -79,6 +84,8 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     de: { 
       early: "Dieser Link gilt noch nicht. Los geht es hier: {d}",
       memo: "Hinweis für dich",
+      footTrack: "Außerdem sieht diese Person Geräteart und Browser und wie oft du sie öffnest. Dafür merkt sich dein Browser eine zufällige Nummer.",
+      cold: "Ohne Heizen", coldOn: "Alles klar, die Heizung bleibt, wie sie ist. Deine Ankunft ist gemeldet. Wird es dir doch zu kühl, wähle eine Dauer.",
       footTold: "Wer sie dir freigegeben hat, bekommt eine Nachricht, wenn du sie öffnest.",
       plan: "Du kommst später? Vorheizen lassen",
       planWhy: "Sag, wann du ankommst. Geheizt wird rechtzeitig vorher, damit es dann schon warm ist.",
@@ -129,7 +136,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       count: "{a} von {b}",
       g_home: "Deine Seite|Hier siehst du die Räume, die für dich freigegeben sind. Eine App oder ein Konto brauchst du nicht. Die Seite aktualisiert sich von selbst.",
       g_memo: "Hinweis für dich|Hier steht, was dir die Bewohner mitgeben wollten.",
-      g_visit: "Alle Räume heizen|Bist du nur kurz da, musst du nichts tun. Sonst tippst du auf eine Dauer. Danach senkt es von selbst wieder ab. Mit „Heizen beenden“ hörst du früher auf.",
+      g_visit: "Heizen oder nicht|Tippe auf eine Dauer, dann werden alle Räume warm. Danach senkt es von selbst wieder ab. Mit „Ohne Heizen“ gibst du nur Bescheid, dass du da bist. Mit „Heizen beenden“ hörst du früher auf.",
       g_plan: "Vorheizen|Kommst du heute oder morgen später, melde dich hier an. Dann ist es schon warm, wenn du ankommst.",
       g_room: "Ein Raum|Groß steht die Temperatur, darunter der Zustand. Orange heißt, es wird geheizt, Blau heißt, ein Fenster ist offen. Ein grüner Haken bedeutet, die Temperatur passt.",
       g_set: "Nur diesen Raum stellen|Tippe auf + oder −. Das gilt 2 Stunden ab dem letzten Tippen, die anderen Räume bleiben, wie sie sind.",
@@ -139,7 +146,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       g_write: "Nachricht schreiben|Ist dir etwas aufgefallen? Schreib es hier, es kommt auf dem Handy der Bewohner an.",
       g_bye: "Wenn du gehst|Ein Tipper beendet das Heizen und zeigt dir, ob noch ein Fenster offen ist.",
       g_help: "Alles zum Nachlesen|Über das Fragezeichen findest du diese Erklärungen jederzeit wieder und kannst die Führung neu starten.",
-      quiet: "Gerade fehlen Werte: {r}. Meistens kommen sie nach ein paar Minuten von selbst wieder.", s_sensor: "Fühler meldet sich nicht, Wert vom Heizkörper", s_trv: "Thermostat meldet sich nicht", s_window_sensor: "Fensterkontakt meldet sich nicht", goal: "Soll {v}°", goalOk: "Soll {v}° ✓", fits: "Temperatur passt ✓", hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Nur kurz da? Dann brauchst du nichts zu tun. Für alle Räume wähle hier eine Dauer. Für einen einzelnen Raum tippe unten auf + oder −, das gilt 2 Stunden. Danach senkt es von selbst wieder ab.", hereSome: "Die gestellten Räume werden warm bis {d}", whole: "Soll es in allen Räumen warm werden?", pick: "Temperatur wählen", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", warmer: "{r}: wärmer", cooler: "{r}: kühler",
+      quiet: "Gerade fehlen Werte: {r}. Meistens kommen sie nach ein paar Minuten von selbst wieder.", s_sensor: "Fühler meldet sich nicht, Wert vom Heizkörper", s_trv: "Thermostat meldet sich nicht", s_window_sensor: "Fensterkontakt meldet sich nicht", goal: "Soll {v}°", goalOk: "Soll {v}° ✓", fits: "Temperatur passt ✓", hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Für alle Räume wähle hier eine Dauer. Mit „Ohne Heizen“ gibst du nur Bescheid, dass du da bist. Für einen einzelnen Raum tippe unten auf + oder −, das gilt 2 Stunden. Danach senkt es von selbst wieder ab.", hereSome: "Die gestellten Räume werden warm bis {d}", whole: "Soll es in allen Räumen warm werden?", pick: "Temperatur wählen", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", warmer: "{r}: wärmer", cooler: "{r}: kühler",
       lowered: "abgesenkt", fine: "Die Technik läuft, es ist nichts zu tun.", outside: "Draußen {v}°", next: "Nächste Heizzeit: {d}, {v}°", nextOff: "Zeitplan: {d}, {v}° (pausiert)",
       heating: "heizt", ok: "warm genug", window: "Fenster offen, heizt nicht", season: "Heizpause, draußen ist es mild", off: "Heizung im Raum ist aus", auto: "läuft nach eigenem Programm", monitor: "nur Messwert", open: "Fenster offen", hum: "{v} % Feuchte", dryOn: "Entfeuchter läuft seit {d}", dryJust: "Entfeuchter läuft", dryGo: "Entfeuchter wird eingeschaltet", dryStop: "Entfeuchter wird ausgeschaltet", on_: "Einschalten", off_: "Ausschalten", dryOnDo: "{r}: Entfeuchter einschalten", dryOffDo: "{r}: Entfeuchter ausschalten", dryWindow: "Einschalten geht erst, wenn das Fenster zu ist.", dryFree: "Wieder schaltbar ab {d}, das schont das Gerät.", dryWait: "Der Entfeuchter braucht eine kurze Pause. Bitte gleich noch einmal.", dryIdle: "Entfeuchter ist an, arbeitet aber gerade nicht", dryOff: "Entfeuchter ist aus", dryLast: "Entfeuchter lief zuletzt bis {d}, {n} lang", mins: "{n} Min.", hrs: "{v} Std.",
       gone: "Dieser Link gilt nicht mehr. Bitte frag nach einem neuen.", net: "Keine Verbindung. Ich versuche es gleich noch einmal.", slow: "Das waren viele Änderungen. Bitte warte ein paar Minuten.", fail: "Das hat nicht geklappt.",
@@ -149,6 +156,8 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     en: { 
       early: "This link is not valid yet. It starts on: {d}",
       memo: "A note for you",
+      footTrack: "They can also see the type of device and browser, and how often you open it. Your browser stores a random number for this.",
+      cold: "No heating", coldOn: "All right, the heating stays as it is. Your arrival has been passed on. If it gets too cold, choose a duration.",
       footTold: "Whoever shared it gets a message when you open it.",
       plan: "Arriving later? Have it preheated",
       planWhy: "Say when you will arrive. Heating starts in time so that it is already warm.",
@@ -199,7 +208,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       count: "{a} of {b}",
       g_home: "Your page|These are the rooms shared with you. You need no app and no account. The page updates by itself.",
       g_memo: "A note for you|This is what the residents wanted you to know.",
-      g_visit: "Heat all rooms|If you are only popping in, there is nothing to do. Otherwise tap a duration. Afterwards it turns down again by itself. “Stop heating” ends it earlier.",
+      g_visit: "Heating or not|Tap a duration to warm all rooms. Afterwards it turns down again by itself. “No heating” only lets them know you are here. “Stop heating” ends it earlier.",
       g_plan: "Preheating|Arriving later today or tomorrow? Announce it here and it will be warm when you get there.",
       g_room: "A room|The large number is the temperature, below it the state. Orange means heating, blue means a window is open. A green tick means the temperature is fine.",
       g_set: "Set just this room|Tap + or −. It lasts 2 hours from the last tap; the other rooms stay as they are.",
@@ -209,7 +218,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       g_write: "Write a message|Noticed something? Write it here and it arrives on the residents' phones.",
       g_bye: "When you leave|One tap stops the heating and shows whether a window is still open.",
       g_help: "Read it again|The question mark brings back these explanations at any time and lets you restart the tour.",
-      quiet: "Values are missing right now: {r}. They usually come back on their own after a few minutes.", s_sensor: "Sensor not responding, reading from the radiator", s_trv: "Thermostat not responding", s_window_sensor: "Window contact not responding", goal: "Target {v}°", goalOk: "Target {v}° ✓", fits: "Temperature is fine ✓", hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "Just popping in? Then there is nothing to do. For all rooms, choose a duration here. For a single room, tap + or − below; that lasts 2 hours. Afterwards it turns down again by itself.", hereSome: "The rooms you set stay warm until {d}", whole: "Warm up all rooms?", pick: "Choose temperature", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", warmer: "{r}: warmer", cooler: "{r}: cooler",
+      quiet: "Values are missing right now: {r}. They usually come back on their own after a few minutes.", s_sensor: "Sensor not responding, reading from the radiator", s_trv: "Thermostat not responding", s_window_sensor: "Window contact not responding", goal: "Target {v}°", goalOk: "Target {v}° ✓", fits: "Temperature is fine ✓", hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "For all rooms, choose a duration here. “No heating” only lets them know you are here. For a single room, tap + or − below; that lasts 2 hours. Afterwards it turns down again by itself.", hereSome: "The rooms you set stay warm until {d}", whole: "Warm up all rooms?", pick: "Choose temperature", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", warmer: "{r}: warmer", cooler: "{r}: cooler",
       lowered: "turned down", fine: "All devices are working, nothing to do.", outside: "Outside {v}°", next: "Next heating time: {d}, {v}°", nextOff: "Schedule: {d}, {v}° (paused)",
       heating: "heating", ok: "warm enough", window: "window open, not heating", season: "heating paused, it is mild outside", off: "heating is off in this room", auto: "runs its own programme", monitor: "reading only", open: "window open", hum: "{v} % humidity", dryOn: "Dehumidifier running since {d}", dryJust: "Dehumidifier is running", dryGo: "Dehumidifier is switching on", dryStop: "Dehumidifier is switching off", on_: "Switch on", off_: "Switch off", dryOnDo: "{r}: switch dehumidifier on", dryOffDo: "{r}: switch dehumidifier off", dryWindow: "It can be switched on once the window is closed.", dryFree: "Can be switched again from {d}, to protect the device.", dryWait: "The dehumidifier needs a short break. Please try again in a moment.", dryIdle: "Dehumidifier is on but not working right now", dryOff: "Dehumidifier is off", dryLast: "Dehumidifier last ran until {d}, for {n}", mins: "{n} min", hrs: "{v} h",
       gone: "This link is no longer valid. Please ask for a new one.", net: "No connection. Trying again shortly.", slow: "That was a lot of changes. Please wait a few minutes.", fail: "That did not work.",
@@ -219,6 +228,8 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     fr: { 
       early: "Ce lien n’est pas encore valable. Il commence le : {d}",
       memo: "Une note pour vous",
+      footTrack: "Cette personne voit aussi le type d’appareil, le navigateur et le nombre d’ouvertures. Pour cela, votre navigateur garde un numéro aléatoire.",
+      cold: "Sans chauffer", coldOn: "Très bien, le chauffage reste tel quel. Votre arrivée est signalée. S’il fait trop froid, choisissez une durée.",
       footTold: "La personne qui l’a partagée reçoit un message quand vous l’ouvrez.",
       plan: "Vous arrivez plus tard ? Faire préchauffer",
       planWhy: "Indiquez votre heure d’arrivée. Le chauffage démarre à temps pour qu’il fasse déjà chaud.",
@@ -269,7 +280,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       count: "{a} sur {b}",
       g_home: "Votre page|Voici les pièces partagées avec vous. Ni application ni compte ne sont nécessaires. La page se met à jour toute seule.",
       g_memo: "Une note pour vous|Ce que les habitants voulaient vous dire.",
-      g_visit: "Chauffer toutes les pièces|Si vous ne faites que passer, rien à faire. Sinon, touchez une durée. Ensuite, le chauffage baisse tout seul. « Arrêter le chauffage » y met fin plus tôt.",
+      g_visit: "Chauffer ou non|Touchez une durée pour chauffer toutes les pièces. Ensuite, le chauffage baisse tout seul. « Sans chauffer » signale seulement que vous êtes là. « Arrêter le chauffage » y met fin plus tôt.",
       g_plan: "Préchauffage|Vous arrivez plus tard aujourd’hui ou demain ? Annoncez-le ici et il fera chaud à votre arrivée.",
       g_room: "Une pièce|Le grand chiffre est la température, en dessous l’état. Orange : ça chauffe. Bleu : une fenêtre est ouverte. Une coche verte indique que la température est correcte.",
       g_set: "Régler cette pièce seulement|Touchez + ou −. Cela dure 2 heures après le dernier appui ; les autres pièces ne changent pas.",
@@ -279,7 +290,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       g_write: "Écrire un message|Vous avez remarqué quelque chose ? Écrivez-le ici, cela arrive sur le téléphone des habitants.",
       g_bye: "En partant|Un appui arrête le chauffage et indique si une fenêtre est encore ouverte.",
       g_help: "À relire|Le point d’interrogation affiche ces explications à tout moment et permet de relancer la visite.",
-      quiet: "Valeurs manquantes en ce moment : {r}. Elles reviennent en général toutes seules après quelques minutes.", s_sensor: "Capteur muet, valeur du radiateur", s_trv: "Le thermostat ne répond pas", s_window_sensor: "Le contact de fenêtre ne répond pas", goal: "Consigne {v}°", goalOk: "Consigne {v}° ✓", fits: "Température correcte ✓", hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Vous passez seulement ? Alors rien à faire. Pour toutes les pièces, choisissez ici une durée. Pour une seule pièce, touchez + ou − plus bas ; cela dure 2 heures. Ensuite, le chauffage baisse de nouveau tout seul.", hereSome: "Les pièces réglées restent chaudes jusqu’au {d}", whole: "Chauffer toutes les pièces ?", pick: "Choisir la température", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
+      quiet: "Valeurs manquantes en ce moment : {r}. Elles reviennent en général toutes seules après quelques minutes.", s_sensor: "Capteur muet, valeur du radiateur", s_trv: "Le thermostat ne répond pas", s_window_sensor: "Le contact de fenêtre ne répond pas", goal: "Consigne {v}°", goalOk: "Consigne {v}° ✓", fits: "Température correcte ✓", hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Pour toutes les pièces, choisissez ici une durée. « Sans chauffer » signale seulement que vous êtes là. Pour une seule pièce, touchez + ou − plus bas ; cela dure 2 heures. Ensuite, le chauffage baisse de nouveau tout seul.", hereSome: "Les pièces réglées restent chaudes jusqu’au {d}", whole: "Chauffer toutes les pièces ?", pick: "Choisir la température", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
       lowered: "réduit", fine: "Tous les appareils fonctionnent, rien à faire.", outside: "Dehors {v}°", next: "Prochain chauffage : {d}, {v}°", nextOff: "Planning : {d}, {v}° (en pause)",
       heating: "chauffe", ok: "assez chaud", window: "fenêtre ouverte, ne chauffe pas", season: "pause de chauffage, il fait doux dehors", off: "le chauffage de la pièce est éteint", auto: "suit son propre programme", monitor: "mesure seule", open: "fenêtre ouverte", hum: "{v} % d'humidité", dryOn: "Déshumidificateur en marche depuis {d}", dryJust: "Déshumidificateur en marche", dryGo: "Déshumidificateur en cours d’allumage", dryStop: "Déshumidificateur en cours d’arrêt", on_: "Allumer", off_: "Éteindre", dryOnDo: "{r} : allumer le déshumidificateur", dryOffDo: "{r} : éteindre le déshumidificateur", dryWindow: "L’allumage sera possible une fois la fenêtre fermée.", dryFree: "Commande possible à partir de {d}, pour ménager l’appareil.", dryWait: "Le déshumidificateur a besoin d’une courte pause. Réessayez dans un instant.", dryIdle: "Déshumidificateur allumé, mais il ne travaille pas en ce moment", dryOff: "Déshumidificateur éteint", dryLast: "Déshumidificateur : dernier cycle jusqu’à {d}, pendant {n}", mins: "{n} min", hrs: "{v} h",
       gone: "Ce lien n'est plus valable. Demandez-en un nouveau.", net: "Pas de connexion. Nouvel essai dans un instant.", slow: "Beaucoup de changements. Attendez quelques minutes.", fail: "Cela n'a pas fonctionné.",
@@ -309,10 +320,25 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     $("note").textContent = text;
     endTour();
   };
+  // Kennung für dieses Gerät: nur wenn es der Bewohner eingeschaltet hat, sonst wird sie gelöscht
+  const DEVICE = "raumklima-guest-device";
+  function device() {
+    try { const id = localStorage.getItem(DEVICE); return id ? { "X-Raumklima-Device": id + (navigator.maxTouchPoints > 1 ? "t" : "") } : {}; } catch (e) { return {}; }
+  }
+  /** Liefert true, wenn gerade eine neue Kennung entstanden ist. */
+  function track(on) {
+    try {
+      const known = !!localStorage.getItem(DEVICE);
+      if (!on) { if (known) localStorage.removeItem(DEVICE); return false; }
+      if (known) return false;
+      localStorage.setItem(DEVICE, [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""));
+      return !!localStorage.getItem(DEVICE);
+    } catch (e) { return false; }
+  }
   async function call(body, path) {
     const r = await fetch(`${base}/${path || (body ? "action" : "data")}`, {
       method: body ? "POST" : "GET", cache: "no-store", credentials: "omit",
-      headers: { "X-Raumklima-Guest": key(), ...(body ? { "Content-Type": "application/json" } : {}) },
+      headers: { "X-Raumklima-Guest": key(), ...(body || path ? {} : device()), ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     if (r.status === 404) { dead = true; blank(t("gone")); return null; }
@@ -323,6 +349,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
     const next = await r.json();
     if (path) return next;
+    if (track(next.track)) setTimeout(load, 0);
     // Noch nicht gesendete Eingaben nicht durch die Antwort überschreiben
     for (const id of pending.keys()) {
       const mine = state && state.rooms.find((x) => x.id === id), theirs = next.rooms.find((x) => x.id === id);
@@ -530,7 +557,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     $("home").textContent = s.home;
     $("out").textContent = s.outdoor == null ? "" : t("outside", { v: num(s.outdoor) });
     $("hello").textContent = `${t("hello", { n: s.name })}. ${t("valid", { d: when(new Date(new Date(s.until) - 1000), false) })}`;
-    $("foot").textContent = [t("foot"), s.logged ? t("footLog") : s.told ? t("footTold") : t("footNoLog"), s.control && !s.logged ? t("footHeat") : "", s.tasks.length ? t("footTasks") : ""].filter(Boolean).join(" ");
+    $("foot").textContent = [t("foot"), s.logged ? t("footLog") : s.told ? t("footTold") : t("footNoLog"), s.track ? t("footTrack") : "", s.control && !s.logged ? t("footHeat") : "", s.tasks.length ? t("footTasks") : ""].filter(Boolean).join(" ");
     $("help").hidden = false;
     $("help").setAttribute("aria-label", t("help"));
     $("memo").hidden = !s.note;
@@ -545,6 +572,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     $("histbar").replaceChildren(hb);
     const k = $("tasks");
     k.hidden = !s.tasks_on;
+    k.classList.toggle("alert", s.tasks.some((x) => !x.done)); // rot nur, solange der Gast noch etwas tun kann
     // „Läuft“ nur, wenn wirklich jedes Gerät einen Wert liefert
     const quiet = s.rooms.filter((r) => r.silent.length).map((r) => r.name);
     if (!s.tasks.length && quiet.length) k.replaceChildren(el("p", t("quiet", { r: quiet.join(", ") }), "wait"));
@@ -562,11 +590,12 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     const leave = () => btn(t("leave"), stopHeating, "leave");
     if (s.visit_until && s.visit_whole) v.replaceChildren(el("h2", t("here", { d: when(s.visit_until, true) })), leave());
     else if (s.visit_until) v.replaceChildren(el("h2", t("hereSome", { d: when(s.visit_until, true) })), el("p", t("whole"), "mute"), row, leave());
-    else v.replaceChildren(el("h2", t("arrive")), el("p", t("why"), "mute"), row);
+    else if (s.here) v.replaceChildren(el("h2", t("arrive")), el("p", t("coldOn"), "ok"), row);
+    else v.replaceChildren(el("h2", t("arrive")), el("p", t("why"), "mute"), row, btn(t("cold"), () => act({ action: "here" }), "cold"));
     const list = $("rooms");
     list.hidden = !s.rooms.length;
     list.replaceChildren(...s.rooms.map((r) => {
-      const box = el("div", null, `room ${r.status || ""}`), top = el("div", null, "top");
+      const box = el("div", null, `room ${r.status || ""} ${r.silent.length ? "sick" : ""}`), top = el("div", null, "top");
       const right = el("div", null, "right"), known = r.temperature != null;
       right.append(el("span", `${num(r.temperature)}°`, "now"));
       // Bei eigener Eingabe sofort gegen den neuen Wert prüfen, sonst gilt die Auskunft des Servers
