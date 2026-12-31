@@ -655,6 +655,54 @@ async def test_stoerungen_nur_mit_erlaubnis(hass, home, hass_client_no_auth):
     assert "climate." not in json.dumps(tasks)
 
 
+async def test_nur_ausgewaehlte_raeume(hass, home, hass_client_no_auth, hass_ws_client):
+    """Ein Zugang für einen anderen Raum sieht und stellt das Bad nicht – auch nicht über einen Besuch mit Dauer."""
+    hub, ctrl, _other, foreign = home
+    eid = ctrl.entry.entry_id
+    client = await hass_client_no_auth()
+    ws = await hass_ws_client(hass)
+    day = (dt_util.now() + timedelta(days=7)).date().isoformat()
+
+    async def send(kind, **msg):
+        await ws.send_json_auto_id({"type": f"raumklima/guest/{kind}", "home": hub.entry.entry_id, **msg})
+        return await ws.receive_json()
+
+    listing = (await send("list"))["result"]
+    assert [r["id"] for r in listing["rooms"]] == list(hub.rooms)
+    for bad in ([], ["gibtsnicht"], [foreign.entry_id]):  # leer, unbekannt, aus einer anderen Wohnung
+        assert not (await send("create", name="A", mode="control", until=day, rooms=bad))["success"]
+    made = (await send("create", name="A", mode="control", until=day, rooms=[eid]))["result"]
+    gid, token = made["id"], guest._grants(hass)[made["id"]]["key"]
+
+    async def act(**body):
+        guest._RATE.clear()
+        resp = await client.post(ACTION, headers=_head(token), json=body)
+        return resp.status, await resp.json()
+
+    status, data = await act(action="arrive", **{"for": "hours"})
+    assert status == 200 and [r["id"] for r in data["rooms"]] == [eid] and data["visit_whole"]
+    assert ctrl.plan()[2] == "guest"
+    assert not hub.guests_here  # die übrige Wohnung bleibt abgesenkt
+    # Freigabe entzogen (als wäre nur noch ein anderer Raum erlaubt): wirkt sofort
+    assert await guest.async_update(hass, hub.entry.entry_id, gid, rooms=["anderer"])
+    assert ctrl.plan()[2] != "guest"
+    _broken(hub, ctrl)
+    await guest.async_update(hass, hub.entry.entry_id, gid, tasks=True)
+    data = await (await client.get(DATA, headers=_head(token))).json()
+    assert data["rooms"] == [] and data["tasks"] == []
+    assert (await act(action="temperature", room=eid, value=20))[0] == 400
+    ctrl.config["dehumidifier_entity"] = "switch.trockner"
+    hass.states.async_set("switch.trockner", "off")
+    assert (await act(action="dryer", room=eid, on=True))[0] == 400
+    with patch.object(type(hub), "notify") as push:
+        await act(action="done", task=guest_tasks.open_tasks(hub)[0]["id"])
+        push.assert_not_called()
+    # andere Änderungen lassen die Auswahl in Ruhe, null heißt wieder „alle“
+    assert guest._grants(hass)[gid]["rooms"] == ["anderer"]
+    assert (await send("update", guest=gid, rooms=None))["success"]
+    assert ctrl.plan()[2] == "guest" and hub.guests_here
+
+
 async def test_stummer_fuehler_sofort_sichtbar(hass, home, freezer):
     """Nicht erst nach einer Stunde – und die Seite behauptet nie, es laufe alles, solange Werte fehlen."""
     hub, ctrl, *_ = home

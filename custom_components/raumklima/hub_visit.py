@@ -64,12 +64,17 @@ class VisitMixin:
 
     @property
     def whole_visit(self) -> bool:
-        return any(gid not in self.visit_rooms for gid in self.active_visits())
+        from . import guest
+
+        return any(gid not in self.visit_rooms and not guest.limited(self.hass, gid) for gid in self.active_visits())
 
     def visit_covers(self, entry_id: str, gid: str | None = None) -> bool:
         """Heizt gerade ein Besuch (dieses Zugangs) diesen Raum?"""
+        from . import guest
+
         return self.visit_applies(entry_id) and any(
             (gid is None or g == gid) and (g not in self.visit_rooms or entry_id in self.visit_rooms[g])
+            and guest.visit_allows(self.hass, g, entry_id)
             for g in self.active_visits()
         )
 
@@ -143,6 +148,11 @@ class VisitMixin:
         self.visit_targets[entry_id] = value
         self.visit_changed[entry_id] = dt_util.utcnow()
         self._visits_changed()
+
+    def visits_recheck(self) -> None:
+        """Freigegebene Räume geändert: laufende Besuche sofort neu bewerten."""
+        if self.visits:
+            self._visits_changed()
 
     def _visits_changed(self) -> None:
         self._evaluate_presence()

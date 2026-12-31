@@ -2,6 +2,9 @@
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
+### Neu
+- **Räume für den Gast auswählen:** Beim Anlegen und auch später legst du fest, welche Räume der Gast sieht und stellt. Der Link bleibt dabei gleich.
+
 ### Behoben
 - **Gastseite meldete „Die Technik läuft“, obwohl ein Fühler fehlte:** Ein stummer Fühler galt erst nach einer Stunde als Störung, und jeder Neustart begann die Stunde von vorn. Jetzt steht sofort im Raum, dass er sich nicht meldet, und nach 15 Minuten bittet die Seite den Gast nachzusehen. Dasselbe gilt für Thermostate und Fensterkontakte.
 

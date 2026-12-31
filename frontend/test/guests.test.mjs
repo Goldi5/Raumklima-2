@@ -34,6 +34,17 @@ test("Warnung vor dem Anlegen, danach erst der Link", () => {
   assert.ok(!html.includes("<i>X") && html.includes("28. Feb. 2027"));
   assert.ok(!card()._groupGuests().includes("data-guestok"));
 });
+test("Räume wählbar, beim Anlegen und später", () => {
+  const rooms = [{ id: "r1", name: "Bad" }, { id: "r2", name: "<b>Küche</b>" }];
+  const g = { id: "1", name: "A", mode: "view", rooms: ["r1"], until: "2027-01-05T23:00:00+00:00" };
+  const html = card({ _guestRooms: rooms, _guests: [g], _guestOpen: "1", _guestPick: ["r2"] })._groupGuests();
+  assert.ok(html.includes("1 von 2 Räumen") && !html.includes("<b>Küche"));
+  assert.match(html, /chip2 off" data-guestrooms="1" data-groom="r2"/);
+  assert.match(html, /chip2 off" data-guestroomnew data-groom="r1"/);
+  assert.ok(!card({ _guestRooms: rooms.slice(0, 1) })._groupGuests().includes("data-groom")); // ein Raum: nichts zu wählen
+  const ask = card({ _guestRooms: rooms, _guestAsk: { name: "X", mode: "view", until: "2027-02-28", rooms: ["r1"] } })._groupGuests();
+  assert.ok(ask.includes("Nur: Bad."));
+});
 test("Alle sperren ab zwei offenen Links", () => {
   const g = { name: "A", mode: "view", until: "2027-01-05T23:00:00+00:00" };
   const all = (...guests) => card({ _guests: guests })._groupGuests().includes('data-guestblock="all"');

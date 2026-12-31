@@ -45,7 +45,7 @@ export const GuestSectionMethods = {
   _groupGuests() {
     if (!this._admin) return "";
     const home = this._homeId();
-    if (this._guestsFor !== home) { this._guestsFor = home; this._guests = null; this._loadGuests(); }
+    if (this._guestsFor !== home) { this._guestsFor = home; this._guests = null; this._guestPick = null; this._guestAsk = null; this._loadGuests(); }
     if (this._rowFilter) return ""; // „Nur geänderte“: Gäste sind keine Einstellung
     const list = this._guests || [];
     const max = this._guestMaxDays || 92;
@@ -62,11 +62,19 @@ export const GuestSectionMethods = {
     const done = (g) => (g.done || []).map((d) => `<br><ha-icon class="gdone" icon="${d.fixed ? "mdi:check-circle-outline" : "mdi:progress-clock"}"></ha-icon>${esc(d.room)}, ${t(kinds[d.type] || "Störung")}${d.device ? ` (${esc(d.device)})` : ""}: ${t("vom Gast erledigt, {d}", { d: rkGuestDate(d.at, true) })} · ${d.fixed ? t("geht wieder") : t("Störung besteht noch")}`).join("");
     // Ein Gast = eine Zeile; erst Antippen zeigt die Schalter. Sonst wird die Liste bei drei Gästen unübersichtlich.
     const line = (label, html) => `<div class="gline"><span>${label}</span><div>${html}</div></div>`;
+    // Räume: alle an = „alle“ (auch später angelegte), sonst genau die gewählten
+    const choices = this._guestRooms || [];
+    const picker = (chosen, attr) => choices.length < 2 ? "" : line(t("Räume"), `<div class="chips">${choices.map((r) => {
+      const on = !chosen || chosen.includes(r.id);
+      return `<button class="chip2 ${on ? "" : "off"}" ${attr} data-groom="${esc(r.id)}" aria-pressed="${on}" style="--c:var(--rk-air)"><i></i>${esc(r.name)}</button>`;
+    }).join("")}</div>`);
+    const roomNames = (chosen) => !chosen ? "" : choices.filter((r) => chosen.includes(r.id)).map((r) => esc(r.name)).join(", ");
     const cards = list.map((g) => {
       const id = esc(g.id), open = this._guestOpen === g.id;
       const state = g.blocked ? `<em class="gbad">${t("gesperrt")}</em>` : g.visit_until ? `<em class="gwarm">${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</em>` : "";
-      const facts = [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }), g.log && (g.seen || []).length ? t("zuletzt da {d}", { d: rkGuestStamp(g.seen[0].at) }) : ""].filter(Boolean).join(" · ");
+      const facts = [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), g.rooms ? t("{n} von {m} Räumen", { n: choices.filter((r) => g.rooms.includes(r.id)).length, m: choices.length }) : "", t("gültig bis {d}", { d: rkGuestDate(g.until) }), g.log && (g.seen || []).length ? t("zuletzt da {d}", { d: rkGuestStamp(g.seen[0].at) }) : ""].filter(Boolean).join(" · ");
       const body = !open ? "" : `<div class="gbody">
+        ${picker(g.rooms, `data-guestrooms="${id}"`)}
         <div class="gopts">${line(t("Darf"), segs(g.mode, (v) => `data-guestset="${id}" data-gmode="${v}"`))}
         ${line(t("Sieht"), show(g.show || "medium", (v) => `data-guestshow="${id}" data-show="${v}"`))}
         ${line(t("Dazu"), `<div class="chips">${tech(g.tasks, `data-guesttasks="${id}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${id}" data-on="${g.log ? 1 : ""}"`)}</div>`)}</div>
@@ -83,7 +91,7 @@ export const GuestSectionMethods = {
     const ask = this._guestAsk;
     // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
     const warn = !ask ? "" : `<div class="gwarn" role="alert"><b><ha-icon icon="mdi:alert-outline"></ha-icon>${t("Du gibst jetzt Zugriff auf deine Heizung")}</b>
-      <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}${ask.show === "all" ? ` ${t("Bei „Alles“ sieht man es sofort.")}` : ""}</p>
+      <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${ask.rooms ? `<b>${t("Nur: {r}.", { r: roomNames(ask.rooms) })}</b> ` : ""}${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}${ask.show === "all" ? ` ${t("Bei „Alles“ sieht man es sofort.")}` : ""}</p>
       <p>${t("Du kannst den Zugang hier jederzeit sperren oder löschen. Das wirkt sofort.")}</p>
       <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
     const adr = this._guestAddress || {};
@@ -97,6 +105,7 @@ export const GuestSectionMethods = {
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
+      ${picker(this._guestPick, "data-guestroomnew")}
       <div class="gopts">${line(t("Darf"), segs(mode, (v) => `data-guestmode="${v}"`))}
       ${line(t("Sieht"), show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`))}
       ${line(t("Dazu"), `<div class="chips">${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}</div>`)}</div>
@@ -121,6 +130,7 @@ export const GuestSectionMethods = {
       this._guests = (r && r.guests) || [];
       this._guestMaxDays = r && r.max_days;
       this._guestAddress = r && r.address;
+      this._guestRooms = (r && r.rooms) || [];
     } catch (e) { this._guests = []; }
     this._sig = null;
     this._render();
@@ -158,6 +168,25 @@ export const BindGuestMethods = {
     on("click", "[data-guestshownew]", (el) => () => { this._guestShow = el.dataset.guestshownew; this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guestshow]", (el) => () => { if (!el.classList.contains("on")) update(el.dataset.guestshow, { show: el.dataset.show }); });
     const update = async (guest, changes) => { if (await ask({ type: "raumklima/guest/update", guest, ...changes })) this._flash(t("Gespeichert")); this._loadGuests(); };
+    // Einen Raum an- oder abwählen; alle an wird wieder zu „alle“, der letzte bleibt
+    const toggled = (chosen, id) => {
+      const all = (this._guestRooms || []).map((r) => r.id), now = (chosen || all).filter((x) => all.includes(x));
+      const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+      if (!next.length) { this._flash(t("Mindestens ein Raum muss gewählt sein")); return undefined; }
+      return next.length === all.length ? null : next;
+    };
+    on("click", "[data-guestroomnew]", (el) => () => {
+      const next = toggled(this._guestPick, el.dataset.groom);
+      if (next === undefined) return;
+      this._guestPick = next; this._guestAsk = null; this._sig = null; this._render();
+    });
+    on("click", "[data-guestrooms]", (el) => () => {
+      const g = (this._guests || []).find((x) => x.id === el.dataset.guestrooms), next = g && toggled(g.rooms, el.dataset.groom);
+      if (!g || next === undefined) return;
+      g.rooms = next; // sofort zeigen, damit schnelles Tippen auf dem neuen Stand aufbaut
+      this._sig = null; this._render();
+      update(g.id, { rooms: next });
+    });
     on("click", "[data-guestlognew]", () => () => { this._guestLog = !this._guestLog; this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guestlog]", (el) => () => {
       if (el.dataset.on && !this._armed(el, t("Der Verlauf wird gelöscht – nochmal tippen"))) return;
@@ -173,7 +202,7 @@ export const BindGuestMethods = {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, rooms: this._guestPick || null, until: until.value };
       this._sig = null;
       this._render();
     });
@@ -190,6 +219,7 @@ export const BindGuestMethods = {
       const r = await ask({ type: "raumklima/guest/create", ...want });
       this._guestAsk = null;
       if (r) {
+        this._guestPick = null;
         for (const id of ["guestName", "guestTitle", "guestUntil"]) { const f = this.shadowRoot.getElementById(id); if (f) f.value = ""; }
         this._showGuestLink(want.name, r, `${want.until}T12:00:00`);
       }

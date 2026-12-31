@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time as dtime, timedelta
+from typing import Any
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
@@ -13,6 +14,13 @@ from . import guest
 from .const import DOMAIN
 from .msg import tr
 from .ws_common import _hub_or_error
+
+# Mindestens ein Raum; None = alle. Eine leere Liste wäre mehrdeutig.
+ROOMS = vol.Any(None, vol.All([str], vol.Length(min=1, max=100)))
+
+
+def _rooms_known(hub: Any, rooms: list[str] | None) -> bool:
+    return rooms is None or all(eid in hub.rooms for eid in rooms)
 
 
 def _end_of(day: str) -> datetime | None:
@@ -34,7 +42,7 @@ async def ws_guest_list(hass: HomeAssistant, connection: websocket_api.ActiveCon
     await guest.async_prune(hass)
     connection.send_result(
         msg["id"],
-        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass)},
+        {"guests": guest.list_grants(hass, hub.entry.entry_id), "max_days": guest.MAX_DAYS, "address": guest.address(hass), "rooms": guest.room_choices(hub)},
     )
 
 
@@ -67,6 +75,7 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
         vol.Optional("tasks", default=False): bool,
         vol.Optional("show", default=guest.SHOW_MEDIUM): vol.In(guest.SHOWS),
         vol.Optional("log", default=False): bool,
+        vol.Optional("rooms", default=None): ROOMS,
         vol.Required("until"): str,
     }
 )
@@ -76,12 +85,15 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
+    if not _rooms_known(hub, msg["rooms"]):
+        connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+        return
     await guest.async_prune(hass)
     until = _end_of(msg["until"])
     try:
         if until is None:
             raise ValueError("until")
-        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"])
+        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"], msg["rooms"])
     except ValueError as err:
         text = (
             tr("Höchstens {n} Gastzugänge je Wohnung", n=guest.MAX_GRANTS)
@@ -103,6 +115,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Optional("show"): vol.In(guest.SHOWS),
         vol.Optional("log"): bool,
         vol.Optional("blocked"): bool,
+        vol.Optional("rooms"): ROOMS,
     }
 )
 @websocket_api.require_admin
@@ -112,7 +125,10 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked") if k in msg}
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log", "blocked", "rooms") if k in msg}
+    if not _rooms_known(hub, msg.get("rooms")):
+        connection.send_error(msg["id"], "invalid", tr("Raum nicht gefunden"))
+        return
     home = hub.entry.entry_id
     ids = [g["id"] for g in guest.list_grants(hass, home)] if msg["guest"] == "all" else [msg["guest"]]
     if not all([await guest.async_update(hass, home, gid, **changes) for gid in ids]):

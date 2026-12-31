@@ -52,11 +52,13 @@ def silent_rooms(hub: Any) -> dict[str, list[str]]:
     return {eid: list(kinds) for eid, room in hub.rooms.items() if (kinds := _silent(room))}
 
 
-def open_tasks(hub: Any) -> list[dict[str, Any]]:
-    """Aktuelle Störungen der Wohnung, jede nur einmal."""
+def open_tasks(hub: Any, only: list[str] | None = None) -> list[dict[str, Any]]:
+    """Aktuelle Störungen der Wohnung oder der freigegebenen Räume, jede nur einmal."""
     found: dict[str, dict[str, Any]] = {}
 
     def add(entry_id: str, kind: str, device: str = "") -> None:
+        if only is not None and entry_id not in only:
+            return
         tid = hashlib.sha256(f"{entry_id}|{kind}|{device}".encode()).hexdigest()[:12]
         found[tid] = {"id": tid, "room": names.get(entry_id) or rooms[entry_id].name, "type": kind, "device": device}
 

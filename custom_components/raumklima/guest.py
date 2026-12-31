@@ -57,6 +57,7 @@ TOKEN_BYTES = 16  # 128 Bit = 22 Zeichen: nicht zu erraten und noch gut lesbar
 TOKEN_LENGTH = 22
 MAX_DAYS = 92
 MAX_GRANTS = 20
+_KEEP = object()  # „nicht angegeben“: None heißt bei den Räumen „alle“
 FITS_WITHIN = 0.5  # so weit unter dem Soll gilt die Temperatur noch als in Ordnung
 MODE_VIEW = "view"
 MODE_CONTROL = "control"
@@ -143,9 +144,29 @@ async def async_prune(hass: HomeAssistant) -> None:
         await async_delete(hass, home, gid)  # prüft selbst, ob es ihn noch gibt
 
 
+def allows(grant: dict[str, Any], entry_id: str) -> bool:
+    """Darf dieser Zugang den Raum sehen und stellen?"""
+    return grant.get("rooms") is None or entry_id in grant["rooms"]
+
+
+def visit_allows(hass: HomeAssistant, gid: str, entry_id: str) -> bool:
+    grant = _grants(hass).get(gid)
+    return grant is not None and allows(grant, entry_id)
+
+
+def limited(hass: HomeAssistant, gid: str) -> bool:
+    """Gilt der Zugang nur für einzelne Räume?"""
+    return (_grants(hass).get(gid) or {}).get("rooms") is not None
+
+
+def room_choices(hub: Any) -> list[dict[str, str]]:
+    names = hub.insights.short_names()
+    return sorted(({"id": eid, "name": names.get(eid) or r.name} for eid, r in hub.rooms.items()), key=lambda x: x["name"].casefold())
+
+
 async def async_create(
     hass: HomeAssistant, home: str, name: str, mode: str, until: datetime, title: str = "", tasks: bool = False,
-    show: str = SHOW_MEDIUM, log: bool = False,
+    show: str = SHOW_MEDIUM, log: bool = False, rooms: list[str] | None = None,
 ) -> tuple[str, str]:
     """Zugang anlegen. Liefert (Kennung, Schlüssel)."""
     if mode not in MODES or show not in SHOWS:
@@ -163,6 +184,7 @@ async def async_create(
         "mode": mode,
         "show": show,
         "log": log,  # festhalten, wann der Gast die Seite öffnet und heizt
+        "rooms": rooms,  # nur diese Räume, None = alle (auch später angelegte)
         "tasks": tasks,  # Störungen zeigen, bei denen der Gast helfen kann
         "until": iso(until),
         "hash": _hash(token),
@@ -196,6 +218,7 @@ def key_of(hass: HomeAssistant, home: str, gid: str) -> str | None:
 async def async_update(
     hass: HomeAssistant, home: str, gid: str, mode: str | None = None, tasks: bool | None = None,
     show: str | None = None, log: bool | None = None, blocked: bool | None = None,
+    rooms: list[str] | None | object = _KEEP,
 ) -> bool:
     """Rechte eines schon verschickten Links ändern – der Link selbst bleibt gleich."""
     grant = _grants(hass).get(gid)
@@ -209,6 +232,10 @@ async def async_update(
         grant["tasks"] = tasks
     if show is not None:
         grant["show"] = show
+    if rooms is not _KEEP:
+        grant["rooms"] = rooms  # gilt sofort, auch für einen laufenden Besuch
+        if (hub := _hub(hass, home)) is not None:
+            hub.visits_recheck()
     if blocked is not None:
         grant["blocked"] = blocked
         if blocked and (hub := _hub(hass, home)) is not None:
@@ -259,6 +286,7 @@ def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
             "visit_until": iso(visits.get(gid)),
             "show": g.get("show") or SHOW_MEDIUM,
             "blocked": bool(g.get("blocked")),
+            "rooms": g.get("rooms"),
             "shown": bool(g.get("key")),  # Link lässt sich noch einmal anzeigen
             "created": g.get("created"),
             "tasks": bool(g.get("tasks")),
@@ -408,6 +436,8 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
     silent = guest_tasks.silent_rooms(hub)
     rooms = []
     for eid, room in hub.rooms.items():
+        if not allows(grant, eid):
+            continue
         on, planned, reason = room.peek_plan()
         item: dict[str, Any] = {
             "id": eid,
@@ -457,7 +487,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "outdoor": None if show == SHOW_LITTLE else hub.outdoor_temp(),
         "tasks_on": bool(grant.get("tasks")),
         "tasks": [
-            {**task, "done": guest_tasks.is_done(grant, task["id"])} for task in guest_tasks.open_tasks(hub)
+            {**task, "done": guest_tasks.is_done(grant, task["id"])} for task in guest_tasks.open_tasks(hub, grant.get("rooms"))
         ] if grant.get("tasks") else [],
         "rooms": rooms,
     }
@@ -564,7 +594,7 @@ class GuestActionView(HomeAssistantView):
             room = hub.rooms.get(body["room"]) if isinstance(body.get("room"), str) else None
             on = body.get("on")
             # Wer den Entfeuchter nicht sieht („wenig“), schaltet ihn auch nicht
-            if room is None or not isinstance(on, bool) or not room.dehumidifier.available or grant.get("show") == SHOW_LITTLE:
+            if room is None or not allows(grant, body["room"]) or not isinstance(on, bool) or not room.dehumidifier.available or grant.get("show") == SHOW_LITTLE:
                 return _json({"error": "invalid"}, 400)
             if not room.dehumidifier.switch_by_hand(on):
                 return _json({"error": "wait"}, 409)
@@ -574,7 +604,7 @@ class GuestActionView(HomeAssistantView):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):
                 return _json({"error": "invalid"}, 400)
             room = hub.rooms.get(eid)
-            if room is None or room.monitor or not room.hvac_on or room.hvac_auto or not hub.visit_applies(eid):
+            if room is None or not allows(grant, eid) or room.monitor or not room.hvac_on or room.hvac_auto or not hub.visit_applies(eid):
                 return _json({"error": "invalid"}, 400)
             low, high = room.guest_limits()
             if not low <= value <= high:  # fängt auch NaN ab
@@ -589,7 +619,7 @@ class GuestActionView(HomeAssistantView):
         """Gast meldet eine Störung als erledigt: merken und den Bewohnern sagen."""
         if not grant.get("tasks"):
             return _json({"error": "view_only"}, 403)
-        task = next((t for t in guest_tasks.open_tasks(hub) if t["id"] == tid), None)
+        task = next((t for t in guest_tasks.open_tasks(hub, grant.get("rooms")) if t["id"] == tid), None)
         if task is None:
             return _json(payload(gid, grant, hub))  # inzwischen behoben
         if not guest_tasks.is_done(grant, task["id"]):
