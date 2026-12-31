@@ -60,6 +60,8 @@ Das sagen wir offen, weil es dazugehört. Jede Version läuft durch automatische
 | 👁️ **Überwachungsraum** | Raum ohne Thermostat: Temperatur, Feuchte, CO₂ und Feinstaub messen, Lüftung anmahnen, berichten – mit eigener großer Karte im Dashboard, ohne jede Heizungsbedienung |
 | 🧠 **Lernen & Warum** | zeigt je Raum die gelernte Aufheizrate, daraus die Vorheizzeit und wie belastbar die Werte sind; auf Wohnungsebene Schlafzeiten und ein **Anwesenheitsprofil** (nur „jemand da“, nie wer); dazu ein Reiter **Entscheidungen** mit Filter nach Zeitraum und Bereich – jede Zeile mit Begründung und Messwerten; Prüfseite **„Warum heizt der Raum (nicht)?“** mit allen Voraussetzungen und jeder Regel |
 | 🏘️ **Mehrere Wohnungen** | z. B. Zuhause und Ferienwohnung – je eigene Bewohner, Empfänger, Bericht und Protokoll, Umschalter im Dashboard |
+| 🔑 **Gastzugang** (Beta) | ein Link für Nachbarn, Familie oder Feriengäste, ohne Konto und ohne App: Räume ansehen, auf Zeit heizen, vorheizen, bei Störungen helfen und Nachrichten schreiben. Du legst fest, was der Gast sieht und darf, und kannst den Link jederzeit sperren |
+| 🔋 **Batterien** (Beta) | schwache, stumme und wacklige Geräte aus allen Wohnungen auf einen Blick, mit Einkaufsliste nach Batterietyp |
 | 📊 **Dashboard** | Raumkarten, Verlauf mit Zeitleiste, Bericht, Protokoll, komplett bearbeitbare Einstellungsseite (Räume und Themen als Liste, Suche, Reihenfolge/Größe/Farbe, Kalender- und Zeitwähler) – automatisch per Strategie, **Deutsch, Englisch oder Französisch** – auch Push-Nachrichten und Protokoll Eine neue Einstellungsseite lässt sich als **Beta** einschalten. |
 | ⚙️ **Eigene Automationen** | Geräte-Auslöser „Bitte lüften“, „Fenster geöffnet“, „Heizung pausiert“, „Gesundheit“ … |
 

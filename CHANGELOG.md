@@ -2,6 +2,16 @@
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
+### Der Gastzugang auf einen Blick
+Neu seit 2.0.5, verteilt auf die Betas der 2.0.6:
+- Ein Link für Besuch, ohne Konto in Home Assistant und ohne App. Du wählst Räume, Rechte und Dauer.
+- Der Gast heizt auf Zeit, meldet eine Ankunft zum Vorheizen an oder gibt nur Bescheid, dass er da ist.
+- Fällt ein Gerät aus, liest er, wo es liegt und was zu tun ist, auf Wunsch mit Foto.
+- Du bekommst Meldungen aufs Handy und siehst im Verlauf, wann und mit welchem Gerät die Seite geöffnet wurde.
+- Dazu kommt eine Batterieliste mit Einkaufszettel für alle Wohnungen.
+
+Alles Weitere steht im Handbuch unter „Gastzugang“.
+
 ### Geändert
 - **Gerät im Verlauf:** Sind „Zugriffe festhalten“ und „Geräte festhalten“ an, steht bei jedem Eintrag, mit welchem Gerät es war, zum Beispiel „geöffnet · iPhone, Safari“. Öffnen zwei Geräte die Seite kurz nacheinander, bekommt jedes eine eigene Zeile.
 

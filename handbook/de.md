@@ -306,37 +306,56 @@ Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekom
 **Link erzeugen**. Raumklima zeigt dir zuerst, worauf du Zugriff gibst. Nach der Bestätigung gibst du den Link oder den
 QR-Code weiter.
 
+Tippst du auf einen Gast, siehst du drei Reiter: **Zugang** mit Rechten und Gültigkeit, **Meldungen** mit dem, was aufs Handy kommt, und **Verlauf** mit Nachrichten, Geräten und Aufrufen.
+
+### Was der Gast sieht und darf
+
 - Unter **Räume** wählst du, welche der Gast sieht und stellt. Sind alle gewählt, gehören auch später angelegte dazu. Die Auswahl kannst du jederzeit ändern, der Link bleibt gleich.
 - Wie viel der Gast sieht, legst du fest. **Wenig** zeigt Temperatur und offene Fenster, **mittel** dazu Feuchte, Entfeuchter, Außentemperatur und ob geheizt wird, **alles** dazu den Sollwert, Absenkung und die nächste Heizzeit. Ein grüner Haken zeigt, dass die Temperatur passt. An *alles* erkennt man leicht, ob die Wohnung leer steht.
+- Mit **nur ansehen** kann der Gast nichts verstellen. Den Modus kannst du jederzeit ändern, der verschickte Link bleibt gleich.
+- Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.
+- Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
+
+### Heizen, vorheizen, entfeuchten
+
 - Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
 - Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
 - Für einen einzelnen Raum tippt er dort auf **+** oder **−**. Das gilt 2 Stunden ab dem letzten Tippen, die anderen Räume bleiben, wie sie sind.
 - **Vorheizen:** Kommt der Gast heute oder morgen, meldet er Ankunft und Dauer an. Raumklima heizt rechtzeitig vorher. Kennt es die Aufheizzeit noch nicht, beginnt es 90 Minuten früher.
-- **Ich gehe jetzt** beendet das Heizen und zeigt offene Fenster. Räume ohne Fensterkontakt nennt die Seite, dort sieht der Gast selbst nach.
-- Mit **Nachricht schreiben** erreicht er dich auf dem Handy, höchstens fünfmal pro Stunde. Die letzten Nachrichten stehen auch beim Gast in den Einstellungen.
-- In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
-- Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
-- **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Unter **An** wählst du, wer sie bekommt, sonst alle mit Gesundheits-Meldungen. Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht.
-- **Ich bin da, ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast in der Wohnung ist. Raumklima weiß das nur, weil er darauf tippt. Die Seite zu öffnen löst sie nicht aus. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
-- **Geräte festhalten** zeigt beim Gast, auf welchen Geräten der Link geöffnet wurde, zum Beispiel „iPhone, Safari“, wie oft und wann zuletzt. Mit **Neues Gerät** unter *Meldet* bekommst du eine Nachricht, sobald ein weiteres dazukommt. So merkst du, ob der Link weitergegeben wurde. Ein anderer Browser auf demselben Handy zählt als neues Gerät. Zusammen mit **Zugriffe festhalten** steht das Gerät auch bei jedem Eintrag im Verlauf. Gezählt wird ab dem Einschalten.
-- Unter **Hinweis auf der Gastseite** schreibst du dem Gast etwas auf, zum Beispiel wo die Batterien liegen. **Gültig ab** und **Gültig bis** kannst du später ändern, der Link bleibt gleich.
+- Heizt ein Raum, liest der Gast, wann er ungefähr **warm** ist, sobald Raumklima die Aufheizzeit gelernt hat. In der letzten halben Stunde kann er um **2 Stunden** verlängern. Rät Raumklima zum **Lüften**, steht es auch auf seiner Seite.
 - Steht im Raum ein Entfeuchter, schaltet der Gast ihn dort ein und aus. Das gilt 2 Stunden, danach regelt wieder die Feuchte.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.
-- Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.
-- Mit **nur ansehen** kann der Gast nichts verstellen. Den Modus kannst du jederzeit ändern, der verschickte Link bleibt gleich.
+- **Ich bin da, ohne Heizen** ist für kurze Besuche: Die Heizung bleibt, wie sie ist, und du bekommst eine Nachricht, dass der Gast in der Wohnung ist. Raumklima weiß das nur, weil er darauf tippt. Die Seite zu öffnen löst sie nicht aus. Sie kommt höchstens alle zwölf Stunden und hängt nicht von *Meldet* ab.
+
+### Wenn etwas ausfällt
+
+- Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft. Meldet sich ein Gerät nicht, steht es sofort im Raum, nach fünf Minuten bittet die Seite ihn nachzusehen.
 - Kann der Gast eine Störung nicht beheben, tippt er auf **Geht gerade nicht** und schreibt dazu, was fehlt. Du bekommst es aufs Handy. Geht ein Gerät nach **Erledigt** wieder, liest er das auf seiner Seite.
 - Unter **Wo liegen die Geräte?** beschreibst du je Raum, wo Fühler und Kontakte liegen und welche Batterie hineingehört. Der Gast liest es, sobald dort etwas ausfällt.
-- Der Gast kann die Seite auf den **Startbildschirm** legen, eine Anleitung steht hinter dem Fragezeichen. Auf dem iPhone zählt sie in der Geräteliste als eigenes Gerät („iPhone, Startbildschirm“).
-- Heizt ein Raum, liest der Gast, wann er ungefähr **warm** ist, sobald Raumklima die Aufheizzeit gelernt hat. In der letzten halben Stunde kann er um **2 Stunden** verlängern. Rät Raumklima zum **Lüften**, steht es auch auf seiner Seite.
-- **Als Gast ansehen** zeigt dir die Seite genau wie beim Gast. Es zählt nicht als Besuch und löst nichts aus.
 - Zu **Wo liegen die Geräte?** kannst du je Raum ein **Foto** hinterlegen. Der Gast sieht es nur, wenn dort etwas ausfällt. Aufnahmeort und Kameradaten entfernt Raumklima.
+
+### Meldungen und Nachrichten
+
+- **Meldet** legt fest, wann du eine Nachricht bekommst: Heizen an, Heizen aus, Entfeuchter oder Seite geöffnet. Unter **An** wählst du, wer sie bekommt, sonst alle mit Gesundheits-Meldungen. Was innerhalb von anderthalb Minuten passiert, kommt als eine Nachricht.
+- **Zusammenfassung** unter *Meldet* schickt nach dem Heizen eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt „Heizen aus“.
+- **Fenster nach Besuch offen** unter *Meldet* schickt eine Nachricht, wenn eine Stunde nach dem Besuch oder dem Heizen noch ein Fenster offen steht.
+- Mit **Nachricht schreiben** erreicht er dich auf dem Handy, höchstens fünfmal pro Stunde. Die letzten Nachrichten stehen auch beim Gast in den Einstellungen.
+- Auf Nachrichten **antwortest** du direkt beim Gast. Er bekommt keine Meldung aufs Handy, sondern liest es, wenn er seine Seite öffnet.
+
+### Abreise und Verlängerung
+
+- **Ich gehe jetzt** beendet das Heizen und zeigt offene Fenster. Räume ohne Fensterkontakt nennt die Seite, dort sieht der Gast selbst nach.
 - Die **Abreise-Checkliste** schreibst du einmal für die Wohnung und schaltest sie je Gast ein. Er hakt die Punkte unter *Ich gehe jetzt* ab, nach 24 Stunden ist die Liste wieder leer.
 - Läuft der Link in den nächsten sieben Tagen ab, kann der Gast mit **Länger bitte** um Verlängerung bitten. Du bekommst eine Nachricht und eine Mitteilung in Home Assistant und antwortest mit *+ 7 Tage*, *+ 30 Tage* oder *Nein*, gleich in der Handy-Meldung oder beim Gast.
-- **Fenster nach Besuch offen** unter *Meldet* schickt eine Nachricht, wenn eine Stunde nach dem Besuch oder dem Heizen noch ein Fenster offen steht.
-- Auf Nachrichten **antwortest** du direkt beim Gast. Er bekommt keine Meldung aufs Handy, sondern liest es, wenn er seine Seite öffnet.
-- **Zusammenfassung** unter *Meldet* schickt nach dem Heizen eine Nachricht mit Dauer, offenen Fenstern und dem, was der Gast erledigt hat. Sie ersetzt „Heizen aus“.
-- Mit **Störungen zeigen** bittest du den Gast um Hilfe, zum Beispiel wenn ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf **Erledigt**, bekommst du eine Nachricht. In den Einstellungen siehst du, ob es geholfen hat. Liegt nichts an, steht auf der Gastseite, dass die Technik läuft. Meldet sich ein Gerät nicht, steht es sofort im Raum, nach 15 Minuten bittet die Seite ihn nachzusehen.
+
+### Seite, Verlauf und Geräte
+
+- Beim ersten Öffnen startet eine kurze Führung. Über das Fragezeichen gibt es sie noch einmal, dazu alles zum Nachlesen.
+- Der Gast kann die Seite auf den **Startbildschirm** legen, eine Anleitung steht hinter dem Fragezeichen. Auf dem iPhone zählt sie in der Geräteliste als eigenes Gerät („iPhone, Startbildschirm“).
+- In der Stufe *alles* gibt es eine Kurve der letzten 24 Stunden je Raum.
+- **Geräte festhalten** zeigt beim Gast, auf welchen Geräten der Link geöffnet wurde, zum Beispiel „iPhone, Safari“, wie oft und wann zuletzt. Mit **Neues Gerät** unter *Meldet* bekommst du eine Nachricht, sobald ein weiteres dazukommt. So merkst du, ob der Link weitergegeben wurde. Ein anderer Browser auf demselben Handy zählt als neues Gerät. Zusammen mit **Zugriffe festhalten** steht das Gerät auch bei jedem Eintrag im Verlauf. Gezählt wird ab dem Einschalten.
+- **Als Gast ansehen** zeigt dir die Seite genau wie beim Gast. Es zählt nicht als Besuch und löst nichts aus.
 
 :::tip
 Unter **Link zeigen** siehst du Link und QR-Code jederzeit wieder. **Neuer Link** ersetzt ihn, der alte gilt dann nicht mehr. Der Link liegt dafür in Home Assistant und damit auch in deinen Backups. **Sperren** schließt

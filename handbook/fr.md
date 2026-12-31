@@ -303,37 +303,56 @@ Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevo
 *Réglages → Personnes et présence → Accès invité*, saisissez un nom et une date de fin, puis touchez **Créer le lien**.
 Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, transmettez le lien ou le QR code.
 
+Touchez un invité pour voir trois onglets : **Accès** avec les droits et la validité, **Notifications** avec ce qui arrive sur votre téléphone, et **Historique** avec messages, appareils et visites.
+
+### Ce que l’invité voit et peut faire
+
 - Sous **Pièces**, vous choisissez celles que l’invité peut voir et régler. Si toutes sont choisies, celles ajoutées plus tard en font partie. Vous pouvez modifier ce choix à tout moment ; le lien reste le même.
 - Vous décidez de l’étendue de ce que voit l’invité. **Peu** montre la température et les fenêtres ouvertes, **moyen** ajoute l’humidité, le déshumidificateur, la température extérieure et si le chauffage fonctionne, **tout** ajoute la consigne, le mode réduit et le prochain chauffage. Une coche verte indique que la température est correcte. Avec *tout*, on voit facilement si le logement est vide.
+- Avec **consultation seule**, l’invité ne peut rien modifier. Vous pouvez changer de mode à tout moment, le lien envoyé reste le même.
+- Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.
+- Sous **Note sur la page invité**, laissez un mot à l’invité, par exemple où sont les piles. **Valable à partir du** et **Valable jusqu'au** peuvent être modifiés plus tard ; le lien reste le même.
+
+### Chauffer, préchauffer, déshumidifier
+
 - Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
 - Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
 - Pour une seule pièce, il y touche **+** ou **−**. Cela dure 2 heures après le dernier appui ; les autres pièces restent inchangées.
 - **Préchauffage :** si l’invité arrive aujourd’hui ou demain, il annonce son arrivée et la durée. Raumklima chauffe à temps. Sans temps de chauffe appris, il commence 90 minutes avant.
-- **Je pars maintenant** arrête le chauffage et montre les fenêtres ouvertes. Les pièces sans contact de fenêtre sont citées pour que l’invité vérifie lui-même.
-- Avec **Écrire un message**, il vous joint sur votre téléphone, cinq fois par heure au plus. Les derniers messages figurent aussi chez l’invité dans les réglages.
-- Au niveau *tout*, une courbe des dernières 24 heures s’affiche par pièce.
-- Une courte visite guidée démarre à la première ouverture. Le point d’interrogation permet de la relancer et de tout relire.
-- **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Sous **À**, vous choisissez qui le reçoit, sinon tous ceux qui reçoivent les alertes Santé. Ce qui se passe en une minute et demie arrive en un seul message.
-- **Je suis là, sans chauffer** convient aux courtes visites : le chauffage reste tel quel et vous recevez un message indiquant que l’invité est dans le logement, au plus toutes les douze heures et indépendamment de *Signale*. Raumklima ne le sait que parce qu’il l’a touché ; ouvrir la page ne suffit pas.
-- **Enregistrer les appareils** montre quels appareils ont ouvert le lien, par exemple « iPhone, Safari », combien de fois et quand pour la dernière fois. Avec **Nouvel appareil** sous *Signale*, vous recevez un message dès qu’un autre s’ajoute. Vous savez ainsi si le lien a été transmis. Un autre navigateur sur le même téléphone compte comme un nouvel appareil. Avec **Enregistrer les accès**, chaque entrée de l’historique indique aussi l’appareil. L’enregistrement commence à l’activation.
-- Sous **Note sur la page invité**, laissez un mot à l’invité, par exemple où sont les piles. **Valable à partir du** et **Valable jusqu'au** peuvent être modifiés plus tard ; le lien reste le même.
+- Quand une pièce chauffe, l’invité lit vers quelle heure elle sera **chaude**, dès que Raumklima connaît le temps de chauffe. Dans la dernière demi-heure, il peut prolonger de **2 heures**. Si Raumklima conseille d’**aérer**, sa page l’affiche aussi.
 - Si une pièce a un déshumidificateur, l’invité peut l’y allumer et l’éteindre. Cela dure 2 heures, puis l’humidité reprend la main.
 - Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
-- Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.
-- Avec **consultation seule**, l’invité ne peut rien modifier. Vous pouvez changer de mode à tout moment, le lien envoyé reste le même.
+- **Je suis là, sans chauffer** convient aux courtes visites : le chauffage reste tel quel et vous recevez un message indiquant que l’invité est dans le logement, au plus toutes les douze heures et indépendamment de *Signale*. Raumklima ne le sait que parce qu’il l’a touché ; ouvrir la page ne suffit pas.
+
+### En cas de panne
+
+- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent. Si un appareil ne répond plus, la pièce l’indique aussitôt ; après cinq minutes, la page demande à l’invité d’aller voir.
 - Si l’invité ne peut pas régler un problème, il touche **Pas possible** et écrit ce qui manque. Vous le recevez sur votre téléphone. Si un appareil fonctionne à nouveau après **Fait**, il le lit sur sa page.
 - Sous **Où sont les appareils ?**, décrivez pour chaque pièce où se trouvent capteurs et contacts et quelle pile il faut. L’invité le lit dès qu’un appareil y tombe en panne.
-- L’invité peut ajouter la page à l’**écran d’accueil** ; le point d’interrogation explique comment. Sur iPhone, elle compte comme un appareil distinct (« iPhone, écran d’accueil »).
-- Quand une pièce chauffe, l’invité lit vers quelle heure elle sera **chaude**, dès que Raumklima connaît le temps de chauffe. Dans la dernière demi-heure, il peut prolonger de **2 heures**. Si Raumklima conseille d’**aérer**, sa page l’affiche aussi.
-- **Voir comme l’invité** vous montre la page exactement comme chez lui. Cela ne compte pas comme une visite et ne déclenche rien.
 - Sous **Où sont les appareils ?**, ajoutez une **photo** par pièce. L’invité ne la voit qu’en cas de panne. Raumklima supprime le lieu et les données de l’appareil photo.
+
+### Notifications et messages
+
+- **Signale** définit quand vous recevez un message : chauffage lancé, chauffage arrêté, déshumidificateur ou page ouverte. Sous **À**, vous choisissez qui le reçoit, sinon tous ceux qui reçoivent les alertes Santé. Ce qui se passe en une minute et demie arrive en un seul message.
+- **Résumé** sous *Signale* envoie après le chauffage un message avec la durée, les fenêtres ouvertes et ce que l’invité a fait. Il remplace « Chauffage arrêté ».
+- **Fenêtre ouverte après la visite** sous *Signale* envoie un message si une fenêtre est encore ouverte une heure après la visite ou le chauffage.
+- Avec **Écrire un message**, il vous joint sur votre téléphone, cinq fois par heure au plus. Les derniers messages figurent aussi chez l’invité dans les réglages.
+- Vous **répondez** aux messages directement chez l’invité. Il ne reçoit pas de notification mais le lit en ouvrant sa page.
+
+### Départ et prolongation
+
+- **Je pars maintenant** arrête le chauffage et montre les fenêtres ouvertes. Les pièces sans contact de fenêtre sont citées pour que l’invité vérifie lui-même.
 - La **liste de départ** s’écrit une fois par logement et s’active pour chaque invité. Il coche les points sous *Je pars maintenant* ; après 24 heures, la liste est de nouveau vide.
 - Si le lien expire dans les sept jours, l’invité peut **demander plus de temps**. Vous recevez un message et une notification dans Home Assistant et répondez avec *+ 7 jours*, *+ 30 jours* ou *Non*, directement dans le message ou chez l’invité.
-- **Fenêtre ouverte après la visite** sous *Signale* envoie un message si une fenêtre est encore ouverte une heure après la visite ou le chauffage.
-- Vous **répondez** aux messages directement chez l’invité. Il ne reçoit pas de notification mais le lit en ouvrant sa page.
-- **Résumé** sous *Signale* envoie après le chauffage un message avec la durée, les fenêtres ouvertes et ce que l’invité a fait. Il remplace « Chauffage arrêté ».
-- Avec **Afficher les problèmes**, vous demandez de l’aide à l’invité, par exemple si un capteur ne répond plus ou si une pile est vide. Quand il touche **Fait**, vous recevez un message. Les réglages indiquent si cela a aidé. Si tout va bien, la page invité indique que les appareils fonctionnent. Si un appareil ne répond plus, la pièce l’indique aussitôt ; après 15 minutes, la page demande à l’invité d’aller voir.
+
+### Page, historique et appareils
+
+- Une courte visite guidée démarre à la première ouverture. Le point d’interrogation permet de la relancer et de tout relire.
+- L’invité peut ajouter la page à l’**écran d’accueil** ; le point d’interrogation explique comment. Sur iPhone, elle compte comme un appareil distinct (« iPhone, écran d’accueil »).
+- Au niveau *tout*, une courbe des dernières 24 heures s’affiche par pièce.
+- **Enregistrer les appareils** montre quels appareils ont ouvert le lien, par exemple « iPhone, Safari », combien de fois et quand pour la dernière fois. Avec **Nouvel appareil** sous *Signale*, vous recevez un message dès qu’un autre s’ajoute. Vous savez ainsi si le lien a été transmis. Un autre navigateur sur le même téléphone compte comme un nouvel appareil. Avec **Enregistrer les accès**, chaque entrée de l’historique indique aussi l’appareil. L’enregistrement commence à l’activation.
+- **Voir comme l’invité** vous montre la page exactement comme chez lui. Cela ne compte pas comme une visite et ne déclenche rien.
 
 :::tip
 **Afficher le lien** montre à nouveau le lien et le code QR à tout moment. **Nouveau lien** le remplace ; l’ancien ne fonctionne alors plus. Le lien est pour cela enregistré dans Home Assistant, donc aussi dans vos sauvegardes.
