@@ -306,6 +306,7 @@ Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, tra
 - L’invité ne voit que les pièces de ce logement : vous décidez de l’étendue. **Peu** montre la température et les fenêtres ouvertes, **moyen** ajoute l’humidité, le déshumidificateur, la température extérieure et si le chauffage fonctionne, **tout** ajoute la consigne, le mode réduit et le prochain chauffage. Avec *tout*, on voit facilement si le logement est vide.
 - Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
 - Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
+- Pour une seule pièce, il y touche **+** ou **−**. Cela dure 2 heures après le dernier appui ; les autres pièces restent inchangées.
 - Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
 - Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
 - Vous choisissez le titre de la page invité pour chaque lien. S’il est vide, le nom du logement s’affiche.

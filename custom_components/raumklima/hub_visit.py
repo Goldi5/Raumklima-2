@@ -2,6 +2,9 @@
 
 Ein Besuch ist zeitlich begrenzt und ändert keine gespeicherte Wunschtemperatur: solange er läuft,
 gilt ``_rule_guest`` in der Regelkette. Danach ist alles wieder wie vorher.
+
+Er gilt für die ganze Wohnung (Dauer gewählt) oder nur für die Räume, die der Gast mit + und −
+gestellt hat; die anderen bleiben dann abgesenkt.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ class VisitMixin:
 
     def _init_visits(self) -> None:
         self.visits: dict[str, datetime] = {}  # Zugang → Ende (UTC)
+        self.visit_rooms: dict[str, list[str]] = {}  # Zugang → nur diese Räume; fehlt er, gilt die ganze Wohnung
         self.visit_targets: dict[str, float] = {}  # Raum → Temperatur des Gastes
         self.visit_changed: dict[str, datetime] = {}  # Raum ("" = alle) → zuletzt vom Gast gestellt
 
@@ -33,12 +37,14 @@ class VisitMixin:
         self.visits = {
             k: t for k, v in (stored.get("until") or {}).items() if guest.usable(self.hass, k) and (t := parse_dt(v))
         }
+        self.visit_rooms = {k: list(v) for k, v in (stored.get("rooms") or {}).items() if k in self.visits}
         self.visit_targets = {k: float(v) for k, v in (stored.get("targets") or {}).items()}
         self.visit_changed = {k: t for k, v in (stored.get("changed") or {}).items() if (t := parse_dt(v))}
 
     def _dump_visits(self) -> dict[str, Any]:
         return {
             "until": {k: iso(v) for k, v in self.visits.items()},
+            "rooms": {k: list(v) for k, v in self.visit_rooms.items()},
             "targets": dict(self.visit_targets),
             "changed": {k: iso(v) for k, v in self.visit_changed.items()},
         }
@@ -53,18 +59,53 @@ class VisitMixin:
 
     @property
     def guests_here(self) -> bool:
-        """Schalter „Gäste da“ oder ein laufender Besuch über den Gastzugang."""
-        return self.guests or bool(self.active_visits())
+        """Schalter „Gäste da“ oder ein laufender Besuch, der für die ganze Wohnung gilt."""
+        return self.guests or self.whole_visit
+
+    @property
+    def whole_visit(self) -> bool:
+        return any(gid not in self.visit_rooms for gid in self.active_visits())
+
+    def visit_covers(self, entry_id: str, gid: str | None = None) -> bool:
+        """Heizt gerade ein Besuch (dieses Zugangs) diesen Raum?"""
+        return self.visit_applies(entry_id) and any(
+            (gid is None or g == gid) and (g not in self.visit_rooms or entry_id in self.visit_rooms[g])
+            for g in self.active_visits()
+        )
 
     def visit_applies(self, entry_id: str) -> bool:
         """Gilt ein Besuch für diesen Raum? (Auswahl „Gäste gelten für“, leer = alle)"""
         chosen = [r for r in (self.opt(CONF_GUESTS_ROOMS) or []) if r and r not in ("undefined", "null")]
         return not chosen or entry_id in chosen
 
+    def visit_room(self, gid: str, entry_id: str, value: float, until: datetime) -> bool:
+        """Gast stellt einen Raum. Ohne laufenden Besuch beginnt einer nur für diesen Raum (True)."""
+        new = gid not in self.active_visits()
+        if new:
+            if not self.active_visits():
+                self.visit_targets.clear()
+                self.visit_changed.clear()
+            self.visit_rooms[gid] = []
+            self.visits[gid] = until
+            self.log.add(
+                CAT_PRESENCE,
+                tr("Gastzugang: Besuch bis {t}", t=dt_util.as_local(until).strftime("%d.%m. %H:%M")),
+                tr("über den Gast-Link angemeldet"),
+            )
+        if (only := self.visit_rooms.get(gid)) is not None:
+            if entry_id not in only:
+                only.append(entry_id)
+            self.visits[gid] = max(self.visits[gid], until)  # ab dem letzten Tippen
+        self.set_visit_target(entry_id, value)
+        return new
+
     def start_visit(self, gid: str, until: datetime) -> None:
         if not self.active_visits():
             self.visit_targets.clear()
-            self.visit_changed = {"": dt_util.utcnow()}
+            self.visit_changed.clear()
+        if not self.whole_visit:
+            self.visit_changed[""] = dt_util.utcnow()
+        self.visit_rooms.pop(gid, None)
         self.visits[gid] = until
         self.log.add(
             CAT_PRESENCE,
@@ -74,6 +115,7 @@ class VisitMixin:
         self._visits_changed()
 
     def end_visit(self, gid: str) -> None:
+        self.visit_rooms.pop(gid, None)
         if self.visits.pop(gid, None) is not None:
             self._visit_over()
 
@@ -82,6 +124,7 @@ class VisitMixin:
         active = self.active_visits()
         if len(active) != len(self.visits):
             self.visits = active
+            self.visit_rooms = {k: v for k, v in self.visit_rooms.items() if k in active}
             self._visit_over()
         from . import guest
 
@@ -92,6 +135,7 @@ class VisitMixin:
         if not self.active_visits():
             self.visit_targets.clear()
             self.visit_changed.clear()
+            self.visit_rooms.clear()
             self.log.add(CAT_PRESENCE, tr("Gastzugang: Besuch beendet"), tr("es gilt wieder die normale Regelung"))
         self._visits_changed()
 

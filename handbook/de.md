@@ -309,6 +309,7 @@ QR-Code weiter.
 - Der Gast sieht nur die Räume dieser Wohnung: wie viel davon, legst du fest. **Wenig** zeigt Temperatur und offene Fenster, **mittel** dazu Feuchte, Entfeuchter, Außentemperatur und ob geheizt wird, **alles** dazu Ziel, Absenkung und die nächste Heizzeit. An *alles* erkennt man leicht, ob die Wohnung leer steht.
 - Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
 - Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
+- Für einen einzelnen Raum tippt er dort auf **+** oder **−**. Das gilt 2 Stunden ab dem letzten Tippen, die anderen Räume bleiben, wie sie sind.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
 - Stellst du währenddessen selbst einen Raum, gilt dein Wert.
 - Die Überschrift der Gastseite legst du je Link selbst fest. Ohne Eingabe steht dort der Name der Wohnung.

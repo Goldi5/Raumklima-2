@@ -414,7 +414,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
             "window": bool(room.window_open),
         }
         # Während der Gast selbst heizt, sieht er, was seine Knöpfe bewirken
-        visiting = until is not None and hub.visit_applies(eid)
+        visiting = hub.visit_covers(eid, gid)
         status = _room_status(room, hub, on, reason)
         if show != SHOW_LITTLE:
             item["humidity"] = room.current_humidity
@@ -431,6 +431,12 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
                 low, high = room.guest_limits()
                 # Hat ein Bewohner danach gestellt, gilt sein Wert – dann auch den anzeigen
                 item.update(target=planned if reason == REASON_MANUAL else room.guest_target(), min=low, max=high, adjust=control)
+            elif control and hub.visit_applies(eid):
+                # + und − stehen gleich da. Wo der Gast die Absenkung nicht sehen darf, beginnt es bei der
+                # Wunschtemperatur, und es steht kein Ziel dabei – sonst verriete es die Absenkung.
+                low, high = room.guest_limits()
+                start = item.get("target")
+                item.update(start=max(low, min(high, room.comfort_temp if start is None else start)), min=low, max=high, adjust=True)
         rooms.append(item)
     rooms.sort(key=lambda r: str(r["name"]).casefold())
     return {
@@ -440,6 +446,7 @@ def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
         "logged": bool(grant.get("log")),
         "until": grant["until"],
         "visit_until": iso(until),
+        "visit_whole": until is not None and gid not in hub.visit_rooms,
         "outdoor": None if show == SHOW_LITTLE else hub.outdoor_temp(),
         "tasks_on": bool(grant.get("tasks")),
         "tasks": [
@@ -550,15 +557,14 @@ class GuestActionView(HomeAssistantView):
             value, eid = body.get("value"), body.get("room")
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):
                 return _json({"error": "invalid"}, 400)
-            if gid not in hub.active_visits():
-                return _json({"error": "no_visit"}, 409)
             room = hub.rooms.get(eid)
-            if room is None or room.monitor or not hub.visit_applies(eid):
+            if room is None or room.monitor or not room.hvac_on or room.hvac_auto or not hub.visit_applies(eid):
                 return _json({"error": "invalid"}, 400)
             low, high = room.guest_limits()
             if not low <= value <= high:  # fängt auch NaN ab
                 return _json({"error": "invalid"}, 400)
-            hub.set_visit_target(eid, round(float(value) * 2) / 2)
+            if hub.visit_room(gid, eid, round(float(value) * 2) / 2, visit_end("hours", parse_dt(grant["until"]))):
+                await _note(request.app["hass"], gid, grant, "heat")
         else:
             return _json({"error": "invalid"}, 400)
         return _json(payload(gid, grant, hub))

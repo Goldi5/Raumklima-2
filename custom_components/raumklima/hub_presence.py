@@ -588,7 +588,7 @@ class PresenceMixin(CalendarMixin):
             # Nur der Schalter – ein Homeoffice-Termin im Kalender steht schon oben und darf
             # nicht als „Schalter ist an“ erscheinen.
             parts.append(tr("Schalter „Gäste da“ ist an"))
-        if stage == STAGE_GUESTS and self.active_visits():
+        if stage == STAGE_GUESTS and self.whole_visit:
             parts.append(tr("Besuch über den Gastzugang"))
         if self.vacation:
             parts.append(tr("Urlaub ist an"))

@@ -213,13 +213,13 @@ export class RaumklimaSettingsNeuCard extends RaumklimaSettingsCard {
     rkPaint(this, rkEnhanceSelects(`<style>${STYLES}${HISTORY_STYLES}${SETTINGS_STYLES}${ISSUE_STYLES}${NEU_STYLES}</style>
       <ha-card class="settings neu" style="--tone:${toneVar("off")}"><div style="--nchg:'${t("geändert")}'" class="nx ${lad ? "lad" : ""} ${wk ? "wk" : ""}" data-page="${page}" data-base="${start ? "start" : topics ? "topics" : "page"}">
         ${this._nHello()}
-        <aside class="nside">
+        <aside class="nside"><div class="nstick">
           <div class="nhead"><h1>${esc(this._config.title || t("Einstellungen"))}</h1><span class="nsm">${this._nMenu(null)}</span></div>
           ${homes.length > 1 && !this._config.home ? `<div class="nhomes">${homes.map((h) => `<button class="${h.entry_id === this._homeId() ? "on" : ""}" data-home="${h.entry_id}">${esc(h.name)}</button>`).join("")}</div>` : ""}
           <label class="nsearch"><ha-icon icon="mdi:magnify"></ha-icon><input id="rks" type="search" placeholder="${t("Suchen")}" aria-label="${t("Einstellungen durchsuchen")}" autocomplete="off" value="${esc(this._search || "")}"></label>
           <div class="nlist"><h2>${t("Räume")}</h2><nav class="nbox" aria-label="${t("Räume")}">${roomBtns || `<p class="nempty">${t("Noch kein Raum angelegt.")}</p>`}${this._admin ? `<button class="nitem nnew" data-onboard><ha-icon icon="mdi:plus"></ha-icon><span class="ntx"><b>${t("Raum hinzufügen")}</b></span></button>` : ""}</nav>
           <h2>${t("Für die ganze Wohnung")}</h2><nav class="nbox" aria-label="${t("Für die ganze Wohnung")}">${secBtns}</nav></div>
-        </aside>
+        </div></aside>
         <main class="nmain">
           <div class="nhead ntop"><button class="nback" ${room && this._roomTab !== ROOM_TAB_DEFAULT ? 'data-roomtab="overview"' : 'data-section="rooms"'} aria-label="${t("Zurück")}"><ha-icon icon="mdi:arrow-left"></ha-icon></button>
             <div class="nti"><h1><span class="nwide">${title}</span><span class="nnarrow">${room && !topics && plain ? tabName(cur) : title}</span></h1>${room ? `<p><span class="nnarrow">${topics ? "" : `${esc(room.name)}, `}</span>${temps} <em class="${stat[1]}">${stat[0]}</em></p>` : ""}</div>${this._nMenu(room)}</div>

@@ -53,21 +53,21 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
 "use strict";
 (() => {
   const T = {
-    de: { hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Nur kurz da? Dann brauchst du nichts zu tun. Bleibst du länger, wähle, wie lange geheizt werden soll. Danach senkt die Wohnung von selbst wieder ab.", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", target: "Ziel {v}°", warmer: "{r}: wärmer", cooler: "{r}: kühler",
+    de: { hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Soll es warm werden?", why: "Nur kurz da? Dann brauchst du nichts zu tun. Für die ganze Wohnung wähle hier eine Dauer. Für einen einzelnen Raum tippe unten auf + oder −, das gilt 2 Stunden. Danach senkt es von selbst wieder ab.", hereSome: "Die gestellten Räume werden warm bis {d}", whole: "Soll es in der ganzen Wohnung warm werden?", pick: "Temperatur wählen", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Heizen beenden", target: "Ziel {v}°", warmer: "{r}: wärmer", cooler: "{r}: kühler",
       lowered: "abgesenkt", loweredTo: "abgesenkt auf {v}°", fine: "Die Technik läuft, es ist nichts zu tun.", outside: "Draußen {v}°", next: "Nächste Heizzeit: {d}, {v}°", nextOff: "Zeitplan: {d}, {v}° (pausiert)",
       heating: "heizt", ok: "warm genug", window: "Fenster offen, heizt nicht", season: "Heizpause, draußen ist es mild", off: "Heizung im Raum ist aus", auto: "läuft nach eigenem Programm", monitor: "nur Messwert", open: "Fenster offen", hum: "{v} % Feuchte", dryOn: "Entfeuchter läuft seit {d}", dryJust: "Entfeuchter ist an", dryIdle: "Entfeuchter ist an, arbeitet aber gerade nicht", dryOff: "Entfeuchter ist aus", dryLast: "Entfeuchter lief zuletzt bis {d}, {n} lang", mins: "{n} Min.", hrs: "{v} Std.",
       gone: "Dieser Link gilt nicht mehr. Bitte frag nach einem neuen.", net: "Keine Verbindung. Ich versuche es gleich noch einmal.", slow: "Das waren viele Änderungen. Bitte warte ein paar Minuten.", fail: "Das hat nicht geklappt.",
       foot: "Diese Seite zeigt nur die Räume dieser Wohnung.", footNoLog: "Wann du sie öffnest, wird nicht gespeichert.", footLog: "Wer sie dir freigegeben hat, sieht auch, wann du sie öffnest und heizt.", footHeat: "Wer sie dir freigegeben hat, sieht, ob und bis wann du heizt.", footTasks: "Tippst du auf „Erledigt“, wird das mitgeteilt.",
       look: "Kannst du dir das ansehen?", lookWhy: "Hier meldet die Technik ein Problem. Nur wenn es dir passt.", done: "Erledigt", thanks: "Danke! Raumklima prüft, ob es wieder geht.",
       t_battery: "Die Batterie ist fast leer: {d}. Bitte wechseln, wenn eine passende da ist.", t_sensor: "Der Temperaturfühler meldet sich nicht. Liegt er noch an seinem Platz? Bitte die Batterie wechseln.", t_trv: "Das Thermostat am Heizkörper meldet sich nicht. Bitte die Batterien wechseln.", t_window_sensor: "Der Fensterkontakt meldet sich nicht. Sitzt er noch fest? Bitte die Batterie wechseln.", t_window_open: "Das Fenster gilt seit über einem Tag als offen. Bitte schau, ob es zu ist." },
-    en: { hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "Only dropping by? Then there is nothing to do. If you stay longer, choose how long to heat. After that the home turns itself down again.", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", target: "Target {v}°", warmer: "{r}: warmer", cooler: "{r}: cooler",
+    en: { hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Shall it get warm?", why: "Just popping in? Then there is nothing to do. For the whole home, choose a duration here. For a single room, tap + or − below; that lasts 2 hours. Afterwards it turns down again by itself.", hereSome: "The rooms you set stay warm until {d}", whole: "Warm up the whole home?", pick: "Choose temperature", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "Stop heating", target: "Target {v}°", warmer: "{r}: warmer", cooler: "{r}: cooler",
       lowered: "turned down", loweredTo: "turned down to {v}°", fine: "All devices are working, nothing to do.", outside: "Outside {v}°", next: "Next heating time: {d}, {v}°", nextOff: "Schedule: {d}, {v}° (paused)",
       heating: "heating", ok: "warm enough", window: "window open, not heating", season: "heating paused, it is mild outside", off: "heating is off in this room", auto: "runs its own programme", monitor: "reading only", open: "window open", hum: "{v} % humidity", dryOn: "Dehumidifier running since {d}", dryJust: "Dehumidifier is on", dryIdle: "Dehumidifier is on but not working right now", dryOff: "Dehumidifier is off", dryLast: "Dehumidifier last ran until {d}, for {n}", mins: "{n} min", hrs: "{v} h",
       gone: "This link is no longer valid. Please ask for a new one.", net: "No connection. Trying again shortly.", slow: "That was a lot of changes. Please wait a few minutes.", fail: "That did not work.",
       foot: "This page shows only the rooms of this home.", footNoLog: "When you open it is not stored.", footLog: "Whoever shared it can also see when you open it and heat.", footHeat: "Whoever shared it can see whether and until when you are heating.", footTasks: "If you tap “Done”, that is passed on.",
       look: "Could you take a look?", lookWhy: "The devices report a problem here. Only if it suits you.", done: "Done", thanks: "Thank you! Raumklima is checking whether it works again.",
       t_battery: "The battery is almost empty: {d}. Please replace it if you have a matching one.", t_sensor: "The temperature sensor is not responding. Is it still in its place? Please replace the battery.", t_trv: "The thermostat on the radiator is not responding. Please replace the batteries.", t_window_sensor: "The window contact is not responding. Is it still attached? Please replace the battery.", t_window_open: "The window has been reported open for more than a day. Please check whether it is closed." },
-    fr: { hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Vous ne faites que passer ? Alors il n'y a rien à faire. Si vous restez plus longtemps, choisissez la durée du chauffage. Ensuite, le logement repasse seul en mode réduit.", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", target: "Consigne {v}°", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
+    fr: { hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Faut-il chauffer ?", why: "Vous passez seulement ? Alors rien à faire. Pour tout le logement, choisissez ici une durée. Pour une seule pièce, touchez + ou − plus bas ; cela dure 2 heures. Ensuite, le chauffage baisse de nouveau tout seul.", hereSome: "Les pièces réglées restent chaudes jusqu’au {d}", whole: "Chauffer tout le logement ?", pick: "Choisir la température", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Arrêter le chauffage", target: "Consigne {v}°", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
       lowered: "réduit", loweredTo: "réduit à {v}°", fine: "Tous les appareils fonctionnent, rien à faire.", outside: "Dehors {v}°", next: "Prochain chauffage : {d}, {v}°", nextOff: "Planning : {d}, {v}° (en pause)",
       heating: "chauffe", ok: "assez chaud", window: "fenêtre ouverte, ne chauffe pas", season: "pause de chauffage, il fait doux dehors", off: "le chauffage de la pièce est éteint", auto: "suit son propre programme", monitor: "mesure seule", open: "fenêtre ouverte", hum: "{v} % d'humidité", dryOn: "Déshumidificateur en marche depuis {d}", dryJust: "Déshumidificateur allumé", dryIdle: "Déshumidificateur allumé, mais il ne travaille pas en ce moment", dryOff: "Déshumidificateur éteint", dryLast: "Déshumidificateur : dernier cycle jusqu’à {d}, pendant {n}", mins: "{n} min", hrs: "{v} h",
       gone: "Ce lien n'est plus valable. Demandez-en un nouveau.", net: "Pas de connexion. Nouvel essai dans un instant.", slow: "Beaucoup de changements. Attendez quelques minutes.", fail: "Cela n'a pas fonctionné.",
@@ -102,7 +102,7 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     // Noch nicht gesendete Eingaben nicht durch die Antwort überschreiben
     for (const id of pending.keys()) {
       const mine = state && state.rooms.find((x) => x.id === id), theirs = next.rooms.find((x) => x.id === id);
-      if (mine && theirs && mine.target != null && theirs.target != null) theirs.target = mine.target;
+      if (mine && theirs && mine.target != null) theirs.target = mine.target;
     }
     state = next;
     $("note").textContent = "";
@@ -119,7 +119,9 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     busy = false;
   }
   function step(r, d) {
-    r.target = Math.max(r.min, Math.min(r.max, Math.round((r.target + d) * 2) / 2));
+    // Ohne sichtbares Ziel beginnt der erste Tipper bei der Wunschtemperatur
+    const next = r.target == null ? r.start : r.target + d;
+    r.target = Math.max(r.min, Math.min(r.max, Math.round(next * 2) / 2));
     clearTimeout(pending.get(r.id));
     // Mehrmals tippen ergibt einen Befehl: jede Änderung geht per Funk an ein Batterie-Thermostat
     pending.set(r.id, setTimeout(() => {
@@ -145,14 +147,13 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
     }));
     const v = $("visit");
     v.hidden = !s.control && !s.visit_until;
-    if (s.visit_until) {
-      v.replaceChildren(el("h2", t("here", { d: when(s.visit_until, true) })), btn(t("leave"), () => act({ action: "leave" }), "leave"));
-    } else {
-      const row = el("div", null, "stays");
-      // Keine Auswahl hervorheben: Heizen ist ein Angebot, nicht der erwartete Schritt
-      ["hours", "evening", "morning"].forEach((k) => row.append(btn(t(k), () => act({ action: "arrive", for: k }))));
-      v.replaceChildren(el("h2", t("arrive")), el("p", t("why"), "mute"), row);
-    }
+    const row = el("div", null, "stays");
+    // Keine Auswahl hervorheben: Heizen ist ein Angebot, nicht der erwartete Schritt
+    ["hours", "evening", "morning"].forEach((k) => row.append(btn(t(k), () => act({ action: "arrive", for: k }))));
+    const leave = () => btn(t("leave"), () => act({ action: "leave" }), "leave");
+    if (s.visit_until && s.visit_whole) v.replaceChildren(el("h2", t("here", { d: when(s.visit_until, true) })), leave());
+    else if (s.visit_until) v.replaceChildren(el("h2", t("hereSome", { d: when(s.visit_until, true) })), el("p", t("whole"), "mute"), row, leave());
+    else v.replaceChildren(el("h2", t("arrive")), el("p", t("why"), "mute"), row);
     const list = $("rooms");
     list.hidden = !s.rooms.length;
     list.replaceChildren(...s.rooms.map((r) => {
@@ -171,8 +172,8 @@ footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
       if (r.next) box.append(el("p", t(r.next.paused ? "nextOff" : "next", { d: soon(r.next.at), v: num(r.next.target) }), "mute"));
       if (r.adjust && r.status !== "off" && r.status !== "auto") {
         const set = el("div", null, "set");
-        const mk = (d, label, sign) => { const b = btn(sign, () => step(r, d)); b.setAttribute("aria-label", t(label, { r: r.name })); b.dataset.f = r.id + label; b.disabled = d > 0 ? r.target >= r.max : r.target <= r.min; return b; };
-        set.append(mk(-0.5, "cooler", "−"), el("output", t("target", { v: num(r.target) })), mk(0.5, "warmer", "+"));
+        const mk = (d, label, sign) => { const b = btn(sign, () => step(r, d)); b.setAttribute("aria-label", t(label, { r: r.name })); b.dataset.f = r.id + label; b.disabled = r.target != null && (d > 0 ? r.target >= r.max : r.target <= r.min); return b; };
+        set.append(mk(-0.5, "cooler", "−"), el("output", r.target == null ? t("pick") : t("target", { v: num(r.target) })), mk(0.5, "warmer", "+"));
         box.append(set);
       }
       return box;

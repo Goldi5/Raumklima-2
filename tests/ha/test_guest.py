@@ -71,7 +71,10 @@ async def test_besuch_heizt_auch_im_urlaub_und_laesst_nichts_zurueck(hass, home,
     _gid, token = await _grant(hass, hub)
 
     before = await (await client.get(DATA, headers=_head(token))).json()
-    assert "adjust" not in before["rooms"][0]
+    # Knöpfe gleich da, der Start ist die Wunschtemperatur und verrät die Absenkung nicht
+    assert before["rooms"][0]["adjust"] and "target" not in before["rooms"][0]
+    assert before["rooms"][0]["start"] == ctrl.comfort_temp
+    assert ctrl.plan()[2] != "guest"
 
     resp = await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
     assert resp.status == 200
@@ -192,8 +195,6 @@ async def test_kaputte_eingaben(hass, home, hass_client_no_auth):
     client = await hass_client_no_auth()
     _gid, token = await _grant(hass, hub)
     room = ctrl.entry.entry_id
-    resp = await client.post(ACTION, headers=_head(token), json={"action": "temperature", "room": room, "value": 20})
-    assert resp.status == 409  # erst „Ich bin da“
     await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
     bodies = [
         b"", b"[]", b"null", b"{", b"\xff\xfe", b"[" * 500, b"x" * 100_000,
@@ -263,7 +264,7 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     _gid, token = await _grant(hass, hub)
     await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "outdoor", "tasks_on", "tasks", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "visit_whole", "outdoor", "tasks_on", "tasks", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "dryer", "window", "status", "next", "lowered", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -417,6 +418,54 @@ async def test_raumnamen_ohne_wohnung(hass, home):
         hub.insights.data.setdefault("names", {})["weg"] = "Altes Büro"
         short = hub.insights.short_names()
     assert (short[ctrl.entry.entry_id], short["x"], short["weg"]) == ("Bad", "Küche", "Altes Büro")
+
+
+async def test_einzelner_raum_ohne_dauer(hass, home, hass_client_no_auth, freezer):
+    """+ und − ohne gewählte Dauer: nur dieser Raum, 2 Stunden ab dem letzten Tippen, der Rest bleibt abgesenkt."""
+    hub, ctrl, *_ = home
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"latitude": 53.5, "longitude": 10.0})
+    hub.config.update(residents=["person.b"], zone="zone.home")
+    hub.set_vacation(True)
+    stage, plan = hub.stage, ctrl.plan()
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    eid = ctrl.entry.entry_id
+
+    async def post(**body):
+        resp = await client.post(ACTION, headers=_head(token), json=body)
+        assert resp.status == 200
+        return await resp.json()
+
+    data = await post(action="temperature", room=eid, value=20)
+    assert ctrl.plan() == (True, 20, "guest") and data["rooms"][0]["target"] == 20
+    assert data["visit_until"] and not data["visit_whole"]
+    assert hub.stage == stage and not hub.guests_here and not hub.visit_covers("anderer")
+    first = hub.visits[gid]
+    freezer.tick(timedelta(hours=1))
+    await post(action="temperature", room=eid, value=21)
+    assert hub.visits[gid] > first
+    # Neustart: Auswahl bleibt erhalten
+    hub._load_visits(json.loads(json.dumps(hub._stored()["visits"])))
+    assert ctrl.plan()[1] == 21 and not hub.visit_covers("anderer")
+    # doch die ganze Wohnung, der gestellte Raum behält seinen Wert
+    data = await post(action="arrive", **{"for": "morning"})
+    assert data["visit_whole"] and hub.guests_here and hub.visit_covers("anderer") and ctrl.plan()[1] == 21
+    until = hub.visits[gid]
+    await post(action="temperature", room=eid, value=19)
+    assert hub.visits[gid] == until and hub.visit_covers("anderer")
+    await post(action="leave")
+    assert ctrl.plan() == plan and hub.stage == stage and not hub.visit_rooms
+    # läuft von selbst aus
+    await post(action="temperature", room=eid, value=22)
+    freezer.tick(timedelta(hours=2, minutes=1))
+    hub.expire_visits()
+    assert ctrl.plan() == plan and not hub.visit_rooms
+    # nur ansehen darf weiterhin nichts
+    await guest.async_update(hass, hub.entry.entry_id, gid, mode="view")
+    guest._RATE.clear()
+    assert (await client.post(ACTION, headers=_head(token), json={"action": "temperature", "room": eid, "value": 20})).status == 403
+    assert "adjust" not in (await (await client.get(DATA, headers=_head(token))).json())["rooms"][0]
 
 
 async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_no_auth):
@@ -651,11 +700,13 @@ async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
             assert await guest.async_update(hass, hub.entry.entry_id, gid, show=show)
         return await (await client.get(DATA, headers=_head(token))).json()
 
-    base = {"id", "name", "temperature", "window"}
+    knobs = {"start", "min", "max", "adjust"}
+    base = {"id", "name", "temperature", "window"} | knobs
     with patch("custom_components.raumklima.guest._room_status", return_value="lowered"):
         assert guest.list_grants(hass, hub.entry.entry_id)[0]["show"] == "medium"
         assert set((await look())["rooms"][0]) == base | {"humidity", "dryer"}
         little = await look("little")
+        assert little["rooms"][0]["start"] == ctrl.comfort_temp
         assert set(little["rooms"][0]) == base and little["outdoor"] is None
         full = (await look("all"))["rooms"][0]
         assert full["status"] == "lowered" and set(full) == base | {"humidity", "dryer", "status", "next", "target", "lowered"}

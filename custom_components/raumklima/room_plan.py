@@ -407,7 +407,7 @@ class PlanMixin:
     def _rule_guest(self, ctx: _PlanContext) -> PlanResult:
         """Besuch über den Gastzugang: warm, solange er dauert – ausdrücklich auch im Urlaub."""
         hub = ctx.hub
-        if not hub.active_visits() or not hub.visit_applies(self.entry.entry_id):
+        if not hub.visit_covers(self.entry.entry_id):
             return None
         # Danach von einem Bewohner gestellt: der hat das letzte Wort
         since = hub.visit_changed.get(self.entry.entry_id) or hub.visit_changed.get("")

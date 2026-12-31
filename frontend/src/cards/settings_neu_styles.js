@@ -57,6 +57,9 @@ export const NEU_STYLES = `
   .nx .row:has(> [data-goto]) { grid-template-columns:minmax(0,1fr) auto auto; } .nx .row > [data-goto] { order:2; min-height:44px; min-width:44px; border:0; background:transparent; color:var(--at); font-weight:500; font-size:16px; padding:0 4px; cursor:pointer; }
   .nx .row:has(> [data-goto]) > .chip, .nx .row:has(> [data-goto]) > .v, .nx .row:has(> [data-goto]) > .chip2 { display:none; }
   .nx .row .lbl { display:inline; } .nx .row .lbl .qm { display:inline-grid; vertical-align:middle; margin-left:6px; }
+  .nx .row .lbl .qm.rst, .nx .qm.rst { display:inline-flex; align-items:center; box-sizing:border-box; white-space:nowrap; line-height:1; }
+  /* Viele Chips dürfen den Text links nicht auf Wortbreite zusammendrücken */
+  .nx .row:has(> .chips) { grid-template-columns:minmax(0,1fr) fit-content(58%); }
   .nx .tgl.on { background:var(--ac) !important; }
   .nx .roomlist > .gh, .nx .roomlist .gh .ic { display:none; } .nx .rtile { border:1px solid var(--ln); background:var(--box); box-shadow:none; }
   .nx .row > .chip { width:auto; justify-self:end; }
@@ -82,6 +85,8 @@ export const NEU_STYLES = `
   #rkbody .row:has(> div > button[data-roomtab]), #rkbody .row:has(> button[data-roomtab]) { display:none; }
   @container (min-width: 760px) {
     .nx { display:grid; grid-template-columns:290px minmax(0,1fr); } .nside { border-right:1px solid var(--ln); background:var(--box); border-radius:14px 0 0 14px; padding:8px 12px 24px; } .nside .nbox { padding:0; background:transparent; } .nside .nsearch { background:transparent; }
+    /* Das Menü links bleibt beim Scrollen stehen; ist es höher als der Bildschirm, scrollt es für sich */
+    .nstick { position:sticky; top:calc(var(--header-height, 56px) + 8px); max-height:calc(100vh - var(--header-height, 56px) - 24px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
     .nsm, .nback, .ntopics { display:none; } .nlist h2 { font-size:14px; font-weight:500; color:var(--mu); margin:0 14px 6px; } .nmain { padding:10px 28px 28px; } .ntop h1 { font-size:26px; }
     .nside .nitem { min-height:46px; border:0; border-radius:12px; padding:4px 14px; margin-bottom:2px; } .nside .nitem small, .nside .nch { display:none; } .nside .nitem small.warn { display:block; font-size:13px; } .nside .nval b { font-size:14px; font-weight:400; color:var(--mu); } .nside .nitem:hover { background:var(--well); } .nside .nitem.on, .nside .nitem.on .nval b, .nside .nitem.on > ha-icon { color:var(--at); } .nside .nitem.on { background:color-mix(in srgb, var(--ac) 16%, transparent); }
     .nx[data-page="start"] .nmain .roomlist { margin-top:4px; }

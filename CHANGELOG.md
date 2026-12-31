@@ -1,3 +1,15 @@
+## 2.0.6b8 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Gastseite:** Wer heizen darf, sieht + und − jetzt sofort in jedem Raum. Ein Tipper stellt nur diesen Raum für 2 Stunden, die anderen bleiben abgesenkt. Für die ganze Wohnung wählt der Gast wie bisher eine Dauer.
+- **Menü in den Einstellungen:** Am PC und Tablet bleibt die Liste links beim Scrollen stehen.
+
+### Behoben
+- **„geändert“ neben einer Einstellung** brach um und ragte aus dem Feld heraus.
+- **Arbeitsplätze:** Bei vielen Orten stand die Beschreibung Wort für Wort untereinander.
+
 ## 2.0.6b7 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
