@@ -346,6 +346,10 @@ class GuestActionView(HomeAssistantView):
         raw = await request.content.read(MAX_BODY + 1)
         if len(raw) > MAX_BODY:
             return _json({"error": "invalid"}, 400)
+        # Nach dem Warten auf den Inhalt noch einmal prüfen: der Zugang kann inzwischen gesperrt sein
+        access = _resolve(request.app["hass"], request.headers.get(HEADER))
+        if access is None or access[0] != gid:
+            return _gone()
         try:
             body = json.loads(raw)
         except (ValueError, RecursionError):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 import json
 from unittest.mock import patch
@@ -340,3 +341,19 @@ async def test_alle_sperren_nur_diese_wohnung(hass, home, hass_ws_client):
     assert (await ws.receive_json())["success"]
     assert list(guest._grants(hass)) == [foreign_gid]
     assert ctrl.plan()[2] != "guest"
+
+
+async def test_langsam_gesendet_und_inzwischen_gesperrt(hass, home, hass_client_no_auth):
+    """Anfrage offen halten, gesperrt werden, dann erst abschicken: es darf kein Besuch beginnen."""
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+
+    async def slow():
+        yield b'{"action":'
+        await asyncio.sleep(0.05)
+        await guest.async_delete(hass, hub.entry.entry_id, gid)
+        yield b'"arrive","for":"morning"}'
+
+    assert (await client.post(ACTION, headers=_head(token), data=slow())).status == 404
+    assert not hub.visits
