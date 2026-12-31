@@ -1,3 +1,10 @@
+## 2.0.6b5 – 2026-12-31
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Gast-Link verschicken:** Der Knopf „Teilen“ hat ohne sichere Verbindung (http) nur kopiert. Jetzt gibt es feste Knöpfe für WhatsApp, E-Mail, SMS und Kopieren, am PC und am Handy gleich. Die Nachricht ist schon fertig geschrieben.
+
 ## 2.0.6b4 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

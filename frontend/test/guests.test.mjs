@@ -53,3 +53,17 @@ test("Name und Link landen nicht in der Diagnose-Spur", async () => {
   assert.ok(!/Geheimname|SCHLUESSEL|x\.example/.test(seen.join()));
   assert.ok(c._sheet.intro.includes("Geheimname"));
 });
+test("Verschicken geht ohne Teilen-Menü des Geräts und ohne fremde Webseite", async () => {
+  const { SheetMethods } = await import("../src/cards/settings/sheet.js");
+  const { rkGuestSend } = await import("../src/cards/settings/sections/guests.js");
+  const url = "https://x.example/api/rk#AbC-_123";
+  for (const w of rkGuestSend("A & B", url, "2027-03-31T12:00:00")) {
+    assert.match(w.href, /^(whatsapp|mailto|sms):/); // nie http: der Schlüssel darf nicht an einen Dritten
+    assert.ok(decodeURIComponent(w.href).includes(url) && decodeURIComponent(w.href).includes("A & B"));
+  }
+  const c = card({ ...SheetMethods, _render() {}, _trace() {} });
+  c._showGuestLink("Kim", { url, local: false }, "2027-03-31T12:00:00");
+  const html = c._sheetHtml();
+  for (const x of ["WhatsApp", "mailto:", "sms:", "data-sheet-copy"]) assert.ok(html.includes(x), x);
+  assert.ok(!html.includes("data-sheet-share")); // hier gibt es kein navigator.share
+});

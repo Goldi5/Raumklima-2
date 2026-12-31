@@ -19,6 +19,18 @@ export function rkGuestStamp(iso) {
   return Number.isNaN(d.getTime()) ? "–" : new Intl.DateTimeFormat(getLang(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
 }
 
+/** Fertige Wege zum Verschicken. Bewusst whatsapp:// statt wa.me: sonst ginge der geheime Link im
+ *  Klartext an eine Webseite, statt nur verschlüsselt an den Empfänger. */
+export function rkGuestSend(name, url, until) {
+  const text = [t("Hallo {n}, hier ist dein Link zur Heizung:", { n: name }), url, until ? t("Er gilt bis {d}.", { d: rkGuestDate(until) }) : ""].filter(Boolean).join("\n");
+  const q = encodeURIComponent(text);
+  return [
+    { icon: "mdi:whatsapp", label: "WhatsApp", href: `whatsapp://send?text=${q}` },
+    { icon: "mdi:email-outline", label: t("E-Mail"), href: `mailto:?subject=${encodeURIComponent(t("Dein Link zur Heizung"))}&body=${q}` },
+    { icon: "mdi:message-text-outline", label: t("SMS"), href: `sms:?&body=${q}` },
+  ];
+}
+
 export function rkQrSvg(text) {
   const qr = qrcode(0, "M");
   qr.addData(text);
@@ -96,7 +108,7 @@ export const GuestSectionMethods = {
     this._render();
   },
 
-  _showGuestLink(name, r) {
+  _showGuestLink(name, r, until) {
     if (!r || !r.url) { this._flash(t("Home Assistant kennt keine eigene Adresse. Bitte unter Einstellungen → System → Netzwerk eintragen.")); return; }
     this._openSheet({
       title: t("Gast-Link"), // ohne Namen: der Titel landet in der Diagnose-Spur
@@ -104,7 +116,7 @@ export const GuestSectionMethods = {
         + t("Jetzt teilen oder kopieren: aus Sicherheitsgründen wird er nur dieses eine Mal angezeigt."),
       text: r.url,
       link: r.url,
-      share: true,
+      send: rkGuestSend(name, r.url, until),
       qr: rkQrSvg(r.url),
     });
   },
@@ -161,14 +173,15 @@ export const BindGuestMethods = {
       this._guestAsk = null;
       if (r) {
         for (const id of ["guestName", "guestTitle", "guestUntil"]) { const f = this.shadowRoot.getElementById(id); if (f) f.value = ""; }
-        this._showGuestLink(want.name, r);
+        this._showGuestLink(want.name, r, `${want.until}T12:00:00`);
       }
       this._loadGuests();
     });
     on("click", "[data-guestrenew]", (el) => async () => {
       if (!this._armed(el, t("Alter Link wird ungültig – nochmal tippen"))) return;
       const r = await ask({ type: "raumklima/guest/renew", guest: el.dataset.guestrenew });
-      if (r) this._showGuestLink(el.dataset.gname, r);
+      const g = (this._guests || []).find((x) => x.id === el.dataset.guestrenew);
+      if (r) this._showGuestLink(el.dataset.gname, r, g && new Date(new Date(g.until) - 1000).toISOString());
     });
     on("click", "[data-guestdel]", (el) => async () => {
       if (!this._armed(el, t("Wirklich sperren? Nochmal tippen"))) return;

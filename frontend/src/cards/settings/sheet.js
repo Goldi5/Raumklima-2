@@ -88,9 +88,13 @@ export const SheetMethods = {
         `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="--c:var(--rk-warn)"><ha-icon icon="mdi:github"></ha-icon>${t("GitHub öffnen")}</a>`,
       );
     }
-    if (s.share) {
+    for (const w of s.send || []) {
+      buttons.push(`<a class="btn" href="${esc(w.href)}" style="--c:var(--rk-ok)"><ha-icon icon="${w.icon}"></ha-icon>${esc(w.label)}</a>`);
+    }
+    // Teilen-Menü des Geräts: gibt es nur mit sicherer Verbindung (https) – sonst gar nicht erst anbieten
+    if (s.share || (s.send && typeof navigator !== "undefined" && navigator.share)) {
       buttons.push(
-        `<button class="btn" data-sheet-share style="--c:var(--rk-heat)"><ha-icon icon="mdi:share-variant"></ha-icon>${t("Teilen")}</button>`,
+        `<button class="btn" data-sheet-share style="--c:var(--rk-heat)"><ha-icon icon="mdi:share-variant"></ha-icon>${t(s.send ? "Mehr …" : "Teilen")}</button>`,
       );
     }
     if (s.filename) {

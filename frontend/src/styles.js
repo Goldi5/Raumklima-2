@@ -533,6 +533,7 @@ export const SETTINGS_STYLES = `
   .gwarn { margin-top:14px; padding:14px 16px; border-radius:14px; border:1px solid color-mix(in srgb, var(--rk-warn) 55%, transparent); background:color-mix(in srgb, var(--rk-warn) 12%, transparent); } .gwarn b { display:flex; gap:8px; align-items:center; } .gwarn b ha-icon { color:var(--rk-warn); flex:none; } .gwarn p { margin:8px 0; line-height:1.45; }
   .guestnew { padding:14px 2px 4px; } .gf { display:flex; flex-direction:column; gap:4px; flex:1 1 200px; min-width:0; font-size:.85rem; color:var(--secondary-text-color); } .gf .inp { width:100%; box-sizing:border-box; }
   .sqr svg { display:block; width:min(240px, 70%); height:auto; margin:4px auto; border-radius:8px; }
+  .stext { box-sizing:border-box; }
   .stext.short { min-height:76px; flex:0 0 auto; word-break:break-all; }
   .addrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
   /* Unterreiter im Lernbereich */
