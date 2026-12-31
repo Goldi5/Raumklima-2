@@ -3,8 +3,9 @@
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
 
 ### Neu am Gastzugang
-- **Mehr zu sehen:** Die Gastseite zeigt jetzt immer Ziel, Heizstatus, offene Fenster, Außentemperatur und die nächste Heizzeit aus dem Zeitplan.
-- **Modus nachträglich ändern:** „darf heizen“ und „nur ansehen“ lassen sich umstellen, der verschickte Link bleibt gleich.
+- **Anzeige in drei Stufen:** „Wenig“ zeigt Temperatur und offene Fenster, „mittel“ dazu Feuchte, Außentemperatur und ob geheizt wird, „alles“ dazu Ziel, Absenkung und die nächste Heizzeit. Voreingestellt ist „mittel“.
+- **Rechte nachträglich ändern:** Modus und Anzeige lassen sich umstellen, der verschickte Link bleibt gleich.
+- **Zugriffe festhalten:** Je Gast einschaltbar. Dann steht in den Einstellungen, wann er die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht einen Hinweis darauf.
 - **Störungen zeigen:** Auf Wunsch sieht der Gast, wo er helfen kann, zum Beispiel bei einem stummen Fühler oder einer leeren Batterie. Tippt er auf „Erledigt“, kommt eine Nachricht. In den Einstellungen steht, ob es geholfen hat.
 
 ### Behoben

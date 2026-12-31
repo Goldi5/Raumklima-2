@@ -304,7 +304,7 @@ For neighbours, family or holiday guests who should not get an account in Home A
 *Settings → People & presence → Guest access* enter a name and an end date and tap **Create link**. Raumklima first shows
 what you are giving access to. After you confirm, pass on the link or the QR code.
 
-- The guest sees only the rooms of this home: temperature, target, humidity, open windows, whether it is heating and the next heating time from the schedule.
+- The guest sees only the rooms of this home: you decide how much of them. **Little** shows temperature and open windows, **medium** adds humidity, outdoor temperature and whether it is heating, **everything** adds target, setback and the next heating time. *Everything* makes it easy to tell whether the home is empty.
 - It heats only if they want it to. Someone who just drops by does not have to tap anything.
 - To heat, they choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
 - With **Stop heating**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
@@ -321,7 +321,8 @@ If you do not want your Nabu Casa address in the link, enter a domain of your ow
 :::
 
 Anyone who has the link can use it. It gives no access to other devices in Home Assistant. An access is valid for at most
-92 days and is then deleted along with the name. When someone opens the page is not stored. If you rent out, inform your
+92 days and is then deleted along with the name. When someone opens the page is stored only if you turn on
+**Record access** for that guest. You then see the last 30 days, and the guest finds a note about it on their page. If you rent out, inform your
 guests and revoke the link after they leave. It is not meant for permanent tenants.
 
 ## Heating pause in spring and autumn

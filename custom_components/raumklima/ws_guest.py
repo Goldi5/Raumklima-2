@@ -65,6 +65,8 @@ async def ws_guest_address(hass: HomeAssistant, connection: websocket_api.Active
         vol.Optional("title", default=""): vol.All(str, vol.Strip, vol.Length(max=40)),
         vol.Required("mode"): vol.In(guest.MODES),
         vol.Optional("tasks", default=False): bool,
+        vol.Optional("show", default=guest.SHOW_MEDIUM): vol.In(guest.SHOWS),
+        vol.Optional("log", default=False): bool,
         vol.Required("until"): str,
     }
 )
@@ -79,7 +81,7 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         if until is None:
             raise ValueError("until")
-        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"])
+        gid, token = await guest.async_create(hass, hub.entry.entry_id, msg["name"], msg["mode"], until, msg["title"], msg["tasks"], msg["show"], msg["log"])
     except ValueError as err:
         text = (
             tr("Höchstens {n} Gastzugänge je Wohnung", n=guest.MAX_GRANTS)
@@ -98,6 +100,8 @@ async def ws_guest_create(hass: HomeAssistant, connection: websocket_api.ActiveC
         vol.Required("guest"): str,
         vol.Optional("mode"): vol.In(guest.MODES),
         vol.Optional("tasks"): bool,
+        vol.Optional("show"): vol.In(guest.SHOWS),
+        vol.Optional("log"): bool,
     }
 )
 @websocket_api.require_admin
@@ -107,7 +111,8 @@ async def ws_guest_update(hass: HomeAssistant, connection: websocket_api.ActiveC
     hub = _hub_or_error(hass, connection, msg)
     if hub is None:
         return
-    if not await guest.async_update(hass, hub.entry.entry_id, msg["guest"], msg.get("mode"), msg.get("tasks")):
+    changes = {k: msg[k] for k in ("mode", "tasks", "show", "log") if k in msg}
+    if not await guest.async_update(hass, hub.entry.entry_id, msg["guest"], **changes):
         connection.send_error(msg["id"], "not_found", tr("Gastzugang nicht gefunden"))
         return
     connection.send_result(msg["id"], {"ok": True})

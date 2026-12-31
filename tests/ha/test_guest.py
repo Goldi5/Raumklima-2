@@ -28,6 +28,7 @@ ACTION = f"{PAGE}/action"
 @pytest.fixture(autouse=True)
 def _fresh_rate():
     guest._RATE.clear()
+    guest._SEEN.clear()
 
 
 @pytest.fixture
@@ -258,8 +259,9 @@ async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
     hub, *_ = home
     client = await hass_client_no_auth()
     _gid, token = await _grant(hass, hub)
+    await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
     data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
-    assert set(data) == {"home", "name", "control", "until", "visit_until", "outdoor", "tasks", "rooms"}
+    assert set(data) == {"home", "name", "control", "logged", "until", "visit_until", "outdoor", "tasks", "rooms"}
     assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "window", "status", "next", "target", "min", "max", "adjust"}
     text = json.dumps(data)
     assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
@@ -540,6 +542,7 @@ async def test_zeigt_zustand_und_naechste_heizzeit(hass, home, hass_client_no_au
     hub, ctrl, *_ = home
     client = await hass_client_no_auth()
     _gid, token = await _grant(hass, hub, "view")
+    await guest.async_update(hass, hub.entry.entry_id, _gid, show="all")
 
     async def room():
         return (await (await client.get(DATA, headers=_head(token))).json())["rooms"][0]
@@ -559,3 +562,70 @@ async def test_zeigt_zustand_und_naechste_heizzeit(hass, home, hass_client_no_au
     await ctrl.async_set_hvac_on(False)
     off = await room()
     assert off["status"] == "off" and "target" not in off and off["next"] is None
+
+
+async def test_anzeige_in_stufen(hass, home, hass_client_no_auth):
+    """„Wenig“ und „mittel“ verraten nicht, dass die Wohnung abgesenkt ist – der Server schickt es nicht."""
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    hub.set_vacation(True)
+    hass.states.async_set("zone.home", "0", {"latitude": 52.5, "longitude": 13.4, "radius": 100})
+    hass.states.async_set("person.b", "not_home", {"latitude": 53.5, "longitude": 10.0})
+    hub.config.update(residents=["person.b"], zone="zone.home")
+    hub.set_vacation(True)
+
+    async def look(show=None):
+        if show:
+            assert await guest.async_update(hass, hub.entry.entry_id, gid, show=show)
+        return await (await client.get(DATA, headers=_head(token))).json()
+
+    base = {"id", "name", "temperature", "window"}
+    with patch("custom_components.raumklima.guest._room_status", return_value="lowered"):
+        assert guest.list_grants(hass, hub.entry.entry_id)[0]["show"] == "medium"
+        assert set((await look())["rooms"][0]) == base | {"humidity"}
+        little = await look("little")
+        assert set(little["rooms"][0]) == base and little["outdoor"] is None
+        full = (await look("all"))["rooms"][0]
+        assert full["status"] == "lowered" and set(full) == base | {"humidity", "status", "next", "target"}
+    with patch("custom_components.raumklima.guest._room_status", return_value="heating"):
+        assert (await look("medium"))["rooms"][0]["status"] == "heating"
+        assert "status" not in (await look("little"))["rooms"][0]
+    # wer heizen darf, sieht während des eigenen Besuchs Ziel und Knöpfe
+    room = (await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})).json())["rooms"][0]
+    assert room["adjust"] and room["target"] == ctrl.comfort_temp and "next" not in room
+    assert not await guest.async_update(hass, hub.entry.entry_id, gid, show="secret")
+
+
+async def test_zugriffe_nur_wenn_eingeschaltet(hass, home, hass_client_no_auth, freezer):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+
+    async def look():
+        return await (await client.get(DATA, headers=_head(token))).json()
+
+    def seen():
+        return [x["what"] for x in guest.list_grants(hass, hub.entry.entry_id)[0]["seen"]]
+
+    assert (await look())["logged"] is False
+    assert seen() == [] and "seen" not in guest._grants(hass)[gid]
+    await guest.async_update(hass, hub.entry.entry_id, gid, log=True)
+    for _ in range(3):  # die Seite fragt laufend nach: zählt einmal
+        assert (await look())["logged"] is True  # und der Gast erfährt es
+    assert seen() == ["open"]
+    await client.get(PAGE)  # Link-Vorschau eines Messengers: kein Schlüssel, kein Eintrag
+    await client.get(DATA, headers=_head("A" * 22))
+    await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
+    await client.post(ACTION, headers=_head(token), json={"action": "leave"})
+    assert seen() == ["stop", "heat", "open"]
+    freezer.tick(guest.LOG_GAP + 1)
+    await look()
+    assert seen()[0] == "open" and len(seen()) == 4
+    assert set(guest._grants(hass)[gid]["seen"][0]) == {"at", "what"}  # keine Adresse, kein Gerät
+    freezer.tick(timedelta(days=guest.LOG_DAYS, hours=1))
+    guest._grants(hass)[gid]["until"] = (dt_util.utcnow() + timedelta(days=1)).isoformat()
+    await look()
+    assert seen() == ["open"]  # Älteres ist weg
+    await guest.async_update(hass, hub.entry.entry_id, gid, log=False)
+    assert seen() == [] and "seen" not in guest._grants(hass)[gid]

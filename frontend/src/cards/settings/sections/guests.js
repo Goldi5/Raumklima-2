@@ -14,6 +14,11 @@ export function rkGuestDate(iso, clock) {
   return new Intl.DateTimeFormat(getLang(), clock ? { weekday: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" }).format(new Date(d.getTime() - (clock ? 0 : 1000)));
 }
 
+export function rkGuestStamp(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "–" : new Intl.DateTimeFormat(getLang(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+}
+
 export function rkQrSvg(text) {
   const qr = qrcode(0, "M");
   qr.addData(text);
@@ -34,17 +39,23 @@ export const GuestSectionMethods = {
     const mode = this._guestMode || "control";
     const segs = (cur, attr) => `<div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div>`;
     const tech = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Störungen zeigen")}</button>`;
+    const logChip = (on, attr) => `<button class="chip2 ${on ? "" : "off"}" ${attr} aria-pressed="${!!on}" style="--c:var(--rk-eco)"><i></i>${t("Zugriffe festhalten")}</button>`;
+    const what = { open: "geöffnet", heat: "Heizen gestartet", stop: "Heizen beendet" };
+    const seen = (g) => !g.log ? "" : !(g.seen || []).length ? `<br>${t("noch nicht geöffnet")}`
+      : `<details class="gseen" data-keep="seen-${esc(g.id)}"><summary>${t("Zuletzt: {d}, {w}", { w: t(what[g.seen[0].what] || "geöffnet"), d: rkGuestStamp(g.seen[0].at) })}</summary>${g.seen.map((x) => `<span>${rkGuestStamp(x.at)} · ${t(what[x.what] || "geöffnet")}</span>`).join("")}</details>`;
+    const levels = [["little", t("wenig")], ["medium", t("mittel")], ["all", t("alles")]];
+    const show = (cur, attr) => `<div class="gshow"><span>${t("Zeigt")}</span><div class="segs">${levels.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" ${attr(v)}>${l}</button>`).join("")}</div></div>`;
     const kinds = { battery: "Batterie", sensor: "Temperaturfühler", trv: "Thermostat", window_sensor: "Fensterkontakt", window_open: "Fenster offen" };
     const done = (g) => (g.done || []).map((d) => `<br><ha-icon class="gdone" icon="${d.fixed ? "mdi:check-circle-outline" : "mdi:progress-clock"}"></ha-icon>${esc(d.room)}, ${t(kinds[d.type] || "Störung")}${d.device ? ` (${esc(d.device)})` : ""}: ${t("vom Gast erledigt, {d}", { d: rkGuestDate(d.at, true) })} · ${d.fixed ? t("geht wieder") : t("Störung besteht noch")}`).join("");
     const rows = list.map((g) => this._row(esc(g.name),
-      `<div class="gctl">${segs(g.mode, (v) => `data-guestset="${esc(g.id)}" data-gmode="${v}"`)}${tech(g.tasks, `data-guesttasks="${esc(g.id)}" data-on="${g.tasks ? 1 : ""}"`)}<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div></div>`,
+      `<div class="gctl">${segs(g.mode, (v) => `data-guestset="${esc(g.id)}" data-gmode="${v}"`)}${show(g.show || "medium", (v) => `data-guestshow="${esc(g.id)}" data-show="${v}"`)}${tech(g.tasks, `data-guesttasks="${esc(g.id)}" data-on="${g.tasks ? 1 : ""}"`)}${logChip(g.log, `data-guestlog="${esc(g.id)}" data-on="${g.log ? 1 : ""}"`)}<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div></div>`,
       [g.title ? `„${esc(g.title)}“` : "", t("gültig bis {d}", { d: rkGuestDate(g.until) }),
-        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · ") + done(g))).join("");
+        g.visit_until ? `<b>${t("heizt gerade, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · ") + done(g) + seen(g))).join("");
     const ask = this._guestAsk;
     const stopAll = list.length > 1 ? this._row(t("Alle Zugänge"), `<button class="btn" data-guestdel="all" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Alle sperren")}</button>`, t("{n} Links sind offen", { n: list.length })) : "";
     // Vor jedem neuen Link: was genau freigegeben wird – erst die Bestätigung legt ihn an
     const warn = !ask ? "" : `<div class="gwarn" role="alert"><b><ha-icon icon="mdi:alert-outline"></ha-icon>${t("Du gibst jetzt Zugriff auf deine Heizung")}</b>
-      <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}</p>
+      <p>${t(ask.mode === "control" ? "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen und wärmer oder kühler stellen." : "Mit diesem Link kann {n} bis {d} die Räume dieser Wohnung sehen.", { n: esc(ask.name), d: rkGuestDate(`${ask.until}T23:59:59`) })} ${t("Das gilt für jeden, der den Link bekommt, auch wenn er weitergeleitet wird. An den Temperaturen lässt sich erkennen, ob jemand zu Hause ist.")}${ask.show === "all" ? ` ${t("Bei „Alles“ sieht man es sofort.")}` : ""}</p>
       <p>${t("Du kannst den Zugang hier jederzeit sperren. Das wirkt sofort.")}</p>
       <div class="chips"><button class="btn" data-guestok style="--c:var(--rk-warn)">${t("Zugriff geben")}</button><button class="btn" data-guestno style="--c:var(--rk-off)">${t("Abbrechen")}</button></div></div>`;
     const adr = this._guestAddress || {};
@@ -58,12 +69,14 @@ export const GuestSectionMethods = {
       <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
       <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
       <div class="addrow"><label class="gf"><span>${t("Name auf der Gastseite")}</span><input class="inp" id="guestTitle" data-draft="guestTitle" maxlength="40" autocomplete="off" placeholder="${esc(this._guestHomeName())}"></label></div>
-      <div class="addrow">${segs(mode, (v) => `data-guestmode="${v}"`)}${tech(this._guestTasks, "data-guesttasksnew")}
+      <div class="addrow">${segs(mode, (v) => `data-guestmode="${v}"`)}${show(this._guestShow || "medium", (v) => `data-guestshownew="${v}"`)}${tech(this._guestTasks, "data-guesttasksnew")}${logChip(this._guestLog, "data-guestlognew")}
       ${this._guestAsk ? "" : `<button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button>`}</div>${warn}</div>`;
+    const showHint = `<div class="hint">${t("<b>Wenig:</b> Temperatur und offene Fenster. <b>Mittel:</b> dazu Feuchte, Außentemperatur und ob gerade geheizt wird. <b>Alles:</b> dazu Ziel, „abgesenkt“ und die nächste Heizzeit. An „Alles“ erkennt man leicht, ob die Wohnung leer steht.")}</div>`;
+    const logHint = `<div class="hint">${t("„Zugriffe festhalten“ zeigt dir, wann der Gast die Seite geöffnet und geheizt hat, höchstens 30 Tage zurück. Der Gast sieht auf seiner Seite einen Hinweis darauf. Beim Ausschalten wird der Verlauf gelöscht.")}</div>`;
     const techHint = `<div class="hint">${t("„Störungen zeigen“ bittet den Gast um Hilfe, wenn etwa ein Fühler sich nicht meldet oder eine Batterie leer ist. Tippt er auf „Erledigt“, bekommst du eine Nachricht. Rechte kannst du jederzeit ändern, der Link bleibt gleich.")}</div>`;
     const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Geheizt wird nur, wenn der Gast es dort antippt, und nur für die gewählte Zeit. Danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
       <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
-    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + techHint + hint);
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", address + rows + stopAll + form + showHint + techHint + logHint + hint);
   },
 
   _guestHomeName() {
@@ -99,7 +112,7 @@ export const GuestSectionMethods = {
   // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
   _armed(el, text) {
     const d = el.dataset;
-    const id = d.guestdel ? `d${d.guestdel}` : d.guestset ? `m${d.guestset}` : `r${d.guestrenew}`;
+    const id = d.guestdel ? `d${d.guestdel}` : d.guestset ? `m${d.guestset}` : d.guestlog ? `l${d.guestlog}` : `r${d.guestrenew}`;
     if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
     this._guestArm = { id, at: Date.now() };
     this._flash(text);
@@ -112,7 +125,14 @@ export const BindGuestMethods = {
     const ask = (msg) => this._hass.callWS({ ...msg, ...this._homeMsg() }).catch((e) => { this._flash(t("Fehler: {e}", { e: e.message || e })); return null; });
     on("click", "[data-guestmode]", (el) => () => { this._guestMode = el.dataset.guestmode; this._guestAsk = null; this._sig = null; this._render(); });
     on("click", "[data-guesttasksnew]", () => () => { this._guestTasks = !this._guestTasks; this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestshownew]", (el) => () => { this._guestShow = el.dataset.guestshownew; this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestshow]", (el) => () => { if (!el.classList.contains("on")) update(el.dataset.guestshow, { show: el.dataset.show }); });
     const update = async (guest, changes) => { if (await ask({ type: "raumklima/guest/update", guest, ...changes })) this._flash(t("Gespeichert")); this._loadGuests(); };
+    on("click", "[data-guestlognew]", () => () => { this._guestLog = !this._guestLog; this._guestAsk = null; this._sig = null; this._render(); });
+    on("click", "[data-guestlog]", (el) => () => {
+      if (el.dataset.on && !this._armed(el, t("Der Verlauf wird gelöscht – nochmal tippen"))) return;
+      update(el.dataset.guestlog, { log: !el.dataset.on });
+    });
     on("click", "[data-guesttasks]", (el) => () => update(el.dataset.guesttasks, { tasks: !el.dataset.on }));
     on("click", "[data-guestset]", (el) => () => {
       if (el.classList.contains("on")) return;
@@ -123,7 +143,7 @@ export const BindGuestMethods = {
       const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
       if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
       if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
-      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, until: until.value };
+      this._guestAsk = { name: name.value.trim(), title: root.getElementById("guestTitle").value.trim(), mode: this._guestMode || "control", tasks: !!this._guestTasks, show: this._guestShow || "medium", log: !!this._guestLog, until: until.value };
       this._sig = null;
       this._render();
     });

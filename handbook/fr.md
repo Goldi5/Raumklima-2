@@ -303,7 +303,7 @@ Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevo
 *Réglages → Personnes et présence → Accès invité*, saisissez un nom et une date de fin, puis touchez **Créer le lien**.
 Raumklima indique d’abord à quoi vous donnez accès. Après confirmation, transmettez le lien ou le QR code.
 
-- L’invité ne voit que les pièces de ce logement : température, consigne, humidité, fenêtres ouvertes, si le chauffage fonctionne et le prochain chauffage du planning.
+- L’invité ne voit que les pièces de ce logement : vous décidez de l’étendue. **Peu** montre la température et les fenêtres ouvertes, **moyen** ajoute l’humidité, la température extérieure et si le chauffage fonctionne, **tout** ajoute la consigne, le mode réduit et le prochain chauffage. Avec *tout*, on voit facilement si le logement est vide.
 - Le chauffage ne démarre que s’il le souhaite. Pour un simple passage, il n’a rien à toucher.
 - Pour chauffer, il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
 - Avec **Arrêter le chauffage**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
@@ -321,7 +321,8 @@ qui pointe vers votre Home Assistant.
 :::
 
 Toute personne qui a le lien peut l’utiliser. Il ne donne accès à aucun autre appareil de Home Assistant. Un accès est valable
-au plus 92 jours, puis il est supprimé avec le nom. L’ouverture de la page n’est pas enregistrée. En cas de location, informez
+au plus 92 jours, puis il est supprimé avec le nom. L’ouverture de la page n’est enregistrée que si vous activez
+**Enregistrer les accès** pour cet invité. Vous voyez alors les 30 derniers jours, et l’invité en est informé sur sa page. En cas de location, informez
 vos hôtes et révoquez le lien après leur départ. Il n’est pas prévu pour des locataires permanents.
 
 ## Pause de chauffage au printemps et en automne

@@ -306,7 +306,7 @@ Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekom
 **Link erzeugen**. Raumklima zeigt dir zuerst, worauf du Zugriff gibst. Nach der Bestätigung gibst du den Link oder den
 QR-Code weiter.
 
-- Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Ziel, Feuchte, offene Fenster, ob geheizt wird und die nächste Heizzeit aus dem Zeitplan.
+- Der Gast sieht nur die Räume dieser Wohnung: wie viel davon, legst du fest. **Wenig** zeigt Temperatur und offene Fenster, **mittel** dazu Feuchte, Außentemperatur und ob geheizt wird, **alles** dazu Ziel, Absenkung und die nächste Heizzeit. An *alles* erkennt man leicht, ob die Wohnung leer steht.
 - Geheizt wird nur, wenn er es möchte. Wer kurz nach dem Rechten sieht, muss nichts antippen.
 - Zum Heizen wählt er **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
 - Mit **Heizen beenden** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
@@ -322,7 +322,8 @@ Soll im Link nicht deine Nabu-Casa-Adresse stehen, trage dort eine eigene Domain
 :::
 
 Wer den Link hat, kann ihn benutzen. An andere Geräte in Home Assistant kommt man darüber nicht. Ein Zugang gilt höchstens
-92 Tage und wird danach samt Namen gelöscht. Wann jemand die Seite öffnet, wird nicht gespeichert. Bei Vermietung informiere
+92 Tage und wird danach samt Namen gelöscht. Wann jemand die Seite öffnet, wird nur gespeichert, wenn du
+beim Gast **Zugriffe festhalten** einschaltest. Dann siehst du die letzten 30 Tage, und der Gast liest auf seiner Seite einen Hinweis darauf. Bei Vermietung informiere
 deine Gäste darüber und sperre den Link nach der Abreise. Für dauerhafte Mieter ist der Zugang nicht gedacht.
 
 ## Heizpause im Frühling und Herbst
