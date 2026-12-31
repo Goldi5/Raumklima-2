@@ -298,6 +298,28 @@ If you come home early and it's too cool: just turn it up – the setback then p
 - **School holidays:** a separate calendar with all-day holiday events and “Later in the morning”. If an event is active today, time windows starting before 12:00 begin later by the configured amount (default 60 min). The stored times stay unchanged.
 - **Visitors:** the *Guests* switch – then there is no setback even when all residents are out.
 
+## Guest access: a link for visitors
+
+For neighbours, family or holiday guests who should not get an account in Home Assistant. Under
+*Settings → People & presence → Guest access* enter a name and an end date and tap **Create link**. Then pass on the
+link or the QR code.
+
+- The guest sees only the rooms of this home: temperature, humidity and open windows.
+- They choose **2 hours**, **until tonight** or **until tomorrow**. For that time the desired temperature applies, even while vacation is on. They can set each room between 16 and 23 °C.
+- With **I'm leaving**, or at the chosen end, your normal control applies again. Your own values stay unchanged.
+- If you set a room yourself in the meantime, your value applies.
+- With **view only** the guest cannot change anything.
+
+:::tip
+The link is shown only once. If it is lost, tap **New link**; the old one then stops working. **Revoke** ends the access
+at once. For the link to work away from home, Home Assistant needs a secure external address, for example through
+Home Assistant Cloud.
+:::
+
+Anyone who has the link can use it. It gives no access to other devices in Home Assistant. An access is valid for at most
+92 days and is then deleted along with the name. When someone opens the page is not stored. If you rent out, inform your
+guests and revoke the link after they leave. It is not meant for permanent tenants.
+
 ## Heating pause in spring and autumn
 
 When the daily mean outside is mild (default: above 15 °C), the heating pauses. Still cold? **Heat today** – that applies for 24 hours.
@@ -369,7 +391,7 @@ setting by keyword.
 | For the whole home | Content |
 |---|---|
 | **Home** | name, building type, weather source, learning |
-| **People & presence** | residents, zone, vacation, guests, home office, night and quiet time |
+| **People & presence** | residents, zone, vacation, guests, guest access, home office, night and quiet time |
 | **Heating & energy** | heating season, heating limit, meters, tariffs, reports |
 | **Notifications** | recipients, airing hints, storm warning |
 | **Appearance** | tiles, order, size, colours, short names |

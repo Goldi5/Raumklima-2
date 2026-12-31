@@ -1,0 +1,109 @@
+// Gastzugang: Links für Besuch ohne Home-Assistant-Konto anlegen, neu ausgeben und sperren.
+// Der Schlüssel kommt nur beim Anlegen vom Server und wird hier nirgends gespeichert.
+import { esc, t } from "../../../shared.js";
+import { getLang } from "../../../i18n.js";
+import { qrcode } from "../../../vendor/qrcode.js";
+
+const DAY = 86400000;
+const isoDay = (ms) => { const d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+export function rkGuestDate(iso, clock) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "–";
+  // Das Ende steht als Mitternacht nach dem letzten Tag im Speicher
+  return new Intl.DateTimeFormat(getLang(), clock ? { weekday: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" }).format(new Date(d.getTime() - (clock ? 0 : 1000)));
+}
+
+export function rkQrSvg(text) {
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  let path = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) path += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${esc(t("QR-Code zum Gast-Link"))}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#000" d="${path}"/></svg>`;
+}
+
+export const GuestSectionMethods = {
+  _groupGuests() {
+    if (!this._admin) return "";
+    const home = this._homeId();
+    if (this._guestsFor !== home) { this._guestsFor = home; this._guests = null; this._loadGuests(); }
+    const list = this._guests || [];
+    const max = this._guestMaxDays || 92;
+    const mode = this._guestMode || "control";
+    const rows = list.map((g) => this._row(esc(g.name),
+      `<div class="chips"><button class="btn" data-guestrenew="${esc(g.id)}" data-gname="${esc(g.name)}"><ha-icon icon="mdi:link-variant"></ha-icon>${t("Neuer Link")}</button><button class="btn" data-guestdel="${esc(g.id)}" data-gname="${esc(g.name)}" style="--c:var(--rk-warn)"><ha-icon icon="mdi:link-variant-off"></ha-icon>${t("Sperren")}</button></div>`,
+      [g.mode === "control" ? t("darf heizen") : t("nur ansehen"), t("gültig bis {d}", { d: rkGuestDate(g.until) }),
+        g.visit_until ? `<b>${t("gerade da, bis {d}", { d: rkGuestDate(g.visit_until, true) })}</b>` : ""].filter(Boolean).join(" · "))).join("");
+    const form = `<div class="guestnew"><b>${t("Neuer Gast-Link")}</b>
+      <div class="addrow"><label class="gf"><span>${t("Für wen?")}</span><input class="inp" id="guestName" data-draft="guestName" maxlength="40" autocomplete="off" placeholder="${t("z. B. Nachbar oder Gast Juni")}"></label>
+      <label class="gf"><span>${t("Gültig bis")}</span><input class="inp" id="guestUntil" data-draft="guestUntil" type="date" min="${isoDay(Date.now())}" max="${isoDay(Date.now() + max * DAY)}"></label></div>
+      <div class="addrow"><div class="segs">${[["control", t("darf heizen")], ["view", t("nur ansehen")]].map(([v, l]) => `<button class="${mode === v ? "on" : ""}" data-guestmode="${v}">${l}</button>`).join("")}</div>
+      <button class="btn" data-guestadd style="--c:var(--rk-ok)"><ha-icon icon="mdi:link-variant-plus"></ha-icon>${t("Link erzeugen")}</button></div></div>`;
+    const hint = `<div class="hint">${t("Ein Gast-Link öffnet eine kleine Seite mit den Räumen dieser Wohnung, ohne Konto und ohne App. Der Gast wählt, wie lange er bleibt: So lange wird es warm, danach senkt die Wohnung von selbst wieder ab. An andere Geräte in Home Assistant kommt man darüber nicht. Wer den Link hat, kann ihn nutzen: gib ihn nur an Leute, denen du die Heizung anvertraust.")}</div>
+      <div class="hint">${t("Ein Link gilt höchstens {n} Tage und wird danach samt Namen gelöscht. Bei Vermietung bitte die Gäste informieren und den Link nach der Abreise sperren. Für dauerhafte Mieter ist er nicht gedacht, weil du darüber ihre Raumwerte und Anwesenheit siehst.", { n: max })}</div>`;
+    return this._grp("presence", "Gastzugang", "mdi:account-key-outline", "eco", rows + form + hint);
+  },
+
+  async _loadGuests() {
+    if (!this._hass || !this._hass.callWS) return;
+    try {
+      const r = await this._hass.callWS({ type: "raumklima/guest/list", ...this._homeMsg() });
+      this._guests = (r && r.guests) || [];
+      this._guestMaxDays = r && r.max_days;
+    } catch (e) { this._guests = []; }
+    this._sig = null;
+    this._render();
+  },
+
+  _showGuestLink(name, r) {
+    if (!r || !r.url) { this._flash(t("Home Assistant kennt keine eigene Adresse. Bitte unter Einstellungen → System → Netzwerk eintragen.")); return; }
+    this._openSheet({
+      title: t("Gast-Link für {n}", { n: name }),
+      intro: (r.local ? `${t("Achtung: Dieser Link geht nur im WLAN zu Hause und ist nicht verschlüsselt, weil Home Assistant keine sichere Adresse von außen hat.")} ` : "")
+        + t("Jetzt teilen oder kopieren: aus Sicherheitsgründen wird er nur dieses eine Mal angezeigt."),
+      text: r.url,
+      link: r.url,
+      share: true,
+      qr: rkQrSvg(r.url),
+    });
+  },
+
+  _bindGuests(on) {
+    const ask = (msg) => this._hass.callWS({ ...msg, ...this._homeMsg() }).catch((e) => { this._flash(t("Fehler: {e}", { e: e.message || e })); return null; });
+    on("click", "[data-guestmode]", (el) => () => { this._guestMode = el.dataset.guestmode; this._sig = null; this._render(); });
+    on("click", "[data-guestadd]", (el) => async () => {
+      const root = this.shadowRoot, name = root.getElementById("guestName"), until = root.getElementById("guestUntil");
+      if (!name.value.trim()) { this._flash(t("Bitte einen Namen eingeben")); name.focus(); return; }
+      if (!until.value) { this._flash(t("Bitte ein Ende wählen")); until.focus(); return; }
+      el.disabled = true;
+      const who = name.value.trim();
+      const r = await ask({ type: "raumklima/guest/create", name: who, mode: this._guestMode || "control", until: until.value });
+      el.disabled = false;
+      if (!r) return;
+      name.value = until.value = "";
+      this._showGuestLink(who, r);
+      this._loadGuests();
+    });
+    on("click", "[data-guestrenew]", (el) => async () => {
+      if (!this._armed(el, t("Alter Link wird ungültig – nochmal tippen"))) return;
+      const r = await ask({ type: "raumklima/guest/renew", guest: el.dataset.guestrenew });
+      if (r) this._showGuestLink(el.dataset.gname, r);
+    });
+    on("click", "[data-guestdel]", (el) => async () => {
+      if (!this._armed(el, t("Wirklich sperren? Nochmal tippen"))) return;
+      if (await ask({ type: "raumklima/guest/delete", guest: el.dataset.guestdel })) this._flash(t("Gast-Link gesperrt"));
+      this._loadGuests();
+    });
+  },
+
+  // Zweimal tippen statt eines Browser-Dialogs (die HA-App zeigt den nicht immer)
+  _armed(el, text) {
+    const id = el.dataset.guestdel ? `d${el.dataset.guestdel}` : `r${el.dataset.guestrenew}`;
+    if (this._guestArm && this._guestArm.id === id && Date.now() - this._guestArm.at < 5000) { this._guestArm = null; return true; }
+    this._guestArm = { id, at: Date.now() };
+    this._flash(text);
+    return false;
+  },
+};

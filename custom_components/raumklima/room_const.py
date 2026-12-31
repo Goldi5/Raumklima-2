@@ -156,6 +156,7 @@ REASON_EMPTY = "room_empty"
 REASON_SCHEDULE = "schedule"
 REASON_BOOST = "boost"
 REASON_PARTY = "party"
+REASON_GUEST = "guest"  # Besuch über den Gastzugang
 REASON_SCHEDULE_PREHEAT = "schedule_preheat"
 REASON_PRESENCE_PREHEAT = "presence_preheat"
 REASON_SLEEP = "sleep"
@@ -189,6 +190,7 @@ PLAN_RULES: tuple[str, ...] = (
     "_rule_boost",
     "_rule_external_heat",
     "_rule_party",
+    "_rule_guest",
     "_rule_presence",
     "_rule_home_office",
     "_rule_away",
@@ -213,6 +215,7 @@ RULE_LABELS: dict[str, str] = {
     "_rule_boost": N_("Boost"),
     "_rule_external_heat": N_("Fremdwärme (Kamin/Holzofen)"),
     "_rule_party": N_("Party-Modus"),
+    "_rule_guest": N_("Besuch (Gastzugang)"),
     "_rule_presence": N_("Jemand im Raum (Präsenzmelder)"),
     "_rule_home_office": N_("Homeoffice"),
     "_rule_away": N_("Niemand zu Hause (Absenkung)"),

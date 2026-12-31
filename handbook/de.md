@@ -299,6 +299,28 @@ Kommst du früher heim und es ist dir zu kühl: einfach hochdrehen – die Absen
 - **Schulferien:** Eigener Kalender mit ganztägigen Ferienterminen und „Morgens später“. Läuft heute ein Ferientermin, starten Zeitfenster, die vor 12:00 beginnen, um die eingestellte Zeit später (Standard 60 min). Die gespeicherten Zeiten bleiben unverändert.
 - **Besuch:** Schalter *Gäste da* – dann wird nicht abgesenkt, auch wenn alle Bewohner unterwegs sind.
 
+## Gastzugang: ein Link für Besuch
+
+Für Nachbarn, Familie oder Feriengäste, die kein Konto in Home Assistant bekommen sollen. Unter
+*Einstellungen → Personen & Anwesenheit → Gastzugang* trägst du einen Namen und ein Ende ein und tippst auf
+**Link erzeugen**. Den Link oder den QR-Code gibst du weiter.
+
+- Der Gast sieht nur die Räume dieser Wohnung: Temperatur, Feuchte und offene Fenster.
+- Er wählt **2 Stunden**, **bis heute Abend** oder **bis morgen**. So lange gilt die Wunschtemperatur, auch wenn Urlaub eingeschaltet ist. In dieser Zeit kann er jeden Raum zwischen 16 und 23 °C stellen.
+- Mit **Ich gehe** oder zum gewählten Ende gilt wieder deine normale Regelung. Deine eigenen Werte bleiben unverändert.
+- Stellst du währenddessen selbst einen Raum, gilt dein Wert.
+- Mit **nur ansehen** kann der Gast nichts verstellen.
+
+:::tip
+Der Link wird nur einmal angezeigt. Ist er weg, tippe auf **Neuer Link**, der alte gilt dann nicht mehr. **Sperren** beendet
+den Zugang sofort. Damit der Link unterwegs geht, braucht Home Assistant eine sichere Adresse von außen, zum Beispiel
+über Home Assistant Cloud.
+:::
+
+Wer den Link hat, kann ihn benutzen. An andere Geräte in Home Assistant kommt man darüber nicht. Ein Zugang gilt höchstens
+92 Tage und wird danach samt Namen gelöscht. Wann jemand die Seite öffnet, wird nicht gespeichert. Bei Vermietung informiere
+deine Gäste darüber und sperre den Link nach der Abreise. Für dauerhafte Mieter ist der Zugang nicht gedacht.
+
 ## Heizpause im Frühling und Herbst
 
 Ist es draußen im Tagesmittel mild (Standard: über 15 °C), macht die Heizung Pause. Ist dir trotzdem kalt: **Heute heizen** – das gilt für 24 Stunden.
@@ -384,7 +406,7 @@ Einstellung nach einem Stichwort.
 | Für die ganze Wohnung | Inhalt |
 |---|---|
 | **Wohnung** | Name, Bauart, Wetterquelle, Lernen |
-| **Personen & Anwesenheit** | Bewohner, Zone, Urlaub, Gäste, Homeoffice, Nacht und Ruhezeit |
+| **Personen & Anwesenheit** | Bewohner, Zone, Urlaub, Gäste, Gastzugang, Homeoffice, Nacht und Ruhezeit |
 | **Heizung & Energie** | Heizsaison, Heizgrenze, Zähler, Tarife, Berichte |
 | **Benachrichtigungen** | Empfänger, Lüfthinweise, Sturmwarnung |
 | **Darstellung** | Kacheln, Reihenfolge, Größe, Farben, Kurznamen |

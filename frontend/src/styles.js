@@ -528,6 +528,9 @@ export const SETTINGS_STYLES = `
   .person .chips { justify-content:flex-start; }
   .mini { all:unset; cursor:pointer; padding:5px 10px; border-radius:10px; font-size:.8rem; font-weight:650; color: var(--secondary-text-color); background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
   .mini.x { padding:5px 9px; }
+  .guestnew { padding:14px 2px 4px; } .gf { display:flex; flex-direction:column; gap:4px; flex:1 1 200px; min-width:0; font-size:.85rem; color:var(--secondary-text-color); } .gf .inp { width:100%; box-sizing:border-box; }
+  .sqr svg { display:block; width:min(240px, 70%); height:auto; margin:4px auto; border-radius:8px; }
+  .stext.short { min-height:76px; flex:0 0 auto; word-break:break-all; }
   .addrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
   /* Unterreiter im Lernbereich */
   .ltabs { display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 12px; }

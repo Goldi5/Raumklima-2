@@ -68,6 +68,7 @@ from .room_const import (
     REASON_EMPTY,
     REASON_EXT_HEAT,
     REASON_FROST,
+    REASON_GUEST,
     REASON_HOME_OFFICE,
     REASON_MANUAL,
     REASON_MOLD,
@@ -96,6 +97,10 @@ _LOGGER = logging.getLogger(f"{__package__}.controller")  # gleicher Logger-Name
 
 
 COOL_HYSTERESIS = 1.0  # K unter der Kühlgrenze, bis das Kühlen endet
+
+
+GUEST_MIN = 16.0
+GUEST_MAX = 23.0
 
 
 class PlanMixin:
@@ -387,6 +392,33 @@ class PlanMixin:
             self.boost_temperature = None
             self._save()
         return None
+
+    def guest_limits(self) -> tuple[float, float]:
+        """In welchem Bereich ein Gast stellen darf (die eigene Wunschtemperatur immer)."""
+        high = min(max(GUEST_MAX, self.comfort_temp), self.trv_max)
+        return min(GUEST_MIN, high), high
+
+    def guest_target(self) -> float:
+        """Temperatur während des Besuchs: vom Gast gestellt, sonst die Wunschtemperatur aus den
+        Einstellungen – nicht der aktuelle Wunsch, der gerade abgesenkt sein kann."""
+        low, high = self.guest_limits()
+        return max(low, min(high, self.hub.visit_targets.get(self.entry.entry_id, self.comfort_temp)))
+
+    def _rule_guest(self, ctx: _PlanContext) -> PlanResult:
+        """Besuch über den Gastzugang: warm, solange er dauert – ausdrücklich auch im Urlaub."""
+        hub = ctx.hub
+        if not hub.active_visits() or not hub.visit_applies(self.entry.entry_id):
+            return None
+        # Danach von einem Bewohner gestellt: der hat das letzte Wort
+        since = hub.visit_changed.get(self.entry.entry_id) or hub.visit_changed.get("")
+        if (
+            self._manual_set_at is not None
+            and since is not None
+            and self._manual_set_at > since
+            and (self._manual_until is None or ctx.now < self._manual_until)
+        ):
+            return True, min(self.target_temp, self.trv_max), REASON_MANUAL
+        return True, self.guest_target(), REASON_GUEST
 
     def _rule_presence(self, ctx: _PlanContext) -> PlanResult:
         """Jemand im Raum: auf die Anwesenheits-Temperatur heizen (z. B. Arbeitszimmer 19 → 21)."""
@@ -778,6 +810,7 @@ class PlanMixin:
             REASON_SCHEDULE_PREHEAT: tr("Vorheizen für das nächste Zeitfenster – {t}", t=fmt_temp(target)),
             REASON_PRESENCE_PREHEAT: tr("Vorwärmen – der Raum ist um diese Zeit meist belegt – {t}", t=fmt_temp(target)),
             REASON_BOOST: tr("Boost – {t}", t=fmt_temp(target)),
+            REASON_GUEST: tr("Besuch über den Gastzugang – {t}", t=fmt_temp(target)),
             REASON_PARTY: tr("Party-Modus – {t}", t=fmt_temp(target)),
             REASON_HOME_OFFICE: tr("Homeoffice – Wunschtemperatur {t}", t=fmt_temp(target)),
             REASON_MONITOR: tr("nur Messen, kein Thermostat"),

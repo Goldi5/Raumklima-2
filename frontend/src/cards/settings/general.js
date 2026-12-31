@@ -62,7 +62,7 @@ export const GeneralMethods = {
   _sectionBody(id, ctx) {
     switch (id) {
       case "rooms": return this._roomList();
-      case "presence": return `${this._groupPresence(ctx)}${this._groupNight(ctx)}`;
+      case "presence": return `${this._groupPresence(ctx)}${this._groupGuests()}${this._groupNight(ctx)}`;
       case "energy": return `${this._groupEnergy()}${this._groupWeather()}${this._groupHeating(ctx)}${this._groupReports(ctx)}`;
       case "notify": return `${this._groupRecipients(ctx)}${this._groupNotify(ctx)}`;
       case "display": return this._groupLayout();
@@ -96,6 +96,7 @@ export const GeneralMethods = {
       this._groupHealth(ctx),
       this._groupDevices(),
       this._groupPresence(ctx),
+      this._groupGuests(),
       this._groupHeating(ctx),
       this._groupRecipients(ctx),
       this._groupNotify(ctx),

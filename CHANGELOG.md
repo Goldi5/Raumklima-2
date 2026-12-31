@@ -1,3 +1,11 @@
+## 2.0.6b3 – unveröffentlicht
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Neu
+- **Gastzugang:** Unter Personen & Anwesenheit lässt sich ein Link für Nachbarn, Familie oder Feriengäste erzeugen, auch als QR-Code. Wer ihn öffnet, sieht nur die Räume dieser Wohnung und kann sie für 2 Stunden, bis zum Abend oder bis zum nächsten Tag warm stellen. Danach gilt wieder die normale Regelung, die eigenen Wunschtemperaturen bleiben unverändert. Ein Konto oder die App braucht der Gast nicht.
+- Jeder Link hat ein Ende (höchstens 92 Tage), lässt sich jederzeit sperren und auf „nur ansehen“ stellen. Abgelaufene Zugänge werden samt Namen gelöscht. Für unterwegs braucht Home Assistant eine sichere Adresse von außen.
+
 ## 2.0.6b2 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben. Der Anstoß kam wieder von Andreas.

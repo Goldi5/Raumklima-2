@@ -74,6 +74,7 @@ from .hub_presence import PresenceMixin
 from .hub_season import SeasonMixin
 from .hub_sleep import SleepMixin
 from .hub_storm import StormMixin
+from .hub_visit import VisitMixin
 from .insights import Insights
 from .msg import tr
 from .planning import (
@@ -169,7 +170,7 @@ def _clock(value: Any, fallback: int) -> time:
         return time(fallback, 0)
 
 
-class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMixin):
+class RaumklimaHub(PresenceMixin, VisitMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMixin):
     """Einstellungen und Zustände, die für die ganze Wohnung gelten."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -185,6 +186,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         # Anwesenheit
         self.vacation = False
         self.guests = False
+        self._init_visits()  # Besuche über den Gastzugang
         self.home_office = False  # Schalter „Homeoffice“: Wunsch statt Zeitplan im Fenster
         self.home_office_skip = False  # #130: Kalender-Homeoffice für den laufenden Termin abgeschaltet
         self.last_present: datetime | None = None
@@ -367,6 +369,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         self.vacation = bool(stored.get("vacation", False))
         self._storm_notified = stored.get("storm_notified") or None
         self.guests = bool(stored.get("guests", False))
+        self._load_visits(stored.get("visits"))
         self.home_office = bool(stored.get("home_office", False))
         self.home_office_skip = bool(stored.get("home_office_skip", False))
         self.last_present = parse_dt(stored.get("last_present"))
@@ -511,6 +514,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
         return {
             "vacation": self.vacation,
             "guests": self.guests,
+            "visits": self._dump_visits(),
             "home_office": self.home_office,
             "home_office_skip": self.home_office_skip,
             "storm_notified": getattr(self, "_storm_notified", None),
@@ -782,6 +786,7 @@ class RaumklimaHub(PresenceMixin, SleepMixin, SeasonMixin, StormMixin, NotifyMix
             "stage": self.stage,
             "vacation": self.vacation,
             "guests": self.guests,
+            "visit_until": iso(self.visit_until),
             "persons": self.persons,
             "sensed": self.sensed,
             "last_present": iso(self.last_present),

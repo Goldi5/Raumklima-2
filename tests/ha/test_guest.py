@@ -1,0 +1,329 @@
+"""Gastzugang: was der Link darf – und vor allem, was nicht. Echte HTTP-Anfragen ohne Anmeldung."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import json
+from unittest.mock import patch
+
+from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+
+from custom_components.raumklima import guest
+from custom_components.raumklima.const import CONF_ENTRY_TYPE, DOMAIN, ENTRY_HUB, HUB_DEFAULTS
+from custom_components.raumklima.shared import domain_data
+
+from .conftest import SENSOR
+
+PAGE = guest.PAGE_URL
+DATA = f"{PAGE}/data"
+ACTION = f"{PAGE}/action"
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate():
+    guest._RATE.clear()
+
+
+@pytest.fixture
+async def home(hass: HomeAssistant, setup):
+    """Zwei Wohnungen; das Bad gehört zur ersten, ein Messraum zur zweiten."""
+    hub, room = setup
+    other = MockConfigEntry(
+        domain=DOMAIN, title="Zweite", unique_id="hub_zweite", data={CONF_ENTRY_TYPE: ENTRY_HUB},
+        options={**HUB_DEFAULTS, "name": "Zweite", "season_mode": "always"},
+    )
+    other.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(other.entry_id)
+    foreign = MockConfigEntry(
+        domain=DOMAIN, title="Fremd", unique_id="fremd",
+        data={"name": "Fremd", "temp_sensor": SENSOR, "monitor": True, "hub_entry": other.entry_id, "home": other.entry_id},
+    )
+    foreign.add_to_hass(hass)
+    await hass.config_entries.async_setup(foreign.entry_id)
+    await hass.async_block_till_done()
+    ctrl = domain_data(hass)["rooms"][room.entry_id]
+    return ctrl.hub, ctrl, domain_data(hass)["hubs"][other.entry_id], foreign
+
+
+async def _grant(hass, hub, mode="control", days=5):
+    return await guest.async_create(hass, hub.entry.entry_id, "Gast", mode, dt_util.utcnow() + timedelta(days=days))
+
+
+def _head(token):
+    return {guest.HEADER: token}
+
+
+async def test_besuch_heizt_auch_im_urlaub_und_laesst_nichts_zurueck(hass, home, hass_client_no_auth):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    hub.set_vacation(True)
+    ctrl.target_temp = 15.0  # abgesenkter Wunsch, darf für den Gast nicht zählen
+    _gid, token = await _grant(hass, hub)
+
+    before = await (await client.get(DATA, headers=_head(token))).json()
+    assert "target" not in before["rooms"][0] and "status" not in before["rooms"][0]  # verrät keine Absenkung
+
+    resp = await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
+    assert resp.status == 200
+    assert ctrl.plan() == (True, ctrl.comfort_temp, "guest")
+
+    room = (await resp.json())["rooms"][0]
+    resp = await client.post(ACTION, headers=_head(token), json={"action": "temperature", "room": room["id"], "value": 21.5})
+    assert resp.status == 200 and ctrl.plan()[1] == 21.5
+    assert ctrl.target_temp == 15.0  # gespeicherter Wunsch unberührt
+
+    await client.post(ACTION, headers=_head(token), json={"action": "leave"})
+    assert ctrl.plan()[2] != "guest" and ctrl.target_temp == 15.0 and not hub.visit_targets
+
+
+async def test_besuch_endet_von_selbst(hass, home, freezer):
+    hub, ctrl, *_ = home
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=2))
+    assert ctrl.plan()[2] == "guest"
+    freezer.tick(timedelta(hours=2, minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not hub.visits and ctrl.plan()[2] != "guest"
+
+
+async def test_bewohner_hat_das_letzte_wort(hass, home, freezer):
+    hub, ctrl, *_ = home
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=5))
+    freezer.tick(60)
+    await ctrl.async_set_target(18.5)
+    assert ctrl.plan()[1:] == (18.5, "manual")
+
+
+async def test_besuch_uebersteht_neustart(hass, home):
+    hub, *_ = home
+    gid, _ = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=5))
+    hub.set_visit_target("x", 20.0)
+    stored = json.loads(json.dumps(hub._stored()["visits"]))
+    hub._init_visits()
+    hub._load_visits(stored)
+    assert gid in hub.active_visits() and hub.visit_targets == {"x": 20.0}
+
+
+async def test_fremde_wohnung_bleibt_zu(hass, home, hass_client_no_auth):
+    hub, ctrl, other, foreign = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, other)
+    data = await (await client.get(DATA, headers=_head(token))).json()
+    assert ctrl.entry.entry_id not in json.dumps(data)
+    assert [r["name"] for r in data["rooms"]] == ["Fremd"]
+    await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "morning"})
+    for room in (ctrl.entry.entry_id, foreign.entry_id, "climate.bad", "../bad", ""):
+        resp = await client.post(ACTION, headers=_head(token), json={"action": "temperature", "room": room, "value": 20})
+        assert resp.status == 400
+    assert not hub.visits and ctrl.plan()[2] != "guest"
+
+
+async def test_nur_ansehen(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub, "view")
+    assert (await client.get(DATA, headers=_head(token))).status == 200
+    for body in ({"action": "arrive", "for": "hours"}, {"action": "leave"}, {"action": "temperature", "room": "x", "value": 20}):
+        assert (await client.post(ACTION, headers=_head(token), json=body)).status == 403
+    assert not hub.visits
+
+
+async def test_ungueltige_schluessel(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    stored = guest._grants(hass)[gid]["hash"]
+    # auch der gespeicherte Hash selbst öffnet nichts
+    for bad in ("", "x", token[:-1], token + "A", token.swapcase(), stored, "A" * 43, "A" * 5000, "' OR 1=1 --" + "a" * 32):
+        assert (await client.get(DATA, headers=_head(bad))).status == 404
+        assert (await client.post(ACTION, headers=_head(bad), json={"action": "arrive", "for": "hours"})).status == 404
+    assert (await client.get(DATA)).status == 404
+    # Der Schlüssel zählt nur in der Kopfzeile, nicht in der Adresse (die stünde in Protokollen)
+    assert (await client.get(f"{DATA}?token={token}")).status == 404
+    assert not hub.visits
+
+
+async def test_gesperrt_abgelaufen_erneuert(hass, home, hass_client_no_auth, freezer):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    gid, token = await _grant(hass, hub)
+    fresh = await guest.async_renew(hass, hub.entry.entry_id, gid)
+    assert (await client.get(DATA, headers=_head(token))).status == 404
+    await client.post(ACTION, headers=_head(fresh), json={"action": "arrive", "for": "hours"})
+    assert ctrl.plan()[2] == "guest"
+    await guest.async_delete(hass, hub.entry.entry_id, gid)
+    assert (await client.get(DATA, headers=_head(fresh))).status == 404
+    assert ctrl.plan()[2] != "guest"
+
+    _gid, token = await _grant(hass, hub, days=1)
+    freezer.tick(timedelta(days=1, minutes=1))
+    assert (await client.get(DATA, headers=_head(token))).status == 404
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not guest._grants(hass)  # im Hintergrund, samt Namen gelöscht
+
+
+async def test_abrufen_aendert_nichts(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    before = len(hub.log.entries)
+    for url in (PAGE, DATA, f"{DATA}?action=arrive&for=hours"):
+        assert (await client.get(url, headers=_head(token))).status == 200
+    assert (await client.get(ACTION, headers=_head(token))).status == 405
+    assert not hub.visits and len(hub.log.entries) == before
+
+
+async def test_kaputte_eingaben(hass, home, hass_client_no_auth):
+    hub, ctrl, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    room = ctrl.entry.entry_id
+    resp = await client.post(ACTION, headers=_head(token), json={"action": "temperature", "room": room, "value": 20})
+    assert resp.status == 409  # erst „Ich bin da“
+    await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "hours"})
+    bodies = [
+        b"", b"[]", b"null", b"{", b"\xff\xfe", b"[" * 500, b"x" * 100_000,
+        b'{"action":"temperature","room":"%s","value":NaN}' % room.encode(),
+        b'{"action":"temperature","room":"%s","value":1e999}' % room.encode(),
+        *(json.dumps(b).encode() for b in (
+            {"action": "temperature", "room": room, "value": 30},
+            {"action": "temperature", "room": room, "value": 5},
+            {"action": "temperature", "room": room, "value": "21"},
+            {"action": "temperature", "room": room, "value": True},
+            {"action": "temperature", "room": [room], "value": 20},
+            {"action": "arrive", "for": "forever"},
+            {"action": ["leave"]},
+            {"action": "vacation"},
+        )),
+    ]
+    for body in bodies:
+        guest._RATE.clear()
+        assert (await client.post(ACTION, headers=_head(token), data=body)).status == 400, body[:60]
+    assert not hub.visit_targets
+
+
+async def test_bremse(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    codes = [(await client.post(ACTION, headers=_head(token), json={"action": "leave"})).status for _ in range(guest.RATE_COUNT + 3)]
+    assert codes.count(200) == guest.RATE_COUNT and codes[-1] == 429
+
+
+async def test_schluessel_oeffnet_home_assistant_nicht(hass, home, hass_client_no_auth, hass_ws_client):
+    """Der Gast-Schlüssel ist keine Anmeldung: REST, WebSocket und Pfad-Tricks bleiben zu."""
+    hub, *_ = home
+    await async_setup_component(hass, "api", {})
+    await async_setup_component(hass, "websocket_api", {})
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    head = {**_head(token), "Authorization": f"Bearer {token}"}
+    for path in ("/api/", "/api/states", "/api/config", "/api/services", f"/api/states?access_token={token}", f"/api/states?api_password={token}"):
+        assert (await client.get(path, headers=head)).status == 401, path
+    assert (await client.post("/api/services/lock/unlock", headers=head, json={})).status == 401
+    for path in (f"{PAGE}/../states", f"{PAGE}/%2e%2e/states", f"{PAGE}/data/../../../states", f"{PAGE}//states"):
+        assert (await client.get(path, headers=head)).status in (400, 401, 404), path
+    ws = await client.ws_connect("/api/websocket")
+    assert (await ws.receive_json())["type"] == "auth_required"
+    await ws.send_json({"type": "auth", "access_token": token})
+    assert (await ws.receive_json())["type"] == "auth_invalid"
+
+
+async def test_kopfzeilen_und_keine_fehlanmeldung(hass, home, hass_client_no_auth):
+    client = await hass_client_no_auth()
+    with patch("homeassistant.components.http.ban.process_wrong_login") as wrong:
+        for _ in range(12):
+            await client.get(DATA, headers=_head("A" * 43))
+        wrong.assert_not_called()  # sonst könnte ein Fremder die Nabu-Casa-Adresse sperren lassen
+    resp = await client.get(PAGE)
+    csp = resp.headers["Content-Security-Policy"]
+    assert "default-src 'none'" in csp and "frame-ancestors 'none'" in csp and "unsafe" not in csp
+    assert resp.headers["Referrer-Policy"] == "no-referrer" and resp.headers["Cache-Control"] == "no-store"
+    assert "Access-Control-Allow-Origin" not in resp.headers
+    html = await resp.text()
+    assert "__NONCE__" not in html and "innerHTML" not in html and "http" not in html.replace("https", "http").split("<main>")[1]
+
+
+async def test_antwort_ist_eine_feste_liste(hass, home, hass_client_no_auth):
+    hub, *_ = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, hub)
+    data = await (await client.post(ACTION, headers=_head(token), json={"action": "arrive", "for": "evening"})).json()
+    assert set(data) == {"home", "name", "control", "until", "visit_until", "rooms"}
+    assert set(data["rooms"][0]) == {"id", "name", "temperature", "humidity", "window", "status", "target", "min", "max", "adjust"}
+    text = json.dumps(data)
+    assert not any(x in text for x in ("climate.", "sensor.", "person.", "192.168", token))
+
+
+async def test_schluessel_steht_nirgends(hass, home, hass_storage):
+    hub, *_ = home
+    gid, token = await _grant(hass, hub)
+    hub.start_visit(gid, dt_util.utcnow() + timedelta(hours=1))
+    assert guest.STORAGE_KEY in hass_storage
+    for text in (json.dumps(hass_storage, default=str), json.dumps(guest.list_grants(hass, hub.entry.entry_id)), json.dumps(hub.diagnostics(), default=str)):
+        assert token not in text
+    assert guest._grants(hass)[gid]["hash"] not in json.dumps(guest.list_grants(hass, hub.entry.entry_id))
+    assert "Gast" not in [e.get("why") for e in hub.log.entries]
+
+
+async def test_verwaltung_nur_fuer_admins(hass, home, hass_ws_client, hass_read_only_access_token):
+    hub, *_ = home
+    day = (dt_util.now() + timedelta(days=7)).date().isoformat()
+    ws = await hass_ws_client(hass, hass_read_only_access_token)
+    for msg in ({"type": "raumklima/guest/list"}, {"type": "raumklima/guest/create", "name": "A", "mode": "control", "until": day},
+                {"type": "raumklima/guest/renew", "guest": "x"}, {"type": "raumklima/guest/delete", "guest": "x"}):
+        await ws.send_json_auto_id(msg)
+        assert (await ws.receive_json())["error"]["code"] == "unauthorized"
+    assert not guest._grants(hass)
+
+
+async def test_anlegen_ueber_die_karte(hass, home, hass_ws_client):
+    hub, *_ = home
+    ws = await hass_ws_client(hass)
+
+    async def ask(**msg):
+        await ws.send_json_auto_id({"home": hub.entry.entry_id, **msg})
+        return await ws.receive_json()
+
+    def day(n):
+        return (dt_util.now() + timedelta(days=n)).date().isoformat()
+
+    for bad in (day(-1), day(guest.MAX_DAYS + 5), "unendlich"):
+        assert not (await ask(type="raumklima/guest/create", name="Gast", mode="control", until=bad))["success"]
+    with patch("custom_components.raumklima.guest.get_url", return_value="https://beispiel.ui.nabu.casa"):
+        made = (await ask(type="raumklima/guest/create", name=" Gast ", mode="control", until=day(guest.MAX_DAYS)))["result"]
+    assert made["url"].startswith("https://beispiel.ui.nabu.casa/api/raumklima/guest#") and made["local"] is False
+    listed = (await ask(type="raumklima/guest/list"))["result"]["guests"]
+    assert listed[0]["name"] == "Gast" and "hash" not in listed[0]
+    # aus einer anderen Wohnung heraus nicht löschbar
+    assert not await guest.async_delete(hass, "andere", made["id"])
+    assert (await ask(type="raumklima/guest/delete", guest=made["id"]))["success"]
+    assert not guest._grants(hass)
+
+
+async def test_wohnung_geloescht_zugang_weg(hass, home, hass_client_no_auth):
+    _hub, _ctrl, other, foreign = home
+    client = await hass_client_no_auth()
+    _gid, token = await _grant(hass, other)
+    await hass.config_entries.async_remove(foreign.entry_id)
+    await hass.config_entries.async_remove(other.entry.entry_id)
+    assert (await client.get(DATA, headers=_head(token))).status == 404
+    assert not guest._grants(hass)
+
+
+@pytest.mark.parametrize(("clock", "kind", "hour"), [("09:00", "evening", 22), ("21:30", "evening", 23), ("09:00", "morning", 11)])
+async def test_ende_in_ortszeit(hass, freezer, clock, kind, hour):
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to(f"2026-12-31T{clock}:00+01:00")
+    far = dt_util.utcnow() + timedelta(days=9)
+    assert dt_util.as_local(guest.visit_end(kind, far)).hour == hour
+    near = dt_util.utcnow() + timedelta(minutes=10)
+    assert guest.visit_end(kind, near) == near  # nie länger als der Zugang

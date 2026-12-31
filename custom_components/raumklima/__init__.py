@@ -66,6 +66,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     from . import layout as layout_store
 
     await layout_store.async_setup(hass)
+    from . import guest
+
+    await guest.async_setup(hass)
     await _async_register_card(hass)
     async_register_websocket(hass)
     async_register_backup(hass)
@@ -75,6 +78,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
         hass.http.register_view(ReportView())
         hass.http.register_view(ExportView())
+        for view in guest.VIEWS:
+            hass.http.register_view(view())
     return True
 
 
@@ -254,6 +259,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         from .shared import domain_data
 
         domain_data(hass)["hub_flow"] = False
+        from . import guest
+
+        await guest.async_remove_home(hass, entry.entry_id)
         return
     # Gelernte Werte, Verlauf und Zustand des Raums liegen in .storage – sonst bliebe die
     # Datei nach dem Löschen für immer liegen.

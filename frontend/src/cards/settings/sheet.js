@@ -108,7 +108,8 @@ export const SheetMethods = {
         ${s.download
           ? `<a class="btn wide" href="${esc(s.download)}" download="${esc(s.filename || "")}" style="--c:var(--rk-eco)"><ha-icon icon="mdi:download"></ha-icon>${t("Datei laden")}</a>`
           : ""}
-        <textarea class="stext" readonly rows="8" spellcheck="false">${esc(s.text || "")}</textarea>
+        ${s.qr ? `<div class="sqr">${s.qr}</div>` : ""}
+        <textarea class="stext ${s.qr ? "short" : ""}" readonly rows="${s.qr ? 3 : 8}" spellcheck="false">${esc(s.text || "")}</textarea>
         <div class="sstatus" data-sheet-status style="display:${s.status ? "block" : "none"}">${esc(s.status || "")}</div>
         <div class="sbtns">${buttons.join("")}<button class="btn" data-sheet-close style="--c:var(--rk-off)">${t("Schließen")}</button></div>
       </div>
@@ -145,6 +146,12 @@ export const SheetMethods = {
     const text = (this._sheet && this._sheet.text) || "";
     const name = (this._sheet && this._sheet.filename) || "raumklima.txt";
     try {
+      if (this._sheet && this._sheet.link) {
+        if (!navigator.share) { await this._sheetCopy(); return; }
+        await navigator.share({ title: "Raumklima", url: this._sheet.link });
+        this._sheetStatus(t("Geteilt"));
+        return;
+      }
       const file = new File([text], name, { type: name.endsWith(".json") ? "application/json" : "text/plain" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: (this._sheet && this._sheet.title) || "Raumklima" });

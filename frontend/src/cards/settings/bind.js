@@ -116,5 +116,6 @@ export const BindMethods = {
     BindHubMethods._bindHub.call(this, k);
     BindNotifyMethods._bindNotify.call(this, k);
     BindEnergyMethods._bindEnergy.call(this, k);
+    this._bindGuests(on);
   },
 };

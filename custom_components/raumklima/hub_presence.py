@@ -92,6 +92,7 @@ class PresenceMixin(CalendarMixin):
     def _on_presence_tick(self, _now: datetime) -> None:
         # Anwesenheitsprofil: bei jedem Takt ein Messpunkt (nur ja/nein, keine Namen).
         self.presence_profile.mark(_now, self.stage not in AWAY_STAGES and not self.vacation)
+        self.expire_visits()
         self._evaluate_presence()
         self.check_storm()  # Unwetter bei offenem Fenster
         self._check_presence_sleep()  # belegtes Schlafzimmer = Bettzeit
@@ -352,7 +353,7 @@ class PresenceMixin(CalendarMixin):
                     away_delay_min=0.0 if self._work_bypass else float(self.opt(CONF_AWAY_DELAY)),
                     long_away_hours=float(self.opt(CONF_LONG_AWAY_HOURS)),
                     vacation=self.vacation or cal == CAL_AWAY,
-                    guests=self.guests,
+                    guests=self.guests_here,
                     calendar_home=cal == CAL_HOME and not self._cal_home_expired,
                     preheat=self._preheat_until is not None,
                 )
@@ -405,7 +406,7 @@ class PresenceMixin(CalendarMixin):
             cal != CAL_HOME
             or not self.opt(CONF_HOME_OFFICE_CHECK)
             or manual
-            or self.guests
+            or self.guests_here
             or self.vacation
             or anyone
             or not self.persons
@@ -499,7 +500,7 @@ class PresenceMixin(CalendarMixin):
     def room_persons_missing(self, entry_id: str) -> list[str]:
         """Namen der zugeordneten Personen, wenn der Raum nur wegen ihnen abgesenkt ist."""
         room = self.rooms.get(entry_id)
-        if room is None or self.guests or self.stage in AWAY_STAGES:
+        if room is None or self.guests_here or self.stage in AWAY_STAGES:
             return []
         persons = list(room.config.get(CONF_ROOM_PERSONS) or [])
         if not persons or any(self.room_person_present(p) for p in persons):
@@ -521,7 +522,7 @@ class PresenceMixin(CalendarMixin):
         # Raum gehört bestimmten Personen: ist keine von ihnen da, wird abgesenkt – auch wenn
         # andere Bewohner zu Hause sind (Kinderzimmer, Gästezimmer).
         room = self.rooms.get(entry_id)
-        if room is not None and not self.guests:
+        if room is not None and not self.guests_here:
             persons = list(room.config.get(CONF_ROOM_PERSONS) or [])
             if persons and not any(self.room_person_present(p) for p in persons):
                 # Fährt eine zugeordnete Person heran, wird auch ihr Raum vorgeheizt – auch wenn
@@ -587,6 +588,8 @@ class PresenceMixin(CalendarMixin):
             # Nur der Schalter – ein Homeoffice-Termin im Kalender steht schon oben und darf
             # nicht als „Schalter ist an“ erscheinen.
             parts.append(tr("Schalter „Gäste da“ ist an"))
+        if stage == STAGE_GUESTS and self.active_visits():
+            parts.append(tr("Besuch über den Gastzugang"))
         if self.vacation:
             parts.append(tr("Urlaub ist an"))
         if stage == STAGE_PREHEAT and self._preheat_by:
@@ -652,7 +655,7 @@ class PresenceMixin(CalendarMixin):
         """Niemand da (auch während der Wartezeit/beim Vorheizen)."""
         if (
             not self.presence_configured
-            or self.guests
+            or self.guests_here
             or self.calendar_home
             or self.home_office_active
         ):

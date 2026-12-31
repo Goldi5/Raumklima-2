@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Raumklima</title>
+<style nonce="__NONCE__">
+:root { color-scheme: light dark; --bg:#f3f2ef; --card:#fff; --ink:#23262a; --mute:#666c73; --line:#e2e0da; --warm:#c2410c; --on:#fff; --cool:#1d6fa5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --card:#212429; --ink:#eceae6; --mute:#a3a8ae; --line:#34383e; --warm:#fb8c4c; --on:#1b1206; --cool:#7cc0ea; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+main { max-width:520px; margin:0 auto; }
+h1 { font-size:1.6rem; line-height:1.2; margin:0; letter-spacing:-.01em; overflow-wrap:anywhere; }
+p { margin:0; } .mute { color:var(--mute); font-size:.92rem; }
+header { margin-bottom:18px; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+.box h2 { font-size:1.05rem; margin:0 0 4px; }
+.stays { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+button { font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid var(--line); border-radius:12px; min-height:48px; padding:8px 10px; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--cool); outline-offset:2px; }
+button.main { background:var(--warm); border-color:var(--warm); color:var(--on); }
+button:disabled { opacity:.45; cursor:default; }
+.leave { width:100%; margin-top:14px; }
+.room { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
+.room:first-child { border-top:0; padding-top:0; } .room:last-child { padding-bottom:0; }
+.room b { font-size:1.02rem; overflow-wrap:anywhere; } .now { font-size:1.45rem; font-variant-numeric:tabular-nums; }
+.open { color:var(--cool); font-weight:600; }
+.set { grid-column:1 / -1; display:flex; align-items:center; gap:10px; margin-top:8px; }
+.set button { width:52px; font-size:1.3rem; padding:0; } .set output { min-width:4.6em; text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
+#note { color:var(--warm); font-size:.92rem; margin-bottom:14px; } #note:empty { margin:0; }
+footer { color:var(--mute); font-size:.82rem; margin-top:18px; }
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="home">Raumklima</h1><p id="hello" class="mute"></p></header>
+<p id="note" role="status" aria-live="polite"></p>
+<section id="visit" class="box" hidden></section>
+<section id="rooms" class="box" hidden></section>
+<footer id="foot"></footer>
+</main>
+<noscript><p>Diese Seite braucht JavaScript. This page needs JavaScript.</p></noscript>
+<script nonce="__NONCE__">
+"use strict";
+(() => {
+  const T = {
+    de: { hello: "Hallo {n}", valid: "Zugang gültig bis {d}", arrive: "Bist du da?", why: "Dann wird die Wohnung für diese Zeit warm. Danach senkt sie von selbst wieder ab.", hours: "2 Stunden", evening: "bis heute Abend", morning: "bis morgen", here: "Es wird warm bis {d}", leave: "Ich gehe", target: "Ziel {v}°", warmer: "{r}: wärmer", cooler: "{r}: kühler",
+      heating: "heizt", ok: "warm genug", window: "Fenster offen, heizt nicht", season: "Heizpause, draußen ist es mild", off: "Heizung im Raum ist aus", auto: "läuft nach eigenem Programm", monitor: "nur Messwert", open: "Fenster offen", hum: "{v} % Feuchte",
+      gone: "Dieser Link gilt nicht mehr. Bitte frag nach einem neuen.", net: "Keine Verbindung. Ich versuche es gleich noch einmal.", slow: "Das waren viele Änderungen. Bitte warte ein paar Minuten.", fail: "Das hat nicht geklappt.",
+      foot: "Diese Seite zeigt nur die Räume dieser Wohnung. Wer sie dir freigegeben hat, sieht, bis wann ein Besuch angemeldet ist. Wann du die Seite öffnest, wird nicht gespeichert." },
+    en: { hello: "Hello {n}", valid: "Access valid until {d}", arrive: "Are you there?", why: "The home will be warm for that time and then turn itself down again.", hours: "2 hours", evening: "until tonight", morning: "until tomorrow", here: "Keeping warm until {d}", leave: "I'm leaving", target: "Target {v}°", warmer: "{r}: warmer", cooler: "{r}: cooler",
+      heating: "heating", ok: "warm enough", window: "window open, not heating", season: "heating paused, it is mild outside", off: "heating is off in this room", auto: "runs its own programme", monitor: "reading only", open: "window open", hum: "{v} % humidity",
+      gone: "This link is no longer valid. Please ask for a new one.", net: "No connection. Trying again shortly.", slow: "That was a lot of changes. Please wait a few minutes.", fail: "That did not work.",
+      foot: "This page shows only the rooms of this home. Whoever shared it can see until when a visit is announced. When you open the page is not stored." },
+    fr: { hello: "Bonjour {n}", valid: "Accès valable jusqu'au {d}", arrive: "Êtes-vous sur place ?", why: "Le logement sera chauffé pendant ce temps, puis repassera seul en mode réduit.", hours: "2 heures", evening: "jusqu'à ce soir", morning: "jusqu'à demain", here: "Chauffé jusqu'au {d}", leave: "Je pars", target: "Consigne {v}°", warmer: "{r} : plus chaud", cooler: "{r} : plus frais",
+      heating: "chauffe", ok: "assez chaud", window: "fenêtre ouverte, ne chauffe pas", season: "pause de chauffage, il fait doux dehors", off: "le chauffage de la pièce est éteint", auto: "suit son propre programme", monitor: "mesure seule", open: "fenêtre ouverte", hum: "{v} % d'humidité",
+      gone: "Ce lien n'est plus valable. Demandez-en un nouveau.", net: "Pas de connexion. Nouvel essai dans un instant.", slow: "Beaucoup de changements. Attendez quelques minutes.", fail: "Cela n'a pas fonctionné.",
+      foot: "Cette page ne montre que les pièces de ce logement. La personne qui l'a partagée voit jusqu'à quand une visite est annoncée. L'ouverture de la page n'est pas enregistrée." },
+  };
+  const lang = ["de", "fr"].find((l) => (navigator.language || "").toLowerCase().startsWith(l)) || "en";
+  document.documentElement.lang = lang;
+  const t = (k, v = {}) => T[lang][k].replace(/\{(\w)\}/g, (_m, x) => v[x] ?? "");
+  const num = (v, d = 1) => (v == null ? "–" : new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v));
+  const when = (iso, clock) => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", ...(clock ? { hour: "2-digit", minute: "2-digit" } : {}) }).format(new Date(iso));
+  const $ = (id) => document.getElementById(id);
+  // Nur textContent, nie HTML: Raum- und Gastnamen sind fremder Text
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const btn = (text, fn, cls) => { const b = el("button", text, cls); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const base = location.pathname.replace(/\/+$/, "");
+  let state = null, busy = false, dead = false;
+  const pending = new Map();
+  const key = () => location.hash.slice(1);
+
+  async function call(body) {
+    const r = await fetch(`${base}/${body ? "action" : "data"}`, {
+      method: body ? "POST" : "GET", cache: "no-store", credentials: "omit",
+      headers: { "X-Raumklima-Guest": key(), ...(body ? { "Content-Type": "application/json" } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (r.status === 404) { dead = true; $("visit").hidden = $("rooms").hidden = true; $("hello").textContent = ""; $("foot").textContent = ""; $("note").textContent = t("gone"); return; }
+    if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
+    const next = await r.json();
+    // Noch nicht gesendete Eingaben nicht durch die Antwort überschreiben
+    for (const id of pending.keys()) {
+      const mine = state && state.rooms.find((x) => x.id === id), theirs = next.rooms.find((x) => x.id === id);
+      if (mine && theirs && mine.target != null && theirs.target != null) theirs.target = mine.target;
+    }
+    state = next;
+    $("note").textContent = "";
+    draw();
+  }
+  const load = () => (busy || pending.size || dead ? null : call().catch(() => { $("note").textContent = t("net"); }));
+  let chain = Promise.resolve();
+  const act = (body) => (chain = chain.then(() => run(body)));
+  async function run(body) {
+    if (dead) return;
+    busy = true;
+    document.querySelectorAll("#visit button").forEach((b) => { b.disabled = true; });
+    try { await call(body); } catch (e) { if (state) draw(); $("note").textContent = t(e.status === 429 ? "slow" : e.status ? "fail" : "net"); }
+    busy = false;
+  }
+  function step(r, d) {
+    r.target = Math.max(r.min, Math.min(r.max, Math.round((r.target + d) * 2) / 2));
+    clearTimeout(pending.get(r.id));
+    // Mehrmals tippen ergibt einen Befehl: jede Änderung geht per Funk an ein Batterie-Thermostat
+    pending.set(r.id, setTimeout(() => {
+      pending.delete(r.id);
+      act({ action: "temperature", room: r.id, value: r.target });
+    }, 900));
+    draw();
+  }
+  function draw() {
+    const s = state, focus = document.activeElement && document.activeElement.dataset.f;
+    document.title = s.home;
+    $("home").textContent = s.home;
+    $("hello").textContent = `${t("hello", { n: s.name })}. ${t("valid", { d: when(new Date(new Date(s.until) - 1000), false) })}`;
+    $("foot").textContent = t("foot");
+    const v = $("visit");
+    v.hidden = !s.control && !s.visit_until;
+    if (s.visit_until) {
+      v.replaceChildren(el("h2", t("here", { d: when(s.visit_until, true) })), btn(t("leave"), () => act({ action: "leave" }), "leave"));
+    } else {
+      const row = el("div", null, "stays");
+      ["hours", "evening", "morning"].forEach((k, i) => row.append(btn(t(k), () => act({ action: "arrive", for: k }), i ? "" : "main")));
+      v.replaceChildren(el("h2", t("arrive")), el("p", t("why"), "mute"), row);
+    }
+    const list = $("rooms");
+    list.hidden = !s.rooms.length;
+    list.replaceChildren(...s.rooms.map((r) => {
+      const box = el("div", null, "room"), left = el("div");
+      left.append(el("b", r.name));
+      const info = [r.humidity == null ? "" : t("hum", { v: num(r.humidity, 0) }), r.status ? t(r.status) : ""].filter(Boolean).join(", ");
+      const line = el("p", info, "mute");
+      if (r.window && r.status !== "window") { if (info) line.append(", "); line.append(el("span", t("open"), "open")); }
+      left.append(line);
+      box.append(left, el("span", `${num(r.temperature)}°`, "now"));
+      if (r.adjust && r.status !== "off" && r.status !== "auto") {
+        const set = el("div", null, "set");
+        const mk = (d, label, sign) => { const b = btn(sign, () => step(r, d)); b.setAttribute("aria-label", t(label, { r: r.name })); b.dataset.f = r.id + label; b.disabled = d > 0 ? r.target >= r.max : r.target <= r.min; return b; };
+        set.append(mk(-0.5, "cooler", "−"), el("output", t("target", { v: num(r.target) })), mk(0.5, "warmer", "+"));
+        box.append(set);
+      } else if (r.target != null) line.append(`, ${t("target", { v: num(r.target) })}`);
+      return box;
+    }));
+    if (focus) document.querySelectorAll("[data-f]").forEach((b) => { if (b.dataset.f === focus) b.focus(); });
+  }
+  window.addEventListener("hashchange", () => location.reload());
+  if (!key()) { dead = true; $("note").textContent = t("gone"); return; }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>

@@ -297,6 +297,28 @@ Si vous rentrez plus tôt et qu’il fait trop frais : montez simplement la temp
 - **Vacances scolaires :** un calendrier séparé avec des événements sur toute la journée et « Plus tard le matin ». Si un événement est actif aujourd’hui, les plages commençant avant 12:00 commencent plus tard du nombre de minutes réglé (60 min par défaut). Les horaires enregistrés restent inchangés.
 - **Visiteurs :** l’interrupteur *Invités* – dans ce cas, il n’y a pas d’abaissement même lorsque tous les habitants sont sortis.
 
+## Accès invité : un lien pour les visiteurs
+
+Pour des voisins, la famille ou des hôtes de vacances qui ne doivent pas recevoir de compte dans Home Assistant. Sous
+*Réglages → Personnes et présence → Accès invité*, saisissez un nom et une date de fin, puis touchez **Créer le lien**.
+Transmettez ensuite le lien ou le QR code.
+
+- L’invité ne voit que les pièces de ce logement : température, humidité et fenêtres ouvertes.
+- Il choisit **2 heures**, **jusqu’à ce soir** ou **jusqu’à demain**. Pendant ce temps, la température souhaitée s’applique, même si les vacances sont activées. Il peut régler chaque pièce entre 16 et 23 °C.
+- Avec **Je pars**, ou à la fin choisie, votre régulation normale reprend. Vos propres valeurs restent inchangées.
+- Si vous réglez vous-même une pièce entre-temps, votre valeur s’applique.
+- Avec **consultation seule**, l’invité ne peut rien modifier.
+
+:::tip
+Le lien n’est affiché qu’une seule fois. S’il est perdu, touchez **Nouveau lien** ; l’ancien ne fonctionne alors plus.
+**Révoquer** met fin à l’accès immédiatement. Pour que le lien fonctionne à distance, Home Assistant a besoin d’une adresse
+externe sécurisée, par exemple via Home Assistant Cloud.
+:::
+
+Toute personne qui a le lien peut l’utiliser. Il ne donne accès à aucun autre appareil de Home Assistant. Un accès est valable
+au plus 92 jours, puis il est supprimé avec le nom. L’ouverture de la page n’est pas enregistrée. En cas de location, informez
+vos hôtes et révoquez le lien après leur départ. Il n’est pas prévu pour des locataires permanents.
+
 ## Pause de chauffage au printemps et en automne
 
 Quand la moyenne journalière extérieure est douce (par défaut : au-dessus de 15 °C), le chauffage se met en pause. Encore froid ? **Chauffer aujourd’hui** – cela s’applique pendant 24 heures.
@@ -368,7 +390,7 @@ liste. Le champ de recherche trouve chaque réglage par mot-clé.
 | Pour tout le logement | Contenu |
 |---|---|
 | **Logement** | nom, type de bâtiment, source météo, apprentissage |
-| **Personnes et présence** | habitants, zone, vacances, invités, télétravail, nuit et heures calmes |
+| **Personnes et présence** | habitants, zone, vacances, invités, accès invité, télétravail, nuit et heures calmes |
 | **Chauffage et énergie** | saison de chauffe, seuil de chauffe, compteurs, tarifs, rapports |
 | **Notifications** | destinataires, conseils d'aération, alerte tempête |
 | **Apparence** | tuiles, ordre, taille, couleurs, noms courts |

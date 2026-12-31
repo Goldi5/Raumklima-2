@@ -1,0 +1,380 @@
+"""Gastzugang: eine kleine Seite per Link, ohne Home-Assistant-Konto.
+
+Was der Link kann, steht hier vollständig: Räume **einer** Wohnung sehen und – wenn erlaubt –
+für die Dauer eines Besuchs warm stellen. Er gibt keine Anmeldung bei Home Assistant, kein
+Token und keine Entitäts-Kennungen heraus.
+
+Sicherheit:
+- Schlüssel mit 256 Bit Zufall, gespeichert wird nur sein SHA-256 (steht so auch in Sicherungen).
+- Er steht im Link hinter „#“: Browser schicken diesen Teil nie mit, er landet also weder in
+  Zugriffsprotokollen noch in der Link-Vorschau von Messengern. Die Seite sendet ihn als Kopfzeile.
+- Abrufen ändert nie etwas, Aktionen gehen nur per POST und sind gebremst.
+- Rechte, Grenzen, Ablauf und Wohnung prüft der Server bei jeder Anfrage.
+
+Datenschutz: Zugänge laufen spätestens nach ``MAX_DAYS`` ab und werden dann gelöscht. Es wird
+nicht festgehalten, wann jemand die Seite öffnet; das Protokoll nennt keinen Namen.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from datetime import datetime, time as dtime, timedelta
+import hashlib
+import hmac
+import json
+from pathlib import Path
+import secrets
+import time
+from typing import Any
+
+from aiohttp import web
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+from .room_const import REASON_MANUAL
+from .shared import iso, parse_dt
+
+STORAGE_KEY = f"{DOMAIN}.guests"
+STORAGE_VERSION = 1
+PAGE_URL = "/api/raumklima/guest"
+HEADER = "X-Raumklima-Guest"
+MAX_DAYS = 92
+MAX_GRANTS = 20
+MODE_VIEW = "view"
+MODE_CONTROL = "control"
+MODES = (MODE_VIEW, MODE_CONTROL)
+MAX_BODY = 512
+# Bremse je Zugang: jede Änderung ist ein Funkbefehl an ein Batterie-Thermostat
+RATE_COUNT = 30
+RATE_WINDOW = 300.0
+
+_KEY = "guest_grants"
+_STORE = "guest_store"
+_PAGE = "guest_page"
+_RATE: dict[str, deque[float]] = {}
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _grants(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    return hass.data.setdefault(DOMAIN, {}).setdefault(_KEY, {})
+
+
+async def async_setup(hass: HomeAssistant) -> None:
+    """Zugänge und Seite laden."""
+    store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY, private=True)
+    raw = await store.async_load() or {}
+    data = hass.data.setdefault(DOMAIN, {})
+    data[_STORE] = store
+    data[_KEY] = {
+        str(k): v
+        for k, v in (raw.get("grants") or {}).items()
+        if isinstance(v, dict) and v.get("hash") and v.get("home") and parse_dt(v.get("until"))
+    }
+    page = Path(__file__).parent / "www" / "guest.html"
+    data[_PAGE] = await hass.async_add_executor_job(page.read_text, "utf-8")
+
+
+async def _save(hass: HomeAssistant) -> None:
+    store: Store | None = hass.data[DOMAIN].get(_STORE)
+    if store is not None:
+        await store.async_save({"grants": _grants(hass)})
+
+
+def _hub(hass: HomeAssistant, home: str) -> Any:
+    return (hass.data.get(DOMAIN) or {}).get("hubs", {}).get(home)
+
+
+def _expired(grant: dict[str, Any]) -> bool:
+    until = parse_dt(grant.get("until"))
+    return until is None or dt_util.utcnow() >= until
+
+
+def has_expired(hass: HomeAssistant) -> bool:
+    return any(_expired(g) for g in _grants(hass).values())
+
+
+async def async_prune(hass: HomeAssistant) -> None:
+    """Abgelaufene Zugänge löschen – samt Namen."""
+    old = [(gid, g["home"]) for gid, g in _grants(hass).items() if _expired(g)]
+    for gid, home in old:
+        await async_delete(hass, home, gid)  # prüft selbst, ob es ihn noch gibt
+
+
+async def async_create(hass: HomeAssistant, home: str, name: str, mode: str, until: datetime) -> tuple[str, str]:
+    """Zugang anlegen. Liefert (Kennung, Schlüssel) – der Schlüssel ist danach nicht mehr lesbar."""
+    if mode not in MODES:
+        raise ValueError("mode")
+    now = dt_util.utcnow()
+    if until <= now or until > now + timedelta(days=MAX_DAYS + 1):
+        raise ValueError("until")
+    if sum(g["home"] == home for g in _grants(hass).values()) >= MAX_GRANTS:
+        raise ValueError("count")
+    gid, token = secrets.token_hex(8), secrets.token_urlsafe(32)
+    _grants(hass)[gid] = {
+        "home": home,
+        "name": name.strip()[:40],
+        "mode": mode,
+        "until": iso(until),
+        "hash": _hash(token),
+    }
+    await _save(hass)
+    return gid, token
+
+
+async def async_renew(hass: HomeAssistant, home: str, gid: str) -> str | None:
+    """Neuen Schlüssel ausgeben – der alte Link gilt ab sofort nicht mehr."""
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home or _expired(grant):
+        return None
+    token = secrets.token_urlsafe(32)
+    grant["hash"] = _hash(token)
+    await _save(hass)
+    return token
+
+
+async def async_delete(hass: HomeAssistant, home: str, gid: str) -> bool:
+    """Zugang sperren und löschen; ein laufender Besuch endet."""
+    grant = _grants(hass).get(gid)
+    if grant is None or grant["home"] != home:
+        return False
+    _grants(hass).pop(gid)
+    _RATE.pop(gid, None)
+    if (hub := _hub(hass, home)) is not None:
+        hub.end_visit(gid)
+    await _save(hass)
+    return True
+
+
+async def async_remove_home(hass: HomeAssistant, home: str) -> None:
+    """Wohnung gelöscht: ihre Zugänge auch."""
+    gone = [gid for gid, g in _grants(hass).items() if g["home"] == home]
+    for gid in gone:
+        _grants(hass).pop(gid)
+    if gone:
+        await _save(hass)
+
+
+def list_grants(hass: HomeAssistant, home: str) -> list[dict[str, Any]]:
+    """Zugänge für die Einstellungsseite (ohne Schlüssel und ohne dessen Hash)."""
+    hub = _hub(hass, home)
+    visits = hub.active_visits() if hub is not None else {}
+    return [
+        {
+            "id": gid,
+            "name": g["name"],
+            "mode": g["mode"],
+            "until": g["until"],
+            "visit_until": iso(visits.get(gid)),
+        }
+        for gid, g in _grants(hass).items()
+        if g["home"] == home and not _expired(g)
+    ]
+
+
+def link_for(hass: HomeAssistant, token: str) -> dict[str, Any]:
+    """Fertiger Link. Ohne Adresse von außen nur für das eigene WLAN (``local``)."""
+    local = False
+    try:
+        base = get_url(hass, allow_internal=False, require_ssl=True, prefer_external=True)
+    except NoURLAvailableError:
+        local = True
+        try:
+            base = get_url(hass, prefer_external=False, allow_cloud=False)
+        except NoURLAvailableError:
+            return {"url": None, "local": True}
+    return {"url": f"{base.rstrip('/')}{PAGE_URL}#{token}", "local": local}
+
+
+def _resolve(hass: HomeAssistant, token: str | None) -> tuple[str, dict[str, Any], Any] | None:
+    """Schlüssel → (Kennung, Zugang, Wohnung) oder None (unbekannt, abgelaufen, gesperrt)."""
+    if not token or not 40 <= len(token) <= 64 or not token.isascii():
+        return None
+    want = _hash(token)
+    found: tuple[str, dict[str, Any]] | None = None
+    for gid, grant in _grants(hass).items():
+        if hmac.compare_digest(str(grant["hash"]), want):
+            found = (gid, grant)
+    if found is None or _expired(found[1]):
+        return None
+    hub = _hub(hass, found[1]["home"])
+    return (*found, hub) if hub is not None else None
+
+
+def _allowed(gid: str) -> bool:
+    now = time.monotonic()
+    seen = _RATE.setdefault(gid, deque())
+    while seen and now - seen[0] > RATE_WINDOW:
+        seen.popleft()
+    if len(seen) >= RATE_COUNT:
+        return False
+    seen.append(now)
+    return True
+
+
+def visit_end(kind: str, grant_until: datetime) -> datetime:
+    """Ende des Besuchs in Ortszeit, nie nach dem Ablauf des Zugangs."""
+    now = dt_util.now()
+    if kind == "hours":
+        end = now + timedelta(hours=2)
+    elif kind == "evening":
+        end = datetime.combine(now.date(), dtime(22, 0), tzinfo=now.tzinfo)
+        if end - now < timedelta(hours=2):
+            end = now + timedelta(hours=2)
+    else:
+        end = datetime.combine(now.date() + timedelta(days=1), dtime(11, 0), tzinfo=now.tzinfo)
+    return min(dt_util.as_utc(end), grant_until)
+
+
+def _room_status(room: Any, hub: Any) -> str:
+    if room.monitor:
+        return "monitor"
+    if room.hvac_auto:
+        return "auto"
+    if not room.hvac_on:
+        return "off"
+    if room.window_open or room.paused:
+        return "window"
+    if not hub.heating_allowed:
+        return "season"
+    return "heating" if str(room.hvac_action or "") == "heating" else "ok"
+
+
+def payload(gid: str, grant: dict[str, Any], hub: Any) -> dict[str, Any]:
+    """Alles, was die Gastseite erfährt – eine feste Liste, nie die Attribute der Entität."""
+    until = hub.active_visits().get(gid)
+    control = grant["mode"] == MODE_CONTROL
+    rooms = []
+    for eid, room in hub.rooms.items():
+        item: dict[str, Any] = {
+            "id": eid,
+            "name": room.name,
+            "temperature": room.room_temperature,
+            "humidity": room.current_humidity,
+            "window": bool(room.window_open),
+        }
+        # Ziel und Zustand erst während des Besuchs: sonst stünde da, ob die Wohnung abgesenkt ist
+        if until is not None:
+            item["status"] = _room_status(room, hub)
+            if not room.monitor and hub.visit_applies(eid):
+                low, high = room.guest_limits()
+                _on, planned, reason = room.peek_plan()
+                # Hat ein Bewohner danach gestellt, gilt sein Wert – dann auch den anzeigen
+                target = planned if reason == REASON_MANUAL else room.guest_target()
+                item.update(target=target, min=low, max=high, adjust=control)
+        rooms.append(item)
+    rooms.sort(key=lambda r: str(r["name"]).casefold())
+    return {
+        "home": hub.name,
+        "name": grant["name"],
+        "control": control,
+        "until": grant["until"],
+        "visit_until": iso(until),
+        "rooms": rooms,
+    }
+
+
+def _headers(extra: dict[str, str] | None = None) -> dict[str, str]:
+    return {
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Frame-Options": "DENY",
+        **(extra or {}),
+    }
+
+
+def _json(data: Any, status: int = 200) -> web.Response:
+    return web.json_response(data, status=status, headers=_headers())
+
+
+def _gone() -> web.Response:
+    # Bewusst keine Ausnahme und kein 401: das würde in Home Assistant als Fehlanmeldung zählen
+    return _json({"error": "gone"}, 404)
+
+
+class GuestPageView(HomeAssistantView):
+    """Die leere Seite. Sie enthält keine Daten und braucht deshalb keinen Nachweis."""
+
+    url = PAGE_URL
+    name = "api:raumklima:guest"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        nonce = secrets.token_urlsafe(16)
+        html = request.app["hass"].data[DOMAIN][_PAGE].replace("__NONCE__", nonce)
+        csp = (
+            f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
+            "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        )
+        return web.Response(text=html, content_type="text/html", headers=_headers({"Content-Security-Policy": csp}))
+
+
+class GuestDataView(HomeAssistantView):
+    """Räume der freigegebenen Wohnung lesen."""
+
+    url = f"{PAGE_URL}/data"
+    name = "api:raumklima:guest:data"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        access = _resolve(request.app["hass"], request.headers.get(HEADER))
+        return _gone() if access is None else _json(payload(*access))
+
+
+class GuestActionView(HomeAssistantView):
+    """„Ich bin da“, „Ich gehe“ und Temperatur je Raum."""
+
+    url = f"{PAGE_URL}/action"
+    name = "api:raumklima:guest:action"
+    requires_auth = False
+
+    async def post(self, request: web.Request) -> web.Response:
+        access = _resolve(request.app["hass"], request.headers.get(HEADER))
+        if access is None:
+            return _gone()
+        gid, grant, hub = access
+        if grant["mode"] != MODE_CONTROL:
+            return _json({"error": "view_only"}, 403)
+        raw = await request.content.read(MAX_BODY + 1)
+        if len(raw) > MAX_BODY:
+            return _json({"error": "invalid"}, 400)
+        try:
+            body = json.loads(raw)
+        except (ValueError, RecursionError):
+            body = None
+        if not isinstance(body, dict):
+            return _json({"error": "invalid"}, 400)
+        if not _allowed(gid):
+            return _json({"error": "slow_down"}, 429)
+        action = body.get("action")
+        if action == "arrive" and body.get("for") in ("hours", "evening", "morning"):
+            hub.start_visit(gid, visit_end(body["for"], parse_dt(grant["until"])))
+        elif action == "leave":
+            hub.end_visit(gid)
+        elif action == "temperature":
+            value, eid = body.get("value"), body.get("room")
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isinstance(eid, str):
+                return _json({"error": "invalid"}, 400)
+            if gid not in hub.active_visits():
+                return _json({"error": "no_visit"}, 409)
+            room = hub.rooms.get(eid)
+            if room is None or room.monitor or not hub.visit_applies(eid):
+                return _json({"error": "invalid"}, 400)
+            low, high = room.guest_limits()
+            if not low <= value <= high:  # fängt auch NaN ab
+                return _json({"error": "invalid"}, 400)
+            hub.set_visit_target(eid, round(float(value) * 2) / 2)
+        else:
+            return _json({"error": "invalid"}, 400)
+        return _json(payload(gid, grant, hub))
+
+
+VIEWS = (GuestPageView, GuestDataView, GuestActionView)
