@@ -44,6 +44,9 @@ from .const import (
     OFFSET_MAX,
     OFFSET_MIN,
     OFFSET_STEP,
+    OFFSET_TRIAL_MAX_MIN,
+    OFFSET_TRIAL_MIN,
+    OFFSET_TRIAL_STEP_K,
     ON_PRESET_AUTO,
     ON_PRESET_AVOID,
     ON_PRESET_CANDIDATES,
@@ -886,8 +889,17 @@ class TrvMixin:
         if force:
             self._offset_dead = False
             self._offset_ref = None
+            self._offset_trial = None
         elif self._offset_ineffective(to_float(cal_state.state)):
-            return
+            back, self._offset_back = getattr(self, "_offset_back", None), None
+            if back is not None:
+                # Probeschritt ohne Wirkung: zurücknehmen, sonst wandert der Offset bis an den Anschlag
+                await self._send_offset(back)
+                self._offset_probe = None
+                return
+            if not self._offset_trial_due():
+                return
+        trial = not force and self.offset_ineffective
         if not force and not trv_reading_moved(getattr(self, "_cal_trv_temp", None), self.trv_temperature):
             # Seit dem letzten Offset kein neuer Messwert vom Thermostat: der gemeldete Wert kennt
             # den neuen Offset noch nicht – nachrechnen würde ihn immer weiter schieben.
@@ -927,6 +939,13 @@ class TrvMixin:
             )
         if new is None:
             return
+        if trial:
+            old = to_float(cal_state.state)
+            if old is None or abs(new - old) < OFFSET_TRIAL_STEP_K:
+                return  # fast richtig eingestellt – ein so kleiner Schritt würde nichts beweisen
+            # Ausgangswert behalten, falls ein früherer Probeschritt nie bestätigt wurde
+            self._offset_trial.setdefault("back", old)
+            self._offset_trial["since"] = dt_util.utcnow()
         _LOGGER.debug(
             "%s: Offset %s -> %s (Raum %s, TRV %s)",
             self.name,
@@ -963,9 +982,10 @@ class TrvMixin:
         sieht der Abgleich nie eine Wirkung und dreht bis an den Anschlag (Basti, Küche: −10 K).
         Gemessen wird je Schritt (D#122: Fehlalarm, wenn man den Abstand über Stunden vergleicht – dann
         verschiebt das Aufheizen des Heizkörpers ihn stärker als der Offset): direkt vor dem Senden
-        und beim ersten neuen Messwert danach. Über eine Strecke von ``OFFSET_DEAD_K`` summiert: hat
+        und beim ersten neuen Messwert danach. Über einen Weg von ``OFFSET_DEAD_K`` summiert: hat
         sich der Abstand Gerät − Raum dabei nicht mindestens zu einem Drittel mitbewegt, wirkt der
-        Offset nicht.
+        Offset nicht. Gezählt wird der Weg, nicht das Ergebnis (#140): Schritte hoch und wieder
+        runter heben sich sonst auf, und übrig bleibt nur das Aufwärmen des Heizkörpers.
         """
         trv, ext = self.trv_temperature, ctl(self, self._ext_value)
         dead = bool(getattr(self, "_offset_dead", False))
@@ -977,12 +997,28 @@ class TrvMixin:
         self._offset_probe = None
         if not values_match(current, probe["new"], OFFSET_MATCH_TOLERANCE):
             return dead  # Offset (noch) nicht übernommen – diesen Schritt nicht werten
+        step = probe["new"] - probe["old"]
+        # Änderung des Abstands in Richtung des Schritts: positiv = das Gerät ist gefolgt
+        followed = ((trv - ext) - probe["gap"]) * (1 if step > 0 else -1)
+        trial = getattr(self, "_offset_trial", None)
+        if dead and trial and trial.get("back") is not None:
+            back = trial.pop("back")
+            if offset_has_effect(abs(step), followed):
+                self._offset_dead = False
+                self._offset_trial = None
+                self._offset_ref = None
+                self.log(CAT_DEVICE, tr("Offset wirkt – Abgleich läuft wieder"), tr("Ein Probeschritt kam in der gemeldeten Temperatur an."))
+                return False
+            trial["wait"] = min(trial["wait"] * 2, OFFSET_TRIAL_MAX_MIN)
+            trial["since"] = dt_util.utcnow()
+            self._offset_back = back
+            return True
         acc = getattr(self, "_offset_ref", None) or {"moved": 0.0, "gap": 0.0}
-        acc["moved"] += probe["new"] - probe["old"]
-        acc["gap"] += (trv - ext) - probe["gap"]
+        acc["moved"] += abs(step)
+        acc["gap"] += followed
         self._offset_ref = acc
         moved = acc["moved"]
-        if abs(moved) < OFFSET_DEAD_K:
+        if moved < OFFSET_DEAD_K:
             return dead
         self._offset_ref = None
         if offset_has_effect(moved, acc["gap"]):
@@ -995,11 +1031,19 @@ class TrvMixin:
                 tr(
                     "Der Offset wurde um {k} K verstellt, die gemeldete Temperatur des Thermostats hat sich kaum bewegt. "
                     "Besser auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen.",
-                    k=dec(abs(moved)),
+                    k=dec(moved),
                 ),
             )
+            self._offset_trial = {"since": dt_util.utcnow(), "wait": OFFSET_TRIAL_MIN}
         self._offset_dead = True
         return True
+
+    def _offset_trial_due(self) -> bool:
+        """Abgleich angehalten: Ist es Zeit, mit einem einzelnen Schritt nachzusehen (#140)?"""
+        trial = getattr(self, "_offset_trial", None)
+        if trial is None:
+            return False
+        return dt_util.utcnow() - trial["since"] >= timedelta(minutes=trial["wait"])
 
     @property
     def offset_ineffective(self) -> bool:
@@ -1032,15 +1076,18 @@ class TrvMixin:
         if not self.cal_entity:
             return
         self._last_cal_send = dt_util.utcnow()
-        self._last_cal_value = new
+        last_sent, self._last_cal_value = self._last_cal_value, new
         self._cal_trv_temp = self.trv_temperature
         entity = self.cal_entity
         old = to_float((self.hass.states.get(entity) or State(entity, "unknown")).state)
         trv, ext = self.trv_temperature, ctl(self, self._ext_value)
-        # Für die Prüfung „wirkt der Offset?“: Abstand Gerät − Raum direkt vor diesem Schritt
+        # Für die Prüfung „wirkt der Offset?“: Abstand Gerät − Raum direkt vor diesem Schritt.
+        # Meldet das Gerät einen anderen Offset, als zuletzt gesendet wurde (#140: +3,6 statt −2,2),
+        # ist der Startwert unklar und der Schritt zählt nicht.
+        known = last_sent is None or values_match(old, last_sent, OFFSET_MATCH_TOLERANCE)
         self._offset_probe = (
             {"old": old, "new": new, "gap": trv - ext, "trv": trv}
-            if old is not None and trv is not None and ext is not None and abs(new - old) > 1e-6
+            if known and old is not None and trv is not None and ext is not None and abs(new - old) > 1e-6
             else None
         )
         await self.sync.request(

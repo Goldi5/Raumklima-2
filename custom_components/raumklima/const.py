@@ -694,6 +694,11 @@ VALVE_HEATING_MIN: Final = 5.0
 OVERHEAT_TRIM_AT: Final = 0.5
 OVERHEAT_TRIM_K: Final = 1.0
 OFFSET_DEAD_K: Final = 3.0  # so weit muss der Offset gewandert sein, bevor „wirkt nicht“ geprüft wird
+# Abgleich angehalten (#140): so oft wird mit einem einzelnen Schritt nachgesehen, ob der Offset doch wirkt.
+# Ohne Wirkung wird der Schritt zurückgenommen und die Pause verdoppelt.
+OFFSET_TRIAL_MIN: Final = 60
+OFFSET_TRIAL_MAX_MIN: Final = 24 * 60
+OFFSET_TRIAL_STEP_K: Final = 1.0  # kleinere Schritte gehen im Messrauschen unter
 SIBLING_ECHO_MINUTES: Final = 15  # Sollwert eines Zusatz-Thermostats, der am Hauptgerät zurückkommt (tado-Raumabgleich)
 EXTRA_SETPOINT_HOLD_MIN: Final = 30  # Zusatz-Thermostat: Ein-Stufen-Wackler so lange nicht senden
 # Ventilstellung gilt als veraltet, wenn ihr Sensor so lange nichts gemeldet hat (Gerät stumm,

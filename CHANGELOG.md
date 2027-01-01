@@ -1,3 +1,13 @@
+## 2.0.6b19 – 2027-01-01
+
+**Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.
+
+### Behoben
+- **Fehlalarm „Offset wirkt nicht“ (#140):** Die Meldung kam, obwohl das Thermostat den Offset übernahm, und der Abgleich blieb danach stehen. Ging der Offset beim Aufheizen erst hoch und dann wieder runter, hoben sich die Schritte in der Rechnung auf. Jetzt zählt jeder Schritt für sich. Schritte, vor denen das Gerät einen anderen Offset gemeldet hat als zuletzt gesendet, werden nicht gewertet.
+
+### Geändert
+- **Angehaltener Abgleich prüft sich selbst:** Nach einer Stunde macht Raumklima einen Probeschritt. Kommt er in der gemeldeten Temperatur an, läuft der Abgleich weiter. Sonst nimmt Raumklima ihn zurück und wartet jedes Mal doppelt so lange, höchstens 24 Stunden.
+
 ## 2.0.6b18 – 2026-12-31
 
 **Beta.** Nur für alle, die in HACS „Beta-Versionen anzeigen“ aktiviert haben.

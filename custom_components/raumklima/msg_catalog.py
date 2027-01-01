@@ -228,6 +228,12 @@ _ROWS: list[tuple[str, str, str]] = [
     ('Thermostat erreichbar', 'Thermostat reachable', 'Thermostat joignable'),
     ('Thermostat funkt auffällig viel', 'Thermostat transmits unusually often', 'Le thermostat émet anormalement souvent'),
     ('Offset wirkt nicht', 'Offset has no effect', 'Le décalage est sans effet'),
+    ('Offset wirkt – Abgleich läuft wieder', 'Offset works – calibration resumed', 'Le décalage agit – calibrage repris'),
+    (
+        'Ein Probeschritt kam in der gemeldeten Temperatur an.',
+        'A test step showed up in the reported temperature.',
+        'Un pas d’essai est apparu dans la température transmise.',
+    ),
     ('Offset wirkt nicht – Abgleich angehalten', 'Offset has no effect – calibration paused', 'Le décalage est sans effet – calibrage suspendu'),
     (
         'Der Offset wurde um {k} K verstellt, die gemeldete Temperatur des Thermostats hat sich kaum bewegt. Besser auf „Sollwert-Ausgleich“ umstellen und den Offset am Gerät auf 0 setzen.',
